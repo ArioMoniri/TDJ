@@ -26,11 +26,13 @@ export const LYRICS_CSS =
 
 /**
  * What a store picture never shows: tips, tooltips and toasts (a passing "Rehearsal: the opening plays on the night"
- * note is not a feature), and the Next.js dev overlay.
+ * note is not a feature; nor is the transition editor's note on why a lane is an estimate, which the shared UI words
+ * for a browser), and the Next.js dev overlay.
  */
 export const HIDE_CSS =
   "[role=tooltip],.tip-bubble,[data-testid=tip-bubble],[data-testid=toast],[data-testid=toast-close]," +
-  "[data-testid=booth-opening-note],[data-testid=now-floor-exit],nextjs-portal{display:none!important}";
+  "[data-testid=booth-opening-note],[data-testid=now-floor-exit],[data-testid=booth-tr-estimated]," +
+  "nextjs-portal{display:none!important}";
 
 /**
  * Album covers are the labels' artwork: in a store picture every cover is the app's own generated art (the
@@ -140,8 +142,8 @@ async function shoot(page: Page, file: string, full = false) {
 }
 
 const ROOM_WORDS: Record<Locale, { host: string; guest: string; name: string }> = {
-  "en-US": { host: "Ana", guest: "Ben", name: "Saturday at Galata" },
-  tr: { host: "Ayşe", guest: "Deniz", name: "Cumartesi, Galata" },
+  "en-US": { host: "Ana", guest: "Ben", name: "Saturday milonga" },
+  tr: { host: "Ayşe", guest: "Deniz", name: "Cumartesi milongası" },
 };
 
 /** Two DJs in one room: the host composes and opens a room with the night, the guest joins and edits; both shot. */

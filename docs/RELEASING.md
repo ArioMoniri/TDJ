@@ -199,6 +199,12 @@ What each run checks before anything is public, so a rerun is always safe:
 checks every App Store limit (keywords ≤ 100 bytes, name/subtitle ≤ 30, promo ≤ 170, description ≤ 4000), that the
 description names what the app does on each device, and that the copy stays plain (no exclamation marks, em dashes
 or hype words). Review notes: `metadata/review_information/notes.txt` (no demo account; iPhone steps included).
+`fastlane ios metadata app_version:1.1.0` (and `mac metadata`) names the App Store version the listing goes to;
+deliver creates it when the app has no editable version with that number (the **Store assets** workflow's
+`version` input; a tag's release run passes its own version). Without it deliver edits whichever version is
+editable, and fails while the only one is in review. The App Review contact is typed once in App Store Connect,
+or sent from the optional secrets `TDJ_REVIEW_FIRST_NAME`, `TDJ_REVIEW_LAST_NAME`, `TDJ_REVIEW_EMAIL` and
+`TDJ_REVIEW_PHONE` (never committed).
 
 Screenshots, header images and app previews, **one command** (Linux or Mac; Chromium, Remotion, ffmpeg; ~45 min):
 
@@ -232,6 +238,11 @@ server (`PORT`, default 3986), Remotion at concurrency 1. Parts: `--sets=iphone6
 | `product_page/<locale>/` | Header 3840×1646 (21:9), Universal 5244×2950 (16:9 PNG, header and search results) | `scripts/asset-library.mjs` after deliver (below) |
 
 ### App Asset Library: iPhone Duo and Header and Search Results (API, checked 2026-11-17)
+
+Apple's sizes read again on 2026-12-05 (App Store Connect Help → Reference → Creative assets specifications):
+header 21:9 3840×1646 PNG, art safe area 1646×661 at (1097, 493); universal 16:9 5244×2950 PNG, safe area 1402×962
+at (1921, 660), good for the header and for search results; search results on its own 3:2, 1920×1280 to 3840×2560;
+no transparency. The help page lists creative assets for iOS and iPadOS apps (iOS 27 and iPadOS 27 or later).
 
 deliver's set-based screenshot API cannot place these, but App Store Connect API 4.5.1 added the **App Asset
 Library**, which can: an image is uploaded once into the app's library, then a *placement* puts it on the App Store

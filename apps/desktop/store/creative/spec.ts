@@ -230,6 +230,41 @@ const transitionSheet: Step[] = [
   { wait: 1500 },
 ];
 
+/**
+ * The night the "review" shot imports: a DJ's set list as plain text, with what a review should catch (a milonga
+ * inside a tango tanda, a missing cortina, two tandas with no tango between them).
+ */
+export const IMPORT_LIST = [
+  "Bahía Blanca – Carlos Di Sarli",
+  "Organito de la tarde – Carlos Di Sarli",
+  "El ingeniero – Carlos Di Sarli",
+  "Champagne tango – Carlos Di Sarli",
+  "Cortina",
+  "El flete – Juan D'Arienzo",
+  "La puñalada – Juan D'Arienzo",
+  "Pensalo bien – Juan D'Arienzo",
+  "Paciencia – Juan D'Arienzo",
+  "",
+  "Lágrimas y sonrisas – Rodolfo Biagi",
+  "Viejo portón – Rodolfo Biagi",
+  "Paloma – Rodolfo Biagi",
+  "Cortina",
+  "Milonga sentimental – Francisco Canaro",
+  "Milonga criolla – Francisco Canaro",
+  "Silueta porteña – Francisco Canaro",
+  "Cortina",
+  "Toda mi vida – Aníbal Troilo",
+  "Te aconsejo que me olvides – Aníbal Troilo",
+  "Pa' que bailen los muchachos – Aníbal Troilo",
+  "En esta tarde gris – Aníbal Troilo",
+  "Cortina",
+  "La yumba – Osvaldo Pugliese",
+  "Recuerdo – Osvaldo Pugliese",
+  "Gallo ciego – Osvaldo Pugliese",
+  "Cortina",
+  "La cumparsita – Juan D'Arienzo",
+].join("\n");
+
 export const SHOTS: Shot[] = [
   {
     id: "compose",
@@ -322,6 +357,33 @@ export const SHOTS: Shot[] = [
     steps: [{ wait: 2500 }],
   },
   { id: "import", path: "/import", steps: [{ wait: 2500 }] },
+  {
+    // Import a night (components/importNight): a pasted list is matched on the device, opens in Compose and the
+    // engine's review of it shows (ReviewPanel). No account and no network: the list below is the whole input.
+    id: "review",
+    path: "/",
+    steps: [
+      { wait: 1500 },
+      { click: T("first-run-import") },
+      { waitFor: T("import-night-text") },
+      { wait: 600 },
+      { tap: T("import-night-text") },
+      { fill: T("import-night-text-field"), text: IMPORT_LIST },
+      { blur: true },
+      { tap: "#import-night-text-go" },
+      { waitFor: T("review-panel") },
+      { wait: 2500 },
+      { scroll: T("review-panel"), block: "start" },
+      { scrollBy: -150 },
+      { wait: 1200 },
+    ],
+  },
+  {
+    // Settings in categories with one search (components/settings/SettingsShell.tsx)
+    id: "settings",
+    path: "/settings",
+    steps: [{ waitFor: T("settings") }, { wait: 2000 }],
+  },
 ];
 
 /* ------------------------------------------------------------------ panels */
@@ -337,53 +399,50 @@ export interface Panel {
   headline: Headline;
 }
 
+// The deck (the app-store-screenshots skill's arc): the hero, what sets the app apart (the Booth, transitions you can
+// hear), one feature a panel, the closer. One idea a headline, two short lines, one word lit; a period ends it.
+// Every screen is one the app shows on its own device with no account and no server (Rooms needs a linked server, so
+// it is in the description and the app previews, not here).
 export const PANELS: Panel[] = [
   {
     id: "01_compose",
     shot: "compose",
-    headline: { "en-US": "Compose a *milonga*\nin one tap", tr: "Tek dokunuşla\nbir *milonga*" },
+    headline: { "en-US": "A whole *milonga*,\nin one tap.", tr: "Tek dokunuşla\nbir *milonga*." },
   },
   {
     id: "02_booth",
     shot: "booth",
-    bridge: "nowplaying",
-    headline: { "en-US": "Play the night\nfrom the *Booth*", tr: "Geceyi\n*Kabin*'den çalın" },
+    headline: { "en-US": "Play the night\nfrom the *Booth*.", tr: "Geceyi\n*Kabin*'den çalın." },
   },
   {
     id: "03_transition",
     shot: "transition",
-    headline: { "en-US": "*Transitions*\nyou can hear", tr: "Duyabildiğiniz\n*geçişler*" },
+    headline: { "en-US": "*Transitions*\nyou can hear.", tr: "Duyabildiğiniz\n*geçişler*." },
   },
   {
-    id: "04_build",
-    shot: "build",
-    bridge: "song",
-    headline: { "en-US": "Build by hand\nwith a *checklist*", tr: "Elle kurun,\n*liste* yanınızda" },
+    id: "04_import",
+    shot: "review",
+    headline: { "en-US": "Import a night,\nget a *review*.", tr: "Geceyi aktarın,\n*öneriler* alın." },
   },
   {
     id: "05_dna",
     shot: "dna",
-    headline: { "en-US": "Each song's *DNA*\nand its lyrics", tr: "Her şarkının\n*DNA*'sı ve sözleri" },
+    headline: { "en-US": "Each song's *DNA*,\nyear by year.", tr: "Her şarkının *DNA*'sı,\nyıl yıl." },
   },
   {
-    id: "06_rooms",
-    shot: "rooms",
-    bridge: "rooms-guest",
-    headline: { "en-US": "Two DJs,\none *room*", tr: "İki DJ,\ntek *oda*" },
+    id: "06_build",
+    shot: "build",
+    headline: { "en-US": "Build by hand,\nrule by *rule*.", tr: "Elle kurun,\n*liste* yanınızda." },
   },
   {
     id: "07_floor",
     shot: "floor",
-    headline: { "en-US": "A *Floor* screen\nfor the dancers", tr: "Dansçılar için\n*Pist* ekranı" },
+    headline: { "en-US": "A *Floor* screen\nfor dancers.", tr: "Dansçılar için\n*Pist* ekranı." },
   },
   {
-    id: "08_library",
-    shot: "library",
-    bridge: "import",
-    headline: {
-      "en-US": "Your *library*,\nSpotify, files",
-      tr: "*Kütüphane*,\nSpotify ve dosyalar",
-    },
+    id: "08_settings",
+    shot: "settings",
+    headline: { "en-US": "Every *setting*,\none search.", tr: "Her *ayar*,\ntek aramada." },
   },
 ];
 
@@ -428,8 +487,8 @@ export const HEADERS: HeaderSpec[] = [
 ];
 
 export const HEADER_COPY: Record<Locale, string> = {
-  "en-US": "A *milonga*,\nthe way a tango DJ builds it",
-  tr: "Bir tango DJ'inin\nkurduğu gibi bir *milonga*",
+  "en-US": "A *milonga*,\nthe way a tango DJ builds it.",
+  tr: "Bir tango DJ'inin\nkurduğu gibi bir *milonga*.",
 };
 
 /* ------------------------------------------------------------------ app previews */

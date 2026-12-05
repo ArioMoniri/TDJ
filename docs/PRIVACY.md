@@ -1,17 +1,17 @@
 # TDJ privacy policy
 
-Last updated: 14 November 2026. Applies to the TDJ apps for Mac and iPad, the TDJ website (the TDJ cloud), and
+Last updated: 5 December 2026. Applies to the TDJ apps for iPhone, iPad and Mac, the TDJ website (the TDJ cloud), and
 any TDJ server run from this project. Contact: open an issue at https://github.com/ArioMoniri/TDJ/issues (or
 use the organiser contact shown on your server's Settings page).
 
 ## In short
 
 - No account, no name, no e-mail, no tracking, no advertising, no analytics SDK.
-- **The Mac and iPad apps collect no data.** They work entirely on your device: the catalogue, the composer, your
+- **The iPhone, iPad and Mac apps collect no data.** They work entirely on your device: the catalogue, the composer, your
   database, history and settings stay in the app. No TDJ server is involved unless you link one yourself.
 - Your model API keys stay on your device. Your music files stay on your device.
 
-## The Mac and iPad apps
+## The iPhone, iPad and Mac apps
 
 | What | Where it lives | Why |
 |---|---|---|
@@ -32,6 +32,15 @@ or your organiser run, for rooms and to keep that server's database in sync with
 YouTube and Dropbox then sign in through it. From then on, the database edits you make are also saved on that
 server, under that server's own policy (the next section describes what a TDJ server keeps). Unlink it in the
 same place.
+
+**Optional: sync between your devices.** Settings → Sync (off until you turn it on, no account) keeps your nights,
+History, favourites, settings and learned preferences the same on your devices. It is end-to-end encrypted: the
+sync code that encrypts your library is made on your device and never leaves your devices. The sync server (the
+developer's default one, or one you choose) and, when you use it, your own iCloud hold only encrypted data that
+neither the developer nor Apple can read, under an id derived from the code that names no one. A sync server sees
+what any web server sees: that an encrypted space exists, how many records it holds and how large they are, when
+they changed, and the IP address of each request. "Leave sync on this device", in the same
+place, stops it; this device keeps its own copy.
 
 ## The website and TDJ servers
 

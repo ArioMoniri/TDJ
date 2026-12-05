@@ -205,8 +205,10 @@ function humanError(provider: AiProvider, status: number, raw: unknown): string 
 type Search = Record<string, string | string[] | undefined>;
 
 export default function Settings({ searchParams }: { searchParams: Promise<Search> }) {
-  // the category the address names, already in the server's HTML (no flash of General before a deep link)
-  const sp = use(searchParams);
+  // the category the address names, already in the server's HTML (no flash of General before a deep link). The
+  // apps are a static export, which cannot read the query on the server: there SettingsShell reads the address
+  // on mount (reading it here stops `next build` with output: "export").
+  const sp = APP ? {} : use(searchParams);
   const { settings, setSettings, storageMode, memory, options, setOptions, updateMemory } = useStore();
   const learnedLines = describeLearned(memory.learned);
   const router = useRouter();

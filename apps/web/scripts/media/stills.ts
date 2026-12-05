@@ -227,6 +227,68 @@ async function localResolve(page: Page) {
   });
 }
 
+/** A set list as a DJ would paste it, with things for the review to find (a short tanda, a missing cortina). */
+const PASTED_NIGHT = [
+  "Bahía Blanca – Carlos Di Sarli",
+  "Organito de la tarde – Carlos Di Sarli",
+  "El ingeniero – Carlos Di Sarli",
+  "Champagne tango – Carlos Di Sarli",
+  "Cortina",
+  "El flete – Juan D'Arienzo",
+  "La puñalada – Juan D'Arienzo",
+  "Pensalo bien – Juan D'Arienzo",
+  "Paciencia – Juan D'Arienzo",
+  "",
+  "Lágrimas y sonrisas – Rodolfo Biagi",
+  "Viejo portón – Rodolfo Biagi",
+  "Paloma – Rodolfo Biagi",
+  "Cortina",
+  "Milonga sentimental – Francisco Canaro",
+  "Milonga criolla – Francisco Canaro",
+  "Silueta porteña – Francisco Canaro",
+].join("\n");
+
+/** History with nights in it: the shipped featured night saved under plain names (what composing leaves there). */
+async function seedHistory(page: Page, base: string, names: string[]) {
+  await page.goto(`${base}/history`, { waitUntil: "networkidle" });
+  await page.evaluate(async (names) => {
+    const p = await (await fetch("/featured/golden-double-peak.json")).json();
+    const now = Date.now();
+    const snaps = names.map((title, i) => ({
+      id: `media-${i}`,
+      createdAt: new Date(now - i * 7 * 86_400_000).toISOString(),
+      title,
+      options: p.options,
+      playlist: {
+        ...p,
+        id: `media-night-${i}`,
+        name: title,
+        tandas: p.tandas.map((t: Record<string, unknown>) => ({ ...t, pinned: undefined, note: undefined })),
+      },
+      score: p.score?.total ?? 90,
+      source: "compose",
+    }));
+    await new Promise<void>((resolve, reject) => {
+      const req = indexedDB.open("keyval-store");
+      req.onupgradeneeded = () => req.result.createObjectStore("keyval");
+      req.onsuccess = () => {
+        const tx = req.result.transaction("keyval", "readwrite");
+        const st = tx.objectStore("keyval");
+        st.put(
+          snaps.map((x) => x.id),
+          "tdj-history-v2:index",
+        );
+        for (const x of snaps) st.put(x, `tdj-history-v2:${x.id}`);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      };
+      req.onerror = () => reject(req.error);
+    });
+  }, names);
+  await page.reload({ waitUntil: "networkidle" });
+  await page.getByTestId("history-row").first().waitFor({ timeout: 30_000 });
+}
+
 const DEFS: Record<
   string,
   [kind: "desktop" | "tablet" | "phone", theme: "light" | "dark", shoot: Shot, opts?: Opts]
@@ -289,7 +351,13 @@ const DEFS: Record<
         const sheet = page.getByTestId("rule-sheet");
         if (await sheet.isVisible().catch(() => false)) await sheet.getByTestId("rule-as-said").click();
       }
-      await page.evaluate(() => window.scrollTo(0, 0));
+      // the sidebar folded, so the night, the search and the guidance each get a readable column; every column
+      // back at its top (adding a tanda scrolls its own)
+      await page.getByTestId("sidebar-hide").click();
+      await page.evaluate(() => {
+        window.scrollTo(0, 0);
+        for (const el of document.querySelectorAll(".build-night, .build-side")) el.scrollTop = 0;
+      });
       await page.mouse.move(1270, 790);
       await page.waitForTimeout(900);
     },
@@ -335,7 +403,8 @@ const DEFS: Record<
     "light",
     async (page, base) => {
       // the learning section: what the featured night's edits taught, as rules a DJ can weigh or delete
-      await page.goto(`${base}/settings`, { waitUntil: "networkidle" });
+      await page.goto(`${base}/settings?section=night`, { waitUntil: "networkidle" });
+      await page.getByTestId("featured-learned").waitFor({ timeout: 20_000 });
       await page.getByTestId("featured-learned").evaluate((el) => el.scrollIntoView({ block: "start" }));
       await page.evaluate(() => window.scrollBy(0, -110));
       await page.waitForTimeout(800);
@@ -470,6 +539,77 @@ const DEFS: Record<
       // the pointer off the chart: no mark's tooltip in the picture
       await page.mouse.move(150, 780);
       await page.waitForTimeout(2000);
+    },
+  ],
+  /** Settings: the categories at the side, and one search over every setting */
+  "settings-search": [
+    "desktop",
+    "light",
+    async (page, base) => {
+      await page.goto(`${base}/settings`, { waitUntil: "networkidle" });
+      await page.getByTestId("settings-nav").waitFor({ timeout: 20_000 });
+      await page.locator("#settings-search").fill("gap");
+      await page.getByTestId("settings-results").waitFor({ timeout: 10_000 });
+      await page.mouse.move(1270, 790);
+      await page.waitForTimeout(800);
+    },
+  ],
+  /** the Booth's Night menu: load another night, import one, start over or close the night */
+  "night-menu": [
+    "tablet",
+    "dark",
+    async (page, base) => {
+      await openBooth(page, base);
+      await page.getByTestId("page-toolbar").getByRole("button", { name: "Night", exact: true }).click();
+      await page.getByTestId("booth-night-load").waitFor({ timeout: 10_000 });
+      await page.waitForTimeout(600);
+    },
+  ],
+  /** Import a night: a pasted set list, matched to the catalogue and reviewed against the DJ's rules */
+  "import-review": [
+    "desktop",
+    "light",
+    async (page, base) => {
+      await page.goto(base, { waitUntil: "networkidle" });
+      await page.getByTestId("first-run-import").first().click();
+      await page.getByTestId("import-night-text").click();
+      await page.getByTestId("import-night-text-field").fill(PASTED_NIGHT);
+      await page.locator("#import-night-text-go").click();
+      const panel = page.getByTestId("review-panel");
+      await panel.waitFor({ timeout: 60_000 });
+      await page.waitForTimeout(2500);
+      await panel.evaluate((el) => el.scrollIntoView({ block: "start" }));
+      await page.evaluate(() => window.scrollBy(0, -110));
+      await page.mouse.move(1270, 790);
+      await page.waitForTimeout(1200);
+    },
+  ],
+  /** History: every night kept on the device, with Rename… and Delete on each row's menu */
+  history: [
+    "desktop",
+    "light",
+    async (page, base) => {
+      await seedHistory(page, base, [
+        "Saturday milonga",
+        "Sunday práctica",
+        "Open-air milonga",
+        "New Year's Eve",
+      ]);
+      await page.getByTestId("history-row").nth(1).locator(".night-row-more").first().click();
+      await page.getByRole("menuitem").first().waitFor({ timeout: 10_000 });
+      await page.waitForTimeout(600);
+    },
+  ],
+  /** the Booth in the light appearance (it follows the app's) */
+  "booth-light": [
+    "tablet",
+    "light",
+    async (page, base) => {
+      await openBooth(page, base);
+      await page.getByTestId("sidebar-hide").click();
+      await page.getByTestId("booth-start").click();
+      await page.getByTestId("booth-pause").waitFor({ timeout: 20_000 });
+      await page.waitForTimeout(1500);
     },
   ],
   /** the app in Turkish (Settings → Language → Auto follows the browser); TDJ_URL_TR points at another build if needed */

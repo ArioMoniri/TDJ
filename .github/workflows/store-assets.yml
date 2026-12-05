@@ -1,5 +1,5 @@
 name: Store assets
-# Store creative v2 (`pnpm store:creative`, apps/desktop/store/creative): screenshots of the bundled app UI for iPhone
+# Store creative (`pnpm store:creative`, apps/desktop/store/creative): screenshots of the bundled app UI for iPhone
 # 6.9" + 6.5", iPad 13" + 12.9", Mac 2880x1800 + 2560x1600 and iPhone Duo (outer + inner), 8 panels each, en-US + tr;
 # the product page Header and Search Results images; app previews for iPhone, iPad and Mac (Remotion, H.264 + AAC);
 # metadata checks and a review page. Linux only, no macOS minutes. Uploading to App Store Connect (fastlane deliver
@@ -17,9 +17,14 @@ on:
         description: "Upload metadata, screenshots and app previews to App Store Connect (after approval)"
         type: boolean
         default: false
+      version:
+        description: "App Store version the upload goes to, e.g. 1.1.0 (empty: the version that is editable now)"
+        type: string
+        default: ""
   workflow_call:
     inputs:
       upload: { type: boolean, default: false }
+      version: { type: string, default: "" }
 permissions:
   contents: read
 concurrency: store-assets-${{ github.ref }}
@@ -49,10 +54,8 @@ jobs:
         env:
           CHROMIUM: ""
         run: pnpm --filter @tdj/desktop store:creative --reuse-ui
-      - name: Banners (README, social preview)
-        env:
-          CHROMIUM: ""
-        run: pnpm --filter @tdj/desktop exec tsx store/capture.ts --devices=iphone69,ipad13,mac --scenes=02_booth,03_transition,01_compose --locales=en-US && pnpm --filter @tdj/desktop store:banner
+      - name: Banners (README, social preview; cut from the header image)
+        run: pnpm --filter @tdj/desktop store:banner
       - uses: actions/upload-artifact@v4
         with:
           name: store-assets
@@ -106,9 +109,16 @@ jobs:
           APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
           APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
           TDJ_APP_BUNDLE_ID: ${{ vars.TDJ_APP_BUNDLE_ID || (github.repository == 'ArioMoniri/TDJ' && 'com.ariomoniri.tdj' || '') }}
+          # optional: the App Review contact (App Store Connect keeps the one typed there when these are unset)
+          TDJ_REVIEW_FIRST_NAME: ${{ secrets.TDJ_REVIEW_FIRST_NAME }}
+          TDJ_REVIEW_LAST_NAME: ${{ secrets.TDJ_REVIEW_LAST_NAME }}
+          TDJ_REVIEW_EMAIL: ${{ secrets.TDJ_REVIEW_EMAIL }}
+          TDJ_REVIEW_PHONE: ${{ secrets.TDJ_REVIEW_PHONE }}
+          APP_VERSION: ${{ inputs.version }}
         run: |
-          bundle exec fastlane ios metadata
-          bundle exec fastlane mac metadata
+          # app_version: empty means "the version that is editable now" (Fastfile → version_for)
+          bundle exec fastlane ios metadata "app_version:$APP_VERSION"
+          bundle exec fastlane mac metadata "app_version:$APP_VERSION"
       - uses: actions/setup-node@v5
         with: { node-version: 22, package-manager-cache: false }
       # after deliver: its overwrite_screenshots may clear Duo placements; this puts them back (reusing the assets)
@@ -118,6 +128,9 @@ jobs:
           APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
           APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
           TDJ_APP_BUNDLE_ID: ${{ vars.TDJ_APP_BUNDLE_ID || (github.repository == 'ArioMoniri/TDJ' && 'com.ariomoniri.tdj' || '') }}
+          APP_VERSION: ${{ inputs.version }}
         run: |
-          node apps/desktop/scripts/asset-library.mjs --platform IOS
-          node apps/desktop/scripts/asset-library.mjs --platform MAC_OS --only header
+          version=()
+          if [ -n "$APP_VERSION" ]; then version=(--version "$APP_VERSION"); fi
+          node apps/desktop/scripts/asset-library.mjs --platform IOS "${version[@]}"
+          node apps/desktop/scripts/asset-library.mjs --platform MAC_OS --only header "${version[@]}"
