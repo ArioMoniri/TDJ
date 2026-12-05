@@ -16,6 +16,7 @@ import * as AiEdit from "@/app/api/ai/edit/route";
 import * as AiRefine from "@/app/api/ai/refine/route";
 import * as AiReview from "@/app/api/ai/review/route";
 import * as AiSwap from "@/app/api/ai/swap/route";
+import * as Avoid from "@/app/api/avoid/route";
 import * as Benchmark from "@/app/api/benchmark/route";
 import * as Build from "@/app/api/build/route";
 import * as CheckEdit from "@/app/api/check-edit/route";
@@ -268,6 +269,15 @@ describe("engine routes: local result equals the server's", () => {
   it("swap a tanda, and the three choices nearest the plan", async () => {
     await same(Swap.POST, "/api/swap", { body: { playlist: night, index: 2 } });
     await same(Swap.POST, "/api/swap", { body: { playlist: night, index: 2, options: true } });
+  });
+  it("no more of an orchestra tonight: its tandas replaced, played ones kept, and back on again", async () => {
+    const tandas = night.tandas as Array<{ orchestraId: string }>;
+    const orchestraId = tandas[1]!.orchestraId;
+    await same(Avoid.POST, "/api/avoid", { body: { playlist: night, orchestraId } });
+    await same(Avoid.POST, "/api/avoid", { body: { playlist: night, orchestraId, from: 2, frozen: [4] } });
+    await same(Avoid.POST, "/api/avoid", { body: { playlist: night, orchestraId, allow: true } });
+    await same(Avoid.POST, "/api/avoid", { body: { playlist: night } });
+    await same(Avoid.POST, "/api/avoid", { body: {} });
   });
   it("swap options and a swapped side", async () => {
     await same(SwapOptions.POST, "/api/swap-options", {

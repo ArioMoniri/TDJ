@@ -1,6 +1,7 @@
 "use client";
 import { bypassedTandas } from "@tdj/core";
 import {
+  Ban,
   BetweenHorizontalEnd,
   BetweenHorizontalStart,
   Headphones,
@@ -12,6 +13,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
+import { avoidOrchestraAt } from "@/lib/avoid";
 import { spotifyOf } from "@/lib/booth/clips";
 import { cortinaStartOf } from "@/lib/booth/cortinaStart";
 import { useIndicators } from "@/lib/booth/indicatorPrefs";
@@ -22,6 +24,7 @@ import { boothMenuSpec } from "@/lib/booth/songMenu";
 import { useBooth } from "@/lib/booth/store";
 import { useBoothSwap } from "@/lib/booth/swap";
 import { t as tx } from "@/lib/i18n";
+import { orchestraName } from "@/lib/orchestraName";
 import { useSongMenuProps } from "@/lib/songMenu";
 import { openInsert, removeSongAt, removeTandaAt } from "@/lib/spot";
 import { tempoLevel } from "@/lib/tempo";
@@ -468,6 +471,13 @@ export function SetColumn({
                           label: tx("spot.insert_tanda_after"),
                           icon: BetweenHorizontalEnd,
                           onClick: () => insertAt({ kind: "tanda", at: g.tanda }),
+                        },
+                        {
+                          // 2026-12: "No more of this orchestra tonight" — what has played stays (it travels locked)
+                          label: tx("avoid.menu", { orchestra: orchestraName(t) }),
+                          icon: Ban,
+                          onClick: () =>
+                            void avoidOrchestraAt(lockedPlaylist(playlist), g.tanda - 1, applyEdit),
                         },
                         ...t.songs.map((x, k) => ({
                           label: tx("booth.setColumn.remove_song", { title: x.title }),

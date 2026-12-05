@@ -2,6 +2,7 @@
 import { singerDisplay, tandaTone } from "@tdj/core";
 import {
   AudioWaveform,
+  Ban,
   BetweenHorizontalEnd,
   BetweenHorizontalStart,
   Headphones,
@@ -69,6 +70,8 @@ export interface TandaCardProps {
   onLock: (i: number) => void;
   /** round 21: "Skip tonight" — called with the tanda index (the player passes over it; exports keep it) */
   onBypass?: (i: number) => void;
+  /** 2026-12: "No more of this orchestra tonight" — called with the tanda index (core avoid.ts) */
+  onAvoid?: (i: number) => void;
   /** History: no swap / lock actions, everything else as on the composer */
   readOnly?: boolean;
   /** this tanda was replaced by the last chip / refine */
@@ -115,6 +118,7 @@ function TandaCardImpl({
   onSwapTrack,
   onLock,
   onBypass,
+  onAvoid,
   busy,
   swappingTrack,
   active,
@@ -227,6 +231,12 @@ function TandaCardImpl({
       label: t.bypass ? tx("tandaCard.play_it_tonight") : tx("tandaCard.skip_tonight"),
       icon: SkipForward,
       onClick: () => onBypass(i),
+    };
+  const avoidItem = !readOnly &&
+    onAvoid && {
+      label: tx("avoid.menu", { orchestra: orchestraName(t) }),
+      icon: Ban,
+      onClick: () => onAvoid(i),
     };
   // wave 2: a greyed-out action says why
   const swapWhy = t.pinned
@@ -501,6 +511,7 @@ function TandaCardImpl({
                 lockItem,
                 swapItem,
                 bypassItem,
+                avoidItem,
                 !isPhone && {
                   label: listen ? tx("tandaCard.hide_player") : tx("tandaCard.listen"),
                   icon: Headphones,
