@@ -1,4 +1,5 @@
 import { normTitle } from "./energy";
+import { NEVER_OPEN_IDS, ULTIMA_POOL } from "./nightShape";
 import type { PreferredFamily } from "./types";
 
 /**
@@ -27,13 +28,7 @@ export const OPENERS: Record<string, number> = {
   "francisco-lomuto": 1.2,
   "orquesta-tipica-victor": 1.1,
 };
-export const NEVER_OPEN = new Set([
-  "osvaldo-pugliese",
-  "rodolfo-biagi",
-  "alfredo-gobbi",
-  "astor-piazzolla",
-  "color-tango",
-]);
+export const NEVER_OPEN: ReadonlySet<string> = new Set(NEVER_OPEN_IDS);
 /** median relative position of each orchestra in reference sets (0 = first tanda, 1 = last) */
 export const PLACEMENT_MEDIAN: Record<string, number> = {
   "francisco-canaro": 0.26,
@@ -165,18 +160,7 @@ export const CUMPARSITA_CLOSING_YEARS: Record<string, number[]> = {
   "ricardo-tanturi": [1940],
 };
 /** orchestras that close reference nights (última tanda before La Cumparsita) */
-export const ULTIMA_CLOSERS = new Set([
-  "osvaldo-pugliese",
-  "juan-d-arienzo",
-  "angel-d-agostino",
-  "carlos-di-sarli",
-  "alfredo-de-angelis",
-  "anibal-troilo",
-  "ricardo-tanturi",
-  "rodolfo-biagi",
-  "miguel-calo",
-  "enrique-rodriguez",
-]);
+export const ULTIMA_CLOSERS: ReadonlySet<string> = new Set(ULTIMA_POOL);
 
 export const DJ_RULES = `Programming rules distilled from 31 reference milonga sets (619 tandas) and expert reviews:
 1. Tango tandas are 4 tracks; vals and milonga tandas are 3. Cycle TTVTTM (≈15 tango : 3 vals : 3 milonga per 4 h). Vals and milonga tandas are never adjacent. First tanda is always tango.

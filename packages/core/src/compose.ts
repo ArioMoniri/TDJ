@@ -17,7 +17,14 @@ import { asFavouriteTable, favouritesActive, withPraise } from "./favourites";
 import { withCortinaStarts } from "./hooks";
 import { familyBand, goldenClassOf, isColour, isGoldenNight } from "./knowledge";
 import { mergeLearned } from "./learn";
-import { CUMPARSITA_PREF, ULTIMA_INSTRUMENTAL_OK, ULTIMA_POOL } from "./nightShape";
+import {
+  COLOUR_ORCHESTRAS,
+  CUMPARSITA_PREF,
+  NIGHT_ABSENTEES,
+  TANDA_POOL_EXCLUDES,
+  ULTIMA_INSTRUMENTAL_OK,
+  ULTIMA_POOL,
+} from "./nightShape";
 import { isPeakSlot, meanFameOf } from "./order";
 import { ERA_PRESETS, ERA_SETTINGS } from "./profiles";
 import { cueFamilies, pickStrictCloser, recue, recueBetter, strictRepair } from "./repair";
@@ -113,27 +120,8 @@ export interface ComposeExtras {
 
 // (2026-11: the closing Cumparsita's preferred orchestras and the última pool are data — data/knowledge/
 // night_shape.json, read by nightShape.ts)
-/** a "colour" tanda: one softer, elegant tanda in the breather after the first peak */
-const COLOUR_ORCHESTRAS = [
-  "miguel-calo",
-  "osvaldo-fresedo",
-  "lucio-demare",
-  "alfredo-de-angelis",
-  "quinteto-pirincho",
-  "francisco-canaro",
-];
-const TANDA_POOL_EXCLUDES = ["guitarras-solo-singer", "orquesta-unspecified"];
-/** the regulars a night can do without: one of them steps back per seed (never the canon-carrying orchestras) */
-const NIGHT_ABSENTEES = [
-  "miguel-calo",
-  "pedro-laurenz",
-  "enrique-rodriguez",
-  "edgardo-donato",
-  "alfredo-de-angelis",
-  "osvaldo-fresedo",
-  "francisco-lomuto",
-  "angel-d-agostino",
-];
+// (2026-12: so are the "colour" tanda's orchestras, the night's absentees and the pseudo-orchestras never built into
+// a tanda: COLOUR_ORCHESTRAS, NIGHT_ABSENTEES, TANDA_POOL_EXCLUDES)
 
 /** closing-version years for an orchestra: profile `cumparsitaVersions` ∪ corpus `role:"cumparsita"` years */
 export function cumparsitaYears(cat: Catalog, orchestraId: string): Set<number> {

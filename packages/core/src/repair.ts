@@ -6,6 +6,7 @@ import { type ComposeDeps, computeStats, familyBreaks, makeScoring } from "./com
 import { candidatesFor, cortinaPool, cortinaTempo, familyOf } from "./cortinas";
 import { isDanceableSong, normTitle, surnameKey } from "./energy";
 import { familyBand, goldenClassOf, isColour, isGoldenNight } from "./knowledge";
+import { ULTIMA_REPAIR_POOL, ULTIMA_VOCAL_CLOSERS } from "./nightShape";
 import { heatOfSides, isReleaseCut, type OrderCtx, orderCost, orderVerdictOf, strictOrder } from "./order";
 import { CORPUS_CAPS, DEFAULT_CAP, NEVER_OPEN, OPENERS } from "./rules";
 import { scorePlaylist } from "./score";
@@ -58,15 +59,8 @@ export interface RepairEdit {
 
 const isCump = (s: Song) => /cumparsita/i.test(s.title);
 const fame = (s: Song) => s.fame ?? 0;
-/** the vocal closer families of a golden última (compose's ULTIMA_POOL without D'Arienzo, De Angelis, Pugliese) */
-const ULTIMA_CLOSERS = [
-  "angel-d-agostino",
-  "carlos-di-sarli",
-  "anibal-troilo",
-  "ricardo-tanturi",
-  "rodolfo-biagi",
-  "miguel-calo",
-];
+// (2026-12: the vocal closer families of a golden última and the repaired última's pool are data —
+// data/knowledge/night_shape.json, read by nightShape.ts)
 const surname = surnameKey;
 const tName = (t: Pick<Tanda, "orchestra" | "singer" | "vocal">) =>
   `${t.orchestra}${t.vocal && t.singer ? ` / ${t.singer}` : t.vocal ? "" : " instrumental"}`;
@@ -790,22 +784,7 @@ export function editsFor(
     if (i === 0 && !o.rules?.openerOrchestra && o.rules?.openerRule === "rhythmic" && p?.style !== "rhythmic")
       return false;
     if (i === last && o.rules?.ultimaOrchestra && c.orchestraId !== o.rules.ultimaOrchestra) return false;
-    if (
-      i === last &&
-      rhythm === "tango" &&
-      ![
-        "osvaldo-pugliese",
-        "juan-d-arienzo",
-        "angel-d-agostino",
-        "carlos-di-sarli",
-        "alfredo-de-angelis",
-        "anibal-troilo",
-        "ricardo-tanturi",
-        "rodolfo-biagi",
-        "miguel-calo",
-      ].includes(c.orchestraId)
-    )
-      return false;
+    if (i === last && rhythm === "tango" && !ULTIMA_REPAIR_POOL.includes(c.orchestraId)) return false;
     if (i === last && p?.neverClose) return false;
     if (
       t.peak &&
@@ -1194,7 +1173,7 @@ export function editsFor(
     const cands = famsOf("tango").filter(
       (c) =>
         c.vocal &&
-        ULTIMA_CLOSERS.includes(c.orchestraId) &&
+        ULTIMA_VOCAL_CLOSERS.includes(c.orchestraId) &&
         slotOk(c, last, "tango") &&
         // (round 10: never an orchestra + mode already played as a tango tanda in the second half)
         !cur.tandas
