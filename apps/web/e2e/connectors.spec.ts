@@ -861,6 +861,8 @@ test("Settings (hosted): the Spotify row shows the account, the sheet has one pr
   await ctx.addCookies([{ name: name!, value: value!, url: APP }]);
   const page = await ctx.newPage();
   await page.goto("/settings?section=connections");
+  // 2026-12: the server's own accounts are folded under the guided list
+  await page.locator("#connections-legacy > .fold-head").click();
   await expect(page.locator("#connector-spotify")).toContainText("Test DJ");
   await page.locator("#connector-spotify").click();
   const sheet = page.getByRole("dialog", { name: "Spotify" });
@@ -880,6 +882,8 @@ test("Settings (hosted, logged out): one button sends the DJ to /api/spotify/log
   const ctx = await browser.newContext({ baseURL: APP });
   const page = await ctx.newPage();
   await page.goto("/settings?section=connections");
+  // 2026-12: the server's own accounts are folded under the guided list
+  await page.locator("#connections-legacy > .fold-head").click();
   await expect(page.locator("#connector-spotify")).toContainText("Log in");
   await page.locator("#connector-spotify").click();
   const sheet = page.getByRole("dialog", { name: "Spotify" });
@@ -919,6 +923,8 @@ test("env-absent fallback: without server credentials the sheet shows the BYO Cl
       }),
     );
   await page.goto("/settings?section=connections");
+  // 2026-12: the server's own accounts are folded under the guided list
+  await page.locator("#connections-legacy > .fold-head").click();
   await expect(page.locator("#connector-spotify")).toContainText("Set up");
   await expect(page.locator("#connector-dropbox")).toContainText("Off");
   await expect(page.locator("#connector-google")).toContainText("Off");
@@ -2022,6 +2028,8 @@ test("Settings (direct): Google and Dropbox rows show the account, permissions p
   );
   const page = await ctx.newPage();
   await page.goto("/settings?section=connections");
+  // 2026-12: the server's own accounts are folded under the guided list
+  await page.locator("#connections-legacy > .fold-head").click();
   await expect(page.locator("#connector-google")).toContainText("Test Google");
   await expect(page.locator("#connector-dropbox")).toContainText("Test Dropbox");
   await page.locator("#connector-google").click();
@@ -2040,6 +2048,8 @@ test("Settings (direct): Google and Dropbox rows show the account, permissions p
   expect(q.get("scope")).toBe("youtube");
   expect(q.get("next")).toBe("/settings");
   await page.goto("/settings?section=connections");
+  // 2026-12: the server's own accounts are folded under the guided list
+  await page.locator("#connections-legacy > .fold-head").click();
   await page.locator("#connector-dropbox").click();
   const dbx = page.getByRole("dialog", { name: "Dropbox" });
   await expect(dbx).toContainText("Connected as Test Dropbox");
@@ -2052,6 +2062,8 @@ test("Settings (direct): Google and Dropbox rows show the account, permissions p
   const ctx2 = await browser.newContext({ baseURL: APP });
   const page2 = await ctx2.newPage();
   await page2.goto("/settings?section=connections");
+  // 2026-12: the server's own accounts are folded under the guided list
+  await page2.locator("#connections-legacy > .fold-head").click();
   await expect(page2.locator("#connector-google")).toContainText("Connect");
   await page2.locator("#connector-google").click();
   const g2 = page2.getByRole("dialog", { name: "Google" });
@@ -2063,6 +2075,8 @@ test("Settings (direct): Google and Dropbox rows show the account, permissions p
   ]);
   expect(new URL(login.url()).searchParams.get("scope")).toBeNull();
   await page2.goto("/settings?section=connections");
+  // 2026-12: the server's own accounts are folded under the guided list
+  await page2.locator("#connections-legacy > .fold-head").click();
   await page2.locator("#connector-dropbox").click();
   const d2 = page2.getByRole("dialog", { name: "Dropbox" });
   await expect(d2.locator("#dropbox-login")).toHaveText("Connect Dropbox");

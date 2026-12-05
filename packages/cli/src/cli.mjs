@@ -41,6 +41,7 @@ Commands
   connectors         Spotify, YouTube, Google, Dropbox: what each unlocks, the console steps, your keys
                      (secrets typed hidden → Parameter Store, GitHub secrets or apps/web/.env.local)
   connectors --check which connector keys are set and whether the running app sees them
+  connectors --guide every setup guide of Settings → Connections (links, values to paste); asks nothing
   doctor             what is missing or broken, and the fix for each (reads the last deploy log too)
   status             the app URL, the version it answers with, whether /admin still waits for you
   destroy            remove a stage (you type its name to confirm)
@@ -62,6 +63,7 @@ Options
   --only LIST              connectors: some of spotify,youtube,google,dropbox,pipedream
   --target WHERE           connectors: aws, github or local (default: your deploy route)
   --check                  connectors: show what is set, change nothing
+  --guide                  connectors: print every guide (DJs and owners), change nothing
   -y, --yes                no questions: defaults for everything not given as a flag
   --dry-run                print every command instead of running it
   --no-color               plain output (also NO_COLOR=1; TDJ_ASCII=1 for a pure-ASCII banner)
@@ -82,6 +84,7 @@ const OPTIONS = /** @type {const} */ ({
   only: { type: "string" },
   target: { type: "string" },
   check: { type: "boolean" },
+  guide: { type: "boolean" },
   "spotify-later": { type: "boolean" },
   "issuer-id": { type: "string" },
   "key-id": { type: "string" },

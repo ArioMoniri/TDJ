@@ -152,6 +152,9 @@ export function SettingsShell({
         const el = find(host, selectors);
         if (el) {
           if (el.getClientRects().length > 0) return land(el, true);
+          // 2026-12: a target inside a closed fold (Connections → the server's accounts): open the fold
+          const shut = el.closest<HTMLElement>(".fold:not([data-open])");
+          shut?.querySelector<HTMLElement>(":scope > .fold-head")?.click();
           const pane = el.closest<HTMLElement>("[data-settings-section]")?.dataset.settingsSection;
           if (isSection(pane) && pane !== sectionRef.current) setSection(pane);
         }
@@ -178,6 +181,8 @@ export function SettingsShell({
     setSection(s);
     setQuery("");
     if (h?.id) reveal([`#${CSS.escape(h.id)}`], s);
+    // a service's sign-in coming back: its message is with the server's accounts, which are folded
+    else if (u.searchParams.has("error") || u.searchParams.has("connected")) reveal(["#connectors"], s);
   }, [reveal]);
 
   useIso(() => {

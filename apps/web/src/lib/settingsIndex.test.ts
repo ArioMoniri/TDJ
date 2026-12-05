@@ -103,7 +103,8 @@ describe("deep links", () => {
     expect(hashTarget("#app-connections")).toEqual({ id: "app-connections", section: "connections" });
     expect(hashTarget("#settings-keyboard")).toEqual({ id: "settings-keyboard", section: "keyboard" });
     expect(hashTarget("#lyrics-sources")).toEqual({ id: "lyrics-sources", section: "connections" });
-    expect(hashTarget("#connections")).toEqual({ id: "connectors", section: "connections" });
+    expect(hashTarget("#connections")).toEqual({ id: "", section: "connections" });
+    expect(hashTarget("#connectors")).toEqual({ id: "connectors", section: "connections" });
     expect(hashTarget("#battery")).toEqual({ id: "", section: "battery" });
     expect(hashTarget("#something-else")).toEqual({ id: "something-else", section: null });
   });

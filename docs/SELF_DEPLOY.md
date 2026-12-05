@@ -133,6 +133,72 @@ Without AWS the settings live in memory (`/admin` works, but forgets on restart)
    one-tap sign-in). Every console step, the env names and how to check them: [CONNECTORS.md](CONNECTORS.md).
 3. Optional: in the T-DJ app for Mac or iPad, Settings → Connections → Link a TDJ server → your URL.
 
+## Connectors for your own deployment
+
+A new deployment starts with the keyless services only (Deezer, MusicBrainz, LRCLIB). Every DJ can still connect
+Spotify, YouTube, Dropbox and an AI provider **with their own app or key**, from Settings → Connections, with no help
+from you: each row there opens a guided setup with the links, the values to copy and a *Test connection* button. What
+you add as the owner is convenience for all your DJs: a sign-in button that works without anyone creating an app.
+
+The complete guide to every service (steps, links, limits, troubleshooting) is [CONNECTORS.md](CONNECTORS.md);
+`pnpm tdj connectors` prints the same steps for your address and stores the keys, and `pnpm tdj connectors --guide`
+prints every guide without asking for anything.
+
+### The redirect addresses for your domain
+
+Replace `https://your-app.example` with your deployment's address (the CloudFront URL `tdj deploy` prints, or your
+own domain; set it as *Public URL* at `/admin` or as `NEXT_PUBLIC_APP_URL`). Each address must be registered at the
+provider **exactly**: `https`, no trailing slash.
+
+| Provider | Where to add it | Address | For |
+|---|---|---|---|
+| Spotify | [dashboard](https://developer.spotify.com/dashboard) → your app → Redirect URIs | `https://your-app.example/api/spotify/callback` | the server's "Log in with Spotify" |
+| Spotify | same | `https://your-app.example/callback` | a DJ's own Client ID in the browser |
+| Spotify | same | `tdj://spotify-callback` | the Mac, iPhone and iPad apps |
+| Google | [Credentials](https://console.cloud.google.com/apis/credentials) → your Web application client → Authorised redirect URIs | `https://your-app.example/api/google/callback` | the server's "Connect with Google" |
+| Dropbox | [App Console](https://www.dropbox.com/developers/apps) → your app → Settings → OAuth 2 → Redirect URIs | `https://your-app.example/api/dropbox/callback` | the server's "Connect Dropbox" |
+| Dropbox | same | `https://your-app.example/connections/callback` | one-tap Dropbox from the browser (PKCE) |
+
+A local run uses `http://127.0.0.1:3000` in place of the address (Spotify rejects `localhost`).
+
+### Variables and secrets
+
+<!-- guide-env -->
+| Name | Kind | What |
+|---|---|---|
+| `SPOTIFY_CLIENT_ID` | variable | the Spotify app's Client ID (public) |
+| `SPOTIFY_CLIENT_SECRET` | **secret** | the Spotify app's client secret |
+| `YOUTUBE_API_KEY` | **secret** | the YouTube Data API key of the server |
+| `GOOGLE_CLIENT_ID` | variable | the Web application client's ID (public) |
+| `GOOGLE_CLIENT_SECRET` | **secret** | the Web application client's secret |
+| `DROPBOX_APP_KEY` | variable | the Dropbox app key (public) |
+| `DROPBOX_APP_SECRET` | **secret** | the Dropbox app secret |
+| `PIPEDREAM_PROJECT_ID` | variable | the Pipedream project (proj_…) |
+| `PIPEDREAM_CLIENT_ID` | variable | the Pipedream OAuth client's ID |
+| `PIPEDREAM_CLIENT_SECRET` | **secret** | the Pipedream OAuth client's secret |
+| `PIPEDREAM_ENVIRONMENT` | variable | development (default) or production |
+| `TDJ_SPOTIFY_CLIENT_ID` | variable | the Spotify Client ID the apps sign in with |
+| `TDJ_DROPBOX_CLIENT_ID` | variable | the Dropbox app key for one-tap Dropbox (apps and web) |
+| `TDJ_GOOGLE_CLIENT_ID` | variable | the Google iOS client ID for one-tap Drive (apps) |
+<!-- /guide-env -->
+
+A **secret** must never reach a browser or a log; a **variable** is a public identifier.
+
+### Where to set them
+
+| What | Where | Takes effect |
+|---|---|---|
+| The server's sign-ins: `SPOTIFY_*`, `GOOGLE_*`, `DROPBOX_APP_*`, `YOUTUBE_API_KEY` | `pnpm tdj connectors` (asks, typed hidden) → **AWS Parameter Store** `/tdj/<stage>/<KEY>` | within a minute, no redeploy |
+| The same, on the fork route | `pnpm tdj connectors --target github` → your fork's **GitHub secrets** (*Settings → Secrets and variables → Actions → Secrets*) | on the next *Deploy to AWS* |
+| The same, without a terminal | `/admin` in your deployed app (Spotify, Google, Dropbox; shows the redirect addresses and a *Test* button) | at once |
+| `PIPEDREAM_*` (optional) | environment only: `pnpm tdj connectors --only pipedream --target github` | on the next deploy |
+| `TDJ_DROPBOX_CLIENT_ID` (one-tap Dropbox in the browser) | your fork's **repository variables** (*Settings → Secrets and variables → Actions → Variables*), or the shell that runs `pnpm tdj deploy` | on the next deploy: it is read when the page is built |
+| `TDJ_SPOTIFY_CLIENT_ID`, `TDJ_DROPBOX_CLIENT_ID`, `TDJ_GOOGLE_CLIENT_ID`, `TDJ_APP_BUNDLE_ID` (only when you build the apps yourself) | repository variables | on the next app build |
+| A local run | `pnpm tdj connectors --target local` → `apps/web/.env.local` (git-ignored, mode 0600) | after restarting `pnpm dev` |
+
+Check what is set, without printing a value: `pnpm tdj connectors --check`. In the app: Settings → Connections → a
+service → **Test connection**.
+
 ## Nothing of the author's comes with it
 
 A copy of T-DJ starts empty and only ever uses what you give it:

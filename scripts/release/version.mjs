@@ -102,7 +102,24 @@ export function releaseEnv(root = ROOT, env = process.env) {
     // Never committed: the owner's builds take it from the TDJ_SYNC_URL repository variable.
     NEXT_PUBLIC_TDJ_SYNC_URL: syncUrl(env),
     NEXT_PUBLIC_TDJ_BUNDLE_ID: r.bundleId,
+    // docs/CONNECTORS.md → For whoever builds the apps: the public Client IDs a build signs in to Dropbox and
+    // Google Drive with (PKCE on the device, no secret). Never committed: repository variables.
+    NEXT_PUBLIC_TDJ_DROPBOX_CLIENT_ID: publicClientId("dropbox", env),
+    NEXT_PUBLIC_TDJ_GOOGLE_CLIENT_ID: publicClientId("google", env),
   };
+}
+
+const CLIENT_ID_SHAPE = {
+  // a Dropbox app key
+  dropbox: /^[a-z0-9]{15}$/,
+  // a Google OAuth client ID
+  google: /^\d{6,}-[a-z0-9]{8,}\.apps\.googleusercontent\.com$/,
+};
+/** A build's public Client ID for one provider (TDJ_DROPBOX_CLIENT_ID / TDJ_GOOGLE_CLIENT_ID), or empty. */
+export function publicClientId(provider, env = process.env) {
+  const name = provider === "dropbox" ? "DROPBOX" : "GOOGLE";
+  const raw = String(env[`TDJ_${name}_CLIENT_ID`] || env[`NEXT_PUBLIC_TDJ_${name}_CLIENT_ID`] || "").trim();
+  return CLIENT_ID_SHAPE[provider].test(raw) ? raw : "";
 }
 
 /** The default sync server of a build: an https origin (or http://localhost), else empty. */

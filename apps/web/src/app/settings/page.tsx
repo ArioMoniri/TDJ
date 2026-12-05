@@ -39,6 +39,7 @@ import { FloorLearning } from "@/components/FloorLearning";
 import {
   ActionRow,
   FieldRow,
+  FoldGroup,
   Group,
   PickerRow,
   Row,
@@ -601,12 +602,23 @@ export default function Settings({ searchParams }: { searchParams: Promise<Searc
     ),
     connections: (
       <>
-        {APP && <AppConnections />}
-        <Connectors />
-        {/* 2026-11: every service, what it unlocks, your own keys and "Set up your own" (docs/CONNECTORS.md) */}
+        {/* 2026-12: one row per service, each with its guided setup (lib/connections/guides.ts, docs/CONNECTORS.md) */}
         <Connections />
-        {/* 2026-11: where song details look for lyrics (LRCLIB; opt-in Musixmatch and Genius with your key) */}
-        <LyricsConnections />
+        {APP && <AppConnections />}
+        {/*
+          2026-12: the server's own sign-ins, the automation and the lyrics keys, folded: the list above is what a
+          DJ needs. A deep link to anything in here opens it (SettingsShell → reveal).
+        */}
+        <FoldGroup
+          bare
+          id="connections-legacy"
+          header={tx("guide.legacy")}
+          summary={tx("guide.legacy_summary")}
+        >
+          <Connectors />
+          {/* 2026-11: where song details look for lyrics (LRCLIB; opt-in Musixmatch and Genius with your key) */}
+          <LyricsConnections />
+        </FoldGroup>
         {/* 2026-11: a connected service's playlist (or a file) as a night (app/import) */}
         <Group>
           <Row

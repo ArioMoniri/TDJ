@@ -396,14 +396,14 @@ export const SETTINGS: SettingEntry[] = [
     id: "spotify",
     section: "connections",
     label: "connectors.spotify",
-    target: ["#connector-spotify"],
+    target: [tid("guide-row-spotify"), "#connector-spotify"],
     syn: "spotify account login log in premium hesap giriş",
   },
   {
     id: "spotify-own-app",
     section: "connections",
     label: "spotify_own.title",
-    target: ["#connector-spotify"],
+    target: [tid("guide-row-spotify"), "#connector-spotify"],
     syn: "spotify own app client id developer dashboard redirect kendi uygulama geliştirici",
   },
   {
@@ -592,7 +592,7 @@ export function sectionOf(q: Record<string, string | string[] | undefined>): Sec
 }
 
 /** the setting (or category) a deep-link hash names: a target id, or an older anchor that moved */
-const HASH_ALIASES: Record<string, string> = { connections: "connectors" };
+const HASH_ALIASES: Record<string, string> = {};
 /** anchors of whole groups that no single setting targets */
 const ANCHORS: Record<string, SectionId> = { connectors: "connections" };
 export function hashTarget(hash: string): { id: string; section: SectionId | null } {

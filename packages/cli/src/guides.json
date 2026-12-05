@@ -1,0 +1,776 @@
+[
+  {
+    "id": "spotify",
+    "audience": "dj",
+    "title": "Log in with Spotify",
+    "gives": "Playlists of your nights in your Spotify, and full tracks in Listen and the Booth.",
+    "who": "Every DJ who plays or exports with Spotify.",
+    "limits": "Spotify lets a small app sign in 5 listed people. If Spotify refuses you, use your own Spotify app (More options). Full tracks need Spotify Premium.",
+    "console": null,
+    "steps": [
+      {
+        "text": "Press Log in with Spotify. Spotify's own page opens.",
+        "links": [],
+        "copy": []
+      },
+      {
+        "text": "Press Agree there. T-DJ comes back signed in.",
+        "links": [],
+        "copy": []
+      }
+    ],
+    "troubleshooting": [
+      "Spotify says you are not registered: the Spotify app that signs you in admits 5 listed people. Open More options and use your own Spotify app: free, about five minutes.",
+      "Songs play for 30 seconds only: full tracks need Spotify Premium."
+    ],
+    "env": [],
+    "docs": "spotify"
+  },
+  {
+    "id": "spotify_own",
+    "audience": "dj",
+    "title": "Use my own Spotify app",
+    "gives": "The same Spotify sign-in, through a free Spotify app that is yours.",
+    "who": "A DJ whom Spotify refuses with the built-in sign-in, or anyone on a server without Spotify set up.",
+    "limits": "Free. Your app signs in you and up to 4 more people you list. You need Spotify Premium to own the app. No client secret is ever needed: never paste one.",
+    "console": "https://developer.spotify.com/dashboard",
+    "steps": [
+      {
+        "text": "Press Create app. Any name and description will do.",
+        "links": ["https://developer.spotify.com/dashboard"],
+        "copy": []
+      },
+      {
+        "text": "In the form, paste the values below exactly, tick Web API and Web Playback SDK, accept the terms and save.",
+        "links": [],
+        "copy": [
+          {
+            "label": "Redirect URI (the apps)",
+            "value": "tdj://spotify-callback"
+          },
+          {
+            "label": "Redirect URI (the web app)",
+            "value": "{origin}/callback"
+          },
+          {
+            "label": "Bundle ID (under iOS) (the apps)",
+            "value": "{bundle}"
+          }
+        ]
+      },
+      {
+        "text": "Open your app's Settings → User Management and add your name and the e-mail of your Spotify account.",
+        "links": [],
+        "copy": []
+      },
+      {
+        "text": "Copy the Client ID from Basic Information and paste it here.",
+        "links": [],
+        "copy": []
+      },
+      {
+        "text": "Log in with Spotify.",
+        "links": [],
+        "copy": []
+      }
+    ],
+    "troubleshooting": [
+      "“Invalid redirect URI”: the address in the dashboard differs from the one above by a character. Copy it again.",
+      "Spotify says you are not registered: add your own account under User Management (step 3).",
+      "A new app can take a few minutes before Spotify accepts it."
+    ],
+    "env": [],
+    "docs": "spotify"
+  },
+  {
+    "id": "youtube_key",
+    "audience": "dj",
+    "title": "YouTube with my own key",
+    "gives": "“Find a video” for the song playing, straight from this device to YouTube.",
+    "who": "A DJ who wants videos without a Google sign-in. Free.",
+    "limits": "About 100 searches a day per key (10,000 units; a search costs 100). A key cannot create playlists.",
+    "console": "https://console.cloud.google.com/projectcreate",
+    "steps": [
+      {
+        "text": "Create a Google Cloud project, or pick one you have.",
+        "links": ["https://console.cloud.google.com/projectcreate"],
+        "copy": []
+      },
+      {
+        "text": "Press Enable on YouTube Data API v3.",
+        "links": ["https://console.cloud.google.com/apis/library/youtube.googleapis.com"],
+        "copy": []
+      },
+      {
+        "text": "Press Create credentials → API key.",
+        "links": ["https://console.cloud.google.com/apis/credentials"],
+        "copy": []
+      },
+      {
+        "text": "Edit the key: under API restrictions choose Restrict key → YouTube Data API v3. Under Application restrictions choose Websites with the address below in a browser, or None in the apps.",
+        "links": [],
+        "copy": [
+          {
+            "label": "Website (the web app)",
+            "value": "{origin}/*"
+          }
+        ]
+      },
+      {
+        "text": "Copy the key and paste it here.",
+        "links": [],
+        "copy": []
+      }
+    ],
+    "troubleshooting": [
+      "A new key can take a few minutes before YouTube accepts it.",
+      "Today's searches are used up: the allowance starts again at midnight Pacific time.",
+      "The key is refused here but works elsewhere: check its Application restrictions (step 4)."
+    ],
+    "env": [],
+    "docs": "youtube-data-api-v3"
+  },
+  {
+    "id": "ai_key",
+    "audience": "dj",
+    "title": "AI assistant with my own key",
+    "gives": "Reviews, ideas and answers about your night from the model you choose.",
+    "who": "Optional. T-DJ composes without it; a key adds the assistant.",
+    "limits": "You pay the provider for what you use, usually a few cents a night.",
+    "console": "https://console.anthropic.com/settings/keys",
+    "steps": [
+      {
+        "text": "Choose a provider and open its keys page.",
+        "links": [
+          "https://console.anthropic.com/settings/keys",
+          "https://platform.openai.com/api-keys",
+          "https://aistudio.google.com/apikey",
+          "https://openrouter.ai/settings/keys"
+        ],
+        "copy": []
+      },
+      {
+        "text": "Create a key there and copy it at once: it is shown only once.",
+        "links": [],
+        "copy": []
+      },
+      {
+        "text": "Paste the key here.",
+        "links": [],
+        "copy": []
+      }
+    ],
+    "troubleshooting": [
+      "The key is refused: copy it again, all of it, and check you chose its provider in step 1.",
+      "The provider says there is no credit: a new account often needs a payment method first.",
+      "A key made for an organisation also needs its organisation ID (More options)."
+    ],
+    "env": [],
+    "docs": "ai-provider-keys"
+  },
+  {
+    "id": "dropbox",
+    "audience": "dj",
+    "title": "Connect Dropbox",
+    "gives": "Export files (Rekordbox, Traktor, M3U8…) saved into a T-DJ folder of your Dropbox.",
+    "who": "Optional: a DJ who moves export files between devices with Dropbox.",
+    "limits": "T-DJ sees only its own folder, never the rest of your Dropbox.",
+    "console": null,
+    "steps": [
+      {
+        "text": "Press Connect Dropbox. Dropbox's own page opens.",
+        "links": [],
+        "copy": []
+      },
+      {
+        "text": "the web app: Press Allow there. T-DJ comes back connected.",
+        "links": [],
+        "copy": []
+      },
+      {
+        "text": "the apps: Press Allow there. Dropbox shows a code: copy it, come back and paste it here.",
+        "links": [],
+        "copy": []
+      }
+    ],
+    "troubleshooting": [
+      "The code is refused: it works once and for a few minutes. Press Connect Dropbox again.",
+      "Files are in Apps → the T-DJ folder of your Dropbox."
+    ],
+    "env": [],
+    "docs": "dropbox"
+  },
+  {
+    "id": "dropbox_own",
+    "audience": "dj",
+    "title": "Use my own Dropbox app",
+    "gives": "The same Dropbox export, through a free Dropbox app that is yours.",
+    "who": "A DJ on a build or server without Dropbox set up.",
+    "limits": "Free. Only the App key is needed, never the App secret.",
+    "console": "https://www.dropbox.com/developers/apps",
+    "steps": [
+      {
+        "text": "Press Create app: Scoped access, App folder, any name.",
+        "links": ["https://www.dropbox.com/developers/apps"],
+        "copy": []
+      },
+      {
+        "text": "Open the Permissions tab, tick these two and press Submit.",
+        "links": [],
+        "copy": [
+          {
+            "label": "Permission",
+            "value": "files.content.write"
+          },
+          {
+            "label": "Permission",
+            "value": "sharing.write"
+          }
+        ]
+      },
+      {
+        "text": "Open the Settings tab. Under OAuth 2, set Allow public clients (Implicit Grant & PKCE) to Allow, and add any address shown below under Redirect URIs.",
+        "links": [],
+        "copy": [
+          {
+            "label": "Redirect URI (the web app)",
+            "value": "{origin}/connections/callback"
+          }
+        ]
+      },
+      {
+        "text": "Copy the App key from the Settings tab and paste it here.",
+        "links": [],
+        "copy": []
+      },
+      {
+        "text": "the web app: Connect Dropbox.",
+        "links": [],
+        "copy": []
+      },
+      {
+        "text": "the apps: Connect Dropbox, then paste the code Dropbox shows.",
+        "links": [],
+        "copy": []
+      }
+    ],
+    "troubleshooting": [
+      "“Invalid redirect URI”: the address in step 3 must be added exactly as shown.",
+      "Dropbox refuses the sign-in: check that public clients are allowed (step 3).",
+      "Uploads fail after connecting: tick the two permissions, press Submit, then connect again."
+    ],
+    "env": [],
+    "docs": "dropbox"
+  },
+  {
+    "id": "google_drive",
+    "audience": "dj",
+    "title": "Sign in with Google",
+    "gives": "Export files saved into a T-DJ folder of your Google Drive.",
+    "who": "Optional: a DJ who keeps export files in Google Drive.",
+    "limits": "T-DJ sees only the files it creates, never the rest of your Drive.",
+    "console": null,
+    "steps": [
+      {
+        "text": "Press Sign in with Google. Google's own page opens.",
+        "links": [],
+        "copy": []
+      },
+      {
+        "text": "Choose your account and press Continue. T-DJ comes back connected.",
+        "links": [],
+        "copy": []
+      }
+    ],
+    "troubleshooting": [
+      "Google says access is blocked: this sign-in is still in testing and does not list you. Use your own Google client (More options), or ask whoever gave you T-DJ to add your e-mail.",
+      "Google asks again every week: that is Google's rule while a sign-in is in testing."
+    ],
+    "env": [],
+    "docs": "google-drive-oauth"
+  },
+  {
+    "id": "google_drive_own",
+    "audience": "dj",
+    "title": "Use my own Google client",
+    "gives": "The same Drive export, through a free Google client that is yours.",
+    "who": "A DJ in the Mac, iPhone or iPad app on a build without Google set up.",
+    "limits": "Free. While your consent screen is in testing, Google asks you to sign in again every 7 days. No client secret exists for this kind of client.",
+    "console": "https://console.cloud.google.com/apis/library/drive.googleapis.com",
+    "steps": [
+      {
+        "text": "Pick or create a project, then press Enable on Google Drive API.",
+        "links": ["https://console.cloud.google.com/apis/library/drive.googleapis.com"],
+        "copy": []
+      },
+      {
+        "text": "Set up the consent screen: Audience External, add your own Google e-mail under Test users, and under Data access add the scope below.",
+        "links": ["https://console.cloud.google.com/auth/audience"],
+        "copy": [
+          {
+            "label": "Scope",
+            "value": "https://www.googleapis.com/auth/drive.file"
+          }
+        ]
+      },
+      {
+        "text": "Press Create credentials → OAuth client ID. Application type: iOS. Paste the bundle ID below.",
+        "links": ["https://console.cloud.google.com/apis/credentials"],
+        "copy": [
+          {
+            "label": "Bundle ID (under iOS)",
+            "value": "{bundle}"
+          }
+        ]
+      },
+      {
+        "text": "Copy the Client ID and paste it here.",
+        "links": [],
+        "copy": []
+      },
+      {
+        "text": "Sign in with Google.",
+        "links": [],
+        "copy": []
+      }
+    ],
+    "troubleshooting": [
+      "Google says access is blocked: add your own e-mail under Test users (step 2).",
+      "Google opens but T-DJ never comes back: the client's type must be iOS and its bundle ID exactly the one above.",
+      "Uploads fail: check that Google Drive API is enabled for the same project (step 1)."
+    ],
+    "env": [],
+    "docs": "google-drive-oauth"
+  },
+  {
+    "id": "sync",
+    "audience": "dj",
+    "title": "Sync between devices",
+    "gives": "Your nights, History and settings the same on your phone, tablet, Mac and the web.",
+    "who": "Optional: a DJ with more than one device.",
+    "limits": "No account and no password: a sync code is the only key, and everything is encrypted with it. Keep the code private.",
+    "console": null,
+    "steps": [
+      {
+        "text": "On your first device, open Sync and turn it on. It shows a sync code.",
+        "links": [],
+        "copy": []
+      },
+      {
+        "text": "On this device, type that code, or scan its QR code with the camera.",
+        "links": [],
+        "copy": []
+      },
+      {
+        "text": "Paste the code here to join.",
+        "links": [],
+        "copy": []
+      }
+    ],
+    "troubleshooting": [
+      "The code is refused: check the last group; a typo is caught by its two check characters.",
+      "Nothing arrives: both devices must use the same sync server (Sync → Server)."
+    ],
+    "env": [],
+    "docs": "sync-code"
+  },
+  {
+    "id": "server_spotify",
+    "audience": "owner",
+    "title": "Spotify: your server's own “Log in with Spotify”",
+    "gives": "“Log in with Spotify” for every DJ of your server: playlists, full tracks in Listen, ISRC matching.",
+    "who": "A self-deployer who wants DJs to sign in without creating a Spotify app each.",
+    "limits": "Development Mode: 5 listed users per Spotify app, and the app's owner needs Premium. Extended quota: organisations with 250,000+ monthly users only.",
+    "console": "https://developer.spotify.com/dashboard",
+    "steps": [
+      {
+        "text": "Create app (any name and description). APIs used: Web API and Web Playback SDK.",
+        "links": ["https://developer.spotify.com/dashboard"],
+        "copy": []
+      },
+      {
+        "text": "Redirect URIs: add each of these exactly, then save.",
+        "links": [],
+        "copy": [
+          {
+            "label": "Redirect URI (the server's login)",
+            "value": "{origin}/api/spotify/callback"
+          },
+          {
+            "label": "Redirect URI (your own Client ID in the browser)",
+            "value": "{origin}/callback"
+          },
+          {
+            "label": "Redirect URI (the Mac, iPhone and iPad apps)",
+            "value": "tdj://spotify-callback"
+          }
+        ]
+      },
+      {
+        "text": "User Management: add the name and Spotify e-mail of each DJ who logs in (5 at most in Development Mode).",
+        "links": [],
+        "copy": []
+      },
+      {
+        "text": "Basic Information: copy the Client ID, then View client secret and copy it.",
+        "links": [],
+        "copy": []
+      },
+      {
+        "text": "Give both to the server (`pnpm tdj connectors --only spotify`, or /admin), then press Test at /admin.",
+        "links": [],
+        "copy": []
+      }
+    ],
+    "troubleshooting": [
+      "“INVALID_CLIENT: Invalid redirect URI”: the address in the dashboard differs from your server's by a character (http/https, a trailing slash, www).",
+      "A DJ sees “not registered in the Developer Dashboard”: add them under User Management, or they use their own Spotify app in Settings → Connections.",
+      "A local run: use http://127.0.0.1:3000, never localhost (Spotify rejects it)."
+    ],
+    "env": [
+      {
+        "name": "SPOTIFY_CLIENT_ID",
+        "kind": "variable",
+        "what": "the Spotify app's Client ID (public)"
+      },
+      {
+        "name": "SPOTIFY_CLIENT_SECRET",
+        "kind": "secret",
+        "what": "the Spotify app's client secret"
+      }
+    ],
+    "docs": "spotify"
+  },
+  {
+    "id": "server_youtube",
+    "audience": "owner",
+    "title": "YouTube: your server's API key",
+    "gives": "“Find a video” for every DJ of your server without a Google sign-in.",
+    "who": "A self-deployer; a DJ's own key in Settings works without it.",
+    "limits": "10,000 units a day per Google Cloud project; one search costs 100 (about 100 searches a day, shared by all DJs).",
+    "console": "https://console.cloud.google.com/projectcreate",
+    "steps": [
+      {
+        "text": "Create a Google Cloud project (or pick one).",
+        "links": ["https://console.cloud.google.com/projectcreate"],
+        "copy": []
+      },
+      {
+        "text": "Enable “YouTube Data API v3”.",
+        "links": ["https://console.cloud.google.com/apis/library/youtube.googleapis.com"],
+        "copy": []
+      },
+      {
+        "text": "Create credentials → API key.",
+        "links": ["https://console.cloud.google.com/apis/credentials"],
+        "copy": []
+      },
+      {
+        "text": "Edit the key: API restrictions → Restrict key → YouTube Data API v3 only. Application restrictions: None (the server calls Google from changing addresses).",
+        "links": [],
+        "copy": []
+      },
+      {
+        "text": "Give it to the server: `pnpm tdj connectors --only youtube`.",
+        "links": [],
+        "copy": []
+      }
+    ],
+    "troubleshooting": [
+      "“quotaExceeded”: the day's 10,000 units are used; they reset at midnight Pacific time.",
+      "“API key not valid” right after creating it: a new key can take a few minutes."
+    ],
+    "env": [
+      {
+        "name": "YOUTUBE_API_KEY",
+        "kind": "secret",
+        "what": "the YouTube Data API key of the server"
+      }
+    ],
+    "docs": "youtube-data-api-v3"
+  },
+  {
+    "id": "server_google",
+    "audience": "owner",
+    "title": "Google: your server's “Connect with Google” (Drive and YouTube playlists)",
+    "gives": "“Connect with Google” for every DJ of your server: export files to Drive (drive.file) and YouTube playlists.",
+    "who": "A self-deployer. It is the only way to Google Drive in a browser: Google's web clients need a client secret, which only a server can keep.",
+    "limits": "While the consent screen is in Testing: 100 test users and sign-ins that expire after 7 days. The youtube scope needs Google's verification before publishing.",
+    "console": "https://console.cloud.google.com/apis/library/drive.googleapis.com",
+    "steps": [
+      {
+        "text": "Enable “Google Drive API” (and “YouTube Data API v3” for playlists).",
+        "links": [
+          "https://console.cloud.google.com/apis/library/drive.googleapis.com",
+          "https://console.cloud.google.com/apis/library/youtube.googleapis.com"
+        ],
+        "copy": []
+      },
+      {
+        "text": "Branding: app name, support e-mail, your domain. Audience: External, and add each DJ under Test users.",
+        "links": [
+          "https://console.cloud.google.com/auth/branding",
+          "https://console.cloud.google.com/auth/audience"
+        ],
+        "copy": []
+      },
+      {
+        "text": "Data access → Add or remove scopes: openid, email, profile and these.",
+        "links": ["https://console.cloud.google.com/auth/scopes"],
+        "copy": [
+          {
+            "label": "Scope (Drive, non-sensitive)",
+            "value": "https://www.googleapis.com/auth/drive.file"
+          },
+          {
+            "label": "Scope (YouTube playlists, sensitive)",
+            "value": "https://www.googleapis.com/auth/youtube"
+          }
+        ]
+      },
+      {
+        "text": "Create credentials → OAuth client ID → Web application → Authorised redirect URIs.",
+        "links": ["https://console.cloud.google.com/apis/credentials"],
+        "copy": [
+          {
+            "label": "Authorised redirect URI",
+            "value": "{origin}/api/google/callback"
+          }
+        ]
+      },
+      {
+        "text": "Copy the Client ID and the Client secret and give both to the server: `pnpm tdj connectors --only google`.",
+        "links": [],
+        "copy": []
+      }
+    ],
+    "troubleshooting": [
+      "“Error 400: redirect_uri_mismatch”: the Authorised redirect URI differs from your server's address by a character.",
+      "“Access blocked: this app has not completed verification”: the DJ's e-mail is not under Test users.",
+      "DJs must sign in again every week: the consent screen is still in Testing; publish it (drive.file alone needs only brand verification)."
+    ],
+    "env": [
+      {
+        "name": "GOOGLE_CLIENT_ID",
+        "kind": "variable",
+        "what": "the Web application client's ID (public)"
+      },
+      {
+        "name": "GOOGLE_CLIENT_SECRET",
+        "kind": "secret",
+        "what": "the Web application client's secret"
+      }
+    ],
+    "docs": "google-drive-oauth"
+  },
+  {
+    "id": "server_dropbox",
+    "audience": "owner",
+    "title": "Dropbox: your server's “Connect Dropbox”",
+    "gives": "“Connect Dropbox” for every DJ of your server: export files land in /Apps/<your app>/<set name>/ with a shared link.",
+    "who": "A self-deployer who wants the sign-in kept by the server. Without it, the build's Dropbox Client ID or a DJ's own app key signs in from the device (PKCE, no secret).",
+    "limits": "Development status: 500 linked users; Dropbox asks for a production review once 50 have linked.",
+    "console": "https://www.dropbox.com/developers/apps",
+    "steps": [
+      {
+        "text": "Create app → Scoped access → App folder → a name (files land in /Apps/<name>/).",
+        "links": ["https://www.dropbox.com/developers/apps"],
+        "copy": []
+      },
+      {
+        "text": "Permissions tab: tick these (account_info.read is on by default) and press Submit.",
+        "links": [],
+        "copy": [
+          {
+            "label": "Permission",
+            "value": "files.content.write"
+          },
+          {
+            "label": "Permission",
+            "value": "sharing.write"
+          }
+        ]
+      },
+      {
+        "text": "Settings tab → OAuth 2 → Redirect URIs: add these. For sign-ins from the device also set “Allow public clients (Implicit Grant & PKCE)” to Allow.",
+        "links": [],
+        "copy": [
+          {
+            "label": "Redirect URI (the server's login)",
+            "value": "{origin}/api/dropbox/callback"
+          },
+          {
+            "label": "Redirect URI (sign-in from the browser, PKCE)",
+            "value": "{origin}/connections/callback"
+          }
+        ]
+      },
+      {
+        "text": "Copy the App key and the App secret and give both to the server: `pnpm tdj connectors --only dropbox`.",
+        "links": [],
+        "copy": []
+      }
+    ],
+    "troubleshooting": [
+      "“Invalid redirect_uri”: it must be registered exactly; Dropbox accepts https addresses and http://localhost only.",
+      "Files do not appear: with App folder access they are under /Apps/<your app name>/ in the DJ's Dropbox."
+    ],
+    "env": [
+      {
+        "name": "DROPBOX_APP_KEY",
+        "kind": "variable",
+        "what": "the Dropbox app key (public)"
+      },
+      {
+        "name": "DROPBOX_APP_SECRET",
+        "kind": "secret",
+        "what": "the Dropbox app secret"
+      }
+    ],
+    "docs": "dropbox"
+  },
+  {
+    "id": "pipedream",
+    "audience": "owner",
+    "title": "Pipedream Connect: one-tap sign-ins through your server (optional)",
+    "gives": "“Connect (one tap)” for Spotify, YouTube, Dropbox and Google Drive through Pipedream's own OAuth apps: no developer app per DJ.",
+    "who": "Optional. A self-deployer with many DJs who accepts a third party in the path and its price.",
+    "limits": "Free plan: development only (10 test users). Production: the Startup plan, 100 users included, then a fee per user. Spotify through Pipedream cannot play full tracks in Listen.",
+    "console": "https://pipedream.com/projects",
+    "steps": [
+      {
+        "text": "Create a project; its ID starts with proj_.",
+        "links": ["https://pipedream.com/projects"],
+        "copy": []
+      },
+      {
+        "text": "Workspace settings → API → New OAuth client: copy the Client ID and the Client secret.",
+        "links": [],
+        "copy": []
+      },
+      {
+        "text": "The project's Connect → Configuration: add your app's address under Allowed origins.",
+        "links": [],
+        "copy": [
+          {
+            "label": "Allowed origin",
+            "value": "{origin}"
+          }
+        ]
+      },
+      {
+        "text": "Give the three values to the server's environment: `pnpm tdj connectors --only pipedream --target github`, then deploy again.",
+        "links": [],
+        "copy": []
+      },
+      {
+        "text": "Keep PIPEDREAM_ENVIRONMENT at development until your plan allows production users.",
+        "links": ["https://pipedream.com/docs/connect"],
+        "copy": []
+      }
+    ],
+    "troubleshooting": [
+      "No one-tap button in Settings: the three PIPEDREAM_* values must be in the server's environment (not Parameter Store); check with `pnpm tdj connectors --check`.",
+      "A DJ cannot connect on the free plan: in development each DJ must be signed in to pipedream.com while connecting."
+    ],
+    "env": [
+      {
+        "name": "PIPEDREAM_PROJECT_ID",
+        "kind": "variable",
+        "what": "the Pipedream project (proj_…)"
+      },
+      {
+        "name": "PIPEDREAM_CLIENT_ID",
+        "kind": "variable",
+        "what": "the Pipedream OAuth client's ID"
+      },
+      {
+        "name": "PIPEDREAM_CLIENT_SECRET",
+        "kind": "secret",
+        "what": "the Pipedream OAuth client's secret"
+      },
+      {
+        "name": "PIPEDREAM_ENVIRONMENT",
+        "kind": "variable",
+        "what": "development (default) or production"
+      }
+    ],
+    "docs": "pipedream-connect-optional"
+  },
+  {
+    "id": "app_builds",
+    "audience": "owner",
+    "title": "The Client IDs built into the apps and the web app (one-tap sign-in)",
+    "gives": "One-tap “Log in with Spotify”, “Connect Dropbox” and “Sign in with Google” from the device itself: PKCE, no client secret, no server.",
+    "who": "Whoever builds the Mac, iPhone and iPad apps (repository variables), and a self-deployer who wants one-tap Dropbox in the browser (build-time environment).",
+    "limits": "Public identifiers only. Without one, Settings shows the guided setup for the DJ's own app instead of a sign-in button.",
+    "console": "https://developer.spotify.com/dashboard",
+    "steps": [
+      {
+        "text": "Spotify: create an app with the apps' redirect URI and bundle ID (iOS), and add each DJ under User Management.",
+        "links": ["https://developer.spotify.com/dashboard"],
+        "copy": [
+          {
+            "label": "Redirect URI",
+            "value": "tdj://spotify-callback"
+          },
+          {
+            "label": "iOS bundle ID",
+            "value": "{bundle}"
+          }
+        ]
+      },
+      {
+        "text": "Dropbox: create a Scoped, App folder app with files.content.write and sharing.write; under OAuth 2 allow public clients (PKCE) and add the web redirect URI. The apps need no redirect: Dropbox shows a code the DJ pastes.",
+        "links": ["https://www.dropbox.com/developers/apps"],
+        "copy": [
+          {
+            "label": "Redirect URI (web)",
+            "value": "{origin}/connections/callback"
+          }
+        ]
+      },
+      {
+        "text": "Google (apps only): enable the Drive API, add the drive.file scope, then create an OAuth client ID of type iOS with the apps' bundle ID. No secret is issued.",
+        "links": ["https://console.cloud.google.com/apis/credentials"],
+        "copy": [
+          {
+            "label": "Bundle ID",
+            "value": "{bundle}"
+          },
+          {
+            "label": "Scope",
+            "value": "https://www.googleapis.com/auth/drive.file"
+          }
+        ]
+      },
+      {
+        "text": "Set the three public IDs as repository variables (Settings → Secrets and variables → Actions → Variables), or in the build's environment, then build again.",
+        "links": [],
+        "copy": []
+      }
+    ],
+    "troubleshooting": [
+      "A row still says “Needs setup” after setting a variable: the IDs are read at build time; build (or deploy) again.",
+      "Google sign-in opens but never comes back: the iOS client's bundle ID must be the build's own (TDJ_APP_BUNDLE_ID)."
+    ],
+    "env": [
+      {
+        "name": "TDJ_SPOTIFY_CLIENT_ID",
+        "kind": "variable",
+        "what": "the Spotify Client ID the apps sign in with"
+      },
+      {
+        "name": "TDJ_DROPBOX_CLIENT_ID",
+        "kind": "variable",
+        "what": "the Dropbox app key for one-tap Dropbox (apps and web)"
+      },
+      {
+        "name": "TDJ_GOOGLE_CLIENT_ID",
+        "kind": "variable",
+        "what": "the Google iOS client ID for one-tap Drive (apps)"
+      }
+    ],
+    "docs": "for-whoever-builds-the-apps"
+  }
+]
