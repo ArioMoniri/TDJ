@@ -1351,6 +1351,9 @@ export const en = {
   "composeProgress.choosing_tandas": "Choosing tandas",
   "composeProgress.cortinas": "Cortinas",
   "composeProgress.ordering": "Ordering",
+  "composer.a_gentler_last_vals": "A gentler last vals",
+  "composer.a_gentler_last_vals_sub":
+    "The last vals of the night is a soft, well-known one whenever the night has room for it.",
   "composer.a_cortina_clears_the_floor_before":
     "A cortina clears the floor before the last song, so everyone hears it is the end",
   "composer.a_few_paragraphs_on_the_night":

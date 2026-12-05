@@ -1521,6 +1521,9 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "composeProgress.choosing_tandas": "Tandalar seçiliyor",
   "composeProgress.cortinas": "Kortinalar",
   "composeProgress.ordering": "Sıralanıyor",
+  "composer.a_gentler_last_vals": "Daha yumuşak son vals",
+  "composer.a_gentler_last_vals_sub":
+    "Gecenin son valsi, geceye sığdığında yumuşak ve bilinen bir vals olur.",
   "composer.a_cortina_clears_the_floor_before":
     "Son şarkıdan önce bir kortina pisti boşaltır; böylece herkes bunun son olduğunu duyar",
   "composer.a_few_paragraphs_on_the_night":

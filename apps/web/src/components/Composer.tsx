@@ -801,6 +801,13 @@ const SetupForm = memo(function SetupForm({
           items={COOLDOWNS}
           onChange={(k) => k && setRules({ cooldown: k })}
         />
+        {/* 2026-12: the soft last vals the DJs' reviews ask for (core rules.finalVals; off by default) */}
+        <SwitchRow
+          label={tx("composer.a_gentler_last_vals")}
+          sub={tx("composer.a_gentler_last_vals_sub")}
+          checked={rules.finalVals === "gentle"}
+          onChange={(v) => setRules({ finalVals: v ? "gentle" : undefined })}
+        />
         <SwitchRow
           label={tx("composer.pugliese_once")}
           sub={tx("composer.at_most_one_pugliese_tanda_late")}
