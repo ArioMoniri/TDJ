@@ -28,6 +28,7 @@ import * as Improve from "@/app/api/improve/route";
 import * as Meta from "@/app/api/meta/route";
 import * as NightResolve from "@/app/api/night/resolve/route";
 import * as Preview from "@/app/api/preview/route";
+import * as RequestPlaces from "@/app/api/request/route";
 import * as Resolve from "@/app/api/resolve/route";
 import * as Search from "@/app/api/search/route";
 import * as SongSearch from "@/app/api/song-search/route";
@@ -278,6 +279,18 @@ describe("engine routes: local result equals the server's", () => {
     await same(Avoid.POST, "/api/avoid", { body: { playlist: night, orchestraId, allow: true } });
     await same(Avoid.POST, "/api/avoid", { body: { playlist: night } });
     await same(Avoid.POST, "/api/avoid", { body: {} });
+  });
+  it("a dancer's request: the places an orchestra can play tonight, by rhythm, from a playhead", async () => {
+    await same(RequestPlaces.POST, "/api/request", {
+      body: { playlist: night, orchestraId: "osvaldo-fresedo" },
+    });
+    await same(RequestPlaces.POST, "/api/request", {
+      body: { playlist: night, orchestraId: "juan-d-arienzo", rhythm: "vals", from: 3, frozen: [5] },
+    });
+    await same(RequestPlaces.POST, "/api/request", {
+      body: { playlist: night, orchestraId: "no-such-orchestra" },
+    });
+    await same(RequestPlaces.POST, "/api/request", { body: { playlist: night } });
   });
   it("swap options and a swapped side", async () => {
     await same(SwapOptions.POST, "/api/swap-options", {

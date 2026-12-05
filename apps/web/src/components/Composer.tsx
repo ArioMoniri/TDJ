@@ -77,6 +77,7 @@ import { nightItems, PlayListContext } from "@/lib/playback";
 import { usePlayer } from "@/lib/player";
 import { requestFavourites } from "@/lib/popularity";
 import { moveSongInNight } from "@/lib/reorder";
+import { openRequest } from "@/lib/request";
 import { approvedKeys, gateEdit } from "@/lib/ruleCheck";
 import { useSheetOpen } from "@/lib/sheets";
 import { openInsert, removeSongAt, removeTandaAt } from "@/lib/spot";
@@ -2443,6 +2444,17 @@ export function Composer() {
                     data-testid="find-songs"
                   >
                     <Search size={16} strokeWidth={2} aria-hidden /> {tx("composer.find_songs")}
+                  </button>
+                </Tip>
+                {/* 2026-12: a dancer's request — where an orchestra can play tonight (lib/request.ts) */}
+                <Tip text={tx("request.tip")}>
+                  <button
+                    type="button"
+                    className="btn-plain mb-1 min-h-11"
+                    onClick={() => openRequest({ playlist, apply: applyTanda })}
+                    data-testid="request-open"
+                  >
+                    <MessageSquareText size={16} strokeWidth={2} aria-hidden /> {tx("request.button")}
                   </button>
                 </Tip>
               </div>

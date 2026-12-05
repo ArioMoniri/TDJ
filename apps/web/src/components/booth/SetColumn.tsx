@@ -7,6 +7,7 @@ import {
   Headphones,
   ListPlus,
   Lock,
+  MessageSquareText,
   Repeat2,
   Search,
   SlidersHorizontal,
@@ -25,6 +26,7 @@ import { useBooth } from "@/lib/booth/store";
 import { useBoothSwap } from "@/lib/booth/swap";
 import { t as tx } from "@/lib/i18n";
 import { orchestraName } from "@/lib/orchestraName";
+import { openRequest } from "@/lib/request";
 import { useSongMenuProps } from "@/lib/songMenu";
 import { openInsert, removeSongAt, removeTandaAt } from "@/lib/spot";
 import { tempoLevel } from "@/lib/tempo";
@@ -471,6 +473,17 @@ export function SetColumn({
                           label: tx("spot.insert_tanda_after"),
                           icon: BetweenHorizontalEnd,
                           onClick: () => insertAt({ kind: "tanda", at: g.tanda }),
+                        },
+                        {
+                          // 2026-12: a dancer's request — the places still ahead (what has played travels locked)
+                          label: tx("request.menu"),
+                          icon: MessageSquareText,
+                          onClick: () =>
+                            openRequest({
+                              playlist: lockedPlaylist(playlist),
+                              apply: applyEdit,
+                              from: started ? runningTanda : 0,
+                            }),
                         },
                         {
                           // 2026-12: "No more of this orchestra tonight" — what has played stays (it travels locked)
