@@ -1,6 +1,7 @@
 export * from "./adapt";
 export * from "./arc";
 export * from "./audio/index";
+export * from "./avoid";
 export * from "./benchmark";
 export * from "./booth";
 export * from "./bypass";
