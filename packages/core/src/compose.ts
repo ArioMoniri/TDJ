@@ -327,7 +327,7 @@ export function compose(
   extras: ComposeExtras = {},
 ): Playlist {
   // 2026-11: every cortina starts at its chorus (Settings → Cortinas, on unless false) or at 0
-  const p = composeDraws(partial, deps, extras);
+  const p = gentleFinalVals(composeDraws(partial, deps, extras), deps);
   const q = withCortinaStarts(p, p.options.cortinaHookStart !== false, p.options.cortinaLengthSec);
   return q === p || !q.booth ? q : attachBooth(q);
 }
@@ -380,6 +380,8 @@ function composeDraws(partial: Partial<ComposeOptions>, deps: ComposeDeps, extra
   }
   return best;
 }
+/** 2026-12: how much softer `rules.finalVals: "gentle"` plans the night's last vals (points of energy) */
+export const FINAL_VALS_SOFTER = 8;
 /** the opening Cumparsita's planned length before its version is known (s) */
 export const OPENING_PLAN_SEC = 170;
 /** how many extra draws a golden night gets when the strict panel still finds a rule broken */
@@ -528,6 +530,16 @@ function composeOnce(
       if (s.phase === "cooldown" && i < slots.length - 1 && !s.peak)
         s.targetEnergy = Math.max(30, s.targetEnergy - 6);
     });
+  // 2026-12 — a gentler final vals (rules.finalVals "gentle"; off by default): the night's last vals slot is planned
+  // FINAL_VALS_SOFTER points softer and is no summit, so the builder takes a soft, lyrical vals there
+  if (rules.finalVals === "gentle") {
+    const last = slots.map((s) => s.rhythm).lastIndexOf("vals");
+    const s = slots[last];
+    if (s) {
+      s.targetEnergy = Math.max(30, s.targetEnergy - FINAL_VALS_SOFTER);
+      s.peak = false;
+    }
+  }
   const cat = deps.catalog;
   const sc = makeScoring(cat, o, deps.contextModel);
   /** round 15: the night's context (beginners: no dramatic style, no family above the difficulty) for the panel's
@@ -3040,6 +3052,60 @@ export function swapTanda(
   nt.locked = t.locked;
   const tandas = p.tandas.map((x, i) => (i === index ? nt : x));
   return renight(p, tandas);
+}
+
+/**
+ * 2026-12 — a gentler final vals (rules.finalVals "gentle", off by default; docs/ROADMAP.md round 22 §10). The slot
+ * is already planned FINAL_VALS_SOFTER points softer (composeOnce), but the vals pool is small and hot (the known
+ * valses sit at e72–88), so the plan alone rarely moves the pick. Here the night's last vals is re-rolled by the
+ * composer's own `swapTanda` among the families whose coolest sides fit under a ceiling, the ceiling opened step by
+ * step from the plan (+8 … +24) until a softer vals that keeps every pool rule is found. The night it was
+ * stays when none is softer, when the tanda is locked or pinned, or when the softer one would take the night under
+ * 85 or add a hard failure.
+ */
+export function gentleFinalVals(p: Playlist, deps: ComposeDeps): Playlist {
+  if (p.options.rules?.finalVals !== "gentle") return p;
+  const i = p.tandas.map((t) => t.rhythm).lastIndexOf("vals");
+  const t = p.tandas[i];
+  if (!t || t.locked || t.pinned) return p;
+  const need = t.songs.length;
+  // judged on the sides the floor knows (fame ≥ 2): a soft vals nobody knows empties the floor before the última
+  const known = (c: TandaCandidate) => c.songs.filter((x) => (x.fame ?? 0) >= 2);
+  const coolest = (xs: Song[]) => {
+    const es = xs
+      .map((x) => x.energy ?? 50)
+      .sort((a, b) => a - b)
+      .slice(0, need);
+    return es.reduce((a, e) => a + e, 0) / Math.max(1, es.length);
+  };
+  const meanFame = (x: Tanda) => x.songs.reduce((a, s) => a + (s.fame ?? 0), 0) / Math.max(1, x.songs.length);
+  // (the composer's own floor for a slot that is no summit: at most one unknown side, mean fame ≥ 2.5 — or no less
+  // known than the vals it replaces)
+  const knownEnough = (x: Tanda) =>
+    (x.songs.filter((s) => (s.fame ?? 0) === 0).length <= 1 && meanFame(x) >= 2.5) ||
+    meanFame(x) >= meanFame(t);
+  const seed = (p.options.seed ?? 1) >>> 0;
+  const fails = (q: Playlist) => q.score.reasons?.length ?? 0;
+  for (const over of [8, 12, 16, 20, 24]) {
+    const ceiling = t.targetEnergy + over;
+    if (ceiling >= t.energy) break;
+    let best: Playlist | null = null;
+    for (let k = 0; k < 4; k++) {
+      const q = swapTanda(
+        p,
+        i,
+        deps,
+        (seed ^ Math.imul(k + 1, 0x85ebca6b)) >>> 0,
+        (c) => known(c).length >= need && coolest(known(c)) <= ceiling,
+      );
+      const nt = q.tandas[i];
+      if (q === p || !nt || nt.energy >= t.energy || !knownEnough(nt)) continue;
+      if (fails(q) > fails(p) || (q.score.total < 85 && q.score.total < p.score.total)) continue;
+      if (!best || nt.energy < best.tandas[i]!.energy) best = q;
+    }
+    if (best) return best;
+  }
+  return p;
 }
 
 /** the swap choices' energy bands (points from the slot's plan): inside one, how the tanda follows and leads decides */
