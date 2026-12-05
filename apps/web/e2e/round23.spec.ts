@@ -230,6 +230,8 @@ test.describe("top chrome and the scroll edge", () => {
     });
     const lights = { x: 0, y: 0, width: 78, height: 28 };
     await page.goto("/settings?section=connections");
+    // 2026-12: the server's own accounts are folded under the guided list
+    await page.locator("#connections-legacy > .fold-head").click();
     await expect(page.locator("html")).toHaveClass(/titlebar-overlay/);
     // the window's drag strip: the whole title bar, over every layer
     const strip = page.getByTestId("titlebar-drag");

@@ -378,6 +378,8 @@ test("the page: unlock with the passphrase, paste Google credentials beside the 
   expect(new URLSearchParams(last(/POST \/google\/token/)!.body).get("client_secret")).toBe(GG.secret);
   // Settings no longer offers the owner link (a service is configured) and Google reads as enabled
   await page.goto(`${APP}/settings?section=connections`);
+  // 2026-12: the server's own accounts are folded under the guided list
+  await page.locator("#connections-legacy > .fold-head").click();
   await expect(page.locator("#connector-google")).toContainText("Connect");
   await expect(page.locator("#connector-owner-setup")).toHaveCount(0);
   await page.goto(`${APP}/admin`);

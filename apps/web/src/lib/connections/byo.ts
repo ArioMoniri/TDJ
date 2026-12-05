@@ -26,7 +26,21 @@ export interface OwnOAuth {
   /** signed in (web: a refresh token is here; apps: the Keychain holds one) */
   connected?: boolean;
   account?: string;
+  /**
+   * 2026-12: signed in with the Client ID this build ships with (lib/connections/builtIn.ts), not an ID the DJ
+   * typed: it is not shown as "your own", and signing out leaves nothing behind
+   */
+  builtIn?: boolean;
 }
+
+/** The ID the DJ saved themselves for a provider ("" when none, or when the build's own ID signed them in). */
+export function ownClientId(provider: OwnProvider, s: ByoState = readByo()): string {
+  const o = s[provider];
+  return o && !o.builtIn ? o.clientId : "";
+}
+/** What is left of a provider's entry once signed out: the DJ's own ID, or nothing. */
+export const signedOut = (o: OwnOAuth | undefined): OwnOAuth | undefined =>
+  o && !o.builtIn ? { clientId: o.clientId } : undefined;
 export interface ByoState {
   /** web: the key itself; apps: `keychain:` once the Keychain holds it */
   youtubeKey?: string;
@@ -128,7 +142,7 @@ export function saveOwnClientId(provider: OwnProvider, clientId: string): ByoSta
   const v = clientId.trim();
   const cur = readByo()[provider];
   if (!v) return writeByo({ [provider]: undefined });
-  if (cur?.clientId === v) return readByo();
+  if (cur?.clientId === v && !cur.builtIn) return readByo();
   return writeByo({ [provider]: { clientId: v } });
 }
 

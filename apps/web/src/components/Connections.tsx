@@ -1,18 +1,63 @@
 "use client";
-import { BookOpen, Cloud, Disc, HardDrive, Library, ListVideo, MicVocal, Music, Radio } from "lucide-react";
-import { type ReactNode, useEffect, useState } from "react";
-import { invoke, nativeInfo } from "@/lib/app/native";
-import { SPOTIFY_APP_REDIRECT } from "@/lib/app/pkce";
-import { APP } from "@/lib/app/target";
-import { keyHint, type OwnProvider, saveOwnClientId, saveYoutubeKey, useByo } from "@/lib/connections/byo";
 import {
-  CONNECTIONS,
-  type ConnectionId,
-  type ConnectionInfo,
+  BookOpen,
+  Bot,
+  Check,
+  CircleAlert,
+  Cloud,
+  Disc,
+  ExternalLink,
+  HardDrive,
+  Library,
+  ListVideo,
+  LoaderCircle,
+  MicVocal,
+  Music,
+  Radio,
+  RefreshCw,
+} from "lucide-react";
+import { useRouter } from "next/navigation";
+import { type ReactNode, useEffect, useState } from "react";
+import { KEY_PROVIDERS, type KeyProvider } from "@/lib/ai/models";
+import { chooseKeyProvider, keyOf, withKey } from "@/lib/ai/settings";
+import { saveAiKey } from "@/lib/app/boot";
+import { appLogin } from "@/lib/app/login";
+import { invoke, nativeInfo, saveOwnSpotifyClientId } from "@/lib/app/native";
+import { APP, KEYCHAIN_KEY } from "@/lib/app/target";
+import { builtInClientId } from "@/lib/connections/builtIn";
+import {
+  keyHint,
+  type OwnProvider,
+  ownClientId,
+  saveOwnClientId,
+  saveYoutubeKey,
+  useByo,
+} from "@/lib/connections/byo";
+import {
   docsLink,
   validDropboxAppKey,
   validGoogleClientId,
+  validYoutubeKey,
 } from "@/lib/connections/catalog";
+import {
+  type FieldKind,
+  type FillContext,
+  fill,
+  type GuideId,
+  type GuideStep,
+  guide,
+  KEYLESS_TEST,
+  MAIN_SERVICES,
+  MORE_SERVICES,
+  type Plan,
+  type PlanContext,
+  planFor,
+  type RowState,
+  rowState,
+  type ServiceId,
+  stepsFor,
+  type TestId,
+} from "@/lib/connections/guides";
 import {
   fetchManaged,
   MANAGED_APP,
@@ -25,81 +70,126 @@ import {
   beginOwnLogin,
   finishOwnLogin,
   type OwnDeps,
+  ownAccess,
   ownDisconnect,
-  ownWebRedirect,
 } from "@/lib/connections/ownOAuth";
-import {
-  byoAvailable,
-  type ConnectionContext,
-  connectionStatus,
-  type ServerConnectors,
-} from "@/lib/connections/status";
+import { outcomeMessage, runTest, type TestOutcome } from "@/lib/connections/testConnection";
 import { type MsgKey, t } from "@/lib/i18n";
 import { openExternal } from "@/lib/openLink";
-import { useConnectors } from "@/lib/spotify";
+import {
+  beginAuth,
+  directLogout,
+  dropboxLoginUrl,
+  googleLoginUrl,
+  hostedLoginUrl,
+  hostedLogout,
+  useConnectors,
+} from "@/lib/spotify";
+import { BUNDLE_ID, isSpotifyClientId } from "@/lib/spotifyOwnApp";
 import { useStore } from "@/lib/store";
+import { useSync } from "@/lib/sync/client";
+import { parseCode } from "@/lib/sync/code";
 import { toast } from "@/lib/toast";
-import { ActionRow, FieldRow, Group, Row, Tile } from "./Form";
+import { ActionRow, FoldGroup, Group, Row, Tile } from "./Form";
 import { Sheet } from "./Sheet";
+import { Segmented } from "./ui";
 
 /**
- * 2026-11 — Settings → Connections, self-contained: every service T-DJ talks to (lib/connections/catalog.ts), each
- * with one plain status (lib/connections/status.ts), what it unlocks, its limits, the DJ's own credentials where the
- * provider allows a public client (a YouTube API key; a Dropbox app key; a Google client ID in the apps) and
- * "Set up your own" steps with the exact redirect address. It signs nobody in with the site's apps: that stays
- * in Connectors.tsx (Accounts and services). The Settings redesign places it under "Connections".
- * Keys stay on this device (lib/connections/byo.ts) and go only to their own provider.
+ * 2026-12 — Settings → Connections, guided: one row per service with one status (Connected, Needs setup, Optional)
+ * and one button. The button opens a sheet with the numbered steps of that service's guide (lib/connections/
+ * guides.ts, the same data docs/CONNECTORS.md and `tdj connectors` are rendered from): a button straight to the
+ * provider's page, the values to paste there with Copy, one field for what comes back, and "Test connection", which
+ * makes one real request and says in plain words what is wrong (lib/connections/testConnection.ts). Everything else
+ * (the other way to connect, limits, troubleshooting, sign-out, the full guide) sits behind one "More options".
+ *
+ * What a DJ pastes stays on this device (the Keychain in the apps) and goes only to its provider. Dropbox and Google
+ * Drive sign in from the device itself with PKCE: with the Client ID the build ships with (one tap), or the DJ's own.
  */
-const ICON: Record<ConnectionId, ReactNode> = {
+const ICON: Record<ServiceId, ReactNode> = {
   spotify: <Radio size={16} strokeWidth={2} />,
   youtube: <ListVideo size={16} strokeWidth={2} />,
   google_drive: <HardDrive size={16} strokeWidth={2} />,
   dropbox: <Cloud size={16} strokeWidth={2} />,
+  ai: <Bot size={16} strokeWidth={2} />,
+  sync: <RefreshCw size={16} strokeWidth={2} />,
   deezer: <Disc size={16} strokeWidth={2} />,
   musicbrainz: <Library size={16} strokeWidth={2} />,
   lrclib: <MicVocal size={16} strokeWidth={2} />,
   apple_music: <Music size={16} strokeWidth={2} />,
 };
-/** the i18n prefix of each service's own texts */
-const TEXT: Record<ConnectionId, string> = {
-  spotify: "connections.spotify",
-  youtube: "connections.youtube",
-  google_drive: "connections.google",
-  dropbox: "connections.dropbox",
-  deezer: "connections.deezer",
-  musicbrainz: "connections.musicbrainz",
-  lrclib: "connections.lrclib",
-  apple_music: "connections.apple",
+const COLOR: Record<ServiceId, string> = {
+  spotify: "#1db954",
+  youtube: "#ff0000",
+  google_drive: "#1fa463",
+  dropbox: "#0061ff",
+  ai: "#5856d6",
+  sync: "#34aadc",
+  deezer: "#a238ff",
+  musicbrainz: "#ba478f",
+  lrclib: "#ff2d55",
+  apple_music: "#fa2d48",
 };
-const tt = (id: ConnectionId, part: string, v?: Record<string, string | number>) =>
-  t(`${TEXT[id]}.${part}` as MsgKey, v);
-const STEPS: Partial<Record<ConnectionId, string[]>> = {
-  spotify: ["step1", "step2", "step3", "step4"],
-  youtube: ["step1", "step2", "step3", "step4"],
-  dropbox: ["step1", "step2", APP ? "step3_app" : "step3", "step4"],
-  google_drive: ["step1", "step2", "step3", "step4"],
+const BRAND: Partial<Record<ServiceId, string>> = {
+  spotify: "Spotify",
+  youtube: "YouTube",
+  google_drive: "Google Drive",
+  dropbox: "Dropbox",
+  deezer: "Deezer",
+  musicbrainz: "MusicBrainz",
+  lrclib: "LRCLIB",
+  apple_music: "Apple Music",
+};
+const label = (s: ServiceId): string => BRAND[s] ?? t(s === "ai" ? "guide.service.ai" : "guide.service.sync");
+/** which section of docs/CONNECTORS.md a service's "Full guide" opens */
+const DOCS: Record<ServiceId, string> = {
+  spotify: "spotify",
+  youtube: "youtube-data-api-v3",
+  google_drive: "google-drive-oauth",
+  dropbox: "dropbox",
+  ai: "ai-provider-keys",
+  sync: "sync-code",
+  deezer: "deezer-musicbrainz-lrclib",
+  musicbrainz: "deezer-musicbrainz-lrclib",
+  lrclib: "deezer-musicbrainz-lrclib",
+  apple_music: "apple-music-musickit",
+};
+const TONE: Record<RowState, string> = {
+  connected: "var(--system-green)",
+  needs_setup: "#ff9500",
+  optional: "var(--label-3)",
+  checking: "var(--label-3)",
+  soon: "var(--label-3)",
 };
 
-function Dot({ tone }: { tone: "on" | "off" | "warn" }) {
-  const bg = tone === "on" ? "var(--system-green)" : tone === "warn" ? "#ff9500" : "var(--label-3)";
+function State({ state }: { state: RowState }) {
   return (
-    <span
-      className="mr-1.5 inline-block h-2 w-2 shrink-0 rounded-full align-middle"
-      style={{ background: bg }}
-      aria-hidden
-    />
+    <span className="inline-flex items-center" data-state={state}>
+      <span
+        className="mr-1.5 inline-block h-2 w-2 shrink-0 rounded-full"
+        style={{ background: TONE[state] }}
+        aria-hidden
+      />
+      {t(`guide.state.${state}`)}
+    </span>
   );
 }
 
-/** A copyable value (a redirect address, a bundle ID). */
-function CopyRow({ label, value, id }: { label: string; value: string; id: string }) {
+/** A value to paste at the provider, with Copy. */
+function CopyValue({ name, value, id }: { name: string; value: string; id: string }) {
   const [copied, setCopied] = useState(false);
   return (
-    <Row label={label} sub={<span className="font-mono break-all">{value}</span>} id={id}>
+    <div className="mt-2 flex min-w-0 items-center gap-2" data-testid={id}>
+      <span className="min-w-0 flex-1">
+        <span className="text-footnote block text-[var(--label-2)]">{name}</span>
+        <span className="block font-mono text-[0.9375rem] break-all" data-testid={`${id}-value`}>
+          {value}
+        </span>
+      </span>
       <button
         type="button"
-        className="btn-plain min-h-11 px-2"
+        className="btn btn-ghost min-h-11 shrink-0 px-3"
         aria-live="polite"
+        aria-label={`${copied ? t("connections.copied") : t("connections.copy")}: ${name}`}
         onClick={async () => {
           try {
             await navigator.clipboard.writeText(value);
@@ -110,7 +200,7 @@ function CopyRow({ label, value, id }: { label: string; value: string; id: strin
       >
         {copied ? t("connections.copied") : t("connections.copy")}
       </button>
-    </Row>
+    </div>
   );
 }
 
@@ -120,18 +210,37 @@ const Para = ({ children, id }: { children: ReactNode; id?: string }) => (
   </div>
 );
 
+/** everything the rows and the sheets need to know about this device and this deployment */
+interface Facts {
+  plan: PlanContext;
+  fillCtx: FillContext;
+  connected: Record<ServiceId, boolean>;
+  checking: boolean;
+  managed: ManagedState;
+  /** who is signed in, where the service says */
+  who: Partial<Record<ServiceId, string>>;
+  serverSession: { dropbox: boolean; google: boolean };
+}
+
 export function Connections() {
+  const router = useRouter();
   const byo = useByo();
-  const spotifyOwnId = useStore((s) => s.settings.spotifyClientId);
-  const { spotify, google, dropbox } = useConnectors();
-  const [youtubeKeyOnServer, setYoutubeKeyOnServer] = useState<boolean | null>(null);
-  const [linkedServer, setLinkedServer] = useState(false);
-  const [builtInSpotify, setBuiltInSpotify] = useState(false);
+  const settings = useStore((s) => s.settings);
+  const spotifyToken = useStore((s) => s.spotifyToken);
+  const { spotify, google, dropbox, reload } = useConnectors();
+  const syncOn = useSync((s) => !!s.config?.on);
+  const [open, setOpen] = useState<ServiceId | null>(null);
   const [origin, setOrigin] = useState("");
-  const [googleRedirect, setGoogleRedirect] = useState("");
-  const [open, setOpen] = useState<ConnectionId | null>(null);
+  const [native, setNative] = useState<{ linked: boolean; builtIn: boolean; own: string; bundle: string }>({
+    linked: false,
+    builtIn: false,
+    own: "",
+    bundle: "",
+  });
+  const [youtubeOnServer, setYoutubeOnServer] = useState(false);
+  const [aiShared, setAiShared] = useState(false);
   const [managed, setManaged] = useState<ManagedState>(MANAGED_OFF);
-  // the one-tap connection finishes in another tab or the system browser: asked again when T-DJ is in front again
+  // a sign-in finishes in another tab or the system browser: asked again when T-DJ is in front again
   useEffect(() => {
     const load = () => void fetchManaged().then(setManaged);
     load();
@@ -145,36 +254,80 @@ export function Connections() {
   }, []);
   useEffect(() => {
     setOrigin(location.origin);
+    void useSync.getState().init();
     void fetch("/api/admin/public", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
-      .then((j: { keys?: { youtube?: boolean } } | null) => setYoutubeKeyOnServer(!!j?.keys?.youtube))
-      .catch(() => setYoutubeKeyOnServer(false));
+      .then((j: { keys?: { youtube?: boolean } } | null) => setYoutubeOnServer(!!j?.keys?.youtube))
+      .catch(() => {});
+    void fetch("/api/ai/review", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: { shared?: boolean } | null) => setAiShared(!!j?.shared))
+      .catch(() => {});
     if (APP) {
-      void nativeInfo().then((i) => {
-        setLinkedServer(!!i.linkedServer);
-        setBuiltInSpotify(!!i.spotifyClientId);
-      });
+      void nativeInfo().then((i) =>
+        setNative((n) => ({
+          ...n,
+          linked: !!i.linkedServer,
+          builtIn: !!i.spotifyClientId,
+          own: i.ownSpotifyClientId ?? "",
+        })),
+      );
+      // the build's own bundle ID, as the native side knows it (a build without the public variable)
       void invoke<string>("byo_google_redirect")
-        .then(setGoogleRedirect)
+        .then((r) => setNative((n) => ({ ...n, bundle: r.split(":")[0] ?? "" })))
         .catch(() => {});
     }
   }, []);
-  const server: ServerConnectors | null =
-    spotify === null || google === null || dropbox === null || youtubeKeyOnServer === null
-      ? null
-      : {
-          spotify: spotify.hosted,
-          google: google.hosted,
-          dropbox: dropbox.hosted,
-          youtubeKey: youtubeKeyOnServer,
-        };
-  const ctx: ConnectionContext = {
-    app: APP,
-    linkedServer,
-    server,
-    byo,
-    spotifyClientId: !!spotifyOwnId || builtInSpotify,
+
+  // what counts as "the server's" here: a browser always talks to its deployment; an app only once linked
+  const hasServer = !APP || native.linked;
+  const ownSpotify = APP ? native.own : (settings.spotifyClientId ?? "").trim();
+  const aiProvider: KeyProvider = settings.ai.provider === "acp" ? "anthropic" : settings.ai.provider;
+  const facts: Facts = {
+    plan: {
+      app: APP,
+      server: {
+        spotify: hasServer && !!spotify?.hosted && !APP,
+        google: hasServer && !!google?.hosted,
+        dropbox: hasServer && !!dropbox?.hosted,
+      },
+      builtIn: {
+        spotify: APP && native.builtIn,
+        dropbox: !!builtInClientId("dropbox"),
+        google: !!builtInClientId("google"),
+      },
+      own: {
+        spotify: !!ownSpotify,
+        dropbox: !!ownClientId("dropbox", byo),
+        google: !!ownClientId("google", byo),
+      },
+    },
+    fillCtx: { origin, bundleId: BUNDLE_ID || native.bundle },
+    connected: {
+      spotify: !!spotify?.user || !!spotifyToken || managedConnected("spotify", managed),
+      youtube:
+        !!byo.youtubeKey ||
+        (hasServer && (youtubeOnServer || !!google?.scopes?.youtube)) ||
+        managedConnected("youtube", managed),
+      google_drive:
+        !!byo.google?.connected || (hasServer && !!google?.user) || managedConnected("google_drive", managed),
+      dropbox:
+        !!byo.dropbox?.connected || (hasServer && !!dropbox?.user) || managedConnected("dropbox", managed),
+      ai: !!keyOf(settings, aiProvider).key || settings.ai.provider === "acp" || aiShared,
+      sync: syncOn,
+      deezer: true,
+      musicbrainz: true,
+      lrclib: true,
+      apple_music: false,
+    },
+    checking: spotify === null || google === null || dropbox === null,
     managed,
+    who: {
+      spotify: spotify?.user?.name,
+      google_drive: google?.user?.name,
+      dropbox: dropbox?.user?.name,
+    },
+    serverSession: { dropbox: hasServer && !!dropbox?.hosted, google: hasServer && !!google?.hosted },
   };
   const deps: OwnDeps = {
     app: APP,
@@ -184,176 +337,680 @@ export function Connections() {
       await openExternal(url);
     },
   };
+  const back = "/settings?section=connections";
+
+  /** The sign-in of a service, by whoever runs it (lib/connections/guides.ts planFor). */
+  const signIn = async (service: ServiceId, plan: Plan): Promise<"left" | "paste" | "wait" | "none"> => {
+    if (service === "spotify") {
+      if (APP) {
+        await appLogin("spotify", back);
+        return "wait";
+      }
+      if (plan.via === "own") {
+        if (!ownSpotify) return "none";
+        await beginAuth(ownSpotify);
+      } else location.assign(hostedLoginUrl(back));
+      return "left";
+    }
+    const provider: OwnProvider = service === "dropbox" ? "dropbox" : "google";
+    if (plan.via === "server") {
+      if (APP) {
+        await appLogin(provider, back);
+        return "wait";
+      }
+      location.assign(provider === "dropbox" ? dropboxLoginUrl(back) : googleLoginUrl("drive", back));
+      return "left";
+    }
+    const r = await beginOwnLogin(provider, deps, back);
+    return r === "no_client" ? "none" : r;
+  };
+  const signOut = async (service: ServiceId) => {
+    if (service === "spotify") {
+      await hostedLogout().catch(() => {});
+      useStore.getState().setSpotifyToken(null);
+    } else {
+      const provider: OwnProvider = service === "dropbox" ? "dropbox" : "google";
+      if (byo[provider]?.connected) await ownDisconnect(provider, deps);
+      else await directLogout(provider).catch(() => {});
+    }
+    await reload();
+    toast(t("guide.signed_out", { label: label(service) }));
+  };
+
+  const row = (s: ServiceId) => {
+    const plan = planFor(s, facts.plan);
+    const state = rowState(s, {
+      connected: facts.connected[s],
+      checking: facts.checking && (s === "spotify" || s === "dropbox" || s === "google_drive"),
+    });
+    const action: MsgKey =
+      !plan.primary || state === "soon"
+        ? "guide.btn.view"
+        : state === "connected"
+          ? "guide.btn.manage"
+          : plan.via === "server" || plan.via === "builtin"
+            ? "guide.btn.connect"
+            : "guide.btn.setup";
+    const press = () => {
+      setOpen(s);
+      // one tap where one tap is enough; the sheet shows what happens next (and Dropbox's code field in the apps)
+      if (action === "guide.btn.connect") void signIn(s, plan);
+    };
+    return (
+      <div key={s} className="cell" data-leading="tile" data-testid={`guide-row-${s}`} data-state={state}>
+        <Tile color={COLOR[s]}>{ICON[s]}</Tile>
+        <span className="min-w-0 flex-1">
+          <span className="cell-label">{label(s)}</span>
+          <span className="text-footnote cell-sub text-[var(--label-2)]">
+            <State state={state} />
+            <span aria-hidden> · </span>
+            {t(`guide.sub.${s}`)}
+          </span>
+        </span>
+        <button
+          type="button"
+          className="btn btn-ghost min-h-11 shrink-0 px-3"
+          onClick={press}
+          aria-label={t("guide.btn_label", { action: t(action), label: label(s) })}
+          data-testid={`guide-open-${s}`}
+        >
+          {t(action)}
+        </button>
+      </div>
+    );
+  };
 
   return (
     <section id="connections" data-testid="connections">
-      <Group
-        header={t("connections.header")}
-        footer={APP ? t("connections.footer_app") : t("connections.footer")}
-      >
-        {CONNECTIONS.map((c) => {
-          const st = connectionStatus(c.id, ctx);
-          return (
-            <Row
-              key={c.id}
-              tile={<Tile color={c.color}>{ICON[c.id]}</Tile>}
-              label={c.label}
-              sub={tt(c.id, "sub")}
-              value={
-                <span className="inline-flex items-center" data-via={st.via}>
-                  <Dot tone={st.tone} />
-                  {t(st.short)}
-                </span>
-              }
-              chevron
-              onClick={() => setOpen(c.id)}
-              id={`connection-${c.id}`}
-            />
-          );
-        })}
+      <Group header={t("guide.header")} footer={APP ? t("guide.footer_app") : t("guide.footer")}>
+        {MAIN_SERVICES.map(row)}
       </Group>
-      {CONNECTIONS.map((c) => (
+      <FoldGroup header={t("guide.more")} summary={t("guide.more_summary")} id="connections-more">
+        {MORE_SERVICES.map(row)}
+      </FoldGroup>
+      {[...MAIN_SERVICES, ...MORE_SERVICES].map((s) => (
         <Sheet
-          key={c.id}
-          open={open === c.id}
+          key={s}
+          open={open === s}
           onClose={() => setOpen(null)}
-          title={c.label}
+          title={label(s)}
           trailing={t("connections.done")}
-          testId={`connection-sheet-${c.id}`}
+          testId={`guide-sheet-${s}`}
+          initialFocus="title"
         >
-          <ConnectionSheetBody
-            info={c}
-            ctx={ctx}
-            deps={deps}
-            origin={origin}
-            googleRedirect={googleRedirect}
-          />
+          {open === s && (
+            <GuideSheet
+              service={s}
+              facts={facts}
+              deps={deps}
+              ownSpotify={ownSpotify}
+              signIn={signIn}
+              signOut={signOut}
+              onOwnSpotify={(v) => setNative((n) => ({ ...n, own: v }))}
+              go={(href) => {
+                setOpen(null);
+                router.push(href);
+              }}
+            />
+          )}
         </Sheet>
       ))}
     </section>
   );
 }
 
-function ConnectionSheetBody({
-  info,
-  ctx,
+function GuideSheet({
+  service,
+  facts,
   deps,
-  origin,
-  googleRedirect,
+  ownSpotify,
+  signIn,
+  signOut,
+  onOwnSpotify,
+  go,
 }: {
-  info: ConnectionInfo;
-  ctx: ConnectionContext;
+  service: ServiceId;
+  facts: Facts;
   deps: OwnDeps;
-  origin: string;
-  googleRedirect: string;
+  ownSpotify: string;
+  signIn: (s: ServiceId, plan: Plan) => Promise<"left" | "paste" | "wait" | "none">;
+  signOut: (s: ServiceId) => Promise<void>;
+  onOwnSpotify: (v: string) => void;
+  go: (href: string) => void;
 }) {
-  const st = connectionStatus(info.id, ctx);
-  const steps = STEPS[info.id];
+  const plan = planFor(service, facts.plan);
+  /** the guide on screen: the plan's, or the other one the DJ chose under More options */
+  const [chosen, setChosen] = useState<GuideId | null>(null);
+  const shown = chosen ?? plan.primary;
+  const g = shown ? guide(shown) : null;
+  const via: Plan["via"] = chosen && chosen !== plan.primary ? "own" : plan.via;
+  const settings = useStore((s) => s.settings);
+  const [aiProvider, setAiProvider] = useState<KeyProvider>(
+    settings.ai.provider === "acp" ? "anthropic" : settings.ai.provider,
+  );
+  const [busy, setBusy] = useState(false);
+  const [code, setCode] = useState<string | null>(null);
+  const [error, setError] = useState("");
+  const state = rowState(service, { connected: facts.connected[service], checking: facts.checking });
+  const platform = APP ? "app" : "web";
+  const steps = g ? stepsFor(g, platform) : [];
+  const test: TestId | undefined = g?.test ?? KEYLESS_TEST[service];
+  const signedIn =
+    service === "spotify" || service === "dropbox" || service === "google_drive"
+      ? facts.connected[service]
+      : false;
+
+  const doSignIn = async () => {
+    setError("");
+    setBusy(true);
+    try {
+      const r = await signIn(service, { ...plan, via });
+      if (r === "paste") setCode("");
+      else if (r === "wait") toast(t("guide.signin_opened"));
+      else if (r === "none") setError(t("guide.test.fail.no_key"));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const finishCode = async () => {
+    setBusy(true);
+    try {
+      const r = await finishOwnLogin({ code: code ?? "" }, deps);
+      if (r.ok) {
+        setCode(null);
+        toast(t("guide.connected_toast", { label: label(service) }));
+      } else setError(t("guide.signin_failed"));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const signinLabel = t(
+    service === "spotify"
+      ? "guide.signin.spotify"
+      : service === "dropbox"
+        ? "guide.signin.dropbox"
+        : "guide.signin.google",
+  );
+
+  const under = (s: GuideStep) => {
+    switch (s.action) {
+      case "pick_ai":
+        return (
+          <div className="mt-2">
+            <Segmented
+              value={aiProvider}
+              items={KEY_PROVIDERS}
+              onChange={(p) => setAiProvider(p)}
+              label={t("settings.provider")}
+            />
+          </div>
+        );
+      case "paste":
+        return g?.field ? (
+          <PasteField
+            guideId={g.id}
+            kind={g.field.kind}
+            name={t(g.field.label as MsgKey)}
+            secret={g.field.secret}
+            aiProvider={aiProvider}
+            ownSpotify={ownSpotify}
+            onOwnSpotify={onOwnSpotify}
+          />
+        ) : null;
+      case "signin":
+        return (
+          <button
+            type="button"
+            className="btn btn-primary mt-2 min-h-11 w-full"
+            onClick={() => void doSignIn()}
+            disabled={busy}
+            data-testid={`guide-signin-${service}`}
+          >
+            {busy ? <LoaderCircle size={16} className="animate-spin" aria-hidden /> : signinLabel}
+          </button>
+        );
+      case "code":
+        return code !== null || via !== "server" ? (
+          <div className="mt-2 flex min-w-0 items-center gap-2">
+            <input
+              className="field min-h-11 min-w-0 flex-1 font-mono"
+              aria-label={t("guide.code_label")}
+              placeholder={t("guide.code_label")}
+              value={code ?? ""}
+              onChange={(e) => setCode(e.target.value.trim())}
+              autoComplete="off"
+              spellCheck={false}
+              data-testid="guide-code"
+            />
+            <button
+              type="button"
+              className="btn btn-ghost min-h-11 shrink-0 px-3"
+              onClick={() => void finishCode()}
+              disabled={!code || busy}
+              data-testid="guide-code-finish"
+            >
+              {t("guide.code_finish")}
+            </button>
+          </div>
+        ) : null;
+      case "open_sync":
+        return (
+          <button
+            type="button"
+            className="btn btn-ghost mt-2 min-h-11 w-full"
+            onClick={() => go("/settings?section=library#settings-sync")}
+            data-testid="guide-open-sync"
+          >
+            {t("guide.open_sync")}
+          </button>
+        );
+      default:
+        return null;
+    }
+  };
+
   return (
-    <>
-      <Group header={t("connections.status")}>
+    <div data-testid={`guide-body-${service}`} data-guide={shown ?? "none"}>
+      <Group footer={g ? t(g.gives as MsgKey) : undefined}>
         <Row
-          label={t("connections.status")}
-          value={
-            <span className="inline-flex items-center">
-              <Dot tone={st.tone} />
-              {t(st.short)}
-            </span>
-          }
+          label={g ? t(g.title as MsgKey) : label(service)}
+          value={<State state={state} />}
+          sub={facts.who[service]}
+          id={`guide-status-${service}`}
         />
-        <Para id={`connection-message-${info.id}`}>{t(st.message)}</Para>
+        {plan.note && !g && <Para id={`guide-note-${service}`}>{t(plan.note)}</Para>}
       </Group>
-      {ctx.managed?.enabled && MANAGED_APP[info.id] && <OneTap info={info} ctx={ctx} />}
-      <Group header={t("connections.what")}>
-        <Para>{tt(info.id, "unlocks")}</Para>
-      </Group>
-      <Group header={t("connections.limits")}>
-        <Para>{tt(info.id, "limits")}</Para>
-      </Group>
-      {byoAvailable(info.id, ctx.app) ? (
-        <OwnCredentials id={info.id} ctx={ctx} deps={deps} />
-      ) : info.id === "google_drive" ? (
-        <Group header={t("connections.your_own")}>
-          <Para id="connection-google-web-why">{t("connections.google.web_why")}</Para>
-        </Group>
-      ) : null}
-      {steps && (
-        <Group header={t("connections.set_up_own")}>
-          <ol className="m-0 list-none p-0">
-            {steps.map((s, i) => (
-              <li key={s} className="cell">
-                <span className="min-w-0 whitespace-normal">
-                  <span className="mr-1 font-semibold tabular-nums">{i + 1}.</span>
-                  {tt(info.id, s)}
-                </span>
-              </li>
-            ))}
+
+      {g && steps.length > 0 && (
+        <Group header={t("guide.steps")} footer={error || undefined}>
+          <ol className="m-0 list-none p-0" data-testid="guide-steps">
+            {steps.map((s, i) => {
+              const links = (s.links ?? []).filter((l) => !l.when || l.when === aiProvider);
+              const copies = (s.copy ?? [])
+                .map((c) => ({ name: t(c.label as MsgKey), value: fill(c.value, facts.fillCtx) }))
+                .filter((c) => c.value.trim() && !c.value.startsWith("/"));
+              return (
+                // the steps of one guide never reorder: the text key names the step
+                <li key={String(s.text)} className="cell items-start" data-testid="guide-step">
+                  <span
+                    className="mt-0.5 inline-grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[var(--fill-2)] text-[0.8125rem] font-semibold tabular-nums"
+                    aria-hidden
+                  >
+                    {i + 1}
+                  </span>
+                  <span className="min-w-0 flex-1 whitespace-normal">
+                    <span className="sr-only">{t("guide.step_n", { n: i + 1 })}: </span>
+                    {t(s.text as MsgKey)}
+                    {links.map((l) => (
+                      <a
+                        key={l.url}
+                        href={l.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="btn btn-ghost mt-2 flex min-h-11 w-full items-center justify-center gap-1.5"
+                        data-testid="guide-link"
+                        onClick={(e) => {
+                          // the apps: the system browser, never T-DJ's own view
+                          if (APP) {
+                            e.preventDefault();
+                            void openExternal(l.url);
+                          }
+                        }}
+                      >
+                        {t(l.label as MsgKey)}
+                        <ExternalLink size={14} strokeWidth={2} aria-hidden />
+                      </a>
+                    ))}
+                    {copies.map((c, k) => (
+                      <CopyValue
+                        // two values of one step may share a name (two permissions): the value tells them apart
+                        key={c.value}
+                        name={c.name}
+                        value={c.value}
+                        id={`guide-copy-${i + 1}-${k + 1}`}
+                      />
+                    ))}
+                    {under(s)}
+                  </span>
+                </li>
+              );
+            })}
           </ol>
-          {info.id === "spotify" && (
-            <CopyRow
-              label={t("connections.redirect_uri")}
-              value={ctx.app ? SPOTIFY_APP_REDIRECT : `${origin}/callback`}
-              id="connection-spotify-redirect"
-            />
-          )}
-          {info.id === "dropbox" && !ctx.app && origin && (
-            <CopyRow
-              label={t("connections.redirect_uri")}
-              value={ownWebRedirect(origin)}
-              id="connection-dropbox-redirect"
-            />
-          )}
-          {info.id === "google_drive" && ctx.app && googleRedirect && (
-            <>
-              <CopyRow
-                label={t("connections.bundle_id")}
-                value={googleRedirect.split(":")[0] ?? ""}
-                id="connection-google-bundle"
-              />
-              <CopyRow
-                label={t("connections.redirect_uri")}
-                value={googleRedirect}
-                id="connection-google-redirect"
-              />
-            </>
-          )}
-          {info.console && (
-            <Row
-              label={t("connections.open_console")}
-              chevron
-              onClick={() => void openExternal(info.console as string)}
-              id={`connection-console-${info.id}`}
-            />
-          )}
         </Group>
       )}
-      <Group>
-        <Row
-          tile={
-            <Tile color="#636366">
-              <BookOpen size={16} strokeWidth={2} />
-            </Tile>
-          }
-          label={t("connections.full_guide")}
-          sub={t("connections.full_guide_sub")}
-          chevron
-          onClick={() => void openExternal(docsLink(info.docs))}
-          id={`connection-docs-${info.id}`}
+
+      {test && (
+        <TestConnection
+          test={test}
+          service={service}
+          facts={facts}
+          deps={deps}
+          aiProvider={aiProvider}
+          key={`${test}-${shown}`}
         />
-      </Group>
-    </>
+      )}
+
+      <FoldGroup header={t("guide.advanced")} id={`guide-advanced-${service}`} bare>
+        {g && (
+          <>
+            <Group header={t("guide.who_label")}>
+              <Para>{t(g.who as MsgKey)}</Para>
+            </Group>
+            <Group header={t("guide.limits_label")}>
+              <Para>{t(g.limits as MsgKey)}</Para>
+            </Group>
+            <Group header={t("guide.trouble")}>
+              {g.troubleshooting.map((x) => (
+                <Para key={String(x)}>{t(x as MsgKey)}</Para>
+              ))}
+            </Group>
+          </>
+        )}
+        <Group>
+          {plan.advanced.map((id) =>
+            shown === id ? null : (
+              <Row
+                key={id}
+                label={t(guide(id).title as MsgKey)}
+                sub={t(guide(id).who as MsgKey)}
+                chevron
+                onClick={() => setChosen(id)}
+                id={`guide-use-${id}`}
+              />
+            ),
+          )}
+          {chosen && plan.primary && chosen !== plan.primary && (
+            <Row
+              label={t("guide.back_to", { title: t(guide(plan.primary).title as MsgKey) })}
+              chevron
+              onClick={() => setChosen(null)}
+              id="guide-back"
+            />
+          )}
+          {facts.managed.enabled && MANAGED_APP[service as keyof typeof MANAGED_APP] && (
+            <OneTap service={service} />
+          )}
+          {service === "ai" && (
+            <Row
+              label={t("guide.open_ai")}
+              chevron
+              onClick={() => go("/settings?section=ai")}
+              id="guide-open-ai"
+            />
+          )}
+          {signedIn && (
+            <ActionRow
+              label={t("guide.signout")}
+              destructive
+              onClick={() => void signOut(service)}
+              id={`guide-signout-${service}`}
+            />
+          )}
+          <Row
+            tile={
+              <Tile color="#636366">
+                <BookOpen size={16} strokeWidth={2} />
+              </Tile>
+            }
+            label={t("connections.full_guide")}
+            sub={t("guide.owner_docs_sub")}
+            chevron
+            onClick={() => void openExternal(docsLink(DOCS[service]))}
+            id={`guide-docs-${service}`}
+          />
+        </Group>
+      </FoldGroup>
+    </div>
   );
 }
 
-/** "Connect Spotify (one tap)": the server's Pipedream Connect, when it has one (lib/connections/managed.ts). */
-function OneTap({ info, ctx }: { info: ConnectionInfo; ctx: ConnectionContext }) {
+/** "Test connection": one real request, its answer in plain words. */
+function TestConnection({
+  test,
+  service,
+  facts,
+  deps,
+  aiProvider,
+}: {
+  test: TestId;
+  service: ServiceId;
+  facts: Facts;
+  deps: OwnDeps;
+  aiProvider: KeyProvider;
+}) {
   const [busy, setBusy] = useState(false);
-  const connected = managedConnected(info.id, ctx.managed);
+  const [result, setResult] = useState<TestOutcome | null>(null);
+  const run = async () => {
+    setBusy(true);
+    setResult(null);
+    try {
+      const byo = (await import("@/lib/connections/byo")).readByo();
+      const s = useStore.getState();
+      const k = keyOf(s.settings, aiProvider);
+      setResult(
+        await runTest(test, {
+          app: APP,
+          fetch: (...a) => fetch(...a),
+          invoke: deps.invoke,
+          spotifyToken: () => s.spotifyToken?.access ?? null,
+          youtubeKey: () =>
+            byo.youtubeKey === KEYCHAIN_KEY ? "keychain" : byo.youtubeKey ? byo.youtubeKey : null,
+          ownAccess: async (p) => (byo[p]?.connected ? ownAccess(p, deps) : null),
+          serverSession: facts.serverSession,
+          ai: () => ({
+            provider: aiProvider,
+            key: k.key,
+            model: k.model,
+            workspace: k.workspace ?? "",
+            shared: facts.connected.ai && !k.key,
+          }),
+          syncServer: () => useSync.getState().server,
+        }),
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+  const name =
+    test === "ai" ? (KEY_PROVIDERS.find(([p]) => p === aiProvider)?.[1] ?? label(service)) : label(service);
+  const m = result ? outcomeMessage(test, result, name) : null;
+  return (
+    <Group
+      footer={
+        <span
+          role="status"
+          aria-live="polite"
+          data-testid="guide-test-result"
+          data-code={result?.code}
+          className={
+            result ? (result.ok ? "text-[var(--system-green)]" : "text-[var(--destructive)]") : undefined
+          }
+        >
+          {result &&
+            (result.ok ? (
+              <Check size={14} strokeWidth={2.5} className="mr-1 inline align-[-2px]" aria-hidden />
+            ) : (
+              <CircleAlert size={14} strokeWidth={2.5} className="mr-1 inline align-[-2px]" aria-hidden />
+            ))}
+          {m ? t(m.key, m.vars) : ""}
+        </span>
+      }
+    >
+      <ActionRow
+        label={t("guide.test")}
+        onClick={() => void run()}
+        busy={busy}
+        id={`guide-test-${service}`}
+      />
+    </Group>
+  );
+}
+
+/** The one field of a guide: what the DJ pastes, checked by shape, kept on this device. */
+function PasteField({
+  guideId,
+  kind,
+  name,
+  secret,
+  aiProvider,
+  ownSpotify,
+  onOwnSpotify,
+}: {
+  guideId: GuideId;
+  kind: FieldKind;
+  name: string;
+  secret: boolean;
+  aiProvider: KeyProvider;
+  ownSpotify: string;
+  onOwnSpotify: (v: string) => void;
+}) {
+  const byo = useByo();
+  const settings = useStore((s) => s.settings);
+  const saved: string =
+    kind === "spotify_client_id"
+      ? ownSpotify
+      : kind === "dropbox_app_key"
+        ? ownClientId("dropbox", byo)
+        : kind === "google_client_id"
+          ? ownClientId("google", byo)
+          : kind === "youtube_key"
+            ? (byo.youtubeKey ?? "")
+            : kind === "ai_key"
+              ? keyOf(settings, aiProvider).key
+              : "";
+  // a public ID is shown as saved; a key never comes back into the field
+  const [draft, setDraft] = useState(secret ? "" : saved);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  // biome-ignore lint/correctness/useExhaustiveDependencies: another provider's key is another field
+  useEffect(() => {
+    if (secret) setDraft("");
+  }, [aiProvider]);
+  const invalid = (v: string): boolean => {
+    switch (kind) {
+      case "spotify_client_id":
+        return !isSpotifyClientId(v) || v.length < 16;
+      case "youtube_key":
+        return !validYoutubeKey(v);
+      case "dropbox_app_key":
+        return !validDropboxAppKey(v);
+      case "google_client_id":
+        return !validGoogleClientId(v);
+      case "sync_code":
+        return !parseCode(v);
+      default:
+        return v.length < 16 || /\s/.test(v);
+    }
+  };
+  const save = async (raw: string) => {
+    const v = raw.trim();
+    setError("");
+    if (v && invalid(v)) return setError(t(`guide.invalid.${kind}`));
+    setBusy(true);
+    try {
+      switch (kind) {
+        case "spotify_client_id":
+          if (APP) {
+            await saveOwnSpotifyClientId(v);
+            if (settings.spotifyClientId) useStore.getState().setSettings({ spotifyClientId: "" });
+          } else useStore.getState().setSettings({ spotifyClientId: v });
+          onOwnSpotify(v);
+          break;
+        case "youtube_key":
+          await saveYoutubeKey(v, { app: APP, invoke: (c, a) => invoke(c, a) });
+          break;
+        case "dropbox_app_key":
+          saveOwnClientId("dropbox", v);
+          break;
+        case "google_client_id":
+          saveOwnClientId("google", v);
+          break;
+        case "ai_key": {
+          if (APP) await saveAiKey(aiProvider, v);
+          const s = useStore.getState();
+          const withProvider = v
+            ? { ...s.settings, ...chooseKeyProvider(s.settings, aiProvider) }
+            : s.settings;
+          s.setSettings(withKey(withProvider, aiProvider, { key: v && APP ? KEYCHAIN_KEY : v }));
+          break;
+        }
+        case "sync_code":
+          if (!(await useSync.getState().join(v))) return setError(t("guide.invalid.sync_code"));
+          toast(t("guide.joined"));
+          setDraft("");
+          return;
+      }
+      if (secret) setDraft("");
+      toast(v ? (APP && secret ? t("guide.saved_keychain") : t("guide.saved")) : t("guide.removed"));
+    } catch {
+      setError(t("guide.save_failed"));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const fieldId = `guide-field-${guideId}`;
+  const hint = secret && saved ? keyHint(saved) || t("guide.saved_keychain") : "";
+  return (
+    <div className="mt-2" data-testid={`guide-paste-${guideId}`}>
+      <div className="flex min-w-0 items-center gap-2">
+        <input
+          id={fieldId}
+          type={secret ? "password" : "text"}
+          className="field min-h-11 min-w-0 flex-1 font-mono"
+          aria-label={name}
+          placeholder={hint ? `${name} · ${hint}` : name}
+          value={draft}
+          onChange={(e) => setDraft(e.target.value.trim())}
+          onKeyDown={(e) => e.key === "Enter" && draft && void save(draft)}
+          autoComplete="off"
+          autoCapitalize="off"
+          spellCheck={false}
+          data-testid={fieldId}
+        />
+        <button
+          type="button"
+          className="btn btn-ghost min-h-11 shrink-0 px-3"
+          onClick={() => void save(draft)}
+          disabled={busy || !draft || (!secret && draft === saved)}
+          data-testid={`${fieldId}-save`}
+        >
+          {busy ? <LoaderCircle size={16} className="animate-spin" aria-hidden /> : t("guide.save")}
+        </button>
+      </div>
+      {error && (
+        <p
+          className="text-footnote mt-1 text-[var(--destructive)]"
+          role="alert"
+          data-testid={`${fieldId}-error`}
+        >
+          {error}
+        </p>
+      )}
+      {saved && kind !== "sync_code" && (
+        <button
+          type="button"
+          className="btn-plain mt-1 min-h-11 text-[var(--destructive)]"
+          onClick={() => {
+            setDraft("");
+            void save("");
+          }}
+          data-testid={`${fieldId}-remove`}
+        >
+          {t("guide.remove")}
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** "Connect through this server (one tap)": the server's Pipedream Connect, optional (lib/connections/managed.ts). */
+function OneTap({ service }: { service: ServiceId }) {
+  const [busy, setBusy] = useState(false);
   const go = async () => {
     setBusy(true);
     try {
-      await startManaged(info.id, {
-        app: ctx.app,
+      await startManaged(service as Parameters<typeof startManaged>[0], {
+        app: APP,
         fetch: (...a) => fetch(...a),
         openExternal: (u) => openExternal(u),
         openTab: () => window.open("", "_blank"),
@@ -366,203 +1023,13 @@ function OneTap({ info, ctx }: { info: ConnectionInfo; ctx: ConnectionContext })
     }
   };
   return (
-    <Group
-      header={t("connections.managed.header")}
-      footer={t("connections.managed.footer", { label: info.label })}
-    >
-      <ActionRow
-        label={
-          connected
-            ? t("connections.managed.reconnect", { label: info.label })
-            : t("connections.managed.connect", { label: info.label })
-        }
-        onClick={() => void go()}
-        busy={busy}
-        id={`connection-${info.id}-one-tap`}
-      />
-    </Group>
-  );
-}
-
-/** The DJ's own credentials for one service: the field, save / remove, and the sign-in for OAuth ones. */
-function OwnCredentials({ id, ctx, deps }: { id: ConnectionId; ctx: ConnectionContext; deps: OwnDeps }) {
-  if (id === "spotify")
-    return (
-      <Group header={t("connections.your_own")}>
-        <Para>{t("connections.spotify.where")}</Para>
-      </Group>
-    );
-  if (id === "youtube") return <YoutubeKey app={ctx.app} saved={ctx.byo.youtubeKey} />;
-  if (id === "dropbox" || id === "google_drive")
-    return <OwnApp provider={id === "dropbox" ? "dropbox" : "google"} ctx={ctx} deps={deps} />;
-  return null;
-}
-
-function YoutubeKey({ app, saved }: { app: boolean; saved: string | undefined }) {
-  const [draft, setDraft] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const save = async (value: string) => {
-    setBusy(true);
-    setError("");
-    try {
-      const r = await saveYoutubeKey(value, { app, invoke: (c, a) => invoke(c, a) });
-      if (r === "invalid") return setError(t("connections.youtube.invalid"));
-      setDraft("");
-      toast(r === "saved" ? t("connections.youtube.saved") : t("connections.youtube.removed"));
-    } catch (e) {
-      setError(t("connections.youtube.save_failed", { reason: (e as { message?: string })?.message ?? "" }));
-    } finally {
-      setBusy(false);
-    }
-  };
-  return (
-    <Group header={t("connections.your_own")} footer={error || undefined}>
-      {saved && (
-        <Row
-          label={t("connections.youtube.key")}
-          value={t("connections.youtube.saved_value", { hint: keyHint(saved) }).trim()}
-          id="connection-youtube-saved"
-        />
-      )}
-      <FieldRow label={t("connections.youtube.key")} id="connection-youtube-key">
-        <input
-          id="connection-youtube-key"
-          type="password"
-          className="field field-value min-h-11 min-w-0 flex-1"
-          placeholder={t("connections.youtube.key_placeholder")}
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          autoComplete="off"
-          spellCheck={false}
-          data-testid="connection-youtube-key"
-        />
-      </FieldRow>
-      <ActionRow
-        label={t("connections.youtube.save")}
-        onClick={() => void save(draft)}
-        disabled={!draft.trim()}
-        busy={busy}
-        id="connection-youtube-save"
-      />
-      {saved && (
-        <ActionRow
-          label={t("connections.youtube.remove")}
-          destructive
-          onClick={() => void save("")}
-          busy={busy}
-          id="connection-youtube-remove"
-        />
-      )}
-    </Group>
-  );
-}
-
-function OwnApp({ provider, ctx, deps }: { provider: OwnProvider; ctx: ConnectionContext; deps: OwnDeps }) {
-  const own = ctx.byo[provider];
-  const label = provider === "dropbox" ? "Dropbox" : "Google Drive";
-  const [draft, setDraft] = useState(own?.clientId ?? "");
-  const [paste, setPaste] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  useEffect(() => setDraft(own?.clientId ?? ""), [own?.clientId]);
-  const valid = provider === "dropbox" ? validDropboxAppKey : validGoogleClientId;
-  const saveId = () => {
-    setError("");
-    const v = draft.trim();
-    if (v && !valid(v)) {
-      setError(provider === "dropbox" ? t("connections.dropbox.invalid") : t("connections.google.invalid"));
-      return false;
-    }
-    saveOwnClientId(provider, v);
-    return !!v;
-  };
-  const connect = async () => {
-    if (!saveId()) return;
-    setBusy(true);
-    try {
-      const r = await beginOwnLogin(provider, deps);
-      if (r === "paste") setPaste("");
-    } finally {
-      setBusy(false);
-    }
-  };
-  const finish = async () => {
-    setBusy(true);
-    try {
-      const r = await finishOwnLogin({ code: paste ?? "" }, deps);
-      if (r.ok) {
-        setPaste(null);
-        toast(t("connections.connected_toast", { label }));
-      } else setError(t("connections.signin_failed"));
-    } finally {
-      setBusy(false);
-    }
-  };
-  const fieldId = `connection-${provider}-client-id`;
-  return (
-    <Group
-      header={t("connections.your_own")}
-      footer={error || (paste !== null ? t("connections.dropbox.paste_hint") : undefined)}
-    >
-      <FieldRow
-        label={provider === "dropbox" ? t("connections.dropbox.app_key") : t("connections.google.client_id")}
-        id={fieldId}
-      >
-        <input
-          id={fieldId}
-          className="field field-value min-h-11 min-w-0 flex-1"
-          value={draft}
-          onChange={(e) => setDraft(e.target.value.trim())}
-          onBlur={() => draft !== (own?.clientId ?? "") && saveId()}
-          autoComplete="off"
-          spellCheck={false}
-          data-testid={fieldId}
-        />
-      </FieldRow>
-      {paste !== null && (
-        <>
-          <FieldRow label={t("connections.dropbox.paste_code")} id="connection-dropbox-code">
-            <input
-              id="connection-dropbox-code"
-              className="field field-value min-h-11 min-w-0 flex-1 font-mono"
-              value={paste}
-              onChange={(e) => setPaste(e.target.value.trim())}
-              autoComplete="off"
-              spellCheck={false}
-            />
-          </FieldRow>
-          <ActionRow
-            label={t("connections.dropbox.finish")}
-            onClick={() => void finish()}
-            disabled={!paste}
-            busy={busy}
-            id="connection-dropbox-finish"
-          />
-        </>
-      )}
-      {own?.connected ? (
-        <ActionRow
-          label={t("connections.sign_out")}
-          destructive
-          onClick={() =>
-            void ownDisconnect(provider, deps).then(() => toast(t("connections.signed_out", { label })))
-          }
-          id={`connection-${provider}-signout`}
-        />
-      ) : (
-        paste === null && (
-          <ActionRow
-            label={
-              provider === "dropbox" ? t("connections.dropbox.connect") : t("connections.google.connect")
-            }
-            onClick={() => void connect()}
-            disabled={!draft.trim()}
-            busy={busy}
-            id={`connection-${provider}-connect`}
-          />
-        )
-      )}
-    </Group>
+    <Row
+      label={t("guide.one_tap")}
+      sub={t("guide.one_tap_sub")}
+      chevron
+      busy={busy}
+      onClick={() => void go()}
+      id={`guide-one-tap-${service}`}
+    />
   );
 }

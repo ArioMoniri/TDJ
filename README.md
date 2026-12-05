@@ -223,11 +223,17 @@ empty: no key or account comes with the code, and every key is one you add yours
 
 ## Connectors
 
-Deezer, MusicBrainz and LRCLIB need nothing. Spotify, YouTube, Google Drive and Dropbox work with the server's
-credentials when its owner set them, or with your own: a Spotify Client ID, a YouTube API key, a Dropbox app key or
-(in the apps) a Google client ID, entered in Settings → Connections and kept on your device. A server can also offer
-one-tap sign-ins through Pipedream Connect. Every connector, its limits and costs, the console steps and the
-`pnpm tdj connectors` setup for self-hosters: [docs/CONNECTORS.md](docs/CONNECTORS.md).
+Deezer, MusicBrainz and LRCLIB need nothing. Everything else is set up from **Settings → Connections**: one row per
+service with its status and one button, which opens a short guided setup (a link to the exact page of the provider,
+the values to copy, one field to paste into, and a *Test connection* button that says what is wrong in plain words).
+Spotify and Dropbox sign in from your device with PKCE, Google Drive too in the apps; YouTube search and the AI
+features take a key of your own. Keys stay on your device and are never stored on a server.
+
+- Using the apps or someone's T-DJ: [docs/CONNECTORS.md](docs/CONNECTORS.md), every service step by step, with its
+  limits (for example Spotify's 5 users per app) and troubleshooting.
+- Running your own copy: [docs/SELF_DEPLOY.md](docs/SELF_DEPLOY.md#connectors-for-your-own-deployment), the variables
+  and secrets, where to set them and the redirect addresses for your domain. `pnpm tdj connectors` prints the same
+  steps and stores the keys.
 
 ## Develop
 
