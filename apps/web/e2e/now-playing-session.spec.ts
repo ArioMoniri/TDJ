@@ -241,8 +241,9 @@ test("a tap on a row (the mini player): the same three lines; Next steps; closin
   expect(ses.meta?.artist.length).toBeGreaterThan(0);
   expect(ses.meta?.artwork).toEqual(ARTWORK);
   expect(ses.state).toBe("playing");
-  for (const a of ["play", "pause", "stop", "seekto", "nexttrack", "previoustrack"])
-    expect(ses.handlers).toContain(a);
+  // Previous / Next exist exactly when the mini player's own buttons do: the play starts at the tapped row
+  expect(ses.handlers).toEqual(["nexttrack", "pause", "play", "seekto", "stop"]);
+  await expect(page.getByTestId("mini-prev")).toBeDisabled();
   await expect
     .poll(async () => (await session(page)).lastPosition?.duration ?? 0, { timeout: 15000 })
     .toBeGreaterThan(0);
@@ -261,6 +262,7 @@ test("a tap on a row (the mini player): the same three lines; Next steps; closin
     .not.toBe(title);
   const title2 = (await page.getByTestId("mini-title").textContent()) ?? "";
   await expect.poll(async () => (await session(page)).meta?.title).toBe(title2);
+  await expect.poll(async () => (await session(page)).handlers).toContain("previoustrack");
 
   // closing the player clears the system's Now Playing
   await page.locator('[data-testid="mini-player"] .mini-close').click();
