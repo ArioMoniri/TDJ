@@ -109,10 +109,10 @@ export function nightLength(
   settings: { cortinaStopSec?: number | null; cortinaHookStart?: boolean } = {},
 ): Total {
   const edits = p.booth?.cortinaEdits;
-  return nightTotal(p, p.booth?.songCues, (c) => {
-    const cort = p.tandas.find((x) => x.cortina?.id === c.id)?.cortina;
-    return cort ? cortinaPlaySec(cort, { ...settings, edits }) : null;
-  });
+  // 2026-12 (the DJ walkthrough: Compose "plays 4:01:06", the Booth "4:01:05 music"): each tanda's OWN cortina.
+  // The same cortina may play after two tandas with a different length each time; looking it up by id took the
+  // first one's length for both, so Compose's total left the Booth plan's by a second or two.
+  return nightTotal(p, p.booth?.songCues, (c) => cortinaPlaySec(c, { ...settings, edits }));
 }
 
 /**
@@ -148,17 +148,18 @@ export const totalText = (t: Total) => `${t.approx ? "≈ " : ""}${fmtLen(t.sec)
  * The night's total: the opening, every tanda as it plays, each cortina for its played length (`cortinaSec`, null
  * when not known) and the closing.
  */
-export function nightTotal(
+export function nightTotal<C extends { id: string }>(
   p: {
     opening?: Side | null;
     closing?: Side | null;
     tandas: Array<{
       songs: Side[];
-      cortina?: { id: string } | null;
+      cortina?: C | null;
     }>;
   },
   cues: Record<string, Cue> | null | undefined,
-  cortinaSec: (c: { id: string }) => number | null,
+  /** called with the tanda's own cortina (the same cortina may have another length after another tanda) */
+  cortinaSec: (c: C) => number | null,
 ): Total {
   const parts: Array<number | null> = [];
   if (p.opening) parts.push(lengthOf(p.opening, cues));

@@ -760,6 +760,7 @@ export function mendDarienzoFamily(
   };
   const pairs: Array<{ e: Tanda; s: Tanda }> = [];
   const span = (t: Tanda) => t.yearRange!;
+  const yearsText = ([a, b]: [number, number]) => (a === b ? String(a) : `${a}–${b}`);
   const [E0, E1] = DA_EARLY_WINDOW,
     [S0, S1] = DA_SUMMIT_WINDOW;
   // one chair keeps its sides, the other moves outside its years
@@ -822,7 +823,9 @@ export function mendDarienzoFamily(
     best = {
       ts: trial,
       p: cost,
-      label: `darienzo: the early chair (tanda ${i + 1}) plays ${span(c.e).join("–")} and the summit (tanda ${j + 1}) ${span(c.s).join("–")}, never one family`,
+      // (2026-12, the DJ walkthrough: wording only. Before: "darienzo: the early chair (tanda 4) plays 1937–1937
+      // and the summit (tanda 17) 1938–1939, never one family")
+      label: `D'Arienzo plays twice: his early tanda (tanda ${i + 1}) keeps to ${yearsText(span(c.e))} and his peak tanda (tanda ${j + 1}) to ${yearsText(span(c.s))}, so the two do not sound alike`,
     };
   }
   if (!best) return { tandas, fallbacks };

@@ -34,6 +34,7 @@ export async function POST(req: Request) {
           op: x.op,
           reason: x.reason,
           ...(x.suggest ? { suggest: x.suggest } : {}),
+          ...(x.locked ? { locked: x.locked } : {}),
         })),
         ...(r.chip ? { chip: r.chip } : {}),
         // the refused swap as the DJ asked it: the client's rule check asks before anything applies

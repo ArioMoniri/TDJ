@@ -191,11 +191,12 @@ export interface EditResult extends EditOutcome {
  */
 export function withAsSaid(r: EditResult, deps: ComposeDeps): EditResult {
   const mv = r.rejected.find((y) => y.op.op === "move");
-  const x = r.rejected.find((y) => y.op.op === "swap" && !!y.op.songId);
+  // (2026-12: never for a locked tanda — a lock is not a rule to ask about, it holds until the DJ unlocks)
+  const x = r.rejected.find((y) => y.op.op === "swap" && !!y.op.songId && !y.locked);
   if (mv?.op.op === "move" && x?.op.op !== "swap") {
     const from = mv.op.tanda - 1;
     const t = r.playlist.tandas[from];
-    if (!t || t.locked) return r;
+    if (!t || t.locked || mv.locked) return r;
     const f = moveTanda(r.playlist, from, mv.op.to - 1, deps);
     if (f.reason || f.playlist === r.playlist) return r;
     return { ...r, asSaid: { playlist: f.playlist, tanda: mv.op.to, reason: mv.reason } };

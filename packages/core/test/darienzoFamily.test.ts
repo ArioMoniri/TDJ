@@ -94,7 +94,11 @@ describe("mendDarienzoFamily", () => {
       const e = m.tandas[i]!,
         s = m.tandas[j]!;
       expect(overlap(e, s), `seed ${seed}: ${e.yearRange} / ${s.yearRange}`).toBe(false);
-      expect(m.fallbacks.join(" ")).toMatch(/darienzo/);
+      expect(m.fallbacks.join(" ")).toMatch(/D'Arienzo plays twice/);
+      // 2026-12 (the DJ walkthrough: "plays 1937–1937", "chair", "summit", "never one family"): one year reads as
+      // one year, and the line is in a DJ's words
+      expect(m.fallbacks.join(" ")).not.toMatch(/(\d{4})–\1/);
+      expect(m.fallbacks.join(" ")).not.toMatch(/chair|summit|family/);
       // the early chair stays an instrumental of 1935–39 and keeps the summit's hooks for the summit
       expect(instr(e) && !e.peak).toBe(true);
       expect(e.yearRange![0]).toBeGreaterThanOrEqual(1935);

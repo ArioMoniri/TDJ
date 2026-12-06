@@ -12,10 +12,13 @@ import { create } from "zustand";
 export const ARM_MS = 3000;
 export const HOLD_MS = 600;
 
+/** how a control was armed: a tap on it, or a key (the hint says "Tap again…" or "Press again…") */
+export type ArmVia = "tap" | "key";
 export interface Armed {
   key: string;
   run: () => void;
   until: number;
+  via: ArmVia;
 }
 
 interface ArmStore {
@@ -37,9 +40,9 @@ export function disarm() {
   if (useArm.getState().armed) useArm.setState({ armed: null });
 }
 
-export function arm(key: string, run: () => void, now = Date.now()) {
+export function arm(key: string, run: () => void, now = Date.now(), via: ArmVia = "tap") {
   if (timer) clearTimeout(timer);
-  useArm.setState({ armed: { key, run, until: now + ARM_MS } });
+  useArm.setState({ armed: { key, run, until: now + ARM_MS, via } });
   timer = setTimeout(() => {
     timer = null;
     if (useArm.getState().armed?.key === key) useArm.setState({ armed: null });
@@ -49,14 +52,14 @@ export function arm(key: string, run: () => void, now = Date.now()) {
 /**
  * Tap-to-arm: runs at once when no confirmation is needed (or `key` is already armed: the second tap), else arms it.
  */
-export function guard(key: string, run: () => void, now = Date.now()): "ran" | "armed" {
+export function guard(key: string, run: () => void, now = Date.now(), via: ArmVia = "tap"): "ran" | "armed" {
   const a = useArm.getState().armed;
   if (!confirmNeeded() || (a && a.key === key && a.until > now)) {
     disarm();
     run();
     return "ran";
   }
-  arm(key, run, now);
+  arm(key, run, now, via);
   return "armed";
 }
 
@@ -70,6 +73,10 @@ export function confirmArmed(now = Date.now()): boolean {
 }
 
 export const useArmed = (key: string) => useArm((s) => s.armed?.key === key);
+/** how the armed control was armed (the hint's words) */
+export const useArmVia = () => useArm((s) => s.armed?.via ?? "tap");
+/** `guard` for a key press (2026-12: the hint of a key press never reads "Tap again") */
+export const keyGuard = (key: string, run: () => void, now = Date.now()) => guard(key, run, now, "key");
 
 /**
  * QA 2026-11 ("one-touch room cuts"): Space (pause), m (mute) and the mini player's Pause cut the room in one press —
@@ -81,8 +88,9 @@ export function roomCut(
   cuts: boolean,
   run: () => void,
   now = Date.now(),
+  via: ArmVia = "tap",
 ): "ran" | "armed" {
-  if (cuts) return guard(key, run, now);
+  if (cuts) return guard(key, run, now, via);
   if (useArm.getState().armed?.key === key) disarm();
   run();
   return "ran";

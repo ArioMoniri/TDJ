@@ -526,9 +526,9 @@ export const en = {
   "booth.nightBar.birthday_vals": "Birthday vals",
   "booth.nightBar.break": "Break…",
   "booth.nightBar.break_chip": "Break · {time}",
-  "booth.nightBar.ends": ", ends {p1}",
+  "booth.nightBar.ends": ", ends {p1} if you start now",
   "booth.nightBar.ends_2": "ends {p1}",
-  "booth.nightBar.every_song_in_full": "Every song in full: {p1}",
+  "booth.nightBar.every_song_in_full": "Every song in full, with gaps: {p1}",
   "booth.nightBar.la_cumparsita_follows_this_tanda": "La Cumparsita follows this tanda",
   "booth.nightBar.la_cumparsita_now": "La Cumparsita now?",
   "booth.nightBar.la_cumparsita_now_2": "La Cumparsita now…",
@@ -545,7 +545,7 @@ export const en = {
   "booth.nightBar.rest_then_la_cumparsita": "Rest, then La Cumparsita",
   "booth.nightBar.the_night": "The night",
   "booth.nightBar.the_night_with_every_song_played":
-    "The night with every song played in full (the rehearsal plays 30 s of each)",
+    "The whole night as it plays on the night: the music plus the gaps between songs (the rehearsal plays 30 s of each). This is the length the real end time comes from.",
   "booth.nightBar.the_rehearsal_has_no_30_s":
     " The rehearsal has no 30 s clip of this La Cumparsita: it is passed over and the rehearsal ends (on the night it plays in full).",
   "booth.nightBar.the_song_playing_fades_out_and":
@@ -555,7 +555,8 @@ export const en = {
     "The vals and milonga tandas among the last four are skipped tonight: the night ends on tangos",
   "booth.nightBar.this_tanda_plays_to_its_end":
     "This tanda plays to its end, then La Cumparsita closes the night; the tandas between are left out",
-  "booth.nightBar.when_the_night_ends_at_this": "When the night ends at this pace",
+  "booth.nightBar.when_the_night_ends_at_this":
+    "When what is left ends at this pace (in a rehearsal: 30 s of each song)",
   "booth.nightView.ahead_of": "ahead of",
   "booth.nightView.and": "{p1} and {p2}",
   "booth.nightView.cortina_after_tanda_fades_and_stop": "Cortina after tanda {tanda}: fades and stop",
@@ -2925,7 +2926,8 @@ export const en = {
     "Say in your own words what to change; locked tandas stay as they are",
   "feedbackBar.tanda_stays": "tanda stays",
   "feedbackBar.tandas_stay": "tandas stay",
-  "feedbackBar.tap_a_chip_to_recompose_or": "Tap a chip to recompose, or lock tandas you want to keep.",
+  "feedbackBar.tap_a_chip_to_recompose_or":
+    "A chip composes the whole night again; Undo puts it back. Or tell the DJ in your own words.",
   "feedbackBar.tell_the_dj": "Tell the DJ",
   "feedbackBar.tell_the_dj_warmer_start_more": "Tell the DJ: warmer start, more vals, no Canaro",
   "feedbackBar.they_are": "they are",
@@ -4199,14 +4201,14 @@ export const en = {
   "swapSheet.not_swapped": "Not swapped.",
   "swapSheet.not_swapped_2": "Not swapped: {reason}.",
   "swapSheet.nothing_matches": "Nothing matches “{q}”",
-  "swapSheet.now_in_this_chair": "Now in this chair",
+  "swapSheet.now_in_this_chair": "The song in this place now",
   "swapSheet.pick_the_best_fit_for_me": "Pick the best fit for me",
   "swapSheet.regenerate_and_the_automatic_fixes_leave":
     "Regenerate and the automatic fixes leave this tanda as it is; anything unusual in it is pointed out, never changed",
   "swapSheet.same_orchestra_and_singer_the_same":
     "Same orchestra and singer, the same voice and vocal style, the tanda's years, tempo and level, not already in the night, a checked Spotify recording.",
   "swapSheet.search": "Search",
-  "swapSheet.search_below_to_see_why": "Search below to see why",
+  "swapSheet.search_below_to_see_why": "Search above to see why",
   "swapSheet.search_the_catalogue": "Search the catalogue",
   "swapSheet.song_swapped": "Song swapped",
   "swapSheet.swap": "Swap",
@@ -4399,10 +4401,10 @@ export const en = {
   "ruleCheck.accepted_rules": "Accepted: {rules}",
   "ruleCheck.ai_breaks":
     "As asked, this breaks a tanda rule: {line}. Choose in the sheet: a suggestion or do it as you said.",
-  "ruleCheck.applied_as_said": "Done as you said: {line}. This night only.",
+  "ruleCheck.applied_as_said": "Done as you said: {line}. The tanda is locked, this night only.",
   "ruleCheck.cancel": "Cancel",
   "ruleCheck.do_it_as_i_said": "Do it as I said",
-  "ruleCheck.done_as_said": "Done as you said. This night only.",
+  "ruleCheck.done_as_said": "Done as you said. The tanda is locked, this night only.",
   "ruleCheck.exception_removed": "Exception removed: the rules judge this tanda again",
   "ruleCheck.fact.also_instrumental":
     "{title} also exists instrumental{when}; the rest of this tanda is {rest}",
@@ -4481,7 +4483,7 @@ export const en = {
   "ruleCheck.suggest.version_instrumental": "{title} instrumental{when}, the version that fits this tanda",
   "ruleCheck.suggestion_used": "Suggestion used",
   "ruleCheck.suggestions": "Suggestions",
-  "ruleCheck.this_night_only": "This night only",
+  "ruleCheck.this_night_only": "Locks the tanda as you set it. This night only",
   "ruleCheck.title_hard": "This breaks a tanda rule",
   "ruleCheck.title_soft": "This changes the night's flow",
   "ruleCheck.undone": "Change undone",
@@ -4573,12 +4575,12 @@ export const en = {
   "boothSwap.cortina_placeholder": "Search cortina title or artist",
   "boothSwap.suggested": "Suggested",
   "boothSwap.suggested_footer":
-    "Versions and sides that fit this place: the same orchestra and singer, the era and the energy. ♥ dancer favourites first.",
+    "The same orchestra and rhythm, the tanda's singer and its years, closest in energy first. ♥ dancer favourites first.",
   "boothSwap.cortina_suggested_footer": "Cortinas not in tonight's night, the same kind and energy first.",
   "boothSwap.results": "Results",
   "boothSwap.nothing": "Nothing matches “{q}”.",
   "boothSwap.loading": "Looking…",
-  "boothSwap.none": "Nothing else fits this place. Search the catalogue above.",
+  "boothSwap.none": "No other song fits this tanda. Search all songs below.",
   "boothSwap.tonight_note": "Picking one of tonight's songs trades the two places.",
   "boothSwap.preview": "Pre-listen {title} in the headphones",
   "boothSwap.stop_preview": "Stop the pre-listen",
@@ -4725,6 +4727,20 @@ export const en = {
   "booth.confirm.hold_hint":
     "During the night: tap twice or press and hold to confirm. Keyboard: press twice, or Enter; Esc cancels.",
   "booth.confirm.tap_again": "Tap again or hold to confirm",
+  "composer.chip_recomposed": "{chipLabel}: the night was composed again.",
+  "composer.fresh_from_example":
+    "A new night from your setup. The example's hand-picked tandas were not kept.",
+  "boothSwap.cortina_none": "No other cortina to suggest. Search above.",
+  "aiEditBar.unlocked_ask_again": "Tanda {tanda} unlocked. Send your request again.",
+  "aiEditBar.unlock_tanda": "Unlock tanda {tanda}",
+  "aiEditBar.locked_not_changed": "Tanda {tanda} is locked, so it was not changed.",
+  "boothSongSearch.not_played": "not played",
+  "boothSwap.all_songs_footer":
+    "The whole catalogue. A song that breaks one of this tanda's rules asks first.",
+  "boothSwap.all_songs": "All songs",
+  "boothSwap.fits_none_for": "Nothing that fits this tanda matches “{q}”.",
+  "boothSwap.fits": "Fits this tanda",
+  "booth.confirm.press_again": "Press again or hold to confirm",
   "booth.controlStrip.mix_menu": "Mix: transitions, fades and levels",
   "booth.controls.close": "Close the Controls panel",
   "djMessage.pinned_kept": "Your pinned tanda stays as you made it; the rules work around it.",

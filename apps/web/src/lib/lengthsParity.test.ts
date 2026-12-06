@@ -56,6 +56,31 @@ describe("2026-11: Compose and the Booth print the same lengths", () => {
       expect(Math.round(nightLength(featured, settings).sec)).toBe(Math.round(musicSec(plan.items)));
     });
   }
+  it("2026-12: a cortina that plays twice with two lengths counts each one (Compose 4:01:06, the Booth 4:01:05)", () => {
+    // the walkthrough's night: the same cortina after two tandas, 47 s the first time and 50 s the second
+    const first = featured.tandas.findIndex((t) => !!t.cortina);
+    const second = featured.tandas.findIndex((t, i) => i > first && !!t.cortina);
+    const c = featured.tandas[first]!.cortina!;
+    const base = c.lengthSec ?? 45;
+    const twice: Playlist = {
+      ...featured,
+      tandas: featured.tandas.map((t, i) =>
+        i === first
+          ? { ...t, cortina: { ...c, lengthSec: base } }
+          : i === second
+            ? { ...t, cortina: { ...c, lengthSec: base + 3 } }
+            : t,
+      ),
+    };
+    const plan = boothPlan(twice);
+    const compose = nightLength(twice, {}).sec;
+    // the same whole second on both screens, and the two lengths are both in it
+    expect(fmtLen(compose)).toBe(durationLabel(musicSec(plan.items)));
+    expect(compose).toBeCloseTo(musicSec(plan.items), 2);
+    const cort = plan.items.filter((x) => x.kind === "cortina" && x.id === c.id).map((x) => x.lengthSec);
+    expect(cort).toHaveLength(2);
+    expect(cort[1]! - cort[0]!).toBeCloseTo(3, 2);
+  });
   it("the cortinas follow their composed lengths (not one 45 s for all) unless the DJ sets a length", () => {
     const plan = boothPlan(featured);
     const lens = new Set(plan.items.filter((x) => x.kind === "cortina").map((x) => Math.round(x.lengthSec)));

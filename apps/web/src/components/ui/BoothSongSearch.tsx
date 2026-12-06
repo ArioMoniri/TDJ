@@ -4,7 +4,7 @@ import { ArrowRight, ListEnd, Play, Repeat2, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { durationLabel } from "@/lib/booth/plan";
 import { useBooth } from "@/lib/booth/store";
-import { swapWhen, useBoothSwap } from "@/lib/booth/swap";
+import { rowPlayed, swapWhen, useBoothSwap } from "@/lib/booth/swap";
 import { byTanda, findTonight, tandaQuery } from "@/lib/booth/tonightSearch";
 import { favouriteIds } from "@/lib/favourites";
 import { t as tx } from "@/lib/i18n";
@@ -44,6 +44,7 @@ export function BoothSongSearch({ onGoTo }: { onGoTo?: (planIndex: number) => vo
   const playlist = useStore((s) => s.playlist);
   const started = useBooth((s) => s.started);
   const planIndex = useBooth((s) => s.planIndex);
+  const startIndex = useBooth((s) => s.startIndex);
   const plan = useBooth((s) => s.plan);
   const entities = useBooth((s) => s.entities);
   const sources = useBooth((s) => s.sources);
@@ -182,7 +183,7 @@ export function BoothSongSearch({ onGoTo }: { onGoTo?: (planIndex: number) => vo
                     {g.hits.map((h) => {
                       const it = plan!.items[h.i]!;
                       const e = entities[h.i] ?? null;
-                      const played = started && h.i < planIndex;
+                      const played = rowPlayed(h.i, planIndex, started, startIndex);
                       const playing = started && h.i === planIndex;
                       const playable = (sources[h.i] ?? "missing") !== "missing";
                       const when = swapWhen(h.i, planIndex, started);
@@ -241,6 +242,9 @@ export function BoothSongSearch({ onGoTo }: { onGoTo?: (planIndex: number) => vo
                               {it.year ? ` · ${yearText(it.year)}` : ""}
                               {playing ? ` · ${tx("boothSongSearch.playing")}` : ""}
                               {played ? ` · ${tx("boothSongSearch.played")}` : ""}
+                              {started && h.i < planIndex && !played
+                                ? ` · ${tx("boothSongSearch.not_played")}`
+                                : ""}
                             </>
                           }
                           length={durationLabel(it.lengthSec)}
@@ -281,6 +285,9 @@ export function BoothSongSearch({ onGoTo }: { onGoTo?: (planIndex: number) => vo
                               <span className="max-sm:sr-only">{tx("boothSongSearch.play_next")}</span>
                             </button>
                           )}
+                          {/* 2026-12: a row with no Swap (the opening, the closing, a played one) keeps the
+                              column, so Play now stands in one column down the list */}
+                          {!swappable && <span className="h-11 w-11 flex-none" aria-hidden />}
                           {swappable && (
                             <button
                               type="button"

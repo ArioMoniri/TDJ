@@ -1,6 +1,7 @@
 "use client";
 import { useEffect } from "react";
 import { isTextTarget } from "@/lib/editHistory";
+import { installUndoPersist } from "@/lib/editHistoryPersist";
 import { runHistory } from "@/lib/editToast";
 import { isAction } from "@/lib/keymap";
 import { ShakeUndo } from "./ShakeUndo";
@@ -30,6 +31,8 @@ export function focusedSwap(active: Element | null): HTMLButtonElement | null {
 }
 
 export function EditKeys() {
+  // 2026-12: Compose's undo history comes back after a reload (lib/editHistoryPersist.ts)
+  useEffect(() => installUndoPersist(), []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented) return;
