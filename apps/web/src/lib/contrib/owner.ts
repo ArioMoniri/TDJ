@@ -19,6 +19,8 @@ import {
   itemHash,
   itemKey,
   NO_PERSONAL,
+  type OwnerStatus,
+  ownerStatusOf,
   type PersonalChoice,
 } from "./collect";
 
@@ -74,7 +76,8 @@ export function setOwnerPrefs(patch: Partial<OwnerPrefs>) {
   savePrefs({ ...loadPrefs(), ...patch });
 }
 
-export type OwnerStatus = "unknown" | "owner" | "locked" | "unavailable";
+export type { OwnerStatus };
+
 interface OwnerUi {
   status: OwnerStatus;
   prefs: OwnerPrefs;
@@ -166,7 +169,10 @@ function storeReady(): Promise<void> {
 }
 
 let checkedAt = 0;
-/** GET the owner's queue: 200 only for the owner session. The first time, this device's current state is the baseline. */
+/**
+ * GET the owner's queue: `{ owner: true, pending }` for the owner session, `{ owner: false }` (200) for everyone else.
+ * The first time, this device's current state is the baseline.
+ */
 export async function checkOwner(force = false): Promise<OwnerStatus> {
   if (!force && Date.now() - checkedAt < STATUS_TTL_MS && useOwner.getState().status !== "unknown")
     return useOwner.getState().status;
@@ -177,15 +183,13 @@ export async function checkOwner(force = false): Promise<OwnerStatus> {
     const r = await fetch(ENDPOINT, { cache: "no-store", credentials: "same-origin" });
     if (r.ok) {
       const j = (await r.json()) as { owner?: boolean; pending?: number };
-      if (j.owner) {
-        status = "owner";
-        serverPending = typeof j.pending === "number" ? j.pending : null;
-      }
+      status = ownerStatusOf(200, j);
+      if (status === "owner") serverPending = typeof j.pending === "number" ? j.pending : null;
     } else {
       // read the answer's body even when it is not used: an unread body leaves the request open, and the page never
-      // goes network-idle (every DJ who is not the owner gets this 401 on Settings)
+      // goes network-idle
       await r.text().catch(() => "");
-      if (r.status === 401) status = "locked";
+      status = ownerStatusOf(r.status, null);
     }
   } catch {}
   if (status === "owner" && !loadPrefs().device) {

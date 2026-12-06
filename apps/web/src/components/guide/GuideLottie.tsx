@@ -1,12 +1,12 @@
 "use client";
-import type { DotLottie } from "@lottiefiles/dotlottie-react";
 import { useReducedMotion } from "motion/react";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { useInViewport } from "@/lib/hooks";
+import type { DotLottie } from "@/lib/lottie";
 
 /* the player chunk and its WASM load only when a Guide picture is on screen */
-const DotLottieReact = dynamic(() => import("@lottiefiles/dotlottie-react").then((m) => m.DotLottieReact), {
+const DotLottieReact = dynamic(() => import("@/lib/lottie").then((m) => m.DotLottieReact), {
   ssr: false,
 });
 

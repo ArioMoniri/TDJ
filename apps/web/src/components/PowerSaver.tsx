@@ -128,6 +128,7 @@ export function PowerSaverGroup() {
     <Group header={t("power.header")} footer={t("power.footer")} data-testid="settings-power">
       <SegmentedRow<PowerMode>
         label={t("power.label")}
+        setting="battery-saver"
         tip={t("power.tip")}
         tips={{ off: t("power.tip_off"), auto: t("power.tip_auto"), on: t("power.tip_on") }}
         value={mode}

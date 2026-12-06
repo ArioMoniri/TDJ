@@ -124,9 +124,13 @@ export async function contributionStatus(): Promise<{ pending: number; storage: 
 const notOwner = () =>
   jsonNoStore({ owner: false, error: "Only the owner of this deployment can contribute." }, { status: 401 });
 
-/** GET /api/owner/contributions: the owner's queue as counts (never content); 401 for everyone else. */
+/**
+ * GET /api/owner/contributions: the owner's queue as counts (never content). Everyone else gets 200 `{ owner: false }`
+ * and nothing more: "not the owner" is a state, not an error (Settings asks on every load, and a 401 there was a
+ * console error for every DJ), as /api/spotify/me answers "not connected". Writing (POST) stays 401.
+ */
 export async function contributionsGet(req: Request): Promise<NextResponse> {
-  if (!(await isAdmin(req))) return notOwner();
+  if (!(await isAdmin(req))) return jsonNoStore({ owner: false });
   try {
     return jsonNoStore({ owner: true, ...(await contributionStatus()), limits: CONTRIB_LIMITS });
   } catch (e) {

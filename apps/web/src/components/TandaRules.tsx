@@ -38,12 +38,14 @@ export function TandaRulesGroup({
     >
       <SwitchRow
         label={t("tandaRules.one_voice_per_tanda")}
+        setting="tanda-one-voice"
         sub={t("tandaRules.all_instrumental_or_all_with_a")}
         checked={r.voice}
         onChange={(v) => set({ voice: v })}
       />
       <PickerRow
         label={t("tandaRules.vocal_style")}
+        setting="tanda-vocal-style"
         sub={t("tandaRules.singer_led_the_singer_starts_and")}
         ariaLabel={t("tandaRules.vocal_style")}
         value={r.vocalStyle}
@@ -52,6 +54,7 @@ export function TandaRulesGroup({
       />
       <SegmentedRow
         label={t("tandaRules.where_the_night_rises_and_falls")}
+        setting="tanda-arc"
         sub={
           r.tone === "between"
             ? t("tandaRules.each_tanda_keeps_one_tone_the")
@@ -63,18 +66,21 @@ export function TandaRulesGroup({
       />
       <SwitchRow
         label={t("tandaRules.tempo_band")}
+        setting="tanda-tempo-band"
         sub={t("tandaRules.the_sides_measured_bpm_within_10")}
         checked={r.bpmBand}
         onChange={(v) => set({ bpmBand: v })}
       />
       <SwitchRow
         label={t("tandaRules.level_band")}
+        setting="tanda-level-band"
         sub={t("tandaRules.the_sides_measured_loudness_within_6")}
         checked={r.levelBand}
         onChange={(v) => set({ levelBand: v })}
       />
       <SwitchRow
         label={t("tandaRules.big_four_spread")}
+        setting="tanda-big-four-spread"
         sub={t("tandaRules.di_sarli_d_arienzo_troilo_pugliese")}
         checked={r.bigFour}
         onChange={(v) => set({ bigFour: v })}
@@ -82,6 +88,7 @@ export function TandaRulesGroup({
       {r.bigFour && (
         <StepperRow
           label={t("tandaRules.big_four_apart")}
+          setting="tanda-big-four-apart"
           sub={t("tandaRules.tandas_before_the_same_one_returns")}
           value={r.bigFourGap}
           unit={t("tandaRules.tandas")}

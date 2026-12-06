@@ -22,28 +22,63 @@ export const LOCAL_ENV = "apps/web/.env.local";
  * @typedef {{ key: string, label: string, secret: boolean, validate: (v: string) => string | null }} Field
  * @typedef {{ id: string, name: string, unlocks: string, limits: string, console: string,
  *   steps: (url: string) => string[], fields: Field[], provider?: "spotify" | "google" | "dropbox",
- *   docs: string, envOnly?: boolean }} Connector
+ *   troubleshooting: string[], docs: string, envOnly?: boolean }} Connector
  */
+
+/**
+ * 2026-12: the steps, links, limits and docs anchors come from the same guides the app shows in Settings →
+ * Connections and docs/CONNECTORS.md prints (apps/web/src/lib/connections/guides.ts → guides.json, written by
+ * `pnpm guides:build` and checked by a test), so the three cannot drift.
+ * @typedef {{ id: string, audience: "dj" | "owner", title: string, gives: string, who: string, limits: string,
+ *   console: string | null, steps: Array<{ text: string, links: string[], copy: Array<{ label: string, value: string }> }>,
+ *   troubleshooting: string[], env: Array<{ name: string, kind: string, what: string }>, docs: string }} Guide
+ */
+/** @type {Guide[]} */
+export const GUIDES = JSON.parse(readFileSync(new URL("./guides.json", import.meta.url), "utf8"));
+
+/** What stands in for the apps' bundle ID when the CLI does not know it. */
+export const BUNDLE_PLACEHOLDER = "<the apps' bundle ID>";
+/** @param {string} value @param {string} url @param {string} [bundle] */
+export const fill = (value, url, bundle = BUNDLE_PLACEHOLDER) =>
+  value.replaceAll("{origin}", url.replace(/\/+$/, "")).replaceAll("{bundle}", bundle);
+
+/** @param {string} id @returns {Guide} */
+export function guideOf(id) {
+  const g = GUIDES.find((x) => x.id === id);
+  if (!g) throw new Error(`no guide "${id}" in guides.json: run pnpm guides:build`);
+  return g;
+}
+/**
+ * A guide's steps as lines: the step, then (indented four spaces) each page to open and each value to paste.
+ * @param {Guide} g @param {string} url @param {string} [bundle]
+ */
+export function guideLines(g, url, bundle) {
+  return g.steps.flatMap((s) => [
+    s.text,
+    ...s.links.map((l) => `    ${l}`),
+    ...s.copy.map((x) => `    ${fill(x.value, url, bundle)}    (${x.label})`),
+  ]);
+}
+/** @param {string} id */
+function fromGuide(id) {
+  const g = guideOf(id);
+  return {
+    unlocks: g.gives,
+    limits: g.limits,
+    console: g.console ?? "",
+    /** @param {string} url */
+    steps: (url) => guideLines(g, url),
+    troubleshooting: g.troubleshooting,
+    docs: g.docs,
+  };
+}
 
 /** @type {Connector[]} */
 export const CONNECTORS = [
   {
     id: "spotify",
     name: "Spotify",
-    unlocks: "“Log in with Spotify” for every DJ: playlists, full tracks in Listen, ISRC matching.",
-    limits:
-      "Development Mode: 5 listed users. Extended quota: organisations with 250,000+ monthly users only.",
-    console: "https://developer.spotify.com/dashboard",
-    steps: (url) => [
-      "Create app → APIs used: Web API and Web Playback SDK.",
-      "Redirect URIs (add each, exactly):",
-      `    ${url}/api/spotify/callback`,
-      `    ${url}/callback`,
-      "    tdj://spotify-callback            (the Mac / iPad / iPhone apps)",
-      "iOS bundle ID (only for the apps): the T-DJ apps' bundle ID, or your own build's (docs/CONNECTORS.md).",
-      "User Management: add the e-mail of each DJ who logs in (5 at most in Development Mode).",
-      "Settings → Basic information: copy the Client ID and the Client secret.",
-    ],
+    ...fromGuide("server_spotify"),
     fields: [
       { key: "SPOTIFY_CLIENT_ID", label: "Spotify Client ID", secret: false, validate: v.spotifyClientId },
       {
@@ -54,79 +89,37 @@ export const CONNECTORS = [
       },
     ],
     provider: "spotify",
-    docs: "spotify",
   },
   {
     id: "youtube",
     name: "YouTube Data API key",
-    unlocks: "“Find a video” for every DJ without a Google sign-in (playlists still use the Google sign-in).",
-    limits: "10,000 units a day per Google Cloud project; one search costs 100 (about 100 searches a day).",
-    console: "https://console.cloud.google.com/apis/library/youtube.googleapis.com",
-    steps: () => [
-      "Enable “YouTube Data API v3” in your Google Cloud project.",
-      "APIs & Services → Credentials → Create credentials → API key.",
-      "Edit the key → API restrictions → Restrict key → YouTube Data API v3 only.",
-      "Application restrictions: None (the server calls Google from changing AWS addresses).",
-    ],
+    ...fromGuide("server_youtube"),
     fields: [{ key: "YOUTUBE_API_KEY", label: "YouTube API key", secret: true, validate: v.youtubeKey }],
-    docs: "youtube-data-api-v3",
   },
   {
     id: "google",
     name: "Google (Drive and YouTube playlists)",
-    unlocks: "“Connect with Google”: export files to Drive (drive.file) and YouTube playlists (youtube).",
-    limits:
-      "Unverified apps: 100 test users and 7-day sign-ins; the youtube scope needs Google's verification.",
-    console: "https://console.cloud.google.com/auth/clients",
-    steps: (url) => [
-      "Enable “Google Drive API” and “YouTube Data API v3”.",
-      "Google Auth Platform → Branding (app name, support e-mail, your domain) → Audience: External; add test users.",
-      "Data access → add scopes: openid, email, profile, …/auth/drive.file, …/auth/youtube.",
-      "Clients → Create client → Web application → Authorised redirect URIs:",
-      `    ${url}/api/google/callback`,
-      "Copy the Client ID and the Client secret.",
-    ],
+    ...fromGuide("server_google"),
     fields: [
       { key: "GOOGLE_CLIENT_ID", label: "Google Client ID", secret: false, validate: v.googleClientId },
       { key: "GOOGLE_CLIENT_SECRET", label: "Google Client secret", secret: true, validate: v.googleSecret },
     ],
     provider: "google",
-    docs: "google-drive-oauth",
   },
   {
     id: "dropbox",
     name: "Dropbox",
-    unlocks: "“Connect Dropbox”: export files land in /Apps/<your app>/<set name>/ with a shared link.",
-    limits: "Development status: 500 linked users; Dropbox asks for a production review at 50.",
-    console: "https://www.dropbox.com/developers/apps",
-    steps: (url) => [
-      "Create app → Scoped access → App folder → name it (files land in /Apps/<name>/).",
-      "Permissions: files.content.write, sharing.write (and the default account_info.read) → Submit.",
-      "Settings → OAuth 2 → Redirect URIs:",
-      `    ${url}/api/dropbox/callback`,
-      "Copy the App key and the App secret.",
-    ],
+    ...fromGuide("server_dropbox"),
     fields: [
       { key: "DROPBOX_APP_KEY", label: "Dropbox App key", secret: false, validate: v.dropboxAppKey },
       { key: "DROPBOX_APP_SECRET", label: "Dropbox App secret", secret: true, validate: v.dropboxSecret },
     ],
     provider: "dropbox",
-    docs: "dropbox",
   },
   {
     id: "pipedream",
     name: "Pipedream Connect (one-tap sign-in, optional)",
-    unlocks:
-      "“Connect Spotify (one tap)”, YouTube, Dropbox and Google Drive through Pipedream's own OAuth apps: no developer app per DJ.",
-    limits:
-      "Free plan: development only (10 test users). Production: Startup plan, $99/month yearly or $150 monthly, 100 users included, then $2 per user a month.",
-    console: "https://pipedream.com/projects",
-    steps: () => [
-      "Create a project (Projects → New project); its ID starts with proj_.",
-      "Workspace settings → API → New OAuth client: copy the Client ID and the Client secret.",
-      "Connect → Configuration: add your app's address under Allowed origins.",
-      "Production end users need a paid plan; until then keep PIPEDREAM_ENVIRONMENT=development.",
-    ],
+    ...fromGuide("pipedream"),
     fields: [
       {
         key: "PIPEDREAM_PROJECT_ID",
@@ -147,7 +140,6 @@ export const CONNECTORS = [
         validate: v.pipedreamClient,
       },
     ],
-    docs: "seamless-connectors-with-pipedream-connect",
     // the server reads these from its environment only (lib/server/connect.ts), not from Parameter Store
     envOnly: true,
   },
@@ -291,6 +283,7 @@ export async function connectors(ctx, flags) {
     /\/$/,
     "",
   );
+  if (flags.guide) return printGuides(ctx, app);
   if (target === "github" && !cfg.repo)
     throw new CliError("No fork recorded yet.", [
       "Run `tdj init --github` first, or pass --repo OWNER/NAME.",
@@ -343,6 +336,7 @@ export async function connectors(ctx, flags) {
       }
       log(`   Console: ${c.bold(k.console)}`);
       for (const s of k.steps(app)) log(`   ${s.startsWith("    ") ? c.cream(s) : `• ${s}`}`);
+      for (const t of k.troubleshooting) log(c.dim(`   If it does not work: ${t}`));
       ctx.open(k.console);
     }
     /** @type {Record<string, string>} */
@@ -381,6 +375,43 @@ export async function connectors(ctx, flags) {
     log(`   Run ${c.bold("tdj deploy --github")} (or Actions → Deploy to AWS) so the function gets them.`);
   else log("   Restart `pnpm dev` so Next.js reads apps/web/.env.local.");
   log(`   Check: ${c.bold("tdj connectors --check")}${url ? ` · ${url}/settings → Connections` : ""}`);
+  return 0;
+}
+
+/**
+ * `tdj connectors --guide`: every guide, as Settings → Connections and docs/CONNECTORS.md have it, for this
+ * deployment's address. Asks nothing, stores nothing, needs no AWS.
+ * @param {import("./deploy.mjs").Ctx} ctx @param {string} app
+ */
+function printGuides(ctx, app) {
+  const { c, log } = ctx;
+  const bundle = ctx.env.TDJ_APP_BUNDLE_ID || BUNDLE_PLACEHOLDER;
+  /** @param {Guide} g */
+  const one = (g) => {
+    log();
+    log(c.bold(g.title));
+    log(`   ${g.gives}`);
+    log(c.dim(`   Who needs it: ${g.who}`));
+    log(c.dim(`   Limits: ${g.limits}`));
+    let i = 0;
+    for (const s of guideLines(g, app, bundle))
+      log(s.startsWith("    ") ? `   ${c.cream(s)}` : `   ${++i}. ${s}`);
+    if (g.troubleshooting.length) {
+      log(c.dim("   If it does not work:"));
+      for (const t of g.troubleshooting) log(c.dim(`   • ${t}`));
+    }
+    if (g.env.length) log(c.dim(`   Set: ${g.env.map((e) => `${e.name} (${e.kind})`).join(", ")}`));
+    log(c.dim(`   ${DOCS}#${g.docs}`));
+  };
+  log(c.bold("For a DJ: Settings → Connections shows these steps, with Copy buttons and Test connection"));
+  for (const g of GUIDES.filter((x) => x.audience === "dj")) one(g);
+  log();
+  log(c.bold(`For whoever runs the server or builds the apps (${app})`));
+  for (const g of GUIDES.filter((x) => x.audience === "owner")) one(g);
+  log();
+  log(
+    `Store the server's keys: ${c.bold("tdj connectors")} · check them: ${c.bold("tdj connectors --check")}`,
+  );
   return 0;
 }
 

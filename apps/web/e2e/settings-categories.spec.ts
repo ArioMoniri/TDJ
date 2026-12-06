@@ -166,6 +166,8 @@ test("deep links: a category, an old anchor and a sign-in coming back", async ({
   await expect(page.getByTestId("settings-pane-connections")).toBeVisible();
   await expect.poll(() => inView(page, "#lyrics-sources")).toBe(true);
   await page.goto("/settings#connections");
+  await expect(page.locator("#connections")).toBeVisible();
+  await page.goto("/settings#connectors");
   await expect(page.locator("#connectors")).toBeVisible();
   await page.goto("/settings#ai-key");
   await expect(page.getByTestId("settings-pane-ai")).toBeVisible();

@@ -314,6 +314,8 @@ test("settings: the DJ's own preferences first, accounts after Library & Data, s
     /Language/i,
   );
   await page.goto("/settings?section=connections");
+  // 2026-12: the server's own accounts are folded under the guided list
+  await page.locator("#connections-legacy > .fold-head").click();
   await expect(page.locator("#connector-deezer")).toContainText("Built in");
   await expect(page.locator("#connector-webhook")).toContainText("Off");
   await expect(page.locator("#connector-webhook")).not.toContainText("Not set");

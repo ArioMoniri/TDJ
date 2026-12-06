@@ -2816,27 +2816,43 @@ html[data-booth] {
   text-overflow: ellipsis;
   overflow-wrap: normal;
 }
+/* 2026-12 (function check: the pill measured 32 x 32): the button itself is the 44 px target, and the 32 px pill is
+   drawn inside it (::before), so the look is the same and every way of measuring or hitting it gets 44 px */
 .booth .booth-scrub-toggle {
   position: relative;
+  isolation: isolate;
   flex: none;
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  height: 32px;
-  min-height: 32px;
-  min-width: 0;
+  height: 44px;
+  min-height: 44px;
+  min-width: 44px;
+  /* the card's head keeps the height the 32 px pill gave it */
+  margin-block: -6px;
   padding: 0 12px 0 10px;
   border-radius: 999px;
   justify-content: center;
   font-size: var(--text-footnote);
   line-height: 1;
   white-space: nowrap;
+  background: none;
+  box-shadow: none;
 }
-/* the 44 px target around the 32 px pill */
-.booth .booth-scrub-toggle::after {
+/* the 32 px pill inside the 44 px target */
+.booth .booth-scrub-toggle::before {
   content: "";
   position: absolute;
-  inset: -6px -2px;
+  z-index: -1;
+  inset: 6px 0;
+  border-radius: 999px;
+  background: var(--booth-fill);
+}
+.booth .booth-scrub-toggle[aria-pressed="true"] {
+  box-shadow: none;
+}
+.booth .booth-scrub-toggle[aria-pressed="true"]::before {
+  box-shadow: inset 0 0 0 1.5px var(--room);
 }
 .booth .booth-energy > svg {
   height: 280px;
@@ -2851,15 +2867,17 @@ html[data-booth] {
   display: none;
 }
 @container energy-head (max-width: 230px) {
+  /* the icon alone: a 44 px target that takes the room of the 32 px pill it shows */
   .booth .booth-scrub-toggle {
-    width: 32px;
+    width: 44px;
     padding: 0;
+    margin-inline: -6px;
   }
   .booth .booth-scrub-toggle > span {
     display: none;
   }
-  .booth .booth-scrub-toggle::after {
-    inset: -6px;
+  .booth .booth-scrub-toggle::before {
+    inset: 6px;
   }
 }
 /* the narrowest card (the 1440 px desktop's chart column): the short title, the full one kept for a screen reader */

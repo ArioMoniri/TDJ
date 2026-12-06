@@ -195,6 +195,7 @@ export function TransitionTemplatesGroup() {
           <PickerRow
             key={bd}
             label={t(BOUNDARY_KEY[bd])}
+            setting={`transition-${bd}`}
             value={st.defaults.boundary[bd]}
             items={items}
             placeholder={t("booth.transition.auto")}
@@ -207,6 +208,7 @@ export function TransitionTemplatesGroup() {
           <PickerRow
             key={r}
             label={t(RHYTHM_KEY[r])}
+            setting={`transition-${r}`}
             sub={t("settings.transitions.rhythm_sub")}
             value={st.defaults.rhythm[r]}
             items={items}

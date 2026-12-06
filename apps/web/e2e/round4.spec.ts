@@ -363,6 +363,8 @@ test("export → webhook POSTs the chosen format to the DJ's URL (browser-only s
     route.fulfill({ status: 200, body: "ok", headers: { "access-control-allow-origin": "*" } });
   });
   await page.goto("/settings?section=connections");
+  // 2026-12: the server's own accounts are folded under the guided list
+  await page.locator("#connections-legacy > .fold-head").click();
   await page.locator("#connector-webhook").click();
   await page.locator("#connector-webhook-url").fill("https://hook.test/catch");
   await page.getByRole("dialog", { name: "Your automation" }).getByRole("button", { name: "Save" }).click();

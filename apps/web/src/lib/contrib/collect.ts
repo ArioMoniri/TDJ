@@ -191,3 +191,14 @@ export function contributionFile(items: ContributionItem[], at: string, source: 
     })),
   };
 }
+
+export type OwnerStatus = "unknown" | "owner" | "locked" | "unavailable";
+/**
+ * What the status answer means: the owner; "locked" for anyone else (200 `{ owner: false }`; a server from before
+ * 2026-12, which an app may still be linked to, said the same with a 401); anything else is no answer.
+ */
+export function ownerStatusOf(httpStatus: number, body: { owner?: boolean } | null): OwnerStatus {
+  if (httpStatus === 401) return "locked";
+  if (httpStatus !== 200 || !body || typeof body.owner !== "boolean") return "unavailable";
+  return body.owner ? "owner" : "locked";
+}
