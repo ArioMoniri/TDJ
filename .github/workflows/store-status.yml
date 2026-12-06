@@ -1,0 +1,22 @@
+name: Store status
+# Read-only: prints what App Store Connect holds for the app (version states, which fields are set, screenshot sets,
+# newest builds). Changes nothing and prints no contact detail, only "set" or "—".
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, package-manager-cache: false }
+      - name: App Store Connect status
+        env:
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+          APPLE_APP_ID: ${{ vars.APPLE_APP_ID }}
+        run: node scripts/release/store-status.mjs | tee -a "$GITHUB_STEP_SUMMARY"
