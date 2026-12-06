@@ -63,6 +63,7 @@ export function FitText({
   const box = useRef<HTMLSpanElement>(null);
   const inner = useRef<HTMLSpanElement>(null);
   const [over, setOver] = useState(0);
+  const overPx = useRef(0);
   const reduced = useMedia("(prefers-reduced-motion: reduce)");
   const touch = useMedia("(hover: none)");
   // how far the text runs past the box, measured again on any resize of either
@@ -71,34 +72,25 @@ export function FitText({
     const b = box.current;
     const i = inner.current;
     if (!b || !i) return;
-    const measure = () => setOver(Math.max(0, Math.ceil(i.scrollWidth - b.clientWidth)));
+    // 2026-12-06 (e2e/sidebar-perf: frames of 50 ms while the sidebar slid): the exact overrun lives in a ref, read
+    // when a reveal starts; the state only says whether the text is cut (the loop alone needs the pixels), so a
+    // label re-renders when it starts or stops fitting — never on every change of its width
+    const measure = () => {
+      const o = Math.max(0, Math.ceil(i.scrollWidth - b.clientWidth));
+      overPx.current = o;
+      setOver(mode === "loop" ? o : o > 2 ? 3 : 0);
+    };
     // the first measure comes with the observer's first report, after the browser has laid the page out: measured
     // here, in the effect, every label on a page that just mounted (a tanda's type on each card of the night) made
     // the browser lay the whole page out inside that one task (e2e/wave2-compose: "no frame over 200 ms")
-    // 2026-12-06 (e2e/sidebar-perf: frames of 50 ms while the sidebar slid): a box that changes size on every frame
-    // (a sidebar row while the sidebar's width animates) is measured once, when it has come to rest — never per frame
-    let seen = false;
-    let rest: ReturnType<typeof setTimeout> | null = null;
-    const onSize = () => {
-      if (!seen) {
-        seen = true;
-        measure();
-        return;
-      }
-      if (rest) clearTimeout(rest);
-      rest = setTimeout(measure, 140);
-    };
-    const ro = typeof ResizeObserver === "function" ? new ResizeObserver(onSize) : null;
+    const ro = typeof ResizeObserver === "function" ? new ResizeObserver(measure) : null;
     ro?.observe(b);
     ro?.observe(i);
     if (!ro) measure();
     // (fonts still on their way change the words' width without changing either box: measured again when they land)
     if (document.fonts && document.fonts.status !== "loaded") void document.fonts.ready.then(measure);
-    return () => {
-      if (rest) clearTimeout(rest);
-      ro?.disconnect();
-    };
-  }, [text, short]);
+    return () => ro?.disconnect();
+  }, [text, short, mode]);
   // Battery saver: still, like Reduce Motion (lib/power.ts)
   const saving = useSaving();
   const still = reduced || saving;
@@ -139,6 +131,8 @@ export function FitText({
     };
     const play = () => {
       if (anim) return;
+      const over = overPx.current;
+      if (over <= 2) return;
       const scroll = Math.max(350, (over / REVEAL_SPEED) * 1000);
       const total = REVEAL_START + scroll + REVEAL_END + scroll;
       b.setAttribute("data-sliding", "1");
@@ -179,7 +173,7 @@ export function FitText({
       if (timer) clearInterval(timer);
       end();
     };
-  }, [mode, canMove, over, touch]);
+  }, [mode, canMove, touch]);
 
   // still and cut: the short label, when there is one (the whole text stays the accessible name)
   const useShort = !!short && cut && still && short !== text;
