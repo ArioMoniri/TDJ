@@ -120,6 +120,9 @@ describe("item 39: one time format and plural words", () => {
 
   it("calls the product T-DJ and the person who runs a site one thing", () => {
     for (const [k, v] of Object.entries(en)) {
+      // (the one exception is the app-only "TDJ server" label: the Settings search finds it by that one word, and
+      // "T-DJ server" would be answered by every row whose help names T-DJ; lib/settingsIndex.test.ts holds it)
+      if (k === "appConnections.tdj_server") continue;
       expect(v, k).not.toMatch(/\bTDJ (server|suggests|keeps|user|compose)/);
       expect(v, k).not.toMatch(/\borganiser\b|person who runs this T-DJ site|whoever runs this server/i);
       // a UI text links to a guide: it never prints a file path of the repository

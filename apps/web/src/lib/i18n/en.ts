@@ -224,7 +224,7 @@ export const en = {
   "appConnections.not_linked": "Not linked",
   "appConnections.t_dj_works_fully_on_this":
     "T-DJ works fully on this device: composing, the catalogue, your database and history. Link your own T-DJ server only to share rooms or keep it in sync with this device.",
-  "appConnections.tdj_server": "T-DJ server",
+  "appConnections.tdj_server": "TDJ server",
   "appConnections.that_server_did_not_answer": "That server did not answer.",
   "appConnections.this_device_no_longer_talks_to": "This device no longer talks to a T-DJ server",
   "appConnections.unlink_this_server": "Unlink this server",
@@ -6318,8 +6318,7 @@ export const en = {
   "devsync.server_url": "Server address",
   "devsync.server_url_bad": "Use an address that starts with https://",
   "devsync.server_save": "Use",
-  "devsync.server_foot":
-    "Run your own T-DJ? Enter its address. Any T-DJ server works: it only stores encrypted data.",
+  "devsync.server_foot": "Run your own copy of this app? Enter its address. Any such server works: it only stores encrypted data.",
   "devsync.icloud": "iCloud",
   "devsync.icloud_sub": "Also syncs through your iCloud Drive, even with no server",
   "devsync.icloud_off": "iCloud Drive is off on this device: turn it on in System Settings to use it here.",
@@ -6783,6 +6782,8 @@ export const en = {
   "dataSources.open_discogs_tokens": "Open Discogs to make a token",
   "devsync.server_guide": "How to run your own",
   "rooms.from_playlist": "Or start from a playlist",
+  "connectors.deezer": "Deezer",
+  "connectors.musicbrainz": "MusicBrainz",
 } as const;
 
 export type MsgKey = keyof typeof en;

@@ -389,7 +389,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "appConnections.not_linked": "Bağlı değil",
   "appConnections.t_dj_works_fully_on_this":
     "T-DJ bu cihazda eksiksiz çalışır: gece oluşturma, katalog, veritabanınız ve geçmişiniz. Kendi T-DJ sunucunuzu yalnızca oda paylaşmak ya da bu cihazla eşitlemek için bağlayın.",
-  "appConnections.tdj_server": "T-DJ sunucusu",
+  "appConnections.tdj_server": "TDJ sunucusu",
   "appConnections.that_server_did_not_answer": "Bu sunucu yanıt vermedi.",
   "appConnections.this_device_no_longer_talks_to": "Bu cihaz artık bir T-DJ sunucusuyla konuşmuyor",
   "appConnections.unlink_this_server": "Bu sunucunun bağlantısını kaldır",
@@ -6533,8 +6533,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "devsync.server_url": "Sunucu adresi",
   "devsync.server_url_bad": "https:// ile başlayan bir adres kullan",
   "devsync.server_save": "Kullan",
-  "devsync.server_foot":
-    "Kendi T-DJ'ni mi çalıştırıyorsun? Adresini yaz. Her T-DJ sunucusu olur: yalnızca şifreli veri saklar.",
+  "devsync.server_foot": "Bu uygulamanın kendi kopyasını mı çalıştırıyorsun? Adresini yaz. Böyle her sunucu olur: yalnızca şifreli veri saklar.",
   "devsync.icloud": "iCloud ile",
   "devsync.icloud_sub": "Sunucu olmasa da iCloud Drive üzerinden de eşitler",
   "devsync.icloud_off": "Bu cihazda iCloud Drive kapalı: burada kullanmak için Sistem Ayarları'ndan aç.",
@@ -7002,4 +7001,6 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "dataSources.open_discogs_tokens": "Jeton oluşturmak için Discogs'u aç",
   "devsync.server_guide": "Kendi sunucunu nasıl kurarsın",
   "rooms.from_playlist": "Ya da bir çalma listesinden başla",
+  "connectors.deezer": "Deezer",
+  "connectors.musicbrainz": "MusicBrainz",
 };
