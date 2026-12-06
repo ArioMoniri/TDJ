@@ -206,6 +206,13 @@ if ! [[ "${TDJ_SPOTIFY_CLIENT_ID:-}" =~ ^[A-Za-z0-9]{1,64}$ ]]; then
 fi
 export TDJ_SPOTIFY_CLIENT_ID="${TDJ_SPOTIFY_CLIENT_ID:-}"
 node apps/desktop/scripts/build-ui.mjs >/dev/null
+# the app icon from Apple's own packer: the committed icon.icns is hand-packed (icons/src/render.mjs) and Finder showed
+# the generic application icon for it at 16 px; iconutil writes every size in the types macOS reads
+if [ -d "$TAURI_DIR/icons/icon.iconset" ] && command -v iconutil >/dev/null 2>&1; then
+  iconutil -c icns "$TAURI_DIR/icons/icon.iconset" -o "$WORK/icon.icns" || die "iconutil could not pack icons/icon.iconset"
+  cp "$WORK/icon.icns" "$TAURI_DIR/icons/icon.icns"
+  echo "==> app icon packed by iconutil ($(wc -c < "$WORK/icon.icns" | tr -d ' ') bytes)"
+fi
 # the bundle carries it (the page reads it; src-tauri/build.rs falls back to it inside Xcode's iOS build)
 if [ -n "$TDJ_SPOTIFY_CLIENT_ID" ]; then
   grep -q "\"spotifyClientId\": \"$TDJ_SPOTIFY_CLIENT_ID\"" "$DESKTOP/ui/dist/tdj-bundle.json" \

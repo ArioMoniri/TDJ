@@ -6,7 +6,7 @@
 // Replaces the `tauri icon` output, whose PNGs came out palette-quantised (≈400 colours: banded tile gradient,
 // purple-shifted ink). icon.ico (Windows) is left alone.
 //   node apps/desktop/src-tauri/icons/src/render.mjs
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -55,9 +55,17 @@ try {
   writeFileSync(join(icons, "128x128.png"), mac[128]);
   writeFileSync(join(icons, "128x128@2x.png"), mac[256]);
   writeFileSync(join(icons, "icon.png"), mac[512]);
+  // icon.iconset: Apple's own layout, so the release build can run `iconutil -c icns` on it (scripts/release/mac-build.sh).
+  // That is the icon shipped apps carry; the hand-packed icon.icns below is what dev builds and Linux tooling read.
+  const set = join(icons, "icon.iconset");
+  mkdirSync(set, { recursive: true });
+  for (const pt of [16, 32, 128, 256, 512]) {
+    writeFileSync(join(set, `icon_${pt}x${pt}.png`), mac[pt]);
+    writeFileSync(join(set, `icon_${pt}x${pt}@2x.png`), mac[pt * 2]);
+  }
+  // No icp4 / icp5 (16 and 32 px as PNG): Finder does not draw those two types and falls back to the generic
+  // application icon in lists and title bars on a 1x display (2026-12). Without them it scales ic11 / ic12 down.
   const entries = [
-    ["icp4", 16],
-    ["icp5", 32],
     ["ic11", 32],
     ["ic12", 64],
     ["ic07", 128],
