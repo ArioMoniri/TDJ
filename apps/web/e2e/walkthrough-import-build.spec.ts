@@ -282,15 +282,16 @@ test.describe("walkthrough 2026-12: Build by hand", () => {
           await expect(title).toBeVisible({ timeout: 60_000 });
           await expect(title).toHaveAttribute("data-fit", "reveal");
           // never a silent cut: it fits, or it is the sliding kind and slides by itself on a touch screen
-          if ((await title.getAttribute("data-overflow")) === "1")
+          // (measured once the page's fonts are in: the title's width is final)
+          await page.evaluate(() => document.fonts.ready);
+          const over = await title.evaluate((e) => {
+            const inner = e.querySelector(".marquee-inner") as HTMLElement;
+            return inner.scrollWidth - (e as HTMLElement).clientWidth;
+          });
+          if (over > 2) {
+            await expect(title).toHaveAttribute("data-overflow", "1");
             await expect(title).toHaveAttribute("data-sliding", "1", { timeout: 15_000 });
-          else
-            expect(
-              await title.evaluate((e) => {
-                const inner = e.querySelector(".marquee-inner") as HTMLElement;
-                return inner.scrollWidth - (e as HTMLElement).clientWidth;
-              }),
-            ).toBeLessThanOrEqual(2);
+          } else await expect(title).toHaveAttribute("data-overflow", "0");
           // the title keeps clear of the header's buttons
           const t = await title.boundingBox();
           const bar = await page.getByTestId("page-toolbar").boundingBox();
