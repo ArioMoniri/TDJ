@@ -130,7 +130,7 @@ const stopPlayer = async (page: Page) => {
   await expect(mini(page)).toHaveCount(0);
 };
 const rowTitle = (row: ReturnType<Page["locator"]>) =>
-  row.getByTestId("row-play").locator(".truncate").first().innerText();
+  row.getByTestId("row-play").locator(".fit, .truncate").first().innerText();
 
 async function openCompose(page: Page) {
   await mock(page);
@@ -180,8 +180,15 @@ test("the cover, not the play button, plays the side: Compose, the inspector, th
     .first()
     .click();
   await expect(page.locator("#result")).toBeVisible({ timeout: 60000 });
-  await page.waitForTimeout(1500);
-  await page.goto("/history");
+  // (2026-12: #result is already there, the example's; the new night is in History once composing has ended:
+  // the page says "A new night from your setup", and leaving before that would stop the composing)
+  await expect(page.getByRole("status").filter({ hasText: "A new night from your setup" })).toBeVisible({
+    timeout: 60000,
+  });
+  await expect(async () => {
+    await page.goto("/history");
+    await expect(page.locator('[id^="history-"]').first()).toBeVisible({ timeout: 3000 });
+  }).toPass({ timeout: 60000 });
   await page.locator('[id^="history-"]').first().click({ timeout: 20000 });
   const detail = page.getByTestId("history-detail");
   const hrow = detail.locator("article[id^=tanda-] li[data-song]").first();
@@ -219,7 +226,7 @@ test("the cover plays in Build by hand", async ({ page }) => {
   await page.getByLabel("Search for a song to add").first().fill("di sarli");
   const hit = page.getByTestId("build-hit").first();
   await expect(hit).toBeVisible({ timeout: 20000 });
-  const ht = (await hit.getByTestId("row-play").locator(".truncate").first().innerText()).trim();
+  const ht = (await hit.getByTestId("row-play").locator(".fit, .truncate").first().innerText()).trim();
   await hit.getByTestId("row-art").click();
   await expectPlaying(page, ht);
 });

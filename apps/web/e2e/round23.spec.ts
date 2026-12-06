@@ -421,7 +421,7 @@ test.describe("tanda cards", () => {
           .map((c) => c.id);
         const collapsedTitles: string[] = [];
         for (const li of document.querySelectorAll<HTMLElement>("article[id^=tanda-] li[data-song]")) {
-          const t = li.querySelector<HTMLElement>(".truncate");
+          const t = li.querySelector<HTMLElement>(".fit, .truncate");
           if (t && t.clientWidth < Math.min(t.scrollWidth, 64))
             collapsedTitles.push(`${t.textContent}:${t.clientWidth}`);
         }

@@ -105,7 +105,9 @@ const rowTitles = (page: Page, tanda: number) =>
       els.map(
         (e) =>
           (
-            e.querySelector('[data-testid="row-play"] .truncate') as HTMLElement | null
+            e.querySelector(
+              '[data-testid="row-play"] .fit, [data-testid="row-play"] .truncate',
+            ) as HTMLElement | null
           )?.textContent?.trim() ?? "",
       ),
     );
@@ -290,7 +292,7 @@ for (const [name, opts] of DEVICES) {
       await page.getByLabel("Search for a song to add").first().fill("di sarli");
       const hit = page.getByTestId("build-hit").first();
       await expect(hit).toBeVisible({ timeout: 20000 });
-      const ht = (await hit.getByTestId("row-play").locator(".truncate").first().innerText()).trim();
+      const ht = (await hit.getByTestId("row-play").locator(".fit, .truncate").first().innerText()).trim();
       await hit.getByTestId("row-play").click();
       await expectPlaying(page, ht);
     });

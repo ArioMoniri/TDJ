@@ -182,7 +182,7 @@ test("build by hand: suggestions with reasons update after each pick, switch off
   await expect(list).toHaveCount(0);
   await page.getByRole("switch", { name: "Suggestions" }).click();
   await expect(page.getByTestId("build-suggestions")).toBeVisible();
-  await page.getByTestId("build-finish").click();
+  await page.getByTestId("build-finish").filter({ visible: true }).first().click();
   await expect(page.locator("#result")).toBeVisible({ timeout: 60000 });
   await expect(page.getByTestId("ai-edit")).toBeVisible();
 });

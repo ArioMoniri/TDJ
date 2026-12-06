@@ -2825,9 +2825,8 @@ html.theming *::after {
     white-space: normal;
     overflow-wrap: anywhere;
   }
-  .booth-row-n {
-    display: none;
-  }
+  /* (2026-12-06: the row's number stays: it is the button that opens the row's sheet — Play next, pre-listen,
+     the start point — and hiding it on a phone left no way to that sheet) */
 }
 /* a track row's title (TrackRow): it keeps a readable minimum before the trailing chips shrink it */
 .row-title {

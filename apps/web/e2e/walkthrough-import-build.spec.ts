@@ -233,13 +233,15 @@ test.describe("walkthrough 2026-12: Build by hand", () => {
       .getByTestId("build-side")
       .evaluateAll((els) =>
         els.map((e) => {
-          const t = e.querySelector('[data-testid="row-play"] .truncate') as HTMLElement | null;
+          const t = e.querySelector(
+            '[data-testid="row-play"] .fit, [data-testid="row-play"] .truncate',
+          ) as HTMLElement | null;
           return t ? { w: t.clientWidth, full: t.scrollWidth } : null;
         }),
       );
     expect(titles.length).toBeGreaterThanOrEqual(3);
     for (const t of titles) expect(t!.w).toBeGreaterThanOrEqual(Math.min(t!.full, 110));
-    const family = head.locator(".truncate").first();
+    const family = head.locator(".fit, .truncate").first();
     expect(await family.evaluate((e) => (e as HTMLElement).clientWidth)).toBeGreaterThanOrEqual(110);
     // every control left in the row is a full target
     for (const b of await tandas.first().locator("button:visible").all()) {
@@ -254,7 +256,7 @@ test.describe("walkthrough 2026-12: Build by hand", () => {
       .toBeGreaterThan(24);
     const built = Number((await length.innerText()).split(" of ")[0]);
     const tandaTotals = await page.getByTestId("tanda-total").allInnerTexts();
-    await page.getByTestId("build-finish").click();
+    await page.getByTestId("build-finish").filter({ visible: true }).first().click();
     await expect(page.getByTestId("night-total").first()).toBeVisible({ timeout: 120_000 });
     const total = await page.getByTestId("night-total").first().innerText();
     const m = /(\d+):(\d\d):(\d\d)|(\d+):(\d\d)/.exec(total)!;

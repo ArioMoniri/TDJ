@@ -42,7 +42,11 @@ const sideTitles = (tanda: Locator) =>
     .getByTestId("build-side")
     .evaluateAll((els) =>
       els.map((e) =>
-        (e.querySelector('[data-testid="row-play"] .truncate') as HTMLElement | null)?.textContent?.trim(),
+        (
+          e.querySelector(
+            '[data-testid="row-play"] .fit, [data-testid="row-play"] .truncate',
+          ) as HTMLElement | null
+        )?.textContent?.trim(),
       ),
     );
 /** the search and What comes next: on the page at every size (2026-11: the search is the page's centre) */
