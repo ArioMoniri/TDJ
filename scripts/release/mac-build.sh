@@ -63,7 +63,16 @@ mkdir -p "$DRIVE"
 export RUSTUP_HOME="${RUSTUP_HOME:-$DRIVE/rustup}" CARGO_HOME="${CARGO_HOME:-$DRIVE/cargo}"
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$DRIVE/tdj-target}"
 export PATH="$CARGO_HOME/bin:$DRIVE/node/bin:$PATH"
+# From April 2027 App Store Connect only takes iOS builds made with the iOS 27 SDK (Xcode 27 or later; altool warned
+# on 2026-12-06). When the Mac has an Xcode of the wanted major (TDJ_XCODE_MAJOR, default 27) next to its default
+# one, build with the newest of them; TDJ_XCODE_MAJOR=0 keeps the default. DEVELOPER_DIR set by the caller wins.
+if [ -z "${DEVELOPER_DIR:-}" ] && [ "${TDJ_XCODE_MAJOR:-27}" != 0 ]; then
+  XC=$(ls -d /Applications/Xcode_"${TDJ_XCODE_MAJOR:-27}"*.app /Applications/Xcode-"${TDJ_XCODE_MAJOR:-27}"*.app 2>/dev/null | grep -vi beta | sort -V | tail -1 || true)
+  if [ -n "$XC" ] && [ -d "$XC/Contents/Developer" ]; then export DEVELOPER_DIR="$XC/Contents/Developer"; fi
+fi
 xcodebuild -version >/dev/null 2>&1 || die "Xcode is missing"; xcodebuild -version | sed -n 1p
+XC_MAJOR=$(xcodebuild -version | sed -n '1s/[^0-9]*\([0-9]*\).*/\1/p')
+[ "${XC_MAJOR:-0}" -ge 27 ] || echo "! Xcode $XC_MAJOR: iOS uploads need Xcode 27 or later from April 2027 (no Xcode 27 on this Mac yet)"
 if ! command -v node >/dev/null || [ "$(node -p 'process.versions.node.split(".")[0]')" -lt 22 ]; then
   NODE_V=22.22.0
   curl -fsSL "https://nodejs.org/dist/v$NODE_V/node-v$NODE_V-darwin-$(uname -m | sed 's/x86_64/x64/').tar.gz" | tar -xz -C "$DRIVE"

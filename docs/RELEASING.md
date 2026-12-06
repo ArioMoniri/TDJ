@@ -412,3 +412,10 @@ render cheap and the GIF small.
 | Release apps: no jobs, run failed at once | the workflow file is invalid, e.g. `runner.*` in a job-level `env` (not available there): `actionlint` |
 | upload-artifact: "Relative pathing '.' and '..' is not allowed" | outputs live under `${{ github.workspace }}/.release/` |
 | `verify-updater`: "not a pair" | `TAURI_SIGNING_PRIVATE_KEY` (secret) and `TAURI_UPDATER_PUBKEY` (variable) are from different keys; installed DMGs trust the public key, so restore the matching private key |
+
+## Xcode and SDK deadlines
+
+App Store Connect warned on 2026-12-06 that from April 2027 iOS and iPadOS uploads must be built with the iOS 27 SDK
+(Xcode 27 or later). `scripts/release/mac-build.sh` builds with the newest Xcode 27 on the Mac when one is installed
+beside the default (`TDJ_XCODE_MAJOR`, `0` keeps the default) and prints a warning when none is. If the GitHub
+runner image `macos-26` never gets Xcode 27, set the repository variable `TDJ_MAC_RUNNER` to the newer image.
