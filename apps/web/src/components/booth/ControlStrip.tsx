@@ -96,8 +96,12 @@ export function ControlStrip({
   const wide = useMediaQuery("(min-width: 600px)", true);
   // QA 2026-11: Space armed mid-night (lib/booth/confirm.ts roomCut): the Pause button shows it, as Next does
   const pauseArmed = useArmed("pause");
+  // The press that pauses ends on the Play button that takes Pause's place (the second tap's click, or the release of
+  // a hold): that click must not start the room again. Play forgets it at its own next press or key.
+  const pausePress = useRef(false);
   const pauseHold = useHoldConfirm("pause", () => {
     haptic(8);
+    pausePress.current = true;
     useBooth.getState().pause();
   });
   const sourceMode = useBooth((s) => s.sourceMode);
@@ -257,7 +261,17 @@ export function ControlStrip({
     <button
       type="button"
       className="btn btn-primary booth-primary"
+      onPointerDown={() => {
+        pausePress.current = false;
+      }}
+      onKeyDown={() => {
+        pausePress.current = false;
+      }}
       onClick={() => {
+        if (pausePress.current) {
+          pausePress.current = false;
+          return;
+        }
         haptic(8);
         void act.play();
       }}
