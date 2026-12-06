@@ -20,6 +20,7 @@ import { toast } from "@/lib/toast";
 import type { Song } from "@/lib/types";
 import { SpotifyEmbed } from "./Listen";
 import { DockGrip } from "./player/DockGrip";
+import { usePlayerSession } from "./player/usePlayerSession";
 import { Artwork } from "./ui/Artwork";
 import { Marquee } from "./ui/Marquee";
 import { SeekBar } from "./ui/SeekBar";
@@ -40,6 +41,8 @@ export function MiniPlayer() {
   const { track, playing, position, _tick, _ended, _error } = usePlayer();
   const audio = useRef<HTMLAudioElement>(null);
   const preview = ownAudio(track?.source) ? track!.source.ref : null;
+  // 2026-12: the song in the system's Now Playing (lock screen, Dynamic Island, the Mac's menu bar)
+  usePlayerSession();
   // whether a Spotify session streams full tracks: asked once, when the page is idle
   useEffect(() => {
     const ric = (window as unknown as { requestIdleCallback?: (f: () => void) => number })

@@ -70,8 +70,10 @@ import { LINKS } from "@/lib/connections/guides";
 import { whenIdle } from "@/lib/hooks";
 import { LOCALE_NAME, lazy, t as tx } from "@/lib/i18n";
 import { fade, t as tw } from "@/lib/motion";
+import { askNotify, notifySupported } from "@/lib/notify";
 import { type SectionId, sectionOf } from "@/lib/settingsIndex";
 import { useStore } from "@/lib/store";
+import { toast } from "@/lib/toast";
 import {
   AI_DEFAULT_MODEL,
   AI_PROVIDERS,
@@ -224,6 +226,9 @@ export default function Settings({ searchParams }: { searchParams: Promise<Searc
   const learnedLines = describeLearned(memory.learned);
   const router = useRouter();
   const [showKey, setShowKey] = useState(false);
+  // 2026-12: the notification switch only where the device has notifications (after mount: the server has none)
+  const [canNotify, setCanNotify] = useState(false);
+  useEffect(() => setCanNotify(notifySupported()), []);
   const [folderFor, setFolderFor] = useState<DjApp | null>(null);
   const [test, setTest] = useState<{ state: TestState; text?: string }>({ state: "idle" });
   /** the organiser's shared key (GET /api/ai/review): exists, and this DJ's use of today's allowance */
@@ -454,6 +459,23 @@ export default function Settings({ searchParams }: { searchParams: Promise<Searc
             checked={settings.boothDark === true}
             onChange={(v) => setSettings({ boothDark: v })}
           />
+          {/* 2026-12: one switch, off by default; only where the device can show a notification (lib/notify.ts) */}
+          {canNotify && (
+            <SwitchRow
+              label={tx("settings.booth.alerts")}
+              setting="booth-alerts"
+              tip={tx("settings.booth.alerts_tip")}
+              checked={settings.boothAlerts === true}
+              onChange={(v) => {
+                if (!v) return setSettings({ boothAlerts: false });
+                // the permission is asked here, from the tap that turns it on, and nowhere else
+                void askNotify().then((ok) => {
+                  if (ok) setSettings({ boothAlerts: true });
+                  else toast(tx("settings.booth.alerts_denied"));
+                });
+              }}
+            />
+          )}
         </Group>
         {/* 2026-11: Booth → Gaps — a song's own silence and the gap (lib/booth/engine.ts, core silenceJoin) */}
         <SilenceGroup header={tx("settings.gaps.short")} />

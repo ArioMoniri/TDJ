@@ -176,6 +176,12 @@ export interface UserSettings {
    */
   boothDark?: boolean;
   /**
+   * 2026-12 (Settings → Booth): a system notification when the music is held by something the DJ did not do, and
+   * when ten minutes of the night are left; only while T-DJ is not the window in front (lib/booth/alerts.ts).
+   * Unset = off; the permission is asked when the DJ turns it on.
+   */
+  boothAlerts?: boolean;
+  /**
    * 2026-11 (Settings → Booth → Gaps): a side's own silent head / tail and the gap. "gap" (unset): the silence
    * counts as part of the gap, so the room hears exactly the gap; "after": the gap starts after the music ends (the
    * tail is trimmed, the head kept); "off": files play to their edges, then the gap.

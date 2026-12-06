@@ -303,6 +303,9 @@ if want dmg; then
     --sig "$OUT/TDJ-macOS.app.tar.gz.sig" --version "$VERSION" --pubkey "$PUBKEY" --repo "$REPO" \
     || die "the updater artifacts do not verify (see above): no release was touched"
   (cd "$OUT" && shasum -a 256 T-DJ-macOS.dmg "T-DJ-$VERSION-macOS.dmg" TDJ-macOS.dmg TDJ-macOS.app.tar.gz > SHA256SUMS)
+  # the Homebrew cask for this DMG (docs/RELEASING.md → Homebrew cask): committed as Casks/t-dj.rb once the release
+  # is published (`pnpm release:cask` writes the same file from the published SHA256SUMS)
+  node scripts/release/cask.mjs --version "$VERSION" --sums "$OUT/SHA256SUMS" --out "$OUT/t-dj.rb"
   unset TAURI_SIGNING_PRIVATE_KEY TAURI_SIGNING_PRIVATE_KEY_PASSWORD
 fi
 
@@ -434,6 +437,7 @@ if [ "$GH_RELEASE" = 1 ] && want dmg; then
   gh release upload "v$VERSION" -R "$REPO" --clobber "$OUT/T-DJ-macOS.dmg" "$OUT/T-DJ-$VERSION-macOS.dmg" "$OUT/TDJ-macOS.dmg" \
     "$OUT/TDJ-macOS.app.tar.gz" "$OUT/TDJ-macOS.app.tar.gz.sig" "$OUT/latest.json" "$OUT/SHA256SUMS"
   echo "draft release ready: publish it at https://github.com/$REPO/releases (the README button serves the newest published one)"
+  echo "after publishing: pnpm release:cask, then commit Casks/t-dj.rb (the Homebrew cask pins this DMG's hash)"
 fi
 if [ "$METADATA" = 1 ]; then
   step "Store metadata + screenshots (fastlane deliver)"

@@ -74,6 +74,88 @@
 
   window.print = () => invoke("print_page");
 
+  // 2026-12 (older Macs): the UI is built for the web engine of Safari 16.4 (Tailwind 4: colour mixing, container
+  // queries, :has). The app's web view is the system's WebKit, which moves with macOS / iOS updates, not with
+  // Safari's: on macOS 13.0–13.2 or iOS 16.0–16.3 the page would come up unstyled or blank. Say so instead, in
+  // plain styles that need none of those features, with a way to go on anyway. Plain ES2015 on purpose: this script
+  // must run on the engines the page's own bundle cannot.
+  const engineOk = function () {
+    try {
+      return (
+        typeof CSS !== "undefined" &&
+        CSS.supports("color", "color-mix(in srgb, red, blue)") &&
+        CSS.supports("container-type", "inline-size") &&
+        CSS.supports("selector(:has(a))")
+      );
+    } catch (e) {
+      return false;
+    }
+  };
+  window.__TDJ_ENGINE_OK__ = engineOk();
+  if (!window.__TDJ_ENGINE_OK__) {
+    const tr = /^tr\b/i.test(navigator.language || "");
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent || "") || navigator.maxTouchPoints > 1;
+    const need = ios ? "iOS / iPadOS 16.4" : "macOS 13.3";
+    const where = ios
+      ? tr
+        ? "Ayarlar → Genel → Yazılım Güncelleme"
+        : "Settings → General → Software Update"
+      : tr
+        ? "Sistem Ayarları → Genel → Yazılım Güncelleme"
+        : "System Settings → General → Software Update";
+    const text = tr
+      ? [
+          "T-DJ için sistem güncellemesi gerekiyor",
+          "Bu aygıtın web motoru T-DJ'in ekranlarını çizemeyecek kadar eski. T-DJ, " +
+            need +
+            " ya da sonrasıyla çalışır. Güncelleme ücretsizdir: " +
+            where +
+            ".",
+          "Yine de devam et",
+        ]
+      : [
+          "T-DJ needs a system update",
+          "This device's web engine is too old to draw T-DJ's screens. T-DJ runs on " +
+            need +
+            " or later. The update is free: " +
+            where +
+            ".",
+          "Continue anyway",
+        ];
+    const show = function () {
+      if (!document.body || document.getElementById("tdj-old-engine")) return;
+      const box = document.createElement("div");
+      box.id = "tdj-old-engine";
+      box.setAttribute("role", "alertdialog");
+      box.setAttribute("aria-labelledby", "tdj-old-engine-title");
+      box.style.cssText =
+        "position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147483647;background:#0b0a10;color:#f4f1ea;" +
+        "font:16px/1.5 -apple-system,system-ui,sans-serif;padding:48px 24px;text-align:center;overflow:auto";
+      const h = document.createElement("h1");
+      h.id = "tdj-old-engine-title";
+      h.textContent = text[0];
+      h.style.cssText = "font-size:22px;font-weight:600;margin:0 auto 12px;max-width:520px";
+      const p = document.createElement("p");
+      p.textContent = text[1];
+      p.style.cssText = "margin:0 auto 24px;max-width:520px;opacity:.85";
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = text[2];
+      b.style.cssText =
+        "min-height:44px;padding:0 20px;border-radius:12px;border:1px solid #6b6675;background:none;" +
+        "color:inherit;font:inherit";
+      b.onclick = function () {
+        box.parentNode.removeChild(box);
+      };
+      box.appendChild(h);
+      box.appendChild(p);
+      box.appendChild(b);
+      document.body.appendChild(box);
+    };
+    if (document.body) show();
+    else document.addEventListener("DOMContentLoaded", show);
+  }
+
   // Now Playing / media keys: mirror the page's Media Session to the system (macOS Control Center, iPad lock screen).
   if (navigator.mediaSession) {
     const ms = navigator.mediaSession;

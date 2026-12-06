@@ -282,6 +282,15 @@ export const SETTINGS: SettingEntry[] = [
     syn: "always dark booth dim room kabin hep koyu karanlık loş",
   },
   {
+    id: "booth-alerts",
+    section: "booth",
+    label: "settings.booth.alerts",
+    help: "settings.booth.alerts_tip",
+    target: [ds("booth-alerts")],
+    syn: "notification notify alert stopped music held ending ten minutes bildirim uyarı müzik durdu bitiyor",
+    only: "web",
+  },
+  {
     id: "gaps",
     section: "booth",
     label: "settings.gaps.short",

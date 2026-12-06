@@ -1,5 +1,7 @@
 "use client";
 
+import { APP_ARTWORK, type NowPlayingMeta, positionState } from "@/lib/nowPlayingMeta";
+
 /**
  * Wake Lock, Media Session and the keep-alive element (round7-booth.md §10). The muted, looping, silent `<audio>`
  * plays while the booth plays so the OS shows media controls and keeps iOS Safari's audio session alive; the
@@ -13,6 +15,8 @@ export interface MediaHandlers {
   stop: () => void;
   /** restart the current item */
   previous: () => void;
+  /** 2026-12: the lock screen's and Control Center's scrubber: seconds into the current item */
+  seek?: (sec: number) => void;
 }
 
 /**
@@ -130,41 +134,53 @@ export class BoothMedia {
     if (this.supports.mediaSession) navigator.mediaSession.playbackState = on ? "playing" : "paused";
   }
 
-  setMetadata(m: { title: string; artist: string; album: string }) {
+  /**
+   * What the system shows (lib/nowPlayingMeta.ts builds it). `null` clears it: the night ended, so the lock screen,
+   * the Dynamic Island and the menu bar stop naming a song that no longer sounds.
+   */
+  setMetadata(m: (Pick<NowPlayingMeta, "title" | "artist" | "album"> & Partial<NowPlayingMeta>) | null) {
     if (!this.supports.mediaSession) return;
     try {
+      if (!m) {
+        navigator.mediaSession.metadata = null;
+        navigator.mediaSession.playbackState = "none";
+        if ("setPositionState" in navigator.mediaSession) navigator.mediaSession.setPositionState();
+        return;
+      }
       navigator.mediaSession.metadata = new MediaMetadata({
         title: m.title,
         artist: m.artist,
         album: m.album,
-        artwork: [{ src: "/icon-512.png", sizes: "512x512", type: "image/png" }],
+        artwork: m.artwork ?? APP_ARTWORK,
       });
     } catch {}
   }
   setPosition(duration: number, position: number) {
     if (!this.supports.mediaSession || !("setPositionState" in navigator.mediaSession)) return;
+    const st = positionState(duration, position);
+    if (!st) return;
     try {
-      navigator.mediaSession.setPositionState({
-        duration: Math.max(0, duration),
-        position: Math.max(0, Math.min(duration, position)),
-        playbackRate: 1,
-      });
+      navigator.mediaSession.setPositionState(st);
     } catch {}
   }
   /** `null` removes the handlers (settings.mediaKeys = false: a headset in the room must not hold the music). */
   setHandlers(h: MediaHandlers | null) {
     if (!this.supports.mediaSession) return;
     const ms = navigator.mediaSession;
-    const map: Array<[MediaSessionAction, (() => void) | undefined]> = [
+    const seek = h?.seek;
+    const map: Array<[MediaSessionAction, ((d: MediaSessionActionDetails) => void) | undefined]> = [
       ["play", h?.play],
       ["pause", h?.pause],
       ["nexttrack", h?.next],
       ["stop", h?.stop],
       ["previoustrack", h?.previous],
+      // the scrubber on the lock screen / in Control Center; no ±10 s buttons (they would take the place of
+      // Previous / Next on iOS, and a tanda is stepped by song)
+      ["seekto", seek ? (d) => typeof d.seekTime === "number" && seek(d.seekTime) : undefined],
     ];
     for (const [action, fn] of map) {
       try {
-        ms.setActionHandler(action, fn ? () => fn() : null);
+        ms.setActionHandler(action, fn ? (d) => void fn(d) : null);
       } catch {}
     }
   }
@@ -191,6 +207,7 @@ export class BoothMedia {
     if (typeof document !== "undefined") document.removeEventListener("visibilitychange", this.onVisible);
     void this.release();
     this.setPlaying(false);
+    this.setMetadata(null);
     this.setHandlers(null);
     this.keepAlive?.remove();
     this.keepAlive = null;
