@@ -97,6 +97,7 @@ export function SilenceGroup({
       <SilenceModeRows onChange={onChange} />
       <SwitchRow
         label={t("booth.silence.estimate")}
+        setting="gap-estimate"
         sub={t("booth.silence.estimate_sub")}
         tip={t("booth.silence.estimate_tip")}
         checked={estimate}

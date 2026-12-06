@@ -49,6 +49,7 @@ export function PopularitySwitch() {
   return (
     <SwitchRow
       label={t("pop.use_switch")}
+      setting="popularity"
       tip={t("pop.use_tip")}
       checked={popularityUse(memory)}
       disabled={!!memory?.favourites?.off}

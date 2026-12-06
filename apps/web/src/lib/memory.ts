@@ -3,6 +3,7 @@ import { emptyMemory, likedShapeDefaults, normalizeFavourites } from "@tdj/core"
 import { del, get, set } from "idb-keyval";
 import { t } from "@/lib/i18n";
 import type { StorageMode } from "./overrides";
+import { clearJournal, newest, pendingWriter, readJournal } from "./pendingWrite";
 import type { AgentMemory } from "./types";
 
 const KEY = "tdj-memory";
@@ -30,6 +31,41 @@ export function normalizeMemory(m: unknown): AgentMemory {
   };
 }
 
+export const MEMORY_JOURNAL = "tdj-memory-pending";
+
+async function writeMemory(m: AgentMemory, mode: StorageMode): Promise<void> {
+  try {
+    await set(KEY, m);
+  } catch {}
+  if (mode === "server") {
+    const body = JSON.stringify({ memory: m });
+    await fetch("/api/db", {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body,
+      // (a keepalive request over 64 KB is refused outright: a larger memory goes as a plain request)
+      keepalive: body.length < 60_000,
+    }).catch(() => {});
+  }
+}
+
+/**
+ * The copy to start from: what was loaded, or what the page held when it last left with a write still pending
+ * (lib/pendingWrite.ts), which is then written through.
+ */
+export async function recoverMemory(loaded: AgentMemory, mode: StorageMode): Promise<AgentMemory> {
+  const j = readJournal<{ m: AgentMemory }>(MEMORY_JOURNAL);
+  const r = newest({ m: loaded }, loaded.updatedAt, j);
+  if (!r.recovered) {
+    if (j) clearJournal(MEMORY_JOURNAL, j.at);
+    return loaded;
+  }
+  const m = normalizeMemory(r.value.m);
+  await writeMemory(m, mode);
+  clearJournal(MEMORY_JOURNAL, j?.at);
+  return m;
+}
+
 export async function loadMemoryLocal(): Promise<AgentMemory> {
   try {
     return normalizeMemory(await get(KEY));
@@ -38,38 +74,21 @@ export async function loadMemoryLocal(): Promise<AgentMemory> {
   }
 }
 
-let timer: ReturnType<typeof setTimeout> | null = null;
-let pending: (() => Promise<void>) | null = null;
-const flush = () => {
-  if (!pending) return;
-  if (timer) clearTimeout(timer);
-  const run = pending;
-  pending = null;
-  timer = null;
-  void run();
-};
-if (typeof window !== "undefined") window.addEventListener("pagehide", flush);
+const writer = pendingWriter<{ m: AgentMemory; mode: StorageMode }>({
+  journalKey: MEMORY_JOURNAL,
+  write: ({ m, mode }) => writeMemory(m, mode),
+});
 
-/** Persist (debounced, flushed on page hide): IndexedDB always, plus the server when enabled. */
+/**
+ * Persist (debounced; leaving the page journals what is pending, lib/pendingWrite.ts): IndexedDB always, plus the
+ * server when enabled.
+ */
 export function saveMemory(m: AgentMemory, mode: StorageMode) {
-  if (timer) clearTimeout(timer);
-  pending = async () => {
-    try {
-      await set(KEY, m);
-    } catch {}
-    if (mode === "server")
-      await fetch("/api/db", {
-        method: "PUT",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ memory: m }),
-        keepalive: true,
-      }).catch(() => {});
-  };
-  timer = setTimeout(flush, 250);
+  writer.save({ m, mode });
 }
 
 export async function clearMemoryStore(mode: StorageMode) {
-  if (timer) clearTimeout(timer);
+  writer.cancel();
   try {
     await del(KEY);
   } catch {}

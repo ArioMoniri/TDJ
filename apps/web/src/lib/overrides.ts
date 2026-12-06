@@ -2,7 +2,8 @@
 import { del, get, set } from "idb-keyval";
 import { t } from "@/lib/i18n";
 import { APP } from "./app/target";
-import { loadMemoryLocal, normalizeMemory } from "./memory";
+import { loadMemoryLocal, normalizeMemory, recoverMemory } from "./memory";
+import { clearJournal, newest, pendingWriter, readJournal } from "./pendingWrite";
 import type { AgentMemory, AppOverrides, HistorySnapshot } from "./types";
 
 const KEY = "tdj-overrides-v1";
@@ -50,15 +51,34 @@ export function storageMode(): Promise<StorageMode> {
   return modeP;
 }
 
-/** The user's database: overrides plus what the agents remember. Server when enabled, else IndexedDB. */
-export async function loadOverrides(): Promise<{
+export const OVERRIDES_JOURNAL = "tdj-overrides-pending";
+
+async function writeOverrides(value: AppOverrides, mode: StorageMode): Promise<void> {
+  try {
+    await set(KEY, value);
+  } catch {}
+  if (mode === "server") {
+    const { connectors: _c, ...server } = value;
+    const body = JSON.stringify({ overrides: server });
+    await fetch("/api/db", {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body,
+      // (a keepalive request over 64 KB is refused outright: a larger database goes as a plain request)
+      keepalive: body.length < 60_000,
+    }).catch(() => {});
+  }
+}
+
+interface Loaded {
   overrides: AppOverrides;
   memory: AgentMemory;
   mode: StorageMode;
   /** server mode only: the bounded history kept in the row */
   history?: HistorySnapshot[];
-}> {
-  const mode = await storageMode();
+}
+
+async function loadStored(mode: StorageMode): Promise<Loaded> {
   if (mode === "server") {
     try {
       const r = await fetch("/api/db");
@@ -87,41 +107,40 @@ export async function loadOverrides(): Promise<{
   }
 }
 
-let timer: ReturnType<typeof setTimeout> | null = null;
-let pending: (() => Promise<void>) | null = null;
-const flush = () => {
-  if (!pending) return;
-  if (timer) clearTimeout(timer);
-  const run = pending;
-  pending = null;
-  timer = null;
-  void run();
-};
-if (typeof window !== "undefined") window.addEventListener("pagehide", flush);
+/**
+ * The user's database: overrides plus what the agents remember. Server when enabled, else IndexedDB. A change the
+ * page was still writing when it last left (a quick reload) comes back from its journal (lib/pendingWrite.ts) and is
+ * written through, so what the DJ last saw is what loads.
+ */
+export async function loadOverrides(): Promise<Loaded> {
+  const mode = await storageMode();
+  const loaded = await loadStored(mode);
+  const j = readJournal<{ o: AppOverrides }>(OVERRIDES_JOURNAL);
+  const r = newest({ o: loaded.overrides }, loaded.overrides.updatedAt, j);
+  let overrides = loaded.overrides;
+  if (r.recovered && r.value.o && typeof r.value.o === "object") {
+    overrides = r.value.o;
+    await writeOverrides(overrides, mode);
+  }
+  if (j) clearJournal(OVERRIDES_JOURNAL, j.at);
+  return { ...loaded, overrides, memory: await recoverMemory(loaded.memory, mode) };
+}
 
-/** Persist (debounced, flushed on page hide): IndexedDB always, plus the server when enabled. */
+const writer = pendingWriter<{ o: AppOverrides; mode: StorageMode }>({
+  journalKey: OVERRIDES_JOURNAL,
+  write: ({ o, mode }) => writeOverrides(o, mode),
+});
+
+/**
+ * Persist (debounced; leaving the page journals what is pending, lib/pendingWrite.ts): IndexedDB always, plus the
+ * server when enabled.
+ */
 export function saveOverrides(o: AppOverrides, mode: StorageMode) {
-  if (timer) clearTimeout(timer);
-  pending = async () => {
-    const value = { ...o, updatedAt: new Date().toISOString() };
-    try {
-      await set(KEY, value);
-    } catch {}
-    if (mode === "server") {
-      const { connectors: _c, ...server } = value;
-      await fetch("/api/db", {
-        method: "PUT",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ overrides: server }),
-        keepalive: true,
-      }).catch(() => {});
-    }
-  };
-  timer = setTimeout(flush, 250);
+  writer.save({ o: { ...o, updatedAt: new Date().toISOString() }, mode });
 }
 
 export async function clearOverrides(mode: StorageMode) {
-  if (timer) clearTimeout(timer);
+  writer.cancel();
   try {
     await del(KEY);
   } catch {}

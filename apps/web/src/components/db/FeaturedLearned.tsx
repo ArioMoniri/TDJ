@@ -108,6 +108,7 @@ export function FeaturedLearned() {
       >
         <SwitchRow
           label={t("featuredLearned.use")}
+          setting="featured-use"
           tip={t("featuredLearned.use_tip")}
           checked={on}
           onChange={(v) => edit((x) => setFeaturedOn(x, v))}

@@ -121,7 +121,7 @@ function WhenIdle({ children }: { children: React.ReactNode }) {
 }
 
 /* The dotLottie player loads with the first test result, not with the page. */
-const DotLottieReact = dynamic(() => import("@lottiefiles/dotlottie-react").then((m) => m.DotLottieReact), {
+const DotLottieReact = dynamic(() => import("@/lib/lottie").then((m) => m.DotLottieReact), {
   ssr: false,
 });
 
@@ -437,6 +437,7 @@ export default function Settings({ searchParams }: { searchParams: Promise<Searc
           {/* 2026-11: the Booth follows Appearance; always dark there only when the DJ turns this on */}
           <SwitchRow
             label={tx("settings.booth.always_dark")}
+            setting="booth-always-dark"
             tip={tx("settings.booth.always_dark_tip")}
             checked={settings.boothDark === true}
             onChange={(v) => setSettings({ boothDark: v })}
@@ -728,6 +729,7 @@ export default function Settings({ searchParams }: { searchParams: Promise<Searc
               <>
                 <SegmentedRow
                   label={tx("settings.provider")}
+                  setting="ai-provider"
                   tip={tx("settings.the_company_whose_model_writes_your")}
                   value={ai.provider}
                   items={AI_PROVIDERS}

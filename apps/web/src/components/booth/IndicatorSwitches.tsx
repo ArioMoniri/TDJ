@@ -27,6 +27,7 @@ export function IndicatorSwitches() {
           <SwitchRow
             key={i.id}
             label={i.id === "era" ? t("booth.indicatorSwitches.era_badges") : i.label}
+            setting={`indicator-${i.id}`}
             sub={i.explain}
             checked={i.id === "era" ? prefs.era && eraBadges : prefs[i.id]}
             onChange={(v) => {

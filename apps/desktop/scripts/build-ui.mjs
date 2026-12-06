@@ -37,7 +37,7 @@ const keep = process.argv.includes("--keep");
 export const SHIM_TAG = '<script src="/tdj-bridge-shim.js"></script>';
 /** Where the adapter fetches the catalogue from (src/lib/app/adapter.ts → DATA_BASE). */
 export const DATA_DIR = "tdj-data";
-/** The animation player's WebAssembly at the bundle root (src/lib/app/boot.ts). */
+/** The animation player's WebAssembly at the bundle root (src/lib/lottie.ts). */
 export const WASM_FILE = "dotlottie-player.wasm";
 
 /** Inserts the shim as the first child of <head> (idempotent). */
@@ -127,7 +127,7 @@ function main() {
   for (const f of readdirSync(join(desktop, "ui", "static"))) {
     if (f !== "index.html") cpSync(join(desktop, "ui", "static", f), join(out, f));
   }
-  // the animation player's WebAssembly, served from the app instead of a CDN (src/lib/app/boot.ts → setWasmUrl)
+  // the animation player's WebAssembly, served from the app instead of a CDN (src/lib/lottie.ts → setWasmUrl)
   const req = createRequire(createRequire(join(web, "package.json")).resolve("@lottiefiles/dotlottie-react"));
   const wasm = join(dirname(req.resolve("@lottiefiles/dotlottie-web")), "dotlottie-player.wasm");
   cpSync(wasm, join(out, WASM_FILE));

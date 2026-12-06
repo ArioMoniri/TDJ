@@ -40,6 +40,11 @@ pub fn saver_on() -> bool {
 pub fn set_night(on: bool) {
     NIGHT.store(on, Ordering::Relaxed);
 }
+/// A night is running (the Booth said so through `audio_night`), whatever Settings' keep-awake switch says.
+#[cfg_attr(not(feature = "updater"), allow(dead_code))]
+pub fn night_on() -> bool {
+    NIGHT.load(Ordering::Relaxed)
+}
 
 /// `NSProcessInfoThermalState` (0 nominal … 3 critical) as the page's names.
 pub fn thermal_name(raw: i64) -> Option<&'static str> {
