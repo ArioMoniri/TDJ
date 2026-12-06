@@ -268,7 +268,8 @@ export function NowCard({
             data-testid="booth-end-tanda"
             data-hint={t("booth.nowCard.the_song_plays_to_its_end")}
           >
-            <ListEnd size={16} strokeWidth={2} aria-hidden /> {t("booth.nowCard.end_tanda_after_this_song")}
+            <ListEnd size={16} strokeWidth={2} aria-hidden />
+            <span className="booth-now-act-l">{t("booth.nowCard.end_tanda_after_this_song")}</span>
           </ArmButton>
         )}
         {onInfo && item.kind !== "break" && (
@@ -279,7 +280,8 @@ export function NowCard({
             data-testid="booth-now-info"
             data-hint={t("booth.nowCard.versions_cue_and_stop_bpm_and")}
           >
-            <Info size={16} strokeWidth={2} aria-hidden /> {t("booth.nowCard.song_info")}
+            <Info size={18} strokeWidth={2} aria-hidden />
+            <span className="booth-now-act-l booth-now-act-fold">{t("booth.nowCard.song_info")}</span>
           </button>
         )}
         {item.kind !== "break" && (
@@ -290,7 +292,8 @@ export function NowCard({
             data-testid="booth-now-full"
             data-hint={t("song.now_playing_hint")}
           >
-            <Maximize2 size={16} strokeWidth={2} aria-hidden /> {t("song.now_playing")}
+            <Maximize2 size={18} strokeWidth={2} aria-hidden />
+            <span className="booth-now-act-l booth-now-act-fold">{t("song.now_playing")}</span>
           </button>
         )}
       </div>

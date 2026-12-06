@@ -528,3 +528,69 @@ test("Now playing on an iPhone Duo open: a toast comes in under the bar, never o
   ).toBe(false);
   await ctx.close();
 });
+
+/**
+ * 2026-12 (the owner: "there is an overlap issue here" — a phone's Floor screen mode, the Floor screen's Lyrics and
+ * Close buttons drawn on top of "Tanda 1 of 25"): the top line is the buttons' row and ends before them. Measured at
+ * 320–430 px, with and without a status-bar inset, in English and Turkish, with a two-digit tanda.
+ */
+for (const [locale, long] of [
+  ["en-US", "Tanda 12 of 25"],
+  ["tr-TR", "Tanda 12 / 25"],
+] as const)
+  test(`Floor screen mode on a phone (${locale}): the tanda of the night is never under the two buttons`, async ({
+    browser,
+  }) => {
+    const ctx = await browser.newContext({
+      viewport: { width: 393, height: 852 },
+      isMobile: true,
+      hasTouch: true,
+      locale,
+    });
+    const page = await ctx.newPage();
+    await toBooth(page);
+    await page.getByTestId("booth-now-full").click();
+    await page.locator('button[data-testid="now-floor"]').click();
+    await expect(page.getByTestId("floor-screen")).toBeVisible();
+    await expect(page.getByTestId("floor-tanda")).toBeVisible();
+    for (const inset of [0, 59])
+      for (const width of [320, 360, 393, 430])
+        for (const text of [null, long]) {
+          await page.setViewportSize({ width, height: 852 });
+          await page.evaluate(
+            ([top, label]) => {
+              let s = document.getElementById("e2e-inset");
+              if (!s) {
+                s = document.createElement("style");
+                s.id = "e2e-inset";
+                document.head.append(s);
+              }
+              s.textContent = `:root{--safe-top:${top}px !important}`;
+              if (label) document.querySelector('[data-testid="floor-tanda"]')!.textContent = label as string;
+            },
+            [inset, text] as const,
+          );
+          await page.waitForTimeout(150);
+          const where = `${width} px, inset ${inset}, ${text ?? "as composed"}`;
+          const tanda = (await page.getByTestId("floor-tanda").boundingBox())!;
+          const boxes = {
+            tanda,
+            rhythm: (await page.getByTestId("floor-rhythm").boundingBox())!,
+            year: await page.getByTestId("floor-year").boundingBox(),
+          };
+          for (const id of ["now-floor-extras", "now-floor-exit"]) {
+            const btn = (await page.getByTestId(id).boundingBox())!;
+            expect(btn.width, `${id} is a 44 px target`).toBeGreaterThanOrEqual(44);
+            expect(btn.y, `${id} below the status bar (${where})`).toBeGreaterThanOrEqual(inset);
+            for (const [name, box] of Object.entries(boxes))
+              if (box) expect(overlaps(box, btn), `${name} under ${id} (${where})`).toBe(false);
+          }
+          expect(tanda.x, `the tanda's line starts on screen (${where})`).toBeGreaterThanOrEqual(0);
+          expect(tanda.x + tanda.width, `the tanda's line ends on screen (${where})`).toBeLessThanOrEqual(
+            width,
+          );
+          expect(tanda.y, `the top line below the status bar (${where})`).toBeGreaterThanOrEqual(inset);
+          if (text) await expect(page.getByTestId("floor-tanda")).toHaveText(text);
+        }
+    await ctx.close();
+  });

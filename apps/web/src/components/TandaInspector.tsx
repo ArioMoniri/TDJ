@@ -147,16 +147,18 @@ export function TandaInspector({
             {flow.text}
           </p>
         )}
-        {/* (QA fix 2026-11: the actions one per line, all the column's width) */}
-        <div className="inspector-actions mt-4 grid grid-cols-1 gap-2">
-          {/* 2026-11 (the owner: "Preview won't work"): it was greyed out unless a side had a cached Deezer link and
+        {/* 2026-12 (the owner: "still a bit overwhelming … more like Apple Music"): six filled buttons in a column
+            were six equal calls to action. One action leads (Preview, tinted, in the tanda's card); the rest are a
+            grouped list under it — an icon and a label per row, hairlines between, Remove last and in red. */}
+        {/* 2026-11 (the owner: "Preview won't work"): it was greyed out unless a side had a cached Deezer link and
               no Spotify login — now it pre-listens each side's start in turn (20 s: Spotify in full with Premium,
               else the 30 s clips, looked up when missing); a side with no audio is passed, and when none plays the
               toast says why with the fix */}
+        <div className="inspector-actions mt-4">
           <Tip text={tx("tandaInspector.hear_10_seconds_of_each_song")}>
             <button
               type="button"
-              className="btn btn-ghost min-h-[44px] w-full justify-start"
+              className="btn btn-ghost min-h-[44px] w-full"
               data-testid="inspector-preview"
               onClick={() => {
                 haptic(4);
@@ -166,60 +168,64 @@ export function TandaInspector({
               <Headphones size={16} aria-hidden /> {tx("tandaInspector.preview")}
             </button>
           </Tip>
-          <Tip text={tx("tandaInspector.scroll_the_set_to_this_tanda")}>
-            <button
-              type="button"
-              className="btn btn-ghost min-h-[44px] w-full justify-start"
-              onClick={() =>
-                document
-                  .getElementById(`tanda-${i + 1}`)
-                  ?.scrollIntoView({ behavior: "smooth", block: "start" })
-              }
-            >
-              <ListMusic size={16} aria-hidden /> {tx("tandaInspector.show_in_set")}
-            </button>
-          </Tip>
-          {onInsertSong && !t.locked && (
-            <button
-              type="button"
-              className="btn btn-ghost min-h-[44px] w-full justify-start"
-              onClick={() => onInsertSong(i, t.songs.length)}
-              data-testid="inspector-add-song"
-            >
-              <ListPlus size={16} aria-hidden /> {tx("spot.add_song_here")}
-            </button>
-          )}
-          {onInsertTanda && (
-            <>
-              <button
-                type="button"
-                className="btn btn-ghost min-h-[44px] w-full justify-start"
-                onClick={() => onInsertTanda(i)}
-                data-testid="inspector-insert-before"
-              >
-                <BetweenHorizontalStart size={16} aria-hidden /> {tx("spot.insert_tanda_before")}
-              </button>
-              <button
-                type="button"
-                className="btn btn-ghost min-h-[44px] w-full justify-start"
-                onClick={() => onInsertTanda(i + 1)}
-                data-testid="inspector-insert-after"
-              >
-                <BetweenHorizontalEnd size={16} aria-hidden /> {tx("spot.insert_tanda_after")}
-              </button>
-            </>
-          )}
-          {onRemoveTanda && !t.locked && (
-            <button
-              type="button"
-              className="btn btn-ghost min-h-[44px] w-full justify-start text-[var(--destructive-text)]"
-              onClick={() => onRemoveTanda(i)}
-              data-testid="inspector-remove-tanda"
-            >
-              <Trash2 size={16} aria-hidden /> {tx("spot.remove_tanda")}
-            </button>
-          )}
         </div>
+      </div>
+      <div className="inspector-actions-list group-inset mt-3" data-testid="inspector-actions">
+        <Tip text={tx("tandaInspector.scroll_the_set_to_this_tanda")}>
+          <button
+            type="button"
+            className="cell cell-tap inspector-action w-full text-left"
+            onClick={() =>
+              document
+                .getElementById(`tanda-${i + 1}`)
+                ?.scrollIntoView({ behavior: "smooth", block: "start" })
+            }
+          >
+            <ListMusic size={18} strokeWidth={2} aria-hidden /> {tx("tandaInspector.show_in_set")}
+          </button>
+        </Tip>
+        {onInsertSong && !t.locked && (
+          <button
+            type="button"
+            className="cell cell-tap inspector-action w-full text-left"
+            onClick={() => onInsertSong(i, t.songs.length)}
+            data-testid="inspector-add-song"
+          >
+            <ListPlus size={18} strokeWidth={2} aria-hidden /> {tx("spot.add_song_here")}
+          </button>
+        )}
+        {onInsertTanda && (
+          <>
+            <button
+              type="button"
+              className="cell cell-tap inspector-action w-full text-left"
+              onClick={() => onInsertTanda(i)}
+              data-testid="inspector-insert-before"
+            >
+              <BetweenHorizontalStart size={18} strokeWidth={2} aria-hidden />{" "}
+              {tx("spot.insert_tanda_before")}
+            </button>
+            <button
+              type="button"
+              className="cell cell-tap inspector-action w-full text-left"
+              onClick={() => onInsertTanda(i + 1)}
+              data-testid="inspector-insert-after"
+            >
+              <BetweenHorizontalEnd size={18} strokeWidth={2} aria-hidden /> {tx("spot.insert_tanda_after")}
+            </button>
+          </>
+        )}
+        {onRemoveTanda && !t.locked && (
+          <button
+            type="button"
+            className="cell cell-tap inspector-action w-full text-left"
+            data-tone="destructive"
+            onClick={() => onRemoveTanda(i)}
+            data-testid="inspector-remove-tanda"
+          >
+            <Trash2 size={18} strokeWidth={2} aria-hidden /> {tx("spot.remove_tanda")}
+          </button>
+        )}
       </div>
       <h3 className="section-head">{tx("tandaInspector.tracks")}</h3>
       <ol className="group-inset" data-reorder-list>

@@ -3063,3 +3063,119 @@ html[data-booth]:has([data-testid="booth-empty"]) {
     max-width: 280px;
   }
 }
+
+/* =====================================================================================================================
+   2026-12 — the calm pass (the owner: "there is an overlap issue here and also the ui is still a bit overwhelming in
+   some parts … more like apple music and apple native apps"). Layout, spacing and type only; no motion here.
+   ===================================================================================================================== */
+
+/* the set list's rows: the orchestra line wraps since the walkthrough (item 8), but the rows were held at 52 px — in a
+   column of 361–520 px (iPad landscape, a 1440 desktop) a three-line orchestra line ran out of its row, the title
+   over the row above ("La Cumparsita" under the opening's note) and the last line under the next row. A row is as
+   tall as its words (never under 52 px), the orchestra line is two lines at most: nothing leaves its row. */
+.booth .booth-set .booth-row {
+  height: auto;
+}
+@container booth-set (min-width: 360.02px) {
+  .booth .booth-set .booth-row-sub {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+}
+
+/* two columns with Controls open (the known item: on an iPad in landscape the set list was a ~30 px strip once
+   "Back to now" showed — the panel's cap left the columns only the compact Now card's height, ~210 px, and the pinned
+   night bar took half of it): the columns keep at least 320 px (38 % of a short window) — the night bar and three rows of the list — and the
+   panel takes what is left, whole rows of groups, the rest scrolling inside it ("More" in its head brings them up) */
+@media (min-width: 900px) {
+  .booth[data-controls="open"] .booth-ctl {
+    max-height: min(
+      calc(
+        100dvh -
+        max(var(--booth-strip-space, 88px), var(--bottom-chrome)) -
+        6px -
+        var(--booth-ctl-top) -
+        8px
+      ),
+      calc(
+        100dvh -
+        var(--booth-grid-top, 200px) -
+        var(--booth-strip-space, 88px) -
+        max(var(--booth-now-h, 0px), min(320px, 38dvh)) -
+        var(--booth-gap, 12px) *
+        3 -
+        8px
+      )
+    );
+  }
+}
+
+/* the Now card's actions are one row: "End tanda after this song" with its words, Song info and Now playing as two
+   44 px glyph buttons where the card is narrow (a phone, an iPad, a small window: their names stay their accessible
+   names and their hints) — they were two or three rows of filled buttons. On a phone the floor's three answers are
+   one row of equal buttons under their question. Nothing left the card. */
+.booth-now-act-l {
+  min-width: 0;
+}
+@media (max-width: 1279.98px) {
+  .booth-now-actions {
+    flex-wrap: nowrap;
+    align-items: stretch;
+  }
+  .booth-now-actions > .booth-tool {
+    justify-content: center;
+    min-width: 44px;
+  }
+  .booth-now-actions > [data-testid="booth-end-tanda"] {
+    min-width: 0;
+    justify-content: flex-start;
+    padding-block: 6px;
+    line-height: 1.2;
+    text-align: start;
+  }
+  .booth-now-actions > [data-testid="booth-now-info"],
+  .booth-now-actions > [data-testid="booth-now-full"] {
+    flex: none;
+    width: 44px;
+    padding: 0;
+  }
+  .booth-now-act-fold {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+@media (max-width: 599.98px) {
+  .booth-now-actions {
+    gap: 6px;
+  }
+  .booth-now-actions > [data-testid="booth-end-tanda"] {
+    flex: 1 1 auto;
+    padding-inline: 10px;
+  }
+  [data-testid="booth-now"] > .booth-floor {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  [data-testid="booth-now"] > .booth-floor > .booth-floor-title {
+    float: none;
+    grid-column: 1 / -1;
+    margin-bottom: 0;
+  }
+  [data-testid="booth-now"] > .booth-floor > .booth-floor-btn {
+    padding: 4px 6px;
+    font-size: var(--text-footnote);
+    line-height: 1.2;
+    text-align: center;
+  }
+  /* (the words say it: the three glyphs beside them go, the row stays three equal buttons) */
+  [data-testid="booth-now"] > .booth-floor > .booth-floor-btn > svg {
+    display: none;
+  }
+}

@@ -860,12 +860,32 @@ html:has(.dna-overlay) #tdj-youtube-dock {
 
 /* the Floor screen mode: its two buttons, faint, over the dancers' view */
 .now-floor-tools {
+  --now-floor-end: max(12px, env(safe-area-inset-right, 0px));
   position: fixed;
   top: calc(var(--chrome-top, env(safe-area-inset-top, 0px)) + 12px);
-  right: 12px;
+  right: var(--now-floor-end);
   z-index: 210;
   display: flex;
   gap: 8px;
+}
+/* 2026-12 (the owner: "an overlap issue"): the two buttons lay over "Tanda 1 of 25" on a phone — they are fixed in the
+   corner, and the Floor screen's top line ran under them. Here the top line is the buttons' row: it starts where they
+   start, is as tall as they are, and ends before them (their 96 px + the corner's inset + a 12 px gap, less the
+   screen's own side margin); a line too long for the room left wraps under the buttons, never beneath them. The
+   /screen page has no buttons and keeps its full line. */
+.now-floor-mode .floor-drift {
+  padding-top: 12px;
+}
+.now-floor-mode .floor-head {
+  min-height: 44px;
+  padding-inline-end: max(
+    0px,
+    calc(108px + max(12px, env(safe-area-inset-right, 0px)) - (100vw - min(92vw, 1680px)) / 2)
+  );
+}
+/* a cortina, a break, the waiting words (centred, no top line): they centre in the room under the buttons */
+.now-floor-mode .floor-drift:not(:has(.floor-song)) {
+  padding-top: 68px;
 }
 .now-floor-btn {
   display: grid;

@@ -2276,11 +2276,11 @@ export function Composer() {
                   initial={fresh ? { opacity: 0, y: reduced ? 0 : 6 } : false}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: DUR.base, ease: EASE.out, delay: 0.04 }}
-                  className="cell flex-col items-stretch gap-2 py-4"
+                  className="result-head cell flex-col items-stretch gap-2 py-4"
                 >
                   {/* (QA fix 2026-11: at 200 % text the buttons pushed the row 89–134 px past an iPhone's edge: the row wraps,
                       the title keeps a readable minimum) */}
-                  <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="result-head-top flex flex-wrap items-center justify-between gap-3">
                     {/* 2026-11 (the owner: "the image art should be dynamically changed too"): the night's cover,
                         drawn from the night as it is now — every edit redraws it, and the exported playlists get it */}
                     <NightCover
@@ -2296,7 +2296,7 @@ export function Composer() {
                       {/* 2026-11: the night as it plays (cues, cortinas from their start), ≈ when a length is unknown */}
                       <NightLength playlist={playlist} className="block truncate" />
                     </span>
-                    <span className="flex shrink-0 items-center gap-1">
+                    <span className="result-head-actions flex shrink-0 items-center gap-1">
                       {/* phones: icon-only, 44 pt (the label wrapped to three lines, round8-ux.md §1.4) */}
                       <Tip text={tx("composer.open_the_booth_and_play_this")}>
                         <button
@@ -2360,7 +2360,7 @@ export function Composer() {
                   ) : (
                     <button
                       type="button"
-                      className="-mx-2 flex min-h-11 items-baseline gap-1 self-start rounded-[var(--radius-xs)] px-2 text-left"
+                      className="result-head-score -mx-2 flex min-h-11 items-baseline gap-1 self-start rounded-[var(--radius-xs)] px-2 text-left"
                       onClick={() => setAdjustOpen(true)}
                       aria-label={tx("composer.score_of_100_adjust_the_set", { total: playlist.score.total })}
                       data-testid="score-button"
