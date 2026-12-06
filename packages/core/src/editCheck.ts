@@ -6,6 +6,7 @@ import { isCumparsita, openingCumparsita } from "./cumparsita";
 import { normTitle } from "./energy";
 import { asFavouriteTable, type DancerFavourites, type FavouriteTable, isFavouriteSide } from "./favourites";
 import { tandaTitleKeyOf, templateIdOf, templateMix } from "./learnedRules";
+import { BIG_FOUR_FULL } from "./nightShape";
 import { cortinaMissing } from "./score";
 import { strictChecks } from "./strict";
 import { renight, replaceSide, retimeTanda, swapOptions, swapReason } from "./swap";
@@ -472,16 +473,10 @@ const unpinned = <N extends NightLike>(n: N): N => ({
   closingPinned: undefined,
 });
 
-const BIG_FOUR_NAME: Record<string, string> = {
-  "carlos-di-sarli": "Carlos Di Sarli",
-  "juan-d-arienzo": "Juan D'Arienzo",
-  "anibal-troilo": "Aníbal Troilo",
-  "osvaldo-pugliese": "Osvaldo Pugliese",
-};
 /** "no carlos-di-sarli tanda" (bigFourProblems) → "Carlos Di Sarli" */
 const bigFourName = (detail: string) => {
   const id = detail.replace(/^no | tanda$/g, "");
-  return BIG_FOUR_NAME[id] ?? id;
+  return BIG_FOUR_FULL[id] ?? id;
 };
 
 /** the night's flow: the big four, back to back, the cortinas, the energy steps, the opening Cumparsita */

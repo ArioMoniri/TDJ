@@ -4,6 +4,7 @@ import {
   type ComposeOptions,
   emptyMemory,
   learnedForRequest,
+  NEW_TANDA_ORCHESTRAS,
   type Playlist,
   patternString,
   rememberEdit,
@@ -229,19 +230,7 @@ const RHYTHM_ITEMS: Array<["auto" | "tango" | "vals" | "milonga", string]> = laz
 ]);
 const RHYTHMS3 = ["tango", "vals", "milonga"] as const;
 const DECADES = [1920, 1930, 1940, 1950] as const;
-/** the orchestras "New tanda" offers first (the big four, then the usual chairs) */
-const NEW_TANDA_ORCHESTRAS: Array<[string, string]> = [
-  ["carlos-di-sarli", "Carlos Di Sarli"],
-  ["juan-d-arienzo", "Juan D'Arienzo"],
-  ["anibal-troilo", "Aníbal Troilo"],
-  ["osvaldo-pugliese", "Osvaldo Pugliese"],
-  ["miguel-calo", "Miguel Caló"],
-  ["angel-d-agostino", "Ángel D'Agostino"],
-  ["ricardo-tanturi", "Ricardo Tanturi"],
-  ["rodolfo-biagi", "Rodolfo Biagi"],
-  ["francisco-canaro", "Francisco Canaro"],
-  ["edgardo-donato", "Edgardo Donato"],
-];
+// (2026-12: the orchestras "New tanda" offers first are data — data/knowledge/night_shape.json newTandaOrchestras)
 const tandaEnergy = (t: DraftSong[]) => t.reduce((a, s) => a + (s.energy ?? 50), 0) / Math.max(1, t.length);
 
 /** the night's energy, tanda by tanda, against the plan's targets: a 44 px tall sparkline */
@@ -1099,7 +1088,7 @@ export function ManualBuilder() {
             <option value="">{tx("builder.any_orchestra")}</option>
             {filters.orchestraId && !facets.orchestras.some((o) => o.id === filters.orchestraId) && (
               <option value={filters.orchestraId}>
-                {NEW_TANDA_ORCHESTRAS.find(([id]) => id === filters.orchestraId)?.[1] ?? filters.orchestraId}
+                {NEW_TANDA_ORCHESTRAS.find((x) => x.id === filters.orchestraId)?.label ?? filters.orchestraId}
               </option>
             )}
             {facets.orchestras.map((o) => (
@@ -1614,7 +1603,7 @@ export function ManualBuilder() {
             onClick={() => startNewTanda(null)}
             data-testid="build-new-suggest"
           />
-          {NEW_TANDA_ORCHESTRAS.map(([id, name]) => (
+          {NEW_TANDA_ORCHESTRAS.map(({ id, label: name }) => (
             <Row
               key={id}
               label={name}

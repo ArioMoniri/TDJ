@@ -23,6 +23,7 @@ import { PowerSync } from "@/components/PowerSaver";
 import { PrelistenSheet } from "@/components/PrelistenSheet";
 import { PrintCommand } from "@/components/PrintCommand";
 import { PlayerDock } from "@/components/player/PlayerDock";
+import { RequestSheet } from "@/components/RequestSheet";
 import { RoomSync } from "@/components/RoomSync";
 import { RuleConfirmSheet } from "@/components/RuleConfirmSheet";
 import { SongHosts } from "@/components/song/SongHosts";
@@ -114,6 +115,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </Suspense>
             <EditGuide />
             <InsertSheet />
+            <RequestSheet />
             <DeleteNights />
             <NightActions />
             <PrintCommand />

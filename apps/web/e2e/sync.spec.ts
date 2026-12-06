@@ -93,11 +93,13 @@ test("two devices with one sync code: nights arrive, then a rename and a delete 
   await expect(detail).toBeVisible();
   await detail.getByRole("button", { name: "Set actions" }).click();
   await a.page.getByRole("menuitem", { name: "Rename…" }).click();
-  await a.page.locator("#history-rename").fill("Sábado en Sunderland");
+  await a.page.getByTestId("rename-night-field").fill("Sábado en Sunderland");
   await a.page.getByRole("dialog", { name: "Rename" }).getByRole("button", { name: "Save" }).click();
   await expect(detail.getByRole("heading", { name: "Sábado en Sunderland" })).toBeVisible();
   await a.page.keyboard.press("Escape");
+  // (a right-click opens the night's menu — Play in the Booth, Reopen, Rename…, Delete — and Delete asks once)
   await a.page.getByTestId("history-row").filter({ hasText: "Night B" }).click({ button: "right" });
+  await a.page.getByRole("menu", { name: "Night B: actions" }).getByTestId("night-menu-delete").click();
   const sheet = a.page.getByTestId("delete-nights");
   await expect(sheet).toBeVisible();
   await sheet.locator("#delete-nights-confirm").click();

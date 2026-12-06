@@ -1,5 +1,5 @@
 {
-  "about": "2026-11 — the orchestra lists of the night's shape, in one place (they were written out in compose.ts, Composer.tsx, djMessage.ts, buildGuide.ts and editCheck.ts). Read by packages/core/src/nightShape.ts and re-exported to the web. bigFour: the short name a DJ reads for each of the big four (the rule itself is coherence.ts BIG_FOUR). cumparsitaPreferred: the orchestras whose La Cumparsita closes the night first (×weight in compose.ts). ultimaPool: corpus rule 15, the orchestras of the última; ultimaInstrumentalOk: those whose instrumental tanda may close. openerChoices / ultimaChoices: the Composer's 'Opens with' and 'Última' pickers (key orchestra|singer: '~' instrumental, '*' any voice; labelKey: an i18n key instead of a name).",
+  "about": "2026-11 — the orchestra lists of the night's shape, in one place (they were written out in compose.ts, Composer.tsx, djMessage.ts, buildGuide.ts and editCheck.ts). Read by packages/core/src/nightShape.ts and re-exported to the web. bigFour: the short name a DJ reads for each of the big four (the rule itself is coherence.ts BIG_FOUR). cumparsitaPreferred: the orchestras whose La Cumparsita closes the night first (×weight in compose.ts). ultimaPool: corpus rule 15, the orchestras of the última; ultimaInstrumentalOk: those whose instrumental tanda may close. 2026-12, moved from the code as they were written: bigFourFull (the full names the edit check and the builder read), ultimaVocalClosers (repair.ts: the vocal closer families of a golden última), ultimaRepairPool (repair.ts: the orchestras a repaired última may be), neverOpen (rules.ts: never the first tanda), colourOrchestras (compose.ts: the softer tanda in the breather after the first peak), nightAbsentees (compose.ts: the regulars of which one steps back per seed on a short night), tandaPoolExcludes (compose.ts: pseudo-orchestras never built into a tanda), newTandaOrchestras (the builder's 'New tanda' orchestras). openerChoices / ultimaChoices: the Composer's 'Opens with' and 'Última' pickers (key orchestra|singer: '~' instrumental, '*' any voice; labelKey: an i18n key instead of a name).",
   "bigFour": {
     "carlos-di-sarli": "Di Sarli",
     "juan-d-arienzo": "D'Arienzo",
@@ -26,6 +26,63 @@
     "rodolfo-biagi",
     "miguel-calo",
     "enrique-rodriguez"
+  ],
+  "bigFourFull": {
+    "carlos-di-sarli": "Carlos Di Sarli",
+    "juan-d-arienzo": "Juan D'Arienzo",
+    "anibal-troilo": "Aníbal Troilo",
+    "osvaldo-pugliese": "Osvaldo Pugliese"
+  },
+  "ultimaVocalClosers": [
+    "angel-d-agostino",
+    "carlos-di-sarli",
+    "anibal-troilo",
+    "ricardo-tanturi",
+    "rodolfo-biagi",
+    "miguel-calo"
+  ],
+  "ultimaRepairPool": [
+    "osvaldo-pugliese",
+    "juan-d-arienzo",
+    "angel-d-agostino",
+    "carlos-di-sarli",
+    "alfredo-de-angelis",
+    "anibal-troilo",
+    "ricardo-tanturi",
+    "rodolfo-biagi",
+    "miguel-calo"
+  ],
+  "neverOpen": ["osvaldo-pugliese", "rodolfo-biagi", "alfredo-gobbi", "astor-piazzolla", "color-tango"],
+  "colourOrchestras": [
+    "miguel-calo",
+    "osvaldo-fresedo",
+    "lucio-demare",
+    "alfredo-de-angelis",
+    "quinteto-pirincho",
+    "francisco-canaro"
+  ],
+  "nightAbsentees": [
+    "miguel-calo",
+    "pedro-laurenz",
+    "enrique-rodriguez",
+    "edgardo-donato",
+    "alfredo-de-angelis",
+    "osvaldo-fresedo",
+    "francisco-lomuto",
+    "angel-d-agostino"
+  ],
+  "tandaPoolExcludes": ["guitarras-solo-singer", "orquesta-unspecified"],
+  "newTandaOrchestras": [
+    { "id": "carlos-di-sarli", "label": "Carlos Di Sarli" },
+    { "id": "juan-d-arienzo", "label": "Juan D'Arienzo" },
+    { "id": "anibal-troilo", "label": "Aníbal Troilo" },
+    { "id": "osvaldo-pugliese", "label": "Osvaldo Pugliese" },
+    { "id": "miguel-calo", "label": "Miguel Caló" },
+    { "id": "angel-d-agostino", "label": "Ángel D'Agostino" },
+    { "id": "ricardo-tanturi", "label": "Ricardo Tanturi" },
+    { "id": "rodolfo-biagi", "label": "Rodolfo Biagi" },
+    { "id": "francisco-canaro", "label": "Francisco Canaro" },
+    { "id": "edgardo-donato", "label": "Edgardo Donato" }
   ],
   "ultimaInstrumentalOk": [
     "osvaldo-pugliese",

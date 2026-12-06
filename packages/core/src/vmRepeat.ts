@@ -1,5 +1,6 @@
 import type { Catalog } from "./catalog";
 import { isDanceableSong, normTitle } from "./energy";
+import { BIG_FOUR_SHORT } from "./nightShape";
 import { heatOfSides, isPeakSlot, strictOrder } from "./order";
 import { nightFamilies } from "./repair";
 import { DA_SPLIT_STEP, orderCtxOf, streamable } from "./strict";
@@ -522,7 +523,6 @@ export function mendBenchVariety(
   const tandas = tandas0.slice();
   const fallbacks: string[] = [];
   const yr: [number, number] = o.yearRange ?? [1935, 1945];
-  const BIG = ["carlos-di-sarli", "juan-d-arienzo", "anibal-troilo", "osvaldo-pugliese"];
   const fixed = (t: Tanda) => !!(t.pinned || t.locked || t.birthday);
   const playing = new Set(tandas.map((t) => t.orchestraId));
   const fame = (xs: Song[]) => xs.reduce((a, s) => a + (s.fame ?? 0), 0) / Math.max(1, xs.length);
@@ -535,7 +535,10 @@ export function mendBenchVariety(
   const ok: Array<{ ts: Tanda[]; key: number; label: string }> = [];
   tandas.forEach((t, i) => {
     if (t.rhythm !== "tango" || i === 0 || i === tandas.length - 1 || t.peak || fixed(t)) return;
-    if (BIG.includes(t.orchestraId) || tandas.filter((x) => x.orchestraId === t.orchestraId).length > 1)
+    if (
+      Object.hasOwn(BIG_FOUR_SHORT, t.orchestraId) ||
+      tandas.filter((x) => x.orchestraId === t.orchestraId).length > 1
+    )
       return;
     const used = new Set(tandas.flatMap((x, k) => (k === i ? [] : x.songs.map((s) => normTitle(s.title)))));
     for (const f of nightFamilies(cat, o, "tango")) {

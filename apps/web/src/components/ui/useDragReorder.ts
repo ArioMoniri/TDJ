@@ -75,6 +75,8 @@ export function useDragReorder(onMove: (from: number, to: number) => void, disab
         window.addEventListener("pointerup", up);
         window.addEventListener("pointercancel", cancel);
       },
+      // the handle's own long-press starts the drag: never the long-press menu of the card it is in (Menu.tsx)
+      "data-reorder-handle": "",
       // a long-press must not open the browser's context menu or select text
       onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
       onClick: (e: React.MouseEvent) => e.stopPropagation(),

@@ -1,6 +1,7 @@
 export * from "./adapt";
 export * from "./arc";
 export * from "./audio/index";
+export * from "./avoid";
 export * from "./benchmark";
 export * from "./booth";
 export * from "./bypass";
@@ -39,6 +40,7 @@ export * from "./praise";
 export * from "./profiles";
 export * from "./refine";
 export * from "./repair";
+export * from "./request";
 export * from "./review";
 export * from "./rng";
 export * from "./room";

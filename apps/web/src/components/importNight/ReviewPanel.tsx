@@ -2,6 +2,7 @@
 import { type NightReview, REVIEW_SEVERITIES, type ReviewFinding, type ReviewSeverity } from "@tdj/core";
 import { GripVertical, ListChecks, SlidersHorizontal, Undo2, WandSparkles, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { create } from "zustand";
 import { useBooth } from "@/lib/booth/store";
 import { canUndo, undoEdit, useEditHistory } from "@/lib/editHistory";
 import { fmtNumber, t } from "@/lib/i18n";
@@ -342,22 +343,28 @@ export function ReviewPanel() {
   );
 }
 
-/** the Booth's "Night rules" button: the Compose settings as a sheet */
+/**
+ * The Booth's "Night rules": the Compose settings as a sheet. A button in the head row where the row has room for it;
+ * where it has not (an iPad in portrait: the chips keep their one row, review.css) the Booth's "•••" menu opens it.
+ */
+const useBoothRules = create<{ open: boolean }>(() => ({ open: false }));
+export const openBoothNightRules = () => useBoothRules.setState({ open: true });
+
 export function BoothNightRulesButton() {
-  const [open, setOpen] = useState(false);
+  const open = useBoothRules((s) => s.open);
   return (
     <>
       <button
         type="button"
         className="btn btn-ghost booth-rules-btn min-h-[44px]"
         aria-label={t("composer.night_rules")}
-        onClick={() => setOpen(true)}
+        onClick={openBoothNightRules}
         data-testid="booth-night-rules"
       >
         <SlidersHorizontal size={16} aria-hidden />
         <span className="booth-rules-label">{t("composer.night_rules")}</span>
       </button>
-      <NightRulesSheet open={open} onClose={() => setOpen(false)} />
+      <NightRulesSheet open={open} onClose={() => useBoothRules.setState({ open: false })} />
     </>
   );
 }

@@ -251,6 +251,9 @@ export function Menu({
     };
     const down = (e: PointerEvent) => {
       if (e.pointerType === "mouse") return;
+      // (a drag handle's long-press starts its drag — ui/useDragReorder.ts — and the menu stays shut: opened ½ s into
+      // a held handle, it came up over the drag and took the move's Undo toast with it)
+      if ((e.target as Element | null)?.closest?.("[data-reorder-handle]")) return;
       fired = false;
       at = { x: e.clientX, y: e.clientY };
       timer = setTimeout(() => {

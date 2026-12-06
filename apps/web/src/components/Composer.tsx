@@ -39,6 +39,7 @@ import {
   ThumbsDown,
   ThumbsUp,
   Undo2,
+  X,
 } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import dynamic from "next/dynamic";
@@ -46,6 +47,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { FitText } from "@/components/ui/FitText";
+import { allowOrchestraAgain, avoidOrchestraAt } from "@/lib/avoid";
 import {
   type AutoImproved,
   autoImproveLine,
@@ -71,10 +73,12 @@ import { DUR, EASE, rise, STAGGER } from "@/lib/motion";
 import { playInBooth } from "@/lib/nightActions";
 import { nightEraLabel, nightSub, nightTitle } from "@/lib/nightName";
 import { startReview } from "@/lib/nightReview";
+import { creditName } from "@/lib/orchestraName";
 import { nightItems, PlayListContext } from "@/lib/playback";
 import { usePlayer } from "@/lib/player";
 import { requestFavourites } from "@/lib/popularity";
 import { moveSongInNight } from "@/lib/reorder";
+import { openRequest } from "@/lib/request";
 import { approvedKeys, gateEdit } from "@/lib/ruleCheck";
 import { useSheetOpen } from "@/lib/sheets";
 import { openInsert, removeSongAt, removeTandaAt } from "@/lib/spot";
@@ -799,6 +803,13 @@ const SetupForm = memo(function SetupForm({
           items={COOLDOWNS}
           onChange={(k) => k && setRules({ cooldown: k })}
         />
+        {/* 2026-12: the soft last vals the DJs' reviews ask for (core rules.finalVals; off by default) */}
+        <SwitchRow
+          label={tx("composer.a_gentler_last_vals")}
+          sub={tx("composer.a_gentler_last_vals_sub")}
+          checked={rules.finalVals === "gentle"}
+          onChange={(v) => setRules({ finalVals: v ? "gentle" : undefined })}
+        />
         <SwitchRow
           label={tx("composer.pugliese_once")}
           sub={tx("composer.at_most_one_pugliese_tanda_late")}
@@ -1476,6 +1487,21 @@ export function Composer() {
     },
     [applyTanda],
   );
+  // 2026-12: "No more of this orchestra tonight" — its tandas that may change are replaced; locked ones stay
+  const avoidAt = useCallback(
+    (i: number) => {
+      const p = useStore.getState().playlist;
+      if (p) void avoidOrchestraAt(p, i, applyTanda);
+    },
+    [applyTanda],
+  );
+  const allowAgain = useCallback(
+    (id: string, name: string) => {
+      const p = useStore.getState().playlist;
+      if (p) void allowOrchestraAgain(p, id, name, applyTanda);
+    },
+    [applyTanda],
+  );
   // round 21: a side's swap opens its Swap sheet (suggestions that keep the tanda valid, search, AI pick)
   const [swapAt, setSwapAt] = useState<{ i: number; k: number } | null>(null);
   // round 22: the song search side panel (a column on wide screens, a sheet on phones)
@@ -1781,6 +1807,11 @@ export function Composer() {
       return r.bottom < 0 || r.top > window.innerHeight;
     };
     if (!off() || !("onscrollend" in window)) return;
+    // (only a scroll that ended on the card's side of where it began stopped short of it: one that ended back where it
+    // started, or behind, was taken elsewhere — a scrollbar, a script, the chart scrolled back into view — and stays)
+    const from = window.scrollY;
+    const below = el.getBoundingClientRect().top > 0;
+    const towards = () => (below ? window.scrollY > from : window.scrollY < from);
     const stop = () => {
       window.removeEventListener("scrollend", settle);
       for (const ev of ["wheel", "touchstart", "keydown"] as const) window.removeEventListener(ev, stop);
@@ -1788,7 +1819,7 @@ export function Composer() {
     };
     const settle = () => {
       stop();
-      if (off()) el.scrollIntoView({ block: "center" });
+      if (off() && towards()) el.scrollIntoView({ block: "center" });
     };
     window.addEventListener("scrollend", settle);
     for (const ev of ["wheel", "touchstart", "keydown"] as const)
@@ -2426,9 +2457,45 @@ export function Composer() {
                     <Search size={16} strokeWidth={2} aria-hidden /> {tx("composer.find_songs")}
                   </button>
                 </Tip>
+                {/* 2026-12: a dancer's request — where an orchestra can play tonight (lib/request.ts) */}
+                <Tip text={tx("request.tip")}>
+                  <button
+                    type="button"
+                    className="btn-plain mb-1 min-h-11"
+                    onClick={() => openRequest({ playlist, apply: applyTanda })}
+                    data-testid="request-open"
+                  >
+                    <MessageSquareText size={16} strokeWidth={2} aria-hidden /> {tx("request.button")}
+                  </button>
+                </Tip>
               </div>
               {/* round 22: the night's energy song by song and a tone per tanda */}
               <NightProfile playlist={playlist} onPick={onPick} />
+              {/* 2026-12: the orchestras the DJ took out of tonight, each one tap from coming back */}
+              {!!playlist.options.excludeOrchestras?.length && (
+                <p
+                  className="text-footnote mb-2 flex flex-wrap items-center gap-x-2 px-4 text-[var(--label-2)]"
+                  data-testid="avoided-tonight"
+                >
+                  <span>{tx("avoid.not_tonight")}</span>
+                  {playlist.options.excludeOrchestras.map((id) => {
+                    const name = creditName(meta?.orchestras.find((o) => o.id === id)?.name ?? id);
+                    return (
+                      <Tip key={id} text={tx("avoid.play_again", { orchestra: name })}>
+                        <button
+                          type="button"
+                          className="btn-plain min-h-11"
+                          onClick={() => allowAgain(id, name)}
+                          aria-label={tx("avoid.play_again", { orchestra: name })}
+                          data-testid={`avoided-${id}`}
+                        >
+                          {name} <X size={14} strokeWidth={2} aria-hidden />
+                        </button>
+                      </Tip>
+                    );
+                  })}
+                </p>
+              )}
               {/* no AnimatePresence here: exiting cards stayed mounted across recomposes (round8-qa.md B1); a new set
               mounts fresh cards with new keys and the old ones leave at once */}
               <InsertGap
@@ -2448,6 +2515,7 @@ export function Composer() {
                       onSwapTrack={swapTrack}
                       onLock={lock}
                       onBypass={bypass}
+                      onAvoid={avoidAt}
                       busy={swapping === i}
                       swappingTrack={swappingTrack?.[0] === i ? swappingTrack[1] : null}
                       active={active === i}
