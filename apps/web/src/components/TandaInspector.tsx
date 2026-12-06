@@ -136,7 +136,7 @@ export function TandaInspector({
         </dl>
         {flow && (
           <p
-            className={`text-footnote mt-2 truncate ${flow.tone === "warn" ? "text-[var(--destructive-text)]" : "text-[var(--label-2)]"}`}
+            className={`text-footnote mt-2 [overflow-wrap:anywhere] ${flow.tone === "warn" ? "text-[var(--destructive-text)]" : "text-[var(--label-2)]"}`}
             title={flow.text}
             data-testid="inspector-flow"
             data-tone={flow.tone}
@@ -308,7 +308,7 @@ export function TandaInspector({
             <span className="inspector-track-art">
               <Artwork entity={t.cortina} orchestra={t.cortina.artist} size={36} />
             </span>
-            <span className="text-footnote min-w-0 flex-1 truncate text-[var(--label-2)]">
+            <span className="text-footnote min-w-0 flex-1 text-[var(--label-2)] [overflow-wrap:anywhere]">
               {tx("tandaInspector.cortina", { artist: t.cortina.artist, title: t.cortina.title })}
             </span>
           </li>

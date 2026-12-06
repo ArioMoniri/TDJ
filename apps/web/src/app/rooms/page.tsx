@@ -45,14 +45,14 @@ import { nativeInfo } from "@/lib/app/native";
 import { APP } from "@/lib/app/target";
 import { haptic } from "@/lib/haptics";
 import { makeSnapshot } from "@/lib/history";
-import { fmtDate, fmtTime, t as tx, upper } from "@/lib/i18n";
+import { fmtClock, fmtDate, t as tx, upper } from "@/lib/i18n";
 import { expiresInDays, type RoomRef, roomShareLink, useRooms } from "@/lib/rooms";
 import { copyText } from "@/lib/share";
 import { fullOptions, useStore } from "@/lib/store";
 import { toast } from "@/lib/toast";
 import type { Playlist } from "@/lib/types";
 
-const hhmm = (iso: string) => fmtTime(iso, { hour: "2-digit", minute: "2-digit" });
+const hhmm = (iso: string) => fmtClock(iso);
 const day = (iso: string) => fmtDate(iso, { day: "numeric", month: "short" });
 const host = (server: string) => {
   try {
@@ -404,8 +404,10 @@ export default function RoomsPage() {
             )}
             <ActionRow label={tx("rooms.create_room")} onClick={create} busy={busy} id="room-create" />
           </Group>
-          {/* 2026-11: start a room from a Spotify / YouTube playlist or a file (app/import → "Start a room") */}
-          <Group>
+          {/* 2026-11: start a room from a Spotify / YouTube playlist or a file (app/import → "Start a room").
+              2026-12 (the DJ walkthrough, item 39): its header says why it is on this page, and gives it the
+              space every group has above it (it sat directly under New room's footnote) */}
+          <Group header={tx("rooms.from_playlist")}>
             <TipRow
               label={tx("import.entry")}
               sub={tx("import.entry_sub")}

@@ -1,6 +1,7 @@
 "use client";
 import { Play } from "lucide-react";
 import { type ReactNode, useMemo } from "react";
+import { FitText } from "@/components/ui/FitText";
 import { haptic } from "@/lib/haptics";
 import { t } from "@/lib/i18n";
 import { fmtLen, nightLength, totalText } from "@/lib/lengths";
@@ -89,8 +90,19 @@ export function PlayRow({
         )}
         {!leading && play.state && <NowBars on={play.playing} />}
         <span className="min-w-0 flex-1">
-          <span className="block truncate">{title ?? song.title}</span>
-          {sub && <span className="text-footnote block truncate text-[var(--label-2)]">{sub}</span>}
+          {typeof (title ?? song.title) === "string" ? (
+            <FitText text={(title ?? song.title) as string} />
+          ) : (
+            <span className="block [overflow-wrap:anywhere]">{title}</span>
+          )}
+          {sub &&
+            (typeof sub === "string" ? (
+              <FitText text={sub} className="text-footnote text-[var(--label-2)]" />
+            ) : (
+              <span className="text-footnote block text-[var(--label-2)] [overflow-wrap:anywhere]">
+                {sub}
+              </span>
+            ))}
         </span>
       </button>
       {!play.audible && <NoAudio />}

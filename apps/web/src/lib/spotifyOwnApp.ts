@@ -32,3 +32,11 @@ export function ownAppSteps(o: { app: boolean; origin?: string }): string[] {
 
 /** A Spotify Client ID: 32 hexadecimal characters today (letters and digits, at most 64; src-tauri spotify.rs). */
 export const isSpotifyClientId = (s: string) => /^[A-Za-z0-9]{1,64}$/.test(s.trim());
+/**
+ * 2026-12 (the DJ walkthrough, item 10: "not-a-client-id" was saved and sent to accounts.spotify.com, which showed
+ * its own error page with no way back) — the shape a Client ID must have before T-DJ keeps it or sends it anywhere:
+ * letters and digits only, 16 to 64 of them. The settings store drops anything else (lib/store.ts) and `beginAuth`
+ * refuses to leave for Spotify with it (lib/spotify.ts).
+ */
+export const validSpotifyClientId = (s: string | null | undefined) =>
+  /^[A-Za-z0-9]{16,64}$/.test((s ?? "").trim());

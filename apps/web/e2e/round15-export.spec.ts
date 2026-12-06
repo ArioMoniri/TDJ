@@ -124,7 +124,10 @@ test("a Spotify export writes only the right recordings, in order, and lists wha
   const sung = await page.evaluate(() => {
     const raw = JSON.parse(localStorage.getItem("tdj-v1") ?? "{}");
     raw.state = raw.state ?? {};
-    raw.state.settings = { ...(raw.state.settings ?? {}), spotifyClientId: "e2e-client" };
+    raw.state.settings = {
+      ...(raw.state.settings ?? {}),
+      spotifyClientId: "e2eclient0000000000000000000000ff",
+    };
     raw.state.spotifyToken = { access: "e2e-token", expires: Date.now() + 3600_000 };
     // every side is searched (no carried match), so the matcher meets the traps
     const sung: Array<[string, string]> = [];

@@ -495,7 +495,7 @@ export function BoothSwapSheet() {
           />
           <div className="min-w-0 flex-1">
             <p className="text-subhead truncate font-semibold">{it.title}</p>
-            <p className="text-footnote truncate text-[var(--label-2)]">
+            <p className="text-footnote text-[var(--label-2)] [overflow-wrap:anywhere]">
               {where} · {it.artist} · {durationLabel(it.lengthSec)}
             </p>
           </div>

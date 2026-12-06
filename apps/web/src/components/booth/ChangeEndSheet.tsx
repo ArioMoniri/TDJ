@@ -3,7 +3,7 @@ import { LoaderCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { confirmNeeded } from "@/lib/booth/confirm";
 import { type Basis, realDelta, shownDelta } from "@/lib/booth/endBasis";
-import { clockLabel } from "@/lib/booth/plan";
+import { clockLabel, clockValue } from "@/lib/booth/plan";
 import { REHEARSAL_SEC } from "@/lib/booth/sources/preview";
 import { useBooth } from "@/lib/booth/store";
 import { undoEdit } from "@/lib/editHistory";
@@ -102,7 +102,7 @@ export function ChangeEndSheet({
   // the field starts on the night's end as shown (never an empty "--:--" with an unexplained button beside it)
   // biome-ignore lint/correctness/useExhaustiveDependencies: the end when the sheet opens, not every tick
   useEffect(() => {
-    if (open) setAt(clockLabel(endMs));
+    if (open) setAt(clockValue(endMs));
   }, [open]);
   const [ask, setAsk] = useState(false);
   const [target, setTarget] = useState<number | null>(null);

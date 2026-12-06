@@ -260,7 +260,7 @@ export function VersionRow({
     <>
       <span className="min-w-0 flex-1">
         <span className="flex min-w-0 items-center gap-1.5">
-          <span className="truncate" data-testid="smart-version-title">
+          <span className="min-w-0 [overflow-wrap:anywhere]" data-testid="smart-version-title">
             <Highlight text={s.title} spans={hl.title} />
           </span>
           {s.rhythm !== workRhythm && (
@@ -268,7 +268,7 @@ export function VersionRow({
           )}
         </span>
         <span
-          className="text-footnote block truncate text-[var(--label-2)]"
+          className="text-footnote block text-[var(--label-2)] [overflow-wrap:anywhere]"
           data-testid="smart-version-facts"
         >
           {facts.filter(Boolean).map((f, i) => (
@@ -702,7 +702,7 @@ export function SmartSearchResults({
         <section aria-busy={s.loading}>
           <h3 className="section-head flex flex-wrap items-center gap-x-2">
             <span data-testid={testIds.total ?? `${prefix}-total`}>
-              {t("library.results", { length: fmtNumber(s.total) })}
+              {plural("library.results_n", s.total)}
             </span>
             {s.works && (
               <span className="text-caption1 font-normal normal-case" data-testid={`${prefix}-works`}>

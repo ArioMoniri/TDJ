@@ -46,9 +46,9 @@
   "ultimaChoices": [
     { "key": "ricardo-tanturi|Alberto Castillo", "label": "Tanturi / Castillo" },
     { "key": "anibal-troilo|Francisco Fiorentino", "label": "Troilo / Fiorentino" },
-    { "key": "rodolfo-biagi|Jorge Ortíz", "label": "Biagi / Ortiz" },
+    { "key": "rodolfo-biagi|Jorge Ortiz", "label": "Biagi / Ortiz" },
     { "key": "carlos-di-sarli|Roberto Rufino", "label": "Di Sarli / Rufino" },
-    { "key": "angel-d-agostino|Angel Vargas", "label": "D'Agostino / Vargas" },
+    { "key": "angel-d-agostino|Ángel Vargas", "label": "D'Agostino / Vargas" },
     { "key": "juan-d-arienzo|~", "labelKey": "composer.d_arienzo_instrumental" },
     { "key": "osvaldo-pugliese|*", "label": "Pugliese" }
   ]

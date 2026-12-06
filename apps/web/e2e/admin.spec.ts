@@ -9,8 +9,8 @@ import http from "node:http";
 import path from "node:path";
 import { type APIRequestContext, expect, test } from "@playwright/test";
 
-const MOCK_PORT = 3198;
-const APP_PORT = 3102;
+const MOCK_PORT = Number(process.env.TDJ_E2E_MOCK_PORT ?? 3198);
+const APP_PORT = Number(process.env.TDJ_E2E_APP_PORT ?? 3102);
 const MOCK = `http://127.0.0.1:${MOCK_PORT}`;
 const APP = `http://127.0.0.1:${APP_PORT}`;
 const SETUP_CODE = "0123456789abcdef0123456789abcdef";
@@ -527,7 +527,7 @@ test("shared model key: saved on /admin, used for DJs without a key, counted per
   expect((await dj.post(`${APP}/api/ai/review`, { data: { test: true } })).status()).toBe(200);
   const third = await dj.post(`${APP}/api/ai/review`, { data: { test: true } });
   expect(third.status()).toBe(429);
-  expect((await json(third)).error).toMatch(/used today's 2 reviews on the organiser's key/);
+  expect((await json(third)).error).toMatch(/used today's 2 reviews on the site owner's key/);
   // another DJ (another uid cookie) still has the allowance; a DJ with a key of their own is not counted
   const other = await playwright.request.newContext();
   expect((await other.post(`${APP}/api/ai/review`, { data: { test: true } })).status()).toBe(200);
@@ -545,7 +545,7 @@ test("shared model key: saved on /admin, used for DJs without a key, counted per
   );
   expect(refine.source).toBe("keywords");
   expect(refine.note).toMatch(/Applied: .*vals/i);
-  expect(refine.note).toMatch(/Not applied: .*organiser's key is used up/);
+  expect(refine.note).toMatch(/Not applied: .*site owner's key is used up/);
   expectNoSecrets();
 });
 
@@ -627,7 +627,7 @@ test("the pages: /admin People and AI groups, Settings shows the organiser's key
   );
   // Settings, as a DJ without a key: the organiser's key is in use, the personal fields fold away
   await page.goto(`${APP}/settings?section=ai`);
-  await expect(page.locator("#ai-status")).toContainText("Using the organiser's key · 0 of 20 today");
+  await expect(page.locator("#ai-status")).toContainText("Using the site owner's key · 0 of 20 today");
   await expect(page.locator("#ai-key")).toHaveCount(0);
   await page.locator("#ai-test").click();
   await expect(page.locator("#ai-status")).toContainText("1 of 20 today");

@@ -239,7 +239,7 @@ export async function POST(req: Request) {
   if (!resolved.ok)
     return keywordFallback(
       resolved.status === 429
-        ? "today's allowance on the organiser's key is used up; add your own key in Settings"
+        ? "today's allowance on the site owner's key is used up; add your own key in Settings"
         : "add a model key in Settings for sentences like these",
     );
   const ai = resolved.ai;

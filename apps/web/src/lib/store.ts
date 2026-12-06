@@ -15,6 +15,7 @@ import {
 import { whenIdle } from "./hooks";
 import { clearMemoryStore, saveMemory } from "./memory";
 import { clearOverrides, loadOverrides, type StorageMode, saveOverrides } from "./overrides";
+import { validSpotifyClientId } from "./spotifyOwnApp";
 import type {
   AgentMemory,
   AppOptions,
@@ -221,7 +222,17 @@ export const useStore = create<State>()(
         })),
       setPlaylist: (playlist) => set({ playlist }),
       setBusy: (busy) => set({ busy }),
-      setSettings: (x) => set((s) => ({ settings: { ...s.settings, ...x } })),
+      setSettings: (x) =>
+        set((s) => ({
+          settings: {
+            ...s.settings,
+            ...x,
+            // a malformed Spotify Client ID is never kept (lib/spotifyOwnApp.ts): the field says why instead
+            ...(x.spotifyClientId !== undefined && !validSpotifyClientId(x.spotifyClientId)
+              ? { spotifyClientId: "" }
+              : {}),
+          },
+        })),
       setSpotifyToken: (spotifyToken) => set({ spotifyToken }),
       bootOverrides: async () => {
         if (get().overridesReady) return;
@@ -315,6 +326,10 @@ export const useStore = create<State>()(
             ...(p.settings ?? {}),
             ai: { ...DEFAULT_SETTINGS.ai, ...(p.settings?.ai ?? {}) },
             djApps: { ...DEFAULT_SETTINGS.djApps, ...(p.settings?.djApps ?? {}) },
+            // a malformed Client ID an older version kept as it was typed is dropped on load
+            spotifyClientId: validSpotifyClientId(p.settings?.spotifyClientId)
+              ? (p.settings?.spotifyClientId ?? "").trim()
+              : "",
           },
         };
       },

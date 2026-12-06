@@ -166,7 +166,7 @@ export async function resolveAi(
     return {
       ok: false,
       status: 429,
-      error: `You have used today's ${limit} reviews on the organiser's key. Try again tomorrow, or add your own key in Settings → Models.`,
+      error: `You have used today's ${limit} reviews on the site owner's key. Try again tomorrow, or add your own key in Settings → Models.`,
       setCookie,
     };
   if (o.count !== false) {

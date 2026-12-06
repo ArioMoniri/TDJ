@@ -3,7 +3,7 @@
     "id": "spotify",
     "audience": "dj",
     "title": "Log in with Spotify",
-    "gives": "Playlists of your nights in your Spotify, and full tracks in Listen and the Booth.",
+    "gives": "Playlists of your nights in your Spotify, and full tracks when you listen to a tanda and in the Booth.",
     "who": "Every DJ who plays or exports with Spotify.",
     "limits": "Spotify lets a small app sign in 5 listed people. If Spotify refuses you, use your own Spotify app (More options). Full tracks need Spotify Premium.",
     "console": null,
@@ -88,7 +88,7 @@
     "title": "YouTube with my own key",
     "gives": "“Find a video” for the song playing, straight from this device to YouTube.",
     "who": "A DJ who wants videos without a Google sign-in. Free.",
-    "limits": "About 100 searches a day per key (10,000 units; a search costs 100). A key cannot create playlists.",
+    "limits": "YouTube allows about 100 searches a day per key. A key cannot create playlists.",
     "console": "https://console.cloud.google.com/projectcreate",
     "steps": [
       {
@@ -283,7 +283,7 @@
       }
     ],
     "troubleshooting": [
-      "Google says access is blocked: this sign-in is still in testing and does not list you. Use your own Google client (More options), or ask whoever gave you T-DJ to add your e-mail.",
+      "Google says access is blocked: this sign-in is still in testing and does not list you. Use your own Google client (More options), or ask the site owner to add your e-mail.",
       "Google asks again every week: that is Google's rule while a sign-in is in testing."
     ],
     "env": [],
@@ -369,7 +369,7 @@
     ],
     "troubleshooting": [
       "The code is refused: check the last group; a typo is caught by its two check characters.",
-      "Nothing arrives: both devices must use the same sync server (Sync → Server)."
+      "Nothing arrives: both devices must use the same sync server (Settings → Library & Data → Sync → Sync server)."
     ],
     "env": [],
     "docs": "sync-code"

@@ -9,7 +9,7 @@ import {
   planBooth,
   type Song,
 } from "@tdj/core";
-import { t as tx } from "@/lib/i18n";
+import { fmtClock, t as tx } from "@/lib/i18n";
 import { wholeSec } from "@/lib/lengths";
 
 export type { BoothLogEntry, BoothPlan, BoothPlanItem };
@@ -127,8 +127,12 @@ export function remainingFrom(
   return { remainingSec: rest, timeToCumparsita: Math.max(0, rest - closingLen) };
 }
 
-/** `23:42` for a wall-clock instant. */
+/** A wall-clock instant as the device writes its time: `23:42`, or `11:42 PM` (lib/i18n `fmtClock`). */
 export function clockLabel(ms: number): string {
+  return fmtClock(ms);
+}
+/** `23:42`, always: the value of a time field (`<input type="time">`), not a label. */
+export function clockValue(ms: number): string {
   const d = new Date(ms);
   return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 }

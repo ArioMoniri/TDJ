@@ -1,6 +1,7 @@
 "use client";
 import { Headphones, Play, Repeat2 } from "lucide-react";
 import { useRef } from "react";
+import { FitText } from "@/components/ui/FitText";
 import { cortinaSpan, upNext } from "@/lib/booth/nightView";
 import { boothMenuSpec } from "@/lib/booth/songMenu";
 import { useBooth } from "@/lib/booth/store";
@@ -111,9 +112,10 @@ export function NextCard({
               >
                 {item.title}
               </span>
-              <span className="text-footnote block truncate text-[var(--label-2)]">
-                {metaLine(item.artist, yearText(item.year))}
-              </span>
+              <FitText
+                text={metaLine(item.artist, yearText(item.year))}
+                className="text-footnote text-[var(--label-2)]"
+              />
             </span>
             <EraBadge entity={entities[next]} />
             <PlayIcon hearing={hearing === next} />
@@ -171,7 +173,8 @@ export function NextCard({
           <span className="my-1 flex">
             <TandaTypeBadge rhythm={ntTanda.rhythm} vocal={ntTanda.vocal} singer={ntTanda.singer} />
           </span>
-          <span className="booth-mid block truncate">
+          {/* 2026-12 (item 25: "Carlos Di Sarli / Roberto …"): the names wrap, the Next card is never cut */}
+          <span className="booth-mid block" data-testid="booth-next-tanda-names">
             {metaLine(
               ntTanda.singer ? `${ntTanda.orchestra} / ${ntTanda.singer}` : ntTanda.orchestra,
               yearSpan(ntTanda.yearRange),
@@ -179,7 +182,7 @@ export function NextCard({
           </span>
           {ntCortina && (
             <span
-              className="text-footnote block truncate text-[var(--label-2)]"
+              className="text-footnote block text-[var(--label-2)] [overflow-wrap:anywhere]"
               data-testid="booth-next-cortina"
             >
               {t("booth.nextCard.then_the_cortina_which", {

@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { type KeyboardEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { create } from "zustand";
+import { FitText } from "@/components/ui/FitText";
 import { durationLabel } from "@/lib/booth/plan";
 import { useBooth } from "@/lib/booth/store";
 import { beatPhase, beatSource, type FloorState, floorOf } from "@/lib/floor";
@@ -520,10 +521,10 @@ function DancerCard() {
           </span>
           <span className="min-w-0 flex-1">
             <span className="text-caption1 block text-[var(--label-2)]">{t("now.up_next")}</span>
-            <span className="block truncate font-semibold" lang="es">
-              {nextItem.title}
+            <span className="block min-w-0 font-semibold" lang="es">
+              <FitText text={nextItem.title} mode="loop" />
             </span>
-            <span className="text-footnote block truncate text-[var(--label-2)]" lang="es">
+            <span className="text-footnote block text-[var(--label-2)] [overflow-wrap:anywhere]" lang="es">
               {nextItem.kind === "cortina"
                 ? t("floor.cortina")
                 : [

@@ -4,6 +4,7 @@ import { LayoutGroup, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { type KeyboardEvent, type PointerEvent, useCallback, useEffect, useRef, useState } from "react";
+import { FitText } from "@/components/ui/FitText";
 import {
   COMPACT_H,
   readSidePlayer,
@@ -537,18 +538,20 @@ export function Sidebar() {
                           <TandaArt tanda={t} size={32} badge={RHYTHM[t.rhythm] ?? "·"} />
                         </span>
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate">
+                          <span className="block min-w-0" lang="es">
                             <span className="sr-only">{tx("sidebar.tanda", { p1: i + 1 })} </span>
-                            {orchestraName({ orchestra: t.orchestra, singer: t.singer })}
+                            <FitText text={orchestraName({ orchestra: t.orchestra, singer: t.singer })} />
                           </span>
                           {/* 2026-11: the tanda's type in words (rhythm, vocal or instrumental) */}
-                          <span className="side-tanda-type block truncate" data-rhythm={t.rhythm}>
-                            {tandaTypeWords({
-                              rhythm: t.rhythm,
-                              vocal: t.vocal,
-                              singer: t.singer,
-                              songs: t.songs,
-                            })}
+                          <span className="side-tanda-type block min-w-0" data-rhythm={t.rhythm}>
+                            <FitText
+                              text={tandaTypeWords({
+                                rhythm: t.rhythm,
+                                vocal: t.vocal,
+                                singer: t.singer,
+                                songs: t.songs,
+                              })}
+                            />
                           </span>
                         </span>
                         {now ? (
@@ -721,10 +724,11 @@ function RecentRow({ s }: { s: HistorySnapshot }) {
         >
           <Clock size={16} strokeWidth={1.75} className="shrink-0 text-[var(--label-2)]" aria-hidden />
           <span className="min-w-0 flex-1">
-            <span className="block truncate">{s.title}</span>
-            <span className="text-caption1 block truncate text-[var(--label-2)]">
-              {ago(s.createdAt)} · {s.score}
-            </span>
+            <FitText text={s.title} />
+            <FitText
+              text={`${ago(s.createdAt)} · ${s.score}`}
+              className="text-caption1 text-[var(--label-2)]"
+            />
           </span>
         </Link>
       </SwipeRow>

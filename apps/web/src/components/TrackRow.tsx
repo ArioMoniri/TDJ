@@ -16,6 +16,7 @@ import {
 import { motion, useReducedMotion } from "motion/react";
 import dynamic from "next/dynamic";
 import { memo, useCallback, useMemo, useState } from "react";
+import { FitText } from "@/components/ui/FitText";
 import { analyseSong, isAnalysing, keyLabel, useMeasuring } from "@/lib/analyze";
 import { patchedSong } from "@/lib/audio";
 import { haptic } from "@/lib/haptics";
@@ -286,7 +287,7 @@ export const TrackRow = memo(function TrackRow({
           {/* 2026-11: the cover and the title are one play target (a tap on the image plays too) */}
           <button
             type="button"
-            className="-my-1 flex min-h-11 min-w-0 flex-1 items-center gap-3 text-left"
+            className="-my-1 flex min-h-11 min-w-11 flex-1 items-center gap-3 text-left"
             aria-label={playLabel}
             data-testid="row-play"
             onPointerDown={(e) => e.stopPropagation()}
@@ -307,10 +308,37 @@ export const TrackRow = memo(function TrackRow({
               span could still overflow the viewport by a pixel on phones (round4 mobile-overflow flake) */}
             <span
               key={`${title}-${nudge}`}
-              className={`flex min-w-0 flex-1 items-baseline gap-1 ${nudge && !reduced ? "nudge-x" : ""}`}
+              className={`min-w-0 flex-1 ${isPhone ? "block" : "flex items-baseline gap-1"} ${nudge && !reduced ? "nudge-x" : ""}`}
               style={{ opacity: inFlight ? 0.6 : 1, transition: "opacity var(--dur-xs) var(--ease-settle)" }}
             >
-              <span className="min-w-[5rem] truncate">{title}</span>
+              {/* 2026-12 (the DJ walkthrough, item 19: "No Me …" with the key chip drawn over its end): a cut
+                title slides (ui/FitText.tsx); on a phone the key sits under the title, in the same play target */}
+              <FitText text={title} className="row-title" testId="row-title" />
+              {/* the phone's second line: the length, the energy and the key, so the title has the row's width */}
+              {isPhone && (
+                <span
+                  className="text-caption1 flex min-w-0 flex-wrap items-center gap-x-1.5 tabular-nums text-[var(--label-2)]"
+                  data-testid="row-meta"
+                >
+                  <span data-testid="row-len">
+                    <span className="sr-only">{t("play.length")} </span>
+                    {fmtLen(lengthSec)}
+                  </span>
+                  <span aria-hidden>·</span>
+                  <span>
+                    {t("trackRow.energy")} {energy}
+                  </span>
+                  {(keyOnly || audio) && (
+                    <>
+                      <span aria-hidden>·</span>
+                      <span className="font-mono" data-testid="key-chip">
+                        <span className="sr-only">{t("trackRow.key")} </span>
+                        {audio ? keyLabel(audio) : keyOnly}
+                      </span>
+                    </>
+                  )}
+                </span>
+              )}
               {/* phones: the year is in the tanda header; here it took the title's room ("La Vida M…") */}
               <span className={`shrink-0 text-[var(--label-2)] ${isPhone ? "sr-only" : ""}`}>
                 {song.transcription || approx ? (
@@ -324,7 +352,7 @@ export const TrackRow = memo(function TrackRow({
             </span>
           </button>
           {!source && <NoAudio />}
-          {keyOnly && (
+          {keyOnly && !isPhone && (
             <span className="data-chip font-mono" data-testid="key-chip">
               <span className="sr-only">{t("trackRow.key")} </span>
               {keyOnly}
@@ -351,16 +379,6 @@ export const TrackRow = memo(function TrackRow({
               </button>
             </Tip>
           )}
-          {/* phones: a 55 × 28 chip is not a target; the key is a label, the details are on ••• */}
-          {audio && isPhone && (
-            <span
-              className="text-caption1 rounded-md bg-[var(--fill-4)] px-1.5 py-0.5 font-mono tabular-nums text-[var(--label-2)]"
-              data-testid="key-chip"
-            >
-              <span className="sr-only">{t("trackRow.key")} </span>
-              {keyLabel(audio)}
-            </span>
-          )}
           {/* round 21: the measured tempo and level the tanda's bands read */}
           {level !== null && tempoLine && !isPhone && (
             <Tip text={bpmPick?.note ?? t("trackRow.the_side_s_level")}>
@@ -372,14 +390,18 @@ export const TrackRow = memo(function TrackRow({
               </span>
             </Tip>
           )}
-          <span className="len text-subhead" data-testid="row-len">
-            <span className="sr-only">{t("play.length")} </span>
-            {fmtLen(lengthSec)}
-          </span>
-          <span className="text-subhead tabular-nums text-[var(--label-2)]">
-            <span className="sr-only">{t("trackRow.energy")} </span>
-            {energy}
-          </span>
+          {!isPhone && (
+            <span className="len text-subhead" data-testid="row-len">
+              <span className="sr-only">{t("play.length")} </span>
+              {fmtLen(lengthSec)}
+            </span>
+          )}
+          {!isPhone && (
+            <span className="text-subhead tabular-nums text-[var(--label-2)]">
+              <span className="sr-only">{t("trackRow.energy")} </span>
+              {energy}
+            </span>
+          )}
           {!isPhone && (
             <span
               className="energy-bar relative h-1 w-10 overflow-hidden rounded-full bg-[var(--fill-3)]"
@@ -404,7 +426,7 @@ export const TrackRow = memo(function TrackRow({
                 onClick={swap}
                 disabled={disabled || inFlight}
                 aria-label={swapLabel}
-                className="icon-btn icon-btn-bare -my-2 inline-flex h-9 w-9 opacity-0 transition-opacity focus-visible:opacity-100 disabled:opacity-0 group-hover/row:opacity-100"
+                className="icon-btn icon-btn-bare hit-44 -my-2 inline-flex h-9 w-9 opacity-0 transition-opacity focus-visible:opacity-100 disabled:opacity-0 group-hover/row:opacity-100"
               >
                 <I name="swap" size={18} strokeWidth={1.75} className={inFlight ? "animate-spin" : ""} />
               </button>

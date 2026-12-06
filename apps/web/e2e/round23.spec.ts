@@ -256,7 +256,7 @@ test.describe("top chrome and the scroll edge", () => {
       expect(b.y).toBeGreaterThanOrEqual(28);
     }
     // a sheet: its header and buttons clear the title bar
-    await page.locator("#connector-spotify").click();
+    await page.getByTestId("guide-open-spotify").click();
     const sheet = page.getByRole("dialog").last();
     await expect(sheet).toBeVisible();
     for (const b of await sheet.getByRole("button").all()) {

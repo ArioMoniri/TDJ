@@ -219,14 +219,14 @@ export const en = {
   "appConnections.address": "Address",
   "appConnections.connections": "Connections",
   "appConnections.link": "Link",
-  "appConnections.link_a_tdj_server": "Link a TDJ server",
+  "appConnections.link_a_tdj_server": "Link a T-DJ server",
   "appConnections.linked_to": "Linked to {host}",
   "appConnections.not_linked": "Not linked",
   "appConnections.t_dj_works_fully_on_this":
-    "T-DJ works fully on this device: composing, the catalogue, your database and history. Link your own TDJ server only to share rooms or keep it in sync with this device.",
-  "appConnections.tdj_server": "TDJ server",
+    "T-DJ works fully on this device: composing, the catalogue, your database and history. Link your own T-DJ server only to share rooms or keep it in sync with this device.",
+  "appConnections.tdj_server": "T-DJ server",
   "appConnections.that_server_did_not_answer": "That server did not answer.",
-  "appConnections.this_device_no_longer_talks_to": "This device no longer talks to a TDJ server",
+  "appConnections.this_device_no_longer_talks_to": "This device no longer talks to a T-DJ server",
   "appConnections.unlink_this_server": "Unlink this server",
   "appConnections.your_database_changes_are_also_saved":
     "Your database changes are also saved on {host}, and Google, Dropbox and rooms go through it. Composing, playing and your history stay on this device either way.",
@@ -1668,83 +1668,50 @@ export const en = {
   "composer.year_spread": "Year spread",
   "composer.your_own_order_of_rhythms_t": "Your own order of rhythms: T for tango, V for vals, M for milonga",
   "connectors.account": "Account",
-  "connectors.accounts_and_services": "Accounts and services",
-  "connectors.add_this_exact_redirect_uri_to":
-    "Add this exact redirect URI to your app at developer.spotify.com, then paste its Client ID.",
-  "connectors.advanced": "Advanced",
   "connectors.allow_google_drive": "Allow Google Drive",
   "connectors.allow_youtube": "Allow YouTube",
   "connectors.also_used": "Also used",
   "connectors.available": "Available",
   "connectors.bring_your_own_automation": "Bring your own automation",
-  "connectors.built_in": "Built in",
-  "connectors.check_again": "Check again",
   "connectors.checking": "Checking…",
-  "connectors.client_id": "Client ID",
-  "connectors.connect": "Connect {label}",
-  "connectors.connect_dropbox": "Connect Dropbox",
-  "connectors.connect_spotify": "Connect Spotify",
   "connectors.connect_with_google": "Connect with Google",
-  "connectors.connect_with_my_own_app": "Connect with my own app",
-  "connectors.connect_with_your_own_spotify_app":
-    "Connect with your own Spotify app: paste its Client ID under Advanced. Connected, Listen plays the exact recordings and Export creates playlists.",
   "connectors.connected_as": "Connected as {name}",
-  "connectors.connected_min": "Connected · {minutesLeft} min",
   "connectors.connected_to_dropbox": "Connected to Dropbox",
   "connectors.connected_with_google": "Connected with Google",
   "connectors.connected_you_can_close_the_other": "Connected. You can close the other tab.",
   "connectors.copied": "Copied",
-  "connectors.copy": "Copy",
   "connectors.copy_failed_select_the_text_and": "Copy failed; select the text and copy it by hand",
   "connectors.copy_my_request": "Copy my request",
   "connectors.could_not_finish_the_login": "Could not finish the {who} login.",
-  "connectors.creates_a_youtube_playlist_in_your":
-    "Creates a YouTube playlist in your account (YouTube Music shows it as well). Matching uses a daily search budget shared by every T-DJ user, so some 78-rpm recordings may be left out; the result lists them.",
-  "connectors.deezer": "Deezer",
   "connectors.deezer_and_musicbrainz_need_no_account":
     "Deezer and MusicBrainz need no account: they give the 30 s previews, artwork and recording dates.",
-  "connectors.deezer_s_public_search_gives_t":
-    "Deezer's public search gives T-DJ 30 s previews, artwork and durations for the play buttons and the in-browser analysis. Nothing is written to Deezer and no account is needed. Deezer export is not offered: new developer apps have been closed since June 2025.",
   "connectors.did_not_grant_access": "{who} did not grant access.",
   "connectors.disconnect": "Disconnect",
-  "connectors.disconnected_from_dropbox": "Disconnected from Dropbox",
   "connectors.disconnected_from_google": "Disconnected from Google",
   "connectors.done": "Done",
   "connectors.drive_files_youtube_playlists": "Drive files · YouTube playlists",
   "connectors.dropbox": "Dropbox",
-  "connectors.dropbox_would_receive_your_export_files":
-    "Dropbox would receive your export files in Apps/TDJ.",
   "connectors.each_permission_is_asked_once_on":
     "Each permission is asked once, on Google's own page, and only for what it names. YouTube matching uses a daily search budget shared by every T-DJ user, so some 78-rpm recordings may be left out; the export sheet lists them.",
-  "connectors.export_files": "Export files",
   "connectors.export_files_in_a_tdj_folder": "Export files in a TDJ folder",
-  "connectors.export_files_to_your_drive": "Export files to your Drive",
-  "connectors.export_files_to_your_dropbox": "Export files to your Dropbox",
   "connectors.export_send_to_a_csv_for": "Export → Send to: a CSV for TuneMyMusic or Soundiiz",
   "connectors.export_send_to_youtube": "Export → Send to → YouTube",
-  "connectors.export_webhook_for_pipedream_make_zapier": "Export → Webhook for Pipedream, Make, Zapier, n8n",
+  "connectors.export_webhook_for_pipedream_make_zapier":
+    "Export sends the file to an address of yours (a webhook): Pipedream, Make, Zapier, n8n",
   "connectors.files_to_dropbox_or_drive": "Files to Dropbox or Drive",
-  "connectors.finish_in_the_new_tab_then": "Finish in the new tab, then come back here",
   "connectors.for_djs_who_run_their_own":
     "For DJs who run their own automation. Keys and URLs stay in this browser.",
-  "connectors.for_djs_who_run_their_own_2":
-    "For DJs who run their own automation. Keys and URLs stay in this browser. The Pipedream rows are an alternative to the direct logins above: Pipedream keeps the connection and proxies every request.",
   "connectors.google": "Google",
   "connectors.google_drive": "Google Drive",
-  "connectors.google_would_save_export_files_to":
-    "Google would save export files to your Drive and create YouTube playlists.",
   "connectors.hi_i_would_like_to_use":
     "Hi! I would like to use T-DJ ({origin}) with my Spotify account. Could you add my Spotify e-mail to the app's User Management list in the Spotify dashboard? My Spotify e-mail: ______. Thanks!",
-  "connectors.hide": "Hide",
   "connectors.hide_other_ways": "Hide other ways",
-  "connectors.how_to_turn_it_on": "How to turn it on",
-  "connectors.keyless": "Keyless",
   // 2026-11: Settings → Connections (components/Connections.tsx, docs/CONNECTORS.md)
   "connections.header": "Services and your own keys",
   "connections.footer":
-    "Each service says what it unlocks and what it needs. A key you add here stays on this device and goes only to that service, never to a TDJ server.",
+    "Each service says what it unlocks and what it needs. A key you add here stays on this device and goes only to that service, never to a T-DJ server.",
   "connections.footer_app":
-    "Each service says what it unlocks and what it needs. A key you add here is kept in your Keychain and goes only to that service, never to a TDJ server.",
+    "Each service says what it unlocks and what it needs. A key you add here is kept in your Keychain and goes only to that service, never to a T-DJ server.",
   "connections.status": "Status",
   "connections.what": "What it unlocks",
   "connections.limits": "Limits",
@@ -1803,12 +1770,12 @@ export const en = {
     "Signed in with your own Google client: files go straight from this app to your Drive.",
   "connections.msg.drive_own_signin": "Your Google client ID is saved. Sign in to finish.",
   "connections.msg.drive_none_app":
-    "Off: link a TDJ server, or use your own Google client ID below (an iOS client, no secret needed).",
+    "Off: link a T-DJ server, or use your own Google client ID below (an iOS client, no secret needed).",
   "connections.msg.drive_none_web":
     "Off: this site has no Google sign-in. On the web Google needs the site owner's keys; in the T-DJ app for Mac or iPad you can use your own.",
-  "connections.spotify.sub": "Playlists, full tracks in Listen",
+  "connections.spotify.sub": "Playlists, and full tracks when you listen",
   "connections.spotify.unlocks":
-    "Creates your nights as Spotify playlists, plays full tracks in Listen and the live view, and matches songs exactly by ISRC.",
+    "Creates your nights as Spotify playlists, plays full tracks when you listen to a tanda and in the Booth, and finds the exact recording of each song.",
   "connections.spotify.limits":
     "A Spotify app in Development Mode lets in 5 people, each listed by e-mail. More than that needs Spotify's extended quota, which only organisations with 250,000 monthly users can get.",
   "connections.spotify.where":
@@ -1821,9 +1788,9 @@ export const en = {
   "connections.spotify.step4": "Copy the Client ID into Spotify → Advanced. No secret is needed.",
   "connections.youtube.sub": "Find a video, YouTube playlists",
   "connections.youtube.unlocks":
-    "Searches YouTube for a side's video (Now playing → Video) and, with a Google sign-in, makes a YouTube playlist of your night.",
+    "Searches YouTube for a song's video (Now playing → Video) and, with a Google sign-in, makes a YouTube playlist of your night.",
   "connections.youtube.limits":
-    "A key has 10,000 units a day and one search costs 100: about 100 searches a day per key. Playlists need a Google sign-in.",
+    "YouTube allows about 100 searches a day per key. Playlists need a Google sign-in.",
   "connections.youtube.step1":
     "In the Google Cloud console, create a project and turn on YouTube Data API v3.",
   "connections.youtube.step2": "Credentials → Create credentials → API key.",
@@ -1848,9 +1815,9 @@ export const en = {
   "connections.dropbox.step1": "In the Dropbox App Console, create an app: Scoped access, App folder.",
   "connections.dropbox.step2": "Permissions: tick files.content.write and sharing.write, then submit.",
   "connections.dropbox.step3":
-    "Settings → OAuth 2: allow public clients (PKCE) and add the redirect URI below.",
+    "Settings → OAuth 2: set “Allow public clients (Implicit Grant & PKCE)” to Allow and add the redirect URI below.",
   "connections.dropbox.step3_app":
-    "Settings → OAuth 2: allow public clients (PKCE). No redirect URI is needed: Dropbox shows you a code to paste here.",
+    "Settings → OAuth 2: set “Allow public clients (Implicit Grant & PKCE)” to Allow. No redirect URI is needed: Dropbox shows you a code to paste here.",
   "connections.dropbox.step4": "Copy the App key here (never the App secret), save and sign in.",
   "connections.dropbox.app_key": "App key",
   "connections.dropbox.connect": "Sign in with my Dropbox app",
@@ -1894,7 +1861,7 @@ export const en = {
   "connections.msg.managed_connected":
     "Connected through this site's one-tap sign-in (Pipedream): it works without a developer app of your own.",
   "connections.msg.managed_spotify":
-    "Connected through this site's one-tap sign-in (Pipedream): playlists work. Full tracks in Listen still need a Spotify login.",
+    "Connected through this site's one-tap sign-in (Pipedream): playlists work. Full tracks when you listen still need a Spotify login.",
   "connections.msg.managed_available":
     "This site offers a one-tap connection: sign in with your own account below, no developer app needed.",
   "connections.managed.header": "One tap",
@@ -1909,115 +1876,49 @@ export const en = {
   "now.video_quota":
     "YouTube's searches for today are used up. Try again tomorrow, or search on YouTube and paste the link.",
   "now.video_key_bad": "YouTube refused your key. Check it in Settings → Connections → YouTube.",
-  "connectors.log_in": "Log in",
-  "connectors.log_in_with_spotify": "Log in with Spotify",
-  "connectors.log_in_with_spotify_to_create":
-    "Log in with Spotify to create playlists and play full tracks in Listen; nothing to paste. Google (Drive files and YouTube playlists) and Dropbox connect in one tap when the owner has enabled them.",
-  "connectors.log_in_with_spotify_to_create_2":
-    "Log in with Spotify to create playlists and play full tracks in Listen. Google Drive, YouTube and Dropbox work through your own TDJ server once it is linked under Connections.",
-  "connectors.log_in_with_your_spotify_account":
-    "Log in with your Spotify account; there is nothing to paste. Connected, Listen plays the exact recordings and Export creates playlists in your library (private by default). This app can let in 5 Spotify accounts, which the organiser adds by e-mail in the Spotify dashboard.{seatsNote}{contactNote} Not on the list? Export → Send to → Spotify via a transfer service works with any Spotify account. The login is kept in a sealed cookie in this browser; Spotify asks again after six months.",
-  "connectors.log_in_with_your_spotify_account_2":
-    "Log in with your Spotify account; there is nothing to paste. Connected, Listen plays the exact recordings and Export creates playlists in your library (private by default). The login is kept in your Keychain on this device.",
-  "connectors.log_out": "Log out",
-  "connectors.logged_in_as": "Logged in as {name}",
   "connectors.logged_in_with_spotify": "Logged in with Spotify",
-  "connectors.logged_out_of_spotify": "Logged out of Spotify",
-  "connectors.musicbrainz": "MusicBrainz",
-  "connectors.musicbrainz_recordings_give_the_first_release":
-    "MusicBrainz recordings give the first-release year that 'Find on services' suggests for a catalogue entry (streaming reissue dates are never used as the recording year). T-DJ asks MusicBrainz for you, so you need no account there.",
-  "connectors.needs_attention": " · needs attention",
   "connectors.not_connected": "Not connected",
   "connectors.not_enabled": "Not enabled",
-  "connectors.not_logged_in": "Not logged in",
-  "connectors.not_turned_on_for_this_site": "Not turned on for this site",
   "connectors.not_yet": "Not yet",
   "connectors.of": "{used} of {max}",
-  "connectors.of_seats_are_handed_out": "{used} of {max} seats are handed out.",
   "connectors.off": "Off",
-  "connectors.offline": "Offline",
-  "connectors.one_button_asks_for_your_permission":
-    "{blurb} One button: {label} asks for your permission in a new tab and Pipedream keeps the connection; T-DJ never sees your password or your tokens.",
   "connectors.one_google_account_for_two_things":
-    "One Google account for two things: export files go to a TDJ folder in your Drive (T-DJ only ever sees files it created), and playlists go to YouTube (YouTube Music shows them too). Google asks for each permission the first time you use it. The login is kept in a sealed cookie in this browser; myaccount.google.com → Security → Third-party access removes it.",
+    "One Google account for two things: export files go to a folder named TDJ in your Drive (T-DJ only ever sees files it created), and playlists go to YouTube (YouTube Music shows them too). Google asks for each permission the first time you use it. The sign-in is kept in an encrypted cookie in this browser; myaccount.google.com → Security → Third-party access removes it.",
   "connectors.open": "Open",
   "connectors.open_compose": "Open Compose",
-  "connectors.optional": "Optional",
-  "connectors.organiser": "Organiser",
-  "connectors.organiser_2": "Organiser: {ownerContact}.",
+  "connectors.organiser": "Site owner",
   "connectors.other_ways": "Other ways",
-  "connectors.owner_setup": "Owner setup",
+  "connectors.owner_setup": "Setup for the site owner",
   "connectors.paste_a_pipedream_make_zapier_or":
     "Paste a Pipedream, Make, Zapier or n8n URL. T-DJ sends the exported file there (the Guide lists the headers it adds). The URL stays in this browser.",
   "connectors.permissions": "Permissions",
-  "connectors.pipedream_connect_is_on_here_instead":
-    " Pipedream Connect is on here instead; see Advanced below.",
-  "connectors.playlists": "Playlists",
-  "connectors.playlists_full_tracks_in_listen": "Playlists · full tracks in Listen",
-  "connectors.playlists_listen": "Playlists · Listen",
   "connectors.playlists_youtube_music_sees_them_too": "Playlists · YouTube Music sees them too",
-  "connectors.previews_metadata": "Previews · Metadata",
-  "connectors.reachable": "Reachable",
-  "connectors.reconnect": "Reconnect",
-  "connectors.reconnect_2": "Reconnect {label}",
-  "connectors.recording_dates_and_singers": "Recording dates and singers",
-  "connectors.recording_dates_singers": "Recording dates · Singers",
-  "connectors.redirect_uri": "Redirect URI",
   "connectors.rekordbox_traktor_m3u8_csv": "Rekordbox, Traktor, M3U8, CSV…",
   "connectors.remove_webhook": "Remove webhook",
-  "connectors.request_copied_paste_it_to_the": "Request copied; paste it to the organiser",
-  "connectors.required": "Required",
+  "connectors.request_copied_paste_it_to_the": "Request copied; paste it to the site owner",
   "connectors.save": "Save",
-  "connectors.saves_the_chosen_export_file_into":
-    "Saves the chosen export file into your Google Drive. T-DJ only sees files it created.",
-  "connectors.saves_the_chosen_export_file_rekordbox":
-    "Saves the chosen export file (Rekordbox XML, Traktor NML, M3U8, CSV…) into Apps/TDJ/<set name>/ in your Dropbox and gives you a share link. T-DJ only sees that folder. The login is kept in a sealed cookie in this browser; dropbox.com → Settings → Connected apps removes it.",
-  "connectors.saves_the_chosen_export_file_rekordbox_2":
-    "Saves the chosen export file (Rekordbox XML, Traktor NML, M3U8, CSV…) into the TDJ app folder of your Dropbox.",
   "connectors.seats_handed_out": "Seats handed out",
   "connectors.set": "Set",
-  "connectors.set_up": "Set up",
-  "connectors.show": "Show",
   "connectors.spotify": "Spotify",
   "connectors.spotify_did_not_let_you_in": "Spotify did not let you in",
   "connectors.spotify_limits_a_small_app_like":
-    "Spotify limits a small app like this one to 5 listed accounts, and the organiser chooses them by e-mail in the Spotify dashboard. Nothing is wrong with your account or this app.",
-  "connectors.spotify_set_up_your_own_developer":
-    "Spotify: set up your own developer app under Spotify › Advanced. Google and Dropbox connect in one tap once the owner has enabled them.",
-  "connectors.spotify_through_pipedream_the_same_5":
-    "Spotify through Pipedream: the same 5-listeners-per-app rule applies to Pipedream's Spotify app.",
+    "Spotify limits a small app like this one to 5 listed accounts, and the site owner chooses them by e-mail in the Spotify dashboard. Nothing is wrong with your account or this app.",
   "connectors.spotify_via_a_transfer_service": "Spotify via a transfer service",
   "connectors.status": "Status",
-  "connectors.step_by_step_for_the_site": "Step by step, for the site's owner",
   "connectors.the_connection_was_not_completed": "The connection was not completed.",
   "connectors.the_login_expired_try_again": "The login expired; try again.",
-  "connectors.the_person_who_runs_this_t":
-    "{what} The person who runs this T-DJ site has not turned it on yet: they paste {service}'s sign-in details in Owner setup.{p1}",
   "connectors.the_transfer_service_matches_every_track":
-    "The transfer service matches every track in your own Spotify login, so no seat is needed. YouTube, Dropbox and Google Drive have room for everyone on this site when the organiser has turned them on.",
+    "The transfer service matches every track in your own Spotify login, so no seat is needed. YouTube, Dropbox and Google Drive have room for everyone on this site when the site owner has turned them on.",
   "connectors.the_webhook_must_be_an_https": "The webhook must be an https:// URL",
   "connectors.this_app_can_let_in_5":
-    "This app can let in 5 Spotify accounts. Ask the organiser to add your Spotify email, or send your set to Spotify another way.",
-  "connectors.to_sign_in_with_your_own":
-    "To sign in with your own Spotify developer app, add this redirect URI to it at developer.spotify.com and paste its Client ID here.",
+    "This app can let in 5 Spotify accounts. Ask the site owner to add your Spotify email, or send your set to Spotify another way.",
   "connectors.turn_on_one_tap_logins_for": "Turn on one-tap logins for this site",
-  "connectors.use_your_own_spotify_app_instead": "Use your own Spotify app instead",
-  "connectors.used_for": "Used for",
-  "connectors.used_for_previews_and_metadata": "Used for previews and metadata",
-  "connectors.via_pipedream": "{label} via Pipedream",
-  "connectors.via_pipedream_2": "{p1} via Pipedream",
   "connectors.webhook_removed": "Webhook removed",
   "connectors.webhook_saved_in_this_browser": "Webhook saved in this browser",
-  "connectors.webhook_url": "Webhook URL",
+  "connectors.webhook_url": "Webhook address",
   "connectors.why": "Why",
-  "connectors.with_a_client_id_here_connect":
-    "With a Client ID here, Connect Spotify uses your own developer app in this browser (PKCE) instead of the hosted login. Useful when the deployment's 5 listener seats are taken.",
   "connectors.your_automation": "Your automation",
-  "connectors.your_own_app": "Your own app",
-  "connectors.your_own_spotify_app": "Your own Spotify app",
   "spotify_own.title": "Use my own Spotify app",
-  "spotify_own.why":
-    "Spotify lets an app in Development Mode sign in only 5 listed accounts. A free Spotify app of your own signs you in, with nothing secret to copy.",
   "spotify_own.step_create":
     "Open developer.spotify.com/dashboard and choose Create app (any name and description).",
   "spotify_own.step_redirect": "Under Redirect URIs, add exactly: {uris}",
@@ -2027,14 +1928,6 @@ export const en = {
     "In the app's Settings → User Management, add your name and the email of your Spotify account.",
   "spotify_own.step_copy":
     "Copy the Client ID from Basic Information and paste it below. No client secret is needed: never paste it anywhere.",
-  "spotify_own.server_redirect": "Running your own TDJ server? Its hosted login also needs {uri}.",
-  "spotify_own.open_dashboard": "Open the Spotify dashboard",
-  "spotify_own.kept_on_device": "Kept on this device only. Empty: T-DJ's own app.",
-  "spotify_own.not_a_client_id": "That does not look like a Spotify Client ID (32 letters and digits).",
-  "spotify_own.saved": "Your Spotify app is saved. Log in with Spotify to use it.",
-  "spotify_own.using_own": "Your own app",
-  "spotify_own.using_built_in": "T-DJ's app",
-  "spotify_own.signs_in_with": "Signs in with",
   "spotify_own.not_listed_own":
     "Or use your own Spotify app: a few minutes at developer.spotify.com, free, and only you need to be listed in it.",
   "connectors.youtube": "YouTube",
@@ -2863,12 +2756,12 @@ export const en = {
   "exportSheet.webhook_answered": "Webhook answered {status}",
   "exportSheet.webhook_url": "Webhook URL",
   "exportSheet.works_with_any_spotify_account_and":
-    "Works with any Spotify account and needs nothing from the organiser: the service matches each row in your own Spotify login. Both offer a free tier for a playlist this size.",
+    "Works with any Spotify account and needs nothing from the site owner: the service matches each row in your own Spotify login. Both offer a free tier for a playlist this size.",
   "exportSheet.your_dj_app_finds_the_songs":
     "{p1}Your DJ app finds the songs once you set its music folder in{p2}",
   "exportSheet.youtube": "YouTube",
   "exportSheet.youtube_matching_shares_a_daily_budget":
-    "YouTube matching shares a daily budget with every TDJ user, so some recordings may be left out. ",
+    "YouTube matching shares a daily budget with every T-DJ user, so some recordings may be left out. ",
   "exportSheet.youtube_playlist_created": "YouTube playlist created",
   "exportSheet.youtube_playlist_created_part_left_out": "YouTube playlist created, part left out",
   "exportSheet.youtube_s_daily_search_budget_ran":
@@ -2888,7 +2781,7 @@ export const en = {
   "featuredLearned.cortinas": "{cultures} cortinas ({count} chosen)",
   "featuredLearned.exception_only": "Exception for this night only",
   "featuredLearned.exceptions_footer":
-    "You approved these tandas as they are in the featured night. They are no templates and teach other nights nothing: composed tandas keep one mode, one singer and close years.",
+    "These tandas are kept as they are in the featured night. They are no templates and teach other nights nothing: composed tandas keep one mode, one singer and close years.",
   "featuredLearned.exceptions_header": "Exceptions for this night only",
   "featuredLearned.footer":
     "Every tanda you pinned, swapped or moved in the featured night, its opening and its closing. Compose follows them under tonight's settings. Weigh, delete or switch them off: your changes are kept in your memory, the featured night stays as it is.",
@@ -3117,7 +3010,7 @@ export const en = {
   "history.done": "Done",
   "history.every_change_to_this_night_is":
     "Every change to this night is kept here, newest first. Restore brings one back; the version it replaces stays in the list.",
-  "history.every_set_you_compose_lands_here": "Every set you compose lands here.",
+  "history.every_set_you_compose_lands_here": "Every night you compose lands here.",
   "history.feb": "Feb",
   "history.friday": "Friday",
   "history.from_a_room": "From a room",
@@ -3128,7 +3021,6 @@ export const en = {
   "history.jan": "Jan",
   "history.jul": "Jul",
   "history.jun": "Jun",
-  "history.kept_last_50": "{length} {p1} kept · last 50",
   "history.loading": "Loading…",
   "history.mar": "Mar",
   "history.marathon": "Marathon",
@@ -3145,12 +3037,12 @@ export const en = {
   "history.percent_per_factor_the_delta_is":
     "Percent per factor; the delta is coloured only when it moves 5 points or more.",
   "history.pick_the_second_set_scores_side":
-    "Pick the second set: scores side by side, factor by factor, then the orchestras each one uses.",
+    "Pick the second night: scores side by side, factor by factor, then the orchestras each one uses.",
   "history.play_the_night": "Play in the Booth",
   "history.played_unfinished": "played (unfinished)",
   "history.re_export": "Re-export…",
   "history.removes_every_kept_set_from_this":
-    "Removes every kept set from this browser (and the copy this site keeps for you, if it keeps one).",
+    "Removes every kept night from this browser (and the copy this site keeps for you, if it keeps one).",
   "history.rename": "Rename",
   "history.rename_2": "Rename…",
   "history.reopen_in_compose": "Reopen in Compose",
@@ -3165,14 +3057,12 @@ export const en = {
   "history.score": "{p1} · score {score}",
   "history.score_2": "score {score}",
   "history.score_factors": "Score factors",
-  "history.score_trend_over_the_last_sets": "Score trend over the last {length} sets",
+  "history.score_trend_over_the_last_sets": "Score trend over the last {length} nights",
   "history.seed_copied": "Seed copied",
   "history.sep": "Sep",
-  "history.set": "set",
-  "history.set_actions": "Set actions",
-  "history.sets": "sets",
+  "history.set_actions": "Night actions",
   "history.sets_you_compose_land_here_with":
-    "Sets you compose land here, with their score, options and tandas. The trend starts after two.",
+    "Nights you compose land here, with their score, options and tandas. The trend starts after two.",
   "history.single_peak": "Single peak",
   "history.sunday": "Sunday",
   "history.tandas": "Tandas",
@@ -3204,7 +3094,6 @@ export const en = {
   "library.pause": "Pause {title}",
   "library.play": "Play {title}",
   "library.recordings_orchestras_singers": "{songs} recordings · {orchestras} orchestras · {singers} singers",
-  "library.results": "{length} results",
   "library.search_recordings": "Search {songs} recordings",
   "library.search_the_library": "Search the library",
   "library.sorted_by_how_many_recordings_the": "Sorted by how many recordings the catalogue holds.",
@@ -3255,7 +3144,7 @@ export const en = {
   "login.could_not_finish_connecting": "Could not finish connecting.",
   "login.could_not_open_the_browser_for": "Could not open the browser for Spotify.",
   "login.link_your_tdj_server_under_settings":
-    "Link your TDJ server under Settings → Connections to use this.",
+    "Link your T-DJ server under Settings → Connections to use this.",
   "login.spotify_did_not_finish_the_sign": "Spotify did not finish the sign-in.",
   "login.spotify_did_not_grant_access": "Spotify did not grant access.",
   "login.this_sign_in_was_not_started": "This sign-in was not started here. Try again from Settings.",
@@ -3285,8 +3174,8 @@ export const en = {
     "Nothing fits the rules here; search instead, or change the rhythm.",
   "manualBuilder.nothing_yet": "Nothing yet",
   "manualBuilder.of": "· {length} of {p1}",
-  "manualBuilder.or_let_tdj_compose_the_whole": "Or let TDJ compose the whole night on Compose.",
-  "manualBuilder.pick_songs_or_whole_tandas_tdj": "Pick songs or whole tandas; TDJ suggests what comes next",
+  "manualBuilder.or_let_tdj_compose_the_whole": "Or let T-DJ compose the whole night on Compose.",
+  "manualBuilder.pick_songs_or_whole_tandas_tdj": "Pick songs or whole tandas; T-DJ suggests what comes next",
   "manualBuilder.ranked_by_the_night_s_rules":
     "Ranked by the night's rules: the rhythm cycle, the energy against the arc and the last tandas, orchestra and singer spacing, the big four, the years of the last tanda, and what you chose before.",
   "manualBuilder.remove": "Remove {title}",
@@ -3299,7 +3188,7 @@ export const en = {
     "Sides that fit tanda {length} join it; the others start a new tanda.",
   "manualBuilder.start_a_new_tanda_with_it": "Start a new tanda with it",
   "manualBuilder.start_with_a_suggestion_or_search":
-    "Start with a suggestion or search for a song: TDJ keeps the tanda's orchestra and years together and tells you what fits next.",
+    "Start with a suggestion or search for a song: T-DJ keeps the tanda's orchestra and years together and tells you what fits next.",
   "manualBuilder.suggestions": "Suggestions",
   "manualBuilder.suggestions_are_off_pick_freely_the":
     "Suggestions are off: pick freely; the night is still scored when you use it.",
@@ -3623,7 +3512,7 @@ export const en = {
   "overrides.not_a_t_dj_database_file": "Not a T-DJ database file",
   "owner.title": "Owner",
   "owner.footer_unlocked":
-    "You are signed in as this deployment's owner. Your catalogue changes (years, singers, rhythm, BPM, added songs and cortinas, matches, artwork) also go to the shared catalogue in the repository, merged every few hours. Other DJs' changes never do.",
+    "You are signed in as the site owner. Your catalogue changes (years, singers, rhythm, BPM, added songs and cortinas, matches, artwork) also go to the shared catalogue in the repository, merged every few hours. Other DJs' changes never do.",
   "owner.footer_locked":
     "Your owner session has ended. Changes wait on this device until you unlock the owner setup again.",
   "owner.footer_unavailable": "The server could not be reached. Changes wait on this device.",
@@ -3840,7 +3729,7 @@ export const en = {
   "roomsNav.rooms": "Rooms",
   "routes.invalid_json": "Invalid JSON",
   "routes.link_your_tdj_server_under_settings":
-    "Link your TDJ server under Settings → Connections to use this.",
+    "Link your T-DJ server under Settings → Connections to use this.",
   "routes.method_not_allowed": "Method not allowed",
   "routes.not_found": "Not found",
   "routes.not_logged_in_with_spotify": "Not logged in with Spotify",
@@ -3913,7 +3802,7 @@ export const en = {
   "settings.composing": "Composing",
   "settings.connected_answered": 'Connected. {p1} answered "{text}".',
   "settings.connected_through_the_organiser_s_key":
-    'Connected through the organiser\'s key; the model answered "{text}".',
+    'Connected through the site owner\'s key; the model answered "{text}".',
   "settings.cortina_play_length": "Cortina play length",
   "settings.could_not_reach_the_server": "Could not reach the server.",
   "settings.dark": "Dark",
@@ -4017,7 +3906,7 @@ export const en = {
   "settings.the_key_could_not_be_saved": "The key could not be saved in your Keychain.",
   "settings.the_key_was_rejected_by_check": "The key was rejected by {name} ({p1}). Check it and try again.",
   "settings.the_organiser_s_key_writes_your":
-    "The organiser's key writes your reviews and turns “Tell the DJ” into precise changes, up to {p1} requests a day per DJ. Add your own key under “Use my own key” for unlimited use; it stays in this browser.",
+    "The site owner's key writes your reviews and turns “Tell the DJ” into precise changes, up to {p1} requests a day per DJ. Add your own key under “Use my own key” for unlimited use; it stays in this browser.",
   "settings.theme": "Theme",
   "settings.this_browser": "This browser",
   "settings.this_device": "This device",
@@ -4029,7 +3918,7 @@ export const en = {
   "settings.use_the_cortina_length_you_set":
     "Use the cortina length you set in Compose instead of a length of your own",
   "settings.using": "Using {name}",
-  "settings.using_the_organiser_s_key_of": "Using the organiser's key · {used} of {limit} today",
+  "settings.using_the_organiser_s_key_of": "Using the site owner's key · {used} of {limit} today",
   "settings.what_t_dj_learned_from_your": "What T-DJ learned from your edits",
   "settings.where_a_cortina_stops_t_dj":
     "Where a cortina stops: T-DJ's player fades it there, playlists for VLC stop it there, and Rekordbox gets a cue at that second. {p1}",
@@ -4037,7 +3926,7 @@ export const en = {
   "settings.your_database_and_memory_are_kept":
     "Your database and memory are kept by this T-DJ site, so they are there on every device.",
   "settings.your_database_and_memory_stay_in":
-    "Your database and memory stay in this browser. The person who runs this T-DJ site can keep them for you on every device.",
+    "Your database and memory stay in this browser. The site owner can keep them for you on every device.",
   "settings.your_database_memory_settings_and_the":
     "Your database, memory, settings and the nights you composed are kept in T-DJ on this device.",
   "settings.your_own_key_from_the_provider": "Your own key from the provider; it stays in this browser",
@@ -5262,7 +5151,7 @@ export const en = {
   "editKeys.unlocked": "Tanda {p1} was unlocked",
   "editKeys.skip_toggled": "Tanda {p1} skipped or played tonight",
   "editKeys.lock_all": "Every tanda locked or unlocked",
-  "editKeys.build_edit": "Your night by hand changed",
+  "editKeys.build_edit": "your change in Build by hand",
   "booth.sheets.undo_key": "Undo the last change to the night",
   "booth.sheets.redo_key": "Redo what was undone",
   "booth.sheets.swap_key": "Swap the song or tanda in focus",
@@ -5587,15 +5476,14 @@ export const en = {
   "song.lyrics_pasted_synced": "Your synced lyrics are attached",
   "song.lyrics_preview": "Preview",
   "song.lyrics_sources_footer":
-    "Musixmatch and Genius join with your own key in Settings → Connections → Lyrics.",
+    "Musixmatch and Genius join with your own key in Settings → Connections → Lyrics keys.",
   "song.lyrics_sources_header": "Lyrics",
   "song.lyrics_sources_settings_footer":
-    "Keys stay in this browser and go only with each search; T-DJ never stores them. Lyrics found are kept on this device per side.",
+    "Keys stay in this browser and go only with each search; T-DJ never stores them. Lyrics found are kept on this device, per recording.",
   "song.lyrics_src_error": "unreachable",
   "song.lyrics_src_genius_sub":
     "Official API: credits and a link to the song's page (never the words). Your key.",
   "song.lyrics_src_key": "check your key",
-  "song.lyrics_src_lrclib_sub": "Open lyrics database, synced when it has them. Always on.",
   "song.lyrics_src_musixmatch_sub": "Official API with your key; its free tier gives part of each text.",
   "song.lyrics_src_none": "nothing",
   "song.lyrics_src_off": "off",
@@ -5691,7 +5579,6 @@ export const en = {
   "song.lyrics_loading": "Looking for the lyrics…",
   "song.lyrics_none": "No lyrics found for this recording yet.",
   "song.lyrics_offset": "Lyrics shift {s} s",
-  "song.lyrics_sync_hint": "The line follows the song while it plays in the Booth.",
   "song.lyrics_unreachable": "LRCLIB could not be reached.",
   "song.mark_needs_playing": "Play the song (or pre-listen to its file) to mark it.",
   "song.mark_now": "Mark now",
@@ -6346,7 +6233,7 @@ export const en = {
   "settings.cat.connections_blurb": "Spotify, YouTube, lyrics and the other services T-DJ works with.",
   "settings.cat.ai": "AI",
   "settings.cat.ai_blurb":
-    "The model that writes reviews and answers questions, with the organiser's key or your own.",
+    "The model that writes reviews and answers questions, with the site owner's key or your own.",
   "settings.cat.library": "Library & Data",
   "settings.cat.library_blurb":
     "Your music files and DJ apps, exports, memory and where song details come from.",
@@ -6384,7 +6271,7 @@ export const en = {
   "devsync.show_code_sub": "Code and QR code for your other devices",
   "devsync.code_title": "Sync code",
   "devsync.code_foot":
-    "On an iPhone or iPad, scan the QR code with the camera. Anywhere else, open Settings → Sync → Join with a code and type it. Anyone with this code can read and change your nights: share it only with your own devices.",
+    "On an iPhone or iPad, scan the QR code with the camera. Anywhere else, open Settings → Library & Data → Sync → Join with a code and type it. Anyone with this code can read and change your nights: share it only with your own devices.",
   "devsync.copy": "Copy",
   "devsync.copied": "Copied",
   "devsync.qr_label": "QR code of your sync code",
@@ -6411,7 +6298,7 @@ export const en = {
   "devsync.server_url_bad": "Use an address that starts with https://",
   "devsync.server_save": "Use",
   "devsync.server_foot":
-    "Run your own T-DJ? Enter its address (docs/SELF_DEPLOY.md). Any T-DJ server works: it only stores encrypted data.",
+    "Run your own T-DJ? Enter its address. Any T-DJ server works: it only stores encrypted data.",
   "devsync.icloud": "iCloud",
   "devsync.icloud_sub": "Also syncs through your iCloud Drive, even with no server",
   "devsync.icloud_off": "iCloud Drive is off on this device: turn it on in System Settings to use it here.",
@@ -6490,9 +6377,9 @@ export const en = {
   "tandaCard.example_unpin_first": "a hand-picked tanda: unpin it first",
   // 2026-11: Import a night, its review and Night rules (components/importNight)
   "importNight.entry": "Import a night",
-  "importNight.title_compose": "Import a night into Compose",
-  "importNight.title_booth": "Import a night into the Booth",
-  "importNight.title_history": "Import a night into History",
+  "importNight.title_compose": "Import a playlist into Compose",
+  "importNight.title_booth": "Import a playlist into the Booth",
+  "importNight.title_history": "Import a playlist into History",
   "importNight.from_services": "Your playlists",
   "importNight.from_services_foot":
     "Pick one of your playlists: its songs are found in the catalogue and split into tandas and cortinas.",
@@ -6605,8 +6492,8 @@ export const en = {
   "guide.btn_label": "{action}: {label}",
   "guide.more": "More services",
   "guide.more_summary": "Deezer, MusicBrainz, LRCLIB: nothing to set up",
-  "guide.legacy": "Server accounts and advanced",
-  "guide.legacy_summary": "This server's sign-ins, automation, lyrics keys",
+  "guide.legacy": "This site and advanced",
+  "guide.legacy_summary": "Google permissions, automation, lyrics keys",
   "guide.service.ai": "AI assistant",
   "guide.service.sync": "Sync between devices",
   "guide.sub.spotify": "Playlists and full tracks",
@@ -6649,7 +6536,7 @@ export const en = {
   "guide.one_tap": "Connect through this server (one tap)",
   "guide.one_tap_sub":
     "Optional. This server's Pipedream sign-in: nothing to create, a third party keeps the sign-in.",
-  "guide.owner_docs": "For whoever runs this server",
+  "guide.owner_docs": "For the site owner",
   "guide.owner_docs_sub": "The full guide: every step, address and limit",
   "guide.sync_on": "Sync is on for this device",
   "guide.joined": "This device joined the sync code",
@@ -6668,13 +6555,13 @@ export const en = {
   "guide.keyless.note": "Nothing to set up: it needs no account and no key.",
   "guide.apple_music.note": "Apple Music is not in T-DJ yet. Nothing to set up for now.",
   "guide.google_drive.web_none":
-    "In a browser, Google Drive needs a sign-in that only this server's owner can turn on. The Mac, iPhone and iPad apps connect to Drive by themselves.",
+    "In a browser, Google Drive needs a sign-in that only the site owner can turn on. The Mac, iPhone and iPad apps connect to Drive by themselves.",
 
   "guide.test.ok.spotify": "Spotify answers: signed in as {name}.",
   "guide.test.ok.youtube": "YouTube answers: the key works.",
   "guide.test.ok.youtube_server": "YouTube answers through this server.",
   "guide.test.ok.ai": "{name} answered. The key works.",
-  "guide.test.ok.ai_shared": "The organiser's key answered.",
+  "guide.test.ok.ai_shared": "The site owner's key answered.",
   "guide.test.ok.dropbox": "Dropbox answers: signed in as {name}.",
   "guide.test.ok.google_drive": "Google Drive answers: signed in as {name}.",
   "guide.test.ok.sync": "The sync server answers.",
@@ -6696,13 +6583,15 @@ export const en = {
   "guide.test.fail.organisation":
     "This key belongs to an organisation: add its organisation ID in the AI settings.",
   "guide.test.fail.scope": "{label} did not grant what T-DJ needs. Sign in again and allow everything asked.",
-  "guide.test.fail.no_server": "No sync server is set. Choose one in Sync → Server.",
+  "guide.test.fail.no_server":
+    "No sync server is set. Choose one in Settings → Library & Data → Sync → Sync server.",
   "guide.test.fail.offline": "{label} could not be reached. Check your internet connection.",
   "guide.test.fail.down": "{label} is not answering right now ({status}). Try again later.",
   "guide.test.fail.unknown": "{label} answered {status}. Try again, or sign in again.",
 
   "guide.spotify.title": "Log in with Spotify",
-  "guide.spotify.gives": "Playlists of your nights in your Spotify, and full tracks in Listen and the Booth.",
+  "guide.spotify.gives":
+    "Playlists of your nights in your Spotify, and full tracks when you listen to a tanda and in the Booth.",
   "guide.spotify.who": "Every DJ who plays or exports with Spotify.",
   "guide.spotify.limits":
     "Spotify lets a small app sign in 5 listed people. If Spotify refuses you, use your own Spotify app (More options). Full tracks need Spotify Premium.",
@@ -6737,7 +6626,7 @@ export const en = {
   "guide.youtube_key.gives": "“Find a video” for the song playing, straight from this device to YouTube.",
   "guide.youtube_key.who": "A DJ who wants videos without a Google sign-in. Free.",
   "guide.youtube_key.limits":
-    "About 100 searches a day per key (10,000 units; a search costs 100). A key cannot create playlists.",
+    "YouTube allows about 100 searches a day per key. A key cannot create playlists.",
   "guide.youtube_key.s1": "Create a Google Cloud project, or pick one you have.",
   "guide.youtube_key.s1_link": "Create a project",
   "guide.youtube_key.s2": "Press Enable on YouTube Data API v3.",
@@ -6808,7 +6697,7 @@ export const en = {
   "guide.google_drive.s1": "Press Sign in with Google. Google's own page opens.",
   "guide.google_drive.s2": "Choose your account and press Continue. T-DJ comes back connected.",
   "guide.google_drive.t1":
-    "Google says access is blocked: this sign-in is still in testing and does not list you. Use your own Google client (More options), or ask whoever gave you T-DJ to add your e-mail.",
+    "Google says access is blocked: this sign-in is still in testing and does not list you. Use your own Google client (More options), or ask the site owner to add your e-mail.",
   "guide.google_drive.t2":
     "Google asks again every week: that is Google's rule while a sign-in is in testing.",
 
@@ -6845,7 +6734,34 @@ export const en = {
   "guide.sync.s3": "Paste the code here to join.",
   "guide.sync.field": "Sync code",
   "guide.sync.t1": "The code is refused: check the last group; a typo is caught by its two check characters.",
-  "guide.sync.t2": "Nothing arrives: both devices must use the same sync server (Sync → Server).",
+  "guide.sync.t2":
+    "Nothing arrives: both devices must use the same sync server (Settings → Library & Data → Sync → Sync server).",
+  "featuredLearned.exception_mixes": "kept as it is, although it mixes {what}",
+  "featuredLearned.exception_kept": "kept as it is",
+  "featuredLearned.mixed.mode": "instrumental and sung",
+  "featuredLearned.mixed.singer": "singers",
+  "featuredLearned.mixed.years": "years far apart",
+  "praise.featured_header": "Praised on the featured night",
+  "praise.featured_footer":
+    "Tandas praised on the featured night, not by you. Each counts as one Floor full ♥ for its songs. Delete one and it stops counting for you.",
+  "praise.featured_reason": "Praised on the featured night",
+  "history.kept.one": "{count} night kept · last 50",
+  "history.kept.other": "{count} nights kept · last 50",
+  "library.results_n.one": "{count} result",
+  "library.results_n.other": "{count} results",
+  "connectors.this_site": "This site",
+  "connectors.google_permissions": "Google permissions",
+  "connectors.allowed": "Allowed",
+  "guide.seats.header": "Seats on this site",
+  "guide.seats.footer":
+    "Spotify lets this site sign in a limited number of people. Send the request to the site owner: once they add your Spotify e-mail, the button above signs you in. Your own Spotify app needs no seat.",
+  "guide.seats.footer_no_contact":
+    "Spotify lets this site sign in a limited number of people. The site owner left no address here: send the request to the person who gave you this site's address. Your own Spotify app needs no seat.",
+  "song.lyrics_keys_header": "Lyrics keys",
+  "song.lyrics_key_get": "Get a {source} key",
+  "dataSources.open_discogs_tokens": "Open Discogs to make a token",
+  "devsync.server_guide": "How to run your own",
+  "rooms.from_playlist": "Or start from a playlist",
 } as const;
 
 export type MsgKey = keyof typeof en;

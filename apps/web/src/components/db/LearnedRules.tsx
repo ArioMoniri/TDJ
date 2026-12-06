@@ -66,7 +66,10 @@ export function RuleRow({
               {label}
             </span>
           </Tip>
-          <span className="text-footnote block truncate text-[var(--label-2)]" data-testid="learned-source">
+          <span
+            className="text-footnote block [overflow-wrap:anywhere] text-[var(--label-2)]"
+            data-testid="learned-source"
+          >
             {detailOf(r)}
           </span>
         </span>

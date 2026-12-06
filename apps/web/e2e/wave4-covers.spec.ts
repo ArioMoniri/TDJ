@@ -140,7 +140,10 @@ test("a Spotify export uploads the night's cover: a base64 JPEG under 256 KB, af
   await page.evaluate(() => {
     const raw = JSON.parse(localStorage.getItem("tdj-v1") ?? "{}");
     raw.state = raw.state ?? {};
-    raw.state.settings = { ...(raw.state.settings ?? {}), spotifyClientId: "e2e-client" };
+    raw.state.settings = {
+      ...(raw.state.settings ?? {}),
+      spotifyClientId: "e2eclient0000000000000000000000ff",
+    };
     raw.state.spotifyToken = {
       access: "e2e-token",
       expires: Date.now() + 3600_000,

@@ -119,6 +119,14 @@ test("search finds a setting by its label, a synonym and a Turkish word, and lan
   await expect(results).toBeVisible();
   await expect(results.getByTestId("settings-result-theme")).toBeVisible();
   await expect(results.locator(".section-head").first()).toHaveText(/Appearance/i);
+  // 2026-12 (the DJ walkthrough, item 30: "General stays highlighted while the results come from another category"):
+  // while searching, the list lights the category of the result that Enter would open, and no other
+  const nav = page.locator(".settings-nav-row:visible");
+  if ((await nav.count()) > 0) {
+    await expect(page.locator('.settings-nav-row[aria-current="true"]')).toHaveText(/Appearance/);
+    await expect(page.locator('.settings-nav-row[aria-current="page"]')).toHaveCount(0);
+    await expect(page.locator(".settings-nav-row[aria-current]")).toHaveCount(1);
+  }
   // Esc clears
   await page.keyboard.press("Escape");
   await expect(search).toHaveValue("");

@@ -14,6 +14,7 @@ import {
   VolumeX,
 } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { FitText } from "@/components/ui/FitText";
 import { hideHints } from "@/components/ui/Tip";
 import { askForHeadphones, SINK_UNSUPPORTED } from "@/lib/booth/cue";
 import { TRANSPORT_RANGES } from "@/lib/booth/engine";
@@ -436,7 +437,8 @@ export function ControlsPanel({
                 disabled={!item || item.kind === "break"}
                 data-testid="ctl-start-point"
               >
-                {t("booth.controls.start_point")}
+                {/* 2026-12 (the DJ walkthrough, item 33: "Başlangıç noktası…" cut): a cut label slides */}
+                <FitText text={t("booth.controls.start_point")} />
               </button>
             </div>
           </div>

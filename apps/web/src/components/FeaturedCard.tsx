@@ -23,8 +23,14 @@ export function FeaturedCard({ className = "" }: { className?: string }) {
         <Star size={16} strokeWidth={2} fill="currentColor" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate">{f.title}</span>
-        <span className="text-footnote block truncate text-[var(--label-2)]">{f.sub}</span>
+        {/* 2026-12 (item 23: "…double peak, Turkish cortin…"): the summary wraps, nothing is cut */}
+        <span className="block [overflow-wrap:anywhere]">{f.title}</span>
+        <span
+          className="text-footnote block whitespace-normal text-[var(--label-2)] [overflow-wrap:anywhere]"
+          data-testid="featured-card-sub"
+        >
+          {f.sub}
+        </span>
       </span>
       <span className="cell-value text-body">{tx("featuredCard.open")}</span>
     </Link>

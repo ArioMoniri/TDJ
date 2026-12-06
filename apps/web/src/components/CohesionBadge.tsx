@@ -47,7 +47,7 @@ function PairList({ info }: { info: CohesionInfo }) {
       {info.pairs.map((p, i) => (
         <div key={`${p.from}-${i}`} className="cell gap-3 py-2">
           <span className="min-w-0 flex-1">
-            <span className="text-footnote block truncate">
+            <span className="text-footnote block [overflow-wrap:anywhere]">
               {p.from} → {p.to}
             </span>
             <span className="text-caption1 block text-[var(--label-2)]">
@@ -104,7 +104,7 @@ export function CohesionBadge({ info, tandaLabel }: { info: CohesionInfo; tandaL
     >
       <button
         type="button"
-        className="text-caption1 -my-1 inline-flex min-h-[28px] items-center gap-1 rounded-full px-2 font-medium"
+        className="text-caption1 hit-44 -my-1 inline-flex min-h-[28px] items-center gap-1 rounded-full px-2 font-medium"
         style={{ color, background: `color-mix(in srgb, ${color} 14%, transparent)` }}
         aria-label={t("cohesionBadge.cohesion_2", {
           score: info.score,

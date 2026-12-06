@@ -18,6 +18,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import dynamic from "next/dynamic";
 import { memo, useCallback, useContext, useMemo, useRef, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
+import { FitText } from "@/components/ui/FitText";
 import { analyseTanda } from "@/lib/analyze";
 import { cohesionWith, patchedSong } from "@/lib/audio";
 import { tandaNote } from "@/lib/djMessage";
@@ -323,10 +324,13 @@ function TandaCardImpl({
               </span>
             </TandaPlayCover>
             <span className="min-w-0 flex-1">
-              <h3 className="text-headline truncate">{orchestraName(t)}</h3>
-              <span className="text-subhead block truncate text-[var(--label-2)]">
+              {/* 2026-12 (item 19): the names and the singers' line slide when they are cut, never a silent "…" */}
+              <h3 className="text-headline min-w-0" lang="es">
+                <FitText text={orchestraName(t)} />
+              </h3>
+              <span className="text-subhead block min-w-0 text-[var(--label-2)]">
                 <span className="sr-only">{t.rhythm} · </span>
-                {sub}
+                <FitText text={sub} testId="tanda-sub" />
               </span>
               <span className="mt-0.5 flex flex-wrap items-center gap-1.5">
                 <TandaTypeBadge
@@ -403,10 +407,10 @@ function TandaCardImpl({
                     })}
                   >
                     <span
-                      className="text-caption1 block max-w-full truncate rounded-full bg-[var(--fill-4)] px-2 py-0.5 font-medium text-[var(--label-2)]"
+                      className="text-caption1 block min-w-0 max-w-full rounded-full bg-[var(--fill-4)] px-2 py-0.5 font-medium text-[var(--label-2)]"
                       data-testid="tanda-tone"
                     >
-                      {toneText(tone)}
+                      <FitText text={toneText(tone)} />
                     </span>
                   </Tip>
                 )}

@@ -112,7 +112,7 @@ export function ContextTab({ model }: { model: ContextModel | null }) {
                       </Tip>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate">{op.label}</span>
-                        <span className="text-footnote block truncate text-[var(--label-2)]">
+                        <span className="text-footnote block [overflow-wrap:anywhere] text-[var(--label-2)]">
                           {EVIDENCE_LABEL[op.evidence ?? "speculative"]}
                           {Object.keys(e).length ? tx("db.contextTab.edited") : ""}
                         </span>

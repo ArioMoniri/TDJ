@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { t } from "@/lib/i18n";
 import { bestMatch, type Match, type MatchItem, rejectReason, searchQueries } from "@/lib/match";
+import { validSpotifyClientId } from "@/lib/spotifyOwnApp";
 import { findPlayable, marketOf, createPlaylist as webCreatePlaylist, writePlaylist } from "@/lib/spotifyWeb";
 import type { PlaylistCheck } from "@/lib/spotifyWrite";
 import { useStore } from "@/lib/store";
@@ -23,7 +24,9 @@ export function redirectUri() {
   return `${location.origin}/callback`;
 }
 
-export async function beginAuth(clientId: string) {
+export async function beginAuth(clientId: string): Promise<boolean> {
+  // a malformed ID never reaches Spotify (its error page has no way back): the caller says what is wrong
+  if (!validSpotifyClientId(clientId)) return false;
   const verifier = b64url(crypto.getRandomValues(new Uint8Array(64)).buffer);
   const challenge = b64url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
   sessionStorage.setItem("tdj-pkce", verifier);
@@ -37,6 +40,7 @@ export async function beginAuth(clientId: string) {
     code_challenge: challenge,
   }).toString();
   location.assign(u.toString());
+  return true;
 }
 
 export async function finishAuth(clientId: string, code: string) {

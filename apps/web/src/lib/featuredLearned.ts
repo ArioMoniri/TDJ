@@ -6,7 +6,8 @@ import {
   learnedRules,
   type RepoLearnedOverrides,
 } from "@tdj/core";
-import { t } from "@/lib/i18n";
+import { fmtList, type MsgKey, t } from "@/lib/i18n";
+import { en } from "@/lib/i18n/en";
 
 /**
  * Database → Memory / Settings: "Learned from your edits to the featured night" — the repo-level store
@@ -74,7 +75,10 @@ export function featuredNightLines(
   if (n.cortinaCultures?.length)
     out.push(
       t("featuredLearned.cortinas", {
-        cultures: n.cortinaCultures.join(", "),
+        // 2026-12: the cultures in the DJ's language ("Türk"), as the Compose form names them
+        cultures: fmtList(
+          n.cortinaCultures.map((c) => (`composer.${c}` in en ? t(`composer.${c}` as MsgKey) : c)),
+        ),
         count: n.cortinas?.length ?? 0,
       }),
     );

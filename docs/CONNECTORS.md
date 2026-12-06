@@ -64,7 +64,7 @@ Authorization Code + PKCE: a public client, so **no client secret is ever needed
 ### Sign in
 
 <!-- guide:spotify -->
-**What it gives:** Playlists of your nights in your Spotify, and full tracks in Listen and the Booth.
+**What it gives:** Playlists of your nights in your Spotify, and full tracks when you listen to a tanda and in the Booth.
 
 **Who needs it:** Every DJ who plays or exports with Spotify.
 
@@ -190,7 +190,7 @@ T-DJ tries them in that order. Your own key's errors (quota used up, key refused
 
 **Who needs it:** A DJ who wants videos without a Google sign-in. Free.
 
-**Limits:** About 100 searches a day per key (10,000 units; a search costs 100). A key cannot create playlists.
+**Limits:** YouTube allows about 100 searches a day per key. A key cannot create playlists.
 
 1. Create a Google Cloud project, or pick one you have.
    - [Create a project](https://console.cloud.google.com/projectcreate)
@@ -292,7 +292,7 @@ of Google's restricted-scope review.
 
 If it does not work:
 
-- Google says access is blocked: this sign-in is still in testing and does not list you. Use your own Google client (More options), or ask whoever gave you T-DJ to add your e-mail.
+- Google says access is blocked: this sign-in is still in testing and does not list you. Use your own Google client (More options), or ask the site owner to add your e-mail.
 - Google asks again every week: that is Google's rule while a sign-in is in testing.
 <!-- /guide:google_drive -->
 
@@ -522,7 +522,7 @@ device before it leaves; how it works and how to run a sync server of your own: 
 If it does not work:
 
 - The code is refused: check the last group; a typo is caught by its two check characters.
-- Nothing arrives: both devices must use the same sync server (Sync → Server).
+- Nothing arrives: both devices must use the same sync server (Settings → Library & Data → Sync → Sync server).
 <!-- /guide:sync -->
 
 ---

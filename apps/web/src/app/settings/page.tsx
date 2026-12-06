@@ -59,12 +59,14 @@ import { SettingsShell } from "@/components/settings/SettingsShell";
 import { LyricsConnections } from "@/components/song/LyricsConnections";
 import { TandaRulesGroup } from "@/components/TandaRules";
 import { DataSources } from "@/components/ui/DataSources";
+import { KeyLink } from "@/components/ui/KeyLink";
 import { Tip } from "@/components/ui/Tip";
 import { activeAcp } from "@/lib/ai/client";
 import { KEY_PLACEHOLDER, MODEL_SUGGESTIONS } from "@/lib/ai/models";
 import { chooseKeyProvider, keyOf, withKey } from "@/lib/ai/settings";
 import { saveAiKey } from "@/lib/app/boot";
 import { APP, KEYCHAIN_KEY } from "@/lib/app/target";
+import { LINKS } from "@/lib/connections/guides";
 import { whenIdle } from "@/lib/hooks";
 import { LOCALE_NAME, lazy, t as tx } from "@/lib/i18n";
 import { fade, t as tw } from "@/lib/motion";
@@ -114,6 +116,14 @@ const DeviceSourcesGroup = dynamic(
   { ssr: false },
 );
 /** renders its children once the main thread has a gap after hydration */
+/** where each provider's API key is made (the pages the guided setup links to, lib/connections/guides.ts) */
+const AI_KEY_PAGE: Record<KeyProvider, string> = {
+  anthropic: LINKS.anthropicKeys,
+  openai: LINKS.openaiKeys,
+  gemini: LINKS.geminiKeys,
+  openrouter: LINKS.openrouterKeys,
+};
+
 function WhenIdle({ children }: { children: React.ReactNode }) {
   const [on, setOn] = useState(false);
   useEffect(() => whenIdle(() => setOn(true), 1500), []);
@@ -183,7 +193,7 @@ function humanError(provider: AiProvider, status: number, raw: unknown): string 
   // an Anthropic key made at organisation level must name the workspace it bills
   if (/not scoped to a workspace|anthropic-workspace-id/i.test(text))
     return tx("settings.this_key_belongs_to_an_organisation");
-  if (status === 429 && /organiser/i.test(text)) return text;
+  if (status === 429 && /site owner|organiser/i.test(text)) return text;
   if (
     status === 401 ||
     status === 403 ||
@@ -616,7 +626,7 @@ export default function Settings({ searchParams }: { searchParams: Promise<Searc
           summary={tx("guide.legacy_summary")}
         >
           <Connectors />
-          {/* 2026-11: where song details look for lyrics (LRCLIB; opt-in Musixmatch and Genius with your key) */}
+          {/* 2026-11: the two lyrics sources that take a key of the DJ's own (Musixmatch, Genius) */}
           <LyricsConnections />
         </FoldGroup>
         {/* 2026-11: a connected service's playlist (or a file) as a night (app/import) */}
@@ -763,6 +773,11 @@ export default function Settings({ searchParams }: { searchParams: Promise<Searc
                     </button>
                   </Tip>
                 </FieldRow>
+                <KeyLink
+                  url={AI_KEY_PAGE[ai.provider]}
+                  label={tx(`guide.ai_key.link_${ai.provider}`)}
+                  testId="ai-key-link"
+                />
                 <FieldRow
                   label={tx("settings.model")}
                   sub={tx("settings.leave_blank_for_the_default")}

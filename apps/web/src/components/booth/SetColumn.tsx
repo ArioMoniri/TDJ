@@ -715,7 +715,7 @@ const Row = memo(function Row({
           {/* 2026-11: a cut title slides to show the rest on hover / focus (ui/FitText.tsx) */}
           <FitText text={`${it.title}${it.birthday ? tx("booth.setColumn.birthday") : ""}`} />
         </span>
-        <span className="booth-row-sub text-footnote block truncate text-[var(--label-2)]">
+        <span className="booth-row-sub text-footnote block text-[var(--label-2)]">
           {it.kind === "cortina"
             ? metaLine(tx("booth.setColumn.cortina", { artist: it.artist }), yearText(it.year))
             : metaLine(it.artist, yearText(it.year))}
