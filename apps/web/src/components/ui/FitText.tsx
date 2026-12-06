@@ -75,13 +75,29 @@ export function FitText({
     // the first measure comes with the observer's first report, after the browser has laid the page out: measured
     // here, in the effect, every label on a page that just mounted (a tanda's type on each card of the night) made
     // the browser lay the whole page out inside that one task (e2e/wave2-compose: "no frame over 200 ms")
-    const ro = typeof ResizeObserver === "function" ? new ResizeObserver(measure) : null;
+    // 2026-12-06 (e2e/sidebar-perf: frames of 50 ms while the sidebar slid): a box that changes size on every frame
+    // (a sidebar row while the sidebar's width animates) is measured once, when it has come to rest — never per frame
+    let seen = false;
+    let rest: ReturnType<typeof setTimeout> | null = null;
+    const onSize = () => {
+      if (!seen) {
+        seen = true;
+        measure();
+        return;
+      }
+      if (rest) clearTimeout(rest);
+      rest = setTimeout(measure, 140);
+    };
+    const ro = typeof ResizeObserver === "function" ? new ResizeObserver(onSize) : null;
     ro?.observe(b);
     ro?.observe(i);
     if (!ro) measure();
     // (fonts still on their way change the words' width without changing either box: measured again when they land)
     if (document.fonts && document.fonts.status !== "loaded") void document.fonts.ready.then(measure);
-    return () => ro?.disconnect();
+    return () => {
+      if (rest) clearTimeout(rest);
+      ro?.disconnect();
+    };
   }, [text, short]);
   // Battery saver: still, like Reduce Motion (lib/power.ts)
   const saving = useSaving();
