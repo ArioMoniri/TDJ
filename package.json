@@ -48,7 +48,8 @@
     "release:version": "node scripts/release/version.mjs --set",
     "store:shots": "pnpm --filter @tdj/desktop store:shots",
     "store:banner": "pnpm --filter @tdj/desktop store:banner",
-    "store:creative": "pnpm --filter @tdj/desktop store:creative"
+    "store:creative": "pnpm --filter @tdj/desktop store:creative",
+    "listing:media": "bash scripts/listing-media.sh"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.2.0",

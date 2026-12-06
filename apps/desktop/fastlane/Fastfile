@@ -32,7 +32,7 @@ def review_info
     phone_number: ENV["TDJ_REVIEW_PHONE"],
     demo_required: false,
     notes: File.read(File.join(META, "review_information", "notes.txt")),
-  }.compact
+  }.reject { |_, v| v.nil? || v == "" } # an unset secret reaches Ruby as "", which would blank the contact
 end
 
 # App Review answers: HTTPS + OS crypto only; third-party music (played through the services' own APIs, which
@@ -53,6 +53,12 @@ def previews_for(platform)
   dir = File.expand_path(platform == "osx" ? "app_previews_mac" : "app_previews", __dir__)
   return {} unless Dir.glob(File.join(dir, "*", "*.{mp4,mov,m4v}")).any?
   { app_previews_path: dir, preview_frame_time_code: PREVIEW_FRAME, overwrite_preview_videos: true }
+end
+
+# `app_version:1.1.0` names the App Store version the metadata goes to (deliver creates it when the app has no
+# editable version with that number); without it deliver edits whichever version is editable.
+def version_for(o)
+  o[:app_version].to_s.empty? ? {} : { app_version: o[:app_version].to_s }
 end
 
 def deliver_common(platform, screenshots)
@@ -93,9 +99,9 @@ def ios_screenshots(o)
 end
 
 platform :ios do
-  desc "Upload iPhone + iPad metadata, screenshots and app previews (no binary); ipad:129 sends the 12.9-inch iPad set"
+  desc "Upload iPhone + iPad metadata, screenshots and app previews (no binary); ipad:129 sends the 12.9-inch iPad set; app_version: names the version"
   lane :metadata do |o|
-    deliver(**deliver_common("ios", ios_screenshots(o)), skip_binary_upload: true)
+    deliver(**deliver_common("ios", ios_screenshots(o)), **version_for(o), skip_binary_upload: true)
   end
 
   desc "Upload an IPA to TestFlight: fastlane ios beta ipa:path/TDJ.ipa"
@@ -119,9 +125,9 @@ def mac_screenshots(o)
 end
 
 platform :mac do
-  desc "Upload Mac metadata, screenshots and the app preview (no binary); mac:2560 sends the 2560x1600 set"
+  desc "Upload Mac metadata, screenshots and the app preview (no binary); mac:2560 sends the 2560x1600 set; app_version: names the version"
   lane :metadata do |o|
-    deliver(**deliver_common("osx", mac_screenshots(o)), skip_binary_upload: true)
+    deliver(**deliver_common("osx", mac_screenshots(o)), **version_for(o), skip_binary_upload: true)
   end
 
   desc "Upload a Mac App Store pkg to TestFlight: fastlane mac beta pkg:path/TDJ.pkg"

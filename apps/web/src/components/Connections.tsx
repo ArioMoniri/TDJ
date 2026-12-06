@@ -274,7 +274,8 @@ export function Connections() {
       );
       // the build's own bundle ID, as the native side knows it (a build without the public variable)
       void invoke<string>("byo_google_redirect")
-        .then((r) => setNative((n) => ({ ...n, bundle: r.split(":")[0] ?? "" })))
+        // (a native side without the command answers nothing: no bundle ID then, not a crashed page)
+        .then((r) => setNative((n) => ({ ...n, bundle: (r ?? "").split(":")[0] ?? "" })))
         .catch(() => {});
     }
   }, []);

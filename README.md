@@ -72,6 +72,15 @@ own column, and one row of transport buttons at the bottom. What I use during a 
 <img src="media/readme/booth-phone.webp" height="330" alt="The Booth on an iPhone, playing"/>
 </p>
 
+The Night menu in the Booth's header loads another night from History, imports one, resets the night or clears
+the Booth; closing a night mid-way asks first and can be undone. The Booth follows the app's appearance, light or
+dark, and fits itself to the window from a phone to a wide display.
+
+<p align="center">
+<img src="media/readme/night-menu.webp" height="330" alt="The Booth's Night menu: Load a night, Import from Spotify, Import another way, Reset the night, Clear the Booth"/>
+<img src="media/readme/booth-light.webp" height="330" alt="The Booth in the light appearance on an iPad, a song playing"/>
+</p>
+
 **Now playing and the Floor screen.** Now playing is one screen for the song in the room: the artwork, the
 lyrics, a rhythm lane with its beats and phrases, the video, and a card for the dancers. The card shows the song's
 place in the tanda (song 2 of 4: a good time to start dancing), the time left in the tanda, the next tanda and the
@@ -114,6 +123,13 @@ pick one and start, pause, stop and seek all work from T-DJ. When something goes
 words, such as "Spotify · pick a device" or a session that needs a new login, with one button to fix it. It never
 skips the rest of the night because one start failed.
 
+**Imports a night you already have.** Paste a set list, open a playlist file from a DJ app, or bring a playlist
+from an account you connect. T-DJ matches the songs to its catalogue, splits them into tandas and reviews the night
+against your own Night rules: a milonga inside a tango tanda, a missing cortina, an instrumental in a sung tanda.
+Apply the fixes you agree with, one by one or all the safe ones at once, and ignore the rest.
+
+<p align="center"><img src="media/readme/import-review.webp" width="840" alt="Import a night: a pasted set list reviewed, with ten suggestions, each with Apply and Ignore"/></p>
+
 **Build by hand.** If you'd rather pick every tanda yourself, Build by hand keeps a checklist next to your night:
 the length against the target, the big four, the energy arc, the rhythm cycle and the cortinas, each with a
 one-tap fix. On the right it suggests whole tandas for the next slot and says why each one fits. Undo and Redo sit
@@ -140,6 +156,16 @@ Your edits teach it too: swaps, pinned tandas, thumbs up and down on a night. Se
 list you can weigh up or down, delete, or switch off.
 
 <p align="center"><img src="media/readme/settings.webp" width="840" alt="Settings: what T-DJ learned from the edits to the featured night, each rule with its weight"/></p>
+
+**Settings you can find.** Settings are grouped in categories (General, Appearance, Booth & Playback, Night rules,
+Library & Data and the rest), and one search box looks through all of them.
+
+<p align="center"><img src="media/readme/settings-search.webp" width="840" alt="Settings: the categories in a list and a search for gap finding the Gaps and Battery saver settings"/></p>
+
+**Keeps every night.** History holds the nights you composed, built or imported, on the device. Each row's menu
+plays the night in the Booth, reopens it in Compose, renames it or deletes it; Edit selects several at once.
+
+<p align="center"><img src="media/readme/history.webp" width="840" alt="History: four nights, one row's menu open with Play in the Booth, Reopen in Compose, Rename and Delete"/></p>
 
 **Asks before breaking a rule.** If an edit would break a tanda rule (two orchestras in one tanda, years too far
 apart), T-DJ tells you what is wrong, offers up to three alternatives, and lets you do it your way for this night
@@ -197,7 +223,8 @@ Store apps also sync through iCloud Drive when it is on, even with no server, an
 JSON) moves everything when you have neither. A self-hosted copy is its own sync server. How it works:
 [docs/SYNC.md](docs/SYNC.md).
 
-More screens: [Booth on iPad](media/readme/booth.webp) · [Build by hand](media/readme/build.webp) ·
+More screens: [Connections](media/readme/connections.webp) · [the printed set list](media/readme/print.webp) ·
+[Booth on iPad](media/readme/booth.webp) · [Build by hand](media/readme/build.webp) ·
 [search](media/readme/search.webp) · [keys](media/readme/keys.webp) · [Guide](media/readme/guide.webp) ·
 [Compose](media/readme/compose-light.webp) · [dark Compose](media/readme/compose-dark.webp)
 
