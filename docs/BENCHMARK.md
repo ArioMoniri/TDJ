@@ -33,7 +33,7 @@ Round 4 rebuilt the rubric around what the DJ panel measured by ear (`docs/revie
 | ending | tango última ≥ 60 + La Cumparsita | 3 |
 | duration | within ± 4 min of the requested hours | 3 |
 
-Grades: **≥ 85 headline marathon DJ · 70–84 solid regular DJ · 55–69 enthusiastic amateur · < 55 Spotify radio**. The default 4 h golden sets (seeds 1–12) score 86–91 after round 4; the invariant `test/round4.test.ts › C15` keeps them ≥ 85, and the 12-seed template check (first D'Arienzo, última energy, Pugliese position, cortina repeats, orchestra Jaccard) is the regression metric for "the same night twelve times".
+Grades: **≥ 85 headline marathon DJ · 70–84 solid regular DJ · 55–69 enthusiastic amateur · < 55 Spotify radio**. The default 4 h golden sets (seeds 1–12) score 86–91 after round 4; what is gated is this engine score (`score.total`, the rubric above), not a score from the published-set comparison (`benchmarkNight`): `pnpm quality` (`packages/core/src/quality.ts`, `MIN_SCORE = 85`) and the invariant `test/round4.test.ts › C15` keep them ≥ 85, and the 12-seed template check (first D'Arienzo, última energy, Pugliese position, cortina repeats, orchestra Jaccard) is the regression metric for "the same night twelve times".
 
 ## What still needs human ears (30 % of the real rubric)
 Opener/closer feel of each tanda, key/mood flow, transition logic between tandas, transfer quality, fit to the room. The "Ask the AI DJ" button (BYO Anthropic key) gives a first-pass review; the agent reviews in `docs/reviews/` are the baseline.

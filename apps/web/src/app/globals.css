@@ -3892,3 +3892,33 @@ html:has([data-testid="now-view"]) .app-toast {
     margin-block: -4px;
   }
 }
+
+/* 2026-12 — the printed set list (app/print, lib/printNight.ts). On screen the sheet is shown on a sheet of paper
+   (content, never glass); the copy under <body> that prints is hidden. On paper only that copy exists: black on
+   white whatever the theme, no navigation, no player. Pages without a set list print as they always did. */
+.print-root {
+  display: none;
+}
+.print-paper {
+  background: #fff;
+  color: #000;
+  border-radius: 12px;
+  padding: 28px 24px;
+  margin-top: 16px;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.18);
+  overflow-x: auto;
+}
+@media print {
+  html:has(body > .print-root),
+  body:has(> .print-root) {
+    background: #fff !important;
+    color: #000 !important;
+    min-height: 0 !important;
+  }
+  body:has(> .print-root) > *:not(.print-root) {
+    display: none !important;
+  }
+  body > .print-root {
+    display: block !important;
+  }
+}

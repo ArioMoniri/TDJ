@@ -76,6 +76,7 @@ function ShakeGroup() {
           </Tile>
         }
         label={t("shake.switch")}
+        setting="shake-switch"
         sub={t("shake.switch_sub")}
         checked={shakeOn(pref)}
         onChange={(on) =>

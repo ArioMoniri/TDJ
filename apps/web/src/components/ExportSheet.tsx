@@ -1,9 +1,19 @@
 "use client";
-import { DotLottieReact } from "@lottiefiles/dotlottie-react";
 import { EXPORT_META, type ExportFormat } from "@tdj/core";
-import { ArrowRightLeft, Check, Cloud, FileDown, HardDrive, ListVideo, Radio, Webhook } from "lucide-react";
+import {
+  ArrowRightLeft,
+  Check,
+  Cloud,
+  FileDown,
+  HardDrive,
+  ListVideo,
+  Printer,
+  Radio,
+  Webhook,
+} from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { invoke } from "@/lib/app/native";
 import { APP } from "@/lib/app/target";
@@ -17,10 +27,12 @@ import { withoutCortinas } from "@/lib/exportPaths";
 import { verifyFile } from "@/lib/fileVerify";
 import { haptic } from "@/lib/haptics";
 import { lazy, t as tx } from "@/lib/i18n";
+import { DotLottieReact } from "@/lib/lottie";
 import type { Match, MatchItem } from "@/lib/match";
 import { DUR, SPRING } from "@/lib/motion";
 import { openExternal, youtubeMusicFor } from "@/lib/openLink";
 import { exportedSignature, rememberExport } from "@/lib/playlistSync";
+import { PRINT_STASH, printHref } from "@/lib/printNight";
 import {
   beginAuth,
   byoWritePlaylist,
@@ -143,6 +155,7 @@ export function ExportSheet({
   /** History re-export: a snapshot's playlist instead of the store's */
   playlist?: Playlist | null;
 }) {
+  const router = useRouter();
   const {
     playlist: current,
     settings,
@@ -1548,6 +1561,31 @@ export function ExportSheet({
           ))}
         </Group>
       ))}
+      {/* 2026-12: the set list on paper (app/print); a History night is handed over, the open one is the store's */}
+      <Group>
+        <Row
+          tile={
+            <Tile color="#636366">
+              <Printer size={16} strokeWidth={2} />
+            </Tile>
+          }
+          label={tx("exportSheet.print")}
+          sub={tx("exportSheet.print_sub")}
+          chevron
+          data-testid="export-print"
+          onClick={() => {
+            let handed = false;
+            if (given) {
+              try {
+                sessionStorage.setItem(PRINT_STASH, JSON.stringify(given));
+                handed = true;
+              } catch {}
+            }
+            onClose();
+            router.push(printHref({ go: true, given: handed }));
+          }}
+        />
+      </Group>
       <Sheet
         open={hookOpen}
         onClose={() => setHookOpen(false)}

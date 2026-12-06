@@ -59,6 +59,7 @@ export function NightClosingGroup() {
     >
       <PickerRow
         label={t("settings.night.last_cumparsita")}
+        setting="night-last-cumparsita"
         sub={t(SUB[fmt])}
         ariaLabel={t("settings.night.last_cumparsita")}
         wrapValue
@@ -78,6 +79,7 @@ export function NightClosingGroup() {
       />
       <SwitchRow
         label={t("settings.night.opening")}
+        setting="night-opening"
         sub={t("settings.night.opening_sub")}
         checked={place.open}
         onChange={(v) =>
