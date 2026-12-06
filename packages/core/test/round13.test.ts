@@ -150,7 +150,7 @@ describe("best years — the user's heatmap (data/index/coverage.json) and the f
     for (const r of deps.raw.profiles.filter((p) => p.bands))
       expect(
         Object.keys(r.bands!.singers ?? {}).every(
-          (k) => !/^(Angel Vargas|Jorge Ortíz|Floreal Ruiz)$/.test(k),
+          (k) => !/^(Ángel Vargas|Jorge Ortiz|Floreal Ruiz)$/.test(k),
         ),
       ).toBe(true);
   });
@@ -175,12 +175,12 @@ describe("best years — the user's heatmap (data/index/coverage.json) and the f
     expect(deps.raw.songs.some((s) => /0$/.test(s.singer ?? "") && /\(/.test(s.singer ?? ""))).toBe(false);
   });
 
-  it("the corpus singers are read in the index spelling (Ángel Vargas, Jorge Ortiz, Floreal Ruíz, Chato Flores)", () => {
+  it("the corpus singers are read in the index spelling (Angel Vargas, Jorge Ortíz, Floreal Ruíz, Chato Flores)", () => {
     const names = new Set(deps.catalog.songs.map((s) => `${s.orchestraId}|${s.singer}`));
     const canon = deps.catalog.corpus.canonicalTandas ?? [];
     const vargas = canon.filter((t) => t.orchestraId === "angel-d-agostino" && t.singer);
     expect(vargas.length).toBeGreaterThan(0);
-    for (const t of vargas) expect(t.singer).toBe("Ángel Vargas");
+    for (const t of vargas) expect(t.singer).toBe("Angel Vargas");
     for (const t of canon.filter((x) => x.singer && /vargas|ort[ií]z|ru[ií]z|flores/i.test(x.singer)))
       expect(names.has(`${t.orchestraId}|${t.singer}`), `${t.orchestraId} ${t.singer}`).toBe(true);
   });

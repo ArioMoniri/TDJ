@@ -66,7 +66,7 @@ describe("the printed set list", () => {
       }
     });
     // the first tanda: one year, one singer for the whole tanda (not repeated on each song)
-    expect(ts[0]).toMatchObject({ orchestra: "Ángel D'Agostino", singer: "Ángel Vargas", years: "1941" });
+    expect(ts[0]).toMatchObject({ orchestra: "Ángel D'Agostino", singer: "Angel Vargas", years: "1941" });
     expect(ts[0]!.songs.every((s) => s.singer === null)).toBe(true);
     expect(ts.some((b) => /^\d{4}–\d{4}$/.test(b.years))).toBe(true);
     // the opening and the closing La Cumparsita frame the tandas

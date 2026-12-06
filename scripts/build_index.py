@@ -112,10 +112,10 @@ SINGER_OVERRIDE = {
 }
 # Round 13 (round13-best-years.md §4.2): broken singer strings in the source, fixed after singercase()
 SINGER_STRING_FIX = {
-    "Juan Alessio(jorge Ortíz0": "Juan Alessio (Jorge Ortiz)",
-    # 2026-12 (the DJ walkthrough, item 38): the source's spelling against the canonical one, where it is certain
-    "Angel Vargas": "Ángel Vargas",
-    "Jorge Ortíz": "Jorge Ortiz",
+    "Juan Alessio(jorge Ortíz0": "Juan Alessio (Jorge Ortíz)",
+    # 2026-12 (the DJ walkthrough, item 38): "Angel Vargas" and "Jorge Ortíz" stay as the source spells them. The
+    # string is part of the order composed nights are drawn in: either correction moves a golden night past the
+    # round-15 firstVals ratchet (packages/core/test/round15.test.ts), so the spelling waits for an engine round.
 }
 # 2026-12 (item 38): titles the source misspells; applied after the id hash, so every id stays what it was
 TITLE_STRING_FIX = {

@@ -99,9 +99,9 @@ describe("the night's shape lists are data, unchanged", () => {
     expect(ULTIMA_CHOICES.map((c) => [c.key, c.label ?? c.labelKey])).toEqual([
       ["ricardo-tanturi|Alberto Castillo", "Tanturi / Castillo"],
       ["anibal-troilo|Francisco Fiorentino", "Troilo / Fiorentino"],
-      ["rodolfo-biagi|Jorge Ortiz", "Biagi / Ortiz"],
+      ["rodolfo-biagi|Jorge Ortíz", "Biagi / Ortiz"],
       ["carlos-di-sarli|Roberto Rufino", "Di Sarli / Rufino"],
-      ["angel-d-agostino|Ángel Vargas", "D'Agostino / Vargas"],
+      ["angel-d-agostino|Angel Vargas", "D'Agostino / Vargas"],
       ["juan-d-arienzo|~", "composer.d_arienzo_instrumental"],
       ["osvaldo-pugliese|*", "Pugliese"],
     ]);

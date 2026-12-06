@@ -26,7 +26,7 @@ describe("names as printed", () => {
   it("duets in full with “&”", () => {
     expect(singerDisplay("C. Dante - J. Martel")).toBe("Carlos Dante & Julio Martel");
     expect(singerDisplay("Lita Morales - H. Lagos")).toBe("Lita Morales & Horacio Lagos");
-    expect(singerDisplay("Ángel Vargas")).toBe("Ángel Vargas");
+    expect(singerDisplay("Angel Vargas")).toBe("Angel Vargas");
     expect(singerDisplay(null)).toBeNull();
   });
   it("a stored key reads with its accents, a duet key in full", () => {

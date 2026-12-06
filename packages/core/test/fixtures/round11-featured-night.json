@@ -4507,7 +4507,7 @@
       "rhythm": "tango",
       "orchestra": "\u00c1ngel D'Agostino",
       "orchestraId": "angel-d-agostino",
-      "singer": "Ángel Vargas",
+      "singer": "Angel Vargas",
       "vocal": true,
       "yearRange": [1941, 1944],
       "era": "golden-peak",
@@ -4519,7 +4519,7 @@
           "rhythmCode": "T",
           "orchestra": "\u00c1ngel D'Agostino",
           "orchestraId": "angel-d-agostino",
-          "singer": "Ángel Vargas",
+          "singer": "Angel Vargas",
           "singerId": "angel-vargas",
           "vocal": true,
           "year": 1943,
@@ -4580,7 +4580,7 @@
           "rhythmCode": "T",
           "orchestra": "\u00c1ngel D'Agostino",
           "orchestraId": "angel-d-agostino",
-          "singer": "Ángel Vargas",
+          "singer": "Angel Vargas",
           "singerId": "angel-vargas",
           "vocal": true,
           "year": 1941,
@@ -4611,7 +4611,7 @@
           "rhythmCode": "T",
           "orchestra": "\u00c1ngel D'Agostino",
           "orchestraId": "angel-d-agostino",
-          "singer": "Ángel Vargas",
+          "singer": "Angel Vargas",
           "singerId": "angel-vargas",
           "vocal": true,
           "year": 1944,
@@ -4642,7 +4642,7 @@
           "rhythmCode": "T",
           "orchestra": "\u00c1ngel D'Agostino",
           "orchestraId": "angel-d-agostino",
-          "singer": "Ángel Vargas",
+          "singer": "Angel Vargas",
           "singerId": "angel-vargas",
           "vocal": true,
           "year": 1941,
@@ -4705,7 +4705,7 @@
           "album": "Belki Al\u0131\u015fman Laz\u0131m"
         }
       },
-      "reason": "peak: rhythmic \u00c1ngel D'Agostino with Ángel Vargas 1941\u20131944, energy 60 for target 83"
+      "reason": "peak: rhythmic \u00c1ngel D'Agostino with Angel Vargas 1941\u20131944, energy 60 for target 83"
     },
     {
       "index": 20,
@@ -6639,7 +6639,7 @@
         "tanda": 20,
         "planIndex": 89,
         "atSec": 11959.5,
-        "label": "20 TANGO \u00b7 \u00c1ngel D'Agostino / Ángel Vargas"
+        "label": "20 TANGO \u00b7 \u00c1ngel D'Agostino / Angel Vargas"
       },
       {
         "kind": "tanda",

@@ -28,16 +28,16 @@ const night = (songs: ReturnType<typeof side>[]) =>
 afterEach(() => setLocale("en"));
 
 describe("the rule check's words", () => {
-  const before = night([side("a", "Ángel Vargas"), side("b", "Ángel Vargas"), side("c", "Ángel Vargas")]);
-  const after = night([side("a", "Ángel Vargas"), side("x", null), side("c", "Ángel Vargas")]);
+  const before = night([side("a", "Angel Vargas"), side("b", "Angel Vargas"), side("c", "Angel Vargas")]);
+  const after = night([side("a", "Angel Vargas"), side("x", null), side("c", "Angel Vargas")]);
   it("a violation reads in the DJ's language, the core's plain words translated, names as recorded", () => {
     const v = checkEdit(before, after, { scope: "tandas" }).violations[0]!;
     expect(v.rule).toBe("voice");
     expect(violationTitle(v)).toBe("Tanda 1 mixes instrumental and sung sides");
-    expect(factText(v.facts[0]!)).toBe("Song x is instrumental; the rest of this tanda is Ángel Vargas");
+    expect(factText(v.facts[0]!)).toBe("Song x is instrumental; the rest of this tanda is Angel Vargas");
     setLocale("tr");
     expect(violationTitle(v)).toBe("1. tanda enstrümantal ve vokal parçaları karıştırıyor");
-    expect(factText(v.facts[0]!)).toContain("Ángel Vargas");
+    expect(factText(v.facts[0]!)).toContain("Angel Vargas");
     expect(
       ruleText(
         {

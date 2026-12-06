@@ -59,7 +59,7 @@ test("a swap that breaks a tanda rule: the facts, a suggestion that keeps one si
   await expect(rule.getByTestId("rule-fact").first()).toContainText(
     `${INSTRUMENTAL} exists only instrumental`,
   );
-  await expect(rule.getByTestId("rule-fact").first()).toContainText("Ángel Vargas");
+  await expect(rule.getByTestId("rule-fact").first()).toContainText("Angel Vargas");
   await expect(rule.getByTestId("rule-suggestion").first()).toBeVisible({ timeout: 30000 });
   expect(await rule.getByTestId("rule-suggestion").count()).toBeLessThanOrEqual(3);
   // "Use suggestion": the tanda stays one singer

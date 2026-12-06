@@ -182,7 +182,7 @@ describe("B — tanda rules: voice, vocal style, years", () => {
       knownVocalStyle({ vocal: true, singer, orchestraId, year })?.style;
     expect(v("juan-d-arienzo", "Alberto Echagüe", 1938)).toBe("estribillo");
     expect(v("edgardo-donato", "Horacio Lagos", 1938)).toBe("estribillo");
-    expect(v("angel-d-agostino", "Ángel Vargas", 1941)).toBe("cantor");
+    expect(v("angel-d-agostino", "Angel Vargas", 1941)).toBe("cantor");
     expect(v("carlos-di-sarli", "Roberto Rufino", 1940)).toBe("cantor");
     expect(v("anibal-troilo", "Francisco Fiorentino", 1939)).toBe("estribillo");
     expect(v("anibal-troilo", "Francisco Fiorentino", 1942)).toBe("cantor");
@@ -235,7 +235,7 @@ describe("B — the stream-date match rule", () => {
   const row = {
     title: "Tres Esquinas",
     orchestra: "Ángel D'Agostino",
-    singer: "Ángel Vargas",
+    singer: "Angel Vargas",
     vocal: true,
     year: 1941,
     date: "1941-07-24",
@@ -814,7 +814,7 @@ describe("F — the featured night: only the DJ's edits", () => {
       "spotify:track:7aL601bNX5PsjELQaZISPw",
     ]);
     expect(f.tandas[at(4)]!.songs.every((s) => s.orchestraId === "orquesta-tipica-victor")).toBe(true);
-    expect(f.tandas[at(4)]!.singer).toBe("Ángel Vargas · Alberto Gómez");
+    expect(f.tandas[at(4)]!.singer).toBe("Angel Vargas · Alberto Gómez");
   });
   it("a vals after T17 and a milonga after T19 keep the cycle; the última still ends on Así Se Baila el Tango", () => {
     expect(f.tandas).toHaveLength(25);

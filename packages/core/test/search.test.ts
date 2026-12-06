@@ -40,7 +40,7 @@ const SONGS: Song[] = [
     title: "Ahora No Me Conocés",
     orchestra: "Rodolfo Biagi",
     orchestraId: "rodolfo-biagi",
-    singer: "Jorge Ortiz",
+    singer: "Jorge Ortíz",
     singerId: "jorge-ortiz",
     vocal: true,
     year: 1941,

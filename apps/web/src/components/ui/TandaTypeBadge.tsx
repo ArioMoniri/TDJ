@@ -39,7 +39,7 @@ export function rhythmWord(rhythm: string): string {
         : rhythm;
 }
 
-/** "Vocal · Ángel Vargas", "Vocal", "Vocal & instrumental" (sides of both) or "Instrumental" */
+/** "Vocal · Angel Vargas", "Vocal", "Vocal & instrumental" (sides of both) or "Instrumental" */
 export function modeWords({ vocal, singer, songs }: Omit<TandaTypeProps, "rhythm">): string {
   if (songs?.length) {
     const sung = songs.filter((s) => s.vocal ?? !!s.singer).length;
@@ -56,7 +56,7 @@ export function otherRhythms(rhythm: string, songs?: TandaTypeProps["songs"]): s
   return [...new Set((songs ?? []).map((s) => s.rhythm).filter((r): r is string => !!r && r !== rhythm))];
 }
 
-/** "Tango · Vocal · Ángel Vargas" (· + vals · mixed) — the sidebar, a hint */
+/** "Tango · Vocal · Angel Vargas" (· + vals · mixed) — the sidebar, a hint */
 export function tandaTypeWords(p: TandaTypeProps): string {
   const others = otherRhythms(p.rhythm, p.songs).map(
     (r) => ` · ${t("tandaType.plus_rhythm", { rhythm: rhythmWord(r) })}`,

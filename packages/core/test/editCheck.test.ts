@@ -117,7 +117,7 @@ describe("checkEdit: each rule with its facts", () => {
     const v = one(night, forced(night, 0, 1, instr), "voice");
     expect(v.severity).toBe("hard");
     expect(v.facts[0]!.text).toContain(instr.title);
-    expect(v.facts[0]!.text).toContain("Ángel Vargas");
+    expect(v.facts[0]!.text).toContain("Angel Vargas");
   });
   it("orchestra: a side of another orchestra", () => {
     const ds = sideIn("carlos-di-sarli", (s) => s.rhythm === "tango" && s.vocal);
@@ -132,7 +132,7 @@ describe("checkEdit: each rule with its facts", () => {
   it("years: a side far from the tanda's years", () => {
     const late = sideIn(
       "angel-d-agostino",
-      (s) => s.rhythm === "tango" && s.singer === "Ángel Vargas" && s.year! >= 1946,
+      (s) => s.rhythm === "tango" && s.singer === "Angel Vargas" && s.year! >= 1946,
     );
     const v = one(night, forced(night, 0, 1, late), "years");
     expect(v.facts[0]!.params.year).toBe(late.year);
@@ -253,7 +253,7 @@ describe("suggestFixes: concrete nights that keep the rule", () => {
   it("the same title by another recording of the tanda's singer comes first", () => {
     // tanda 1 (D'Agostino / Vargas): a title Vargas recorded with D'Agostino, put in as another recording of it
     const t = night.tandas[0]!;
-    const vargas = songsOf("angel-d-agostino").filter((s) => s.singer === "Ángel Vargas");
+    const vargas = songsOf("angel-d-agostino").filter((s) => s.singer === "Angel Vargas");
     const title = vargas.find(
       (s) =>
         !t.songs.some((x) => x.title === s.title) &&
@@ -263,7 +263,7 @@ describe("suggestFixes: concrete nights that keep the rule", () => {
     const instr = songsOf("angel-d-agostino").find((y) => y.title === title.title && !y.vocal)!;
     const after = forced(night, 0, 1, instr);
     const v = rulesOf(night, after).find((x) => x.rule === "voice")!;
-    expect(v.facts[0]!.text).toContain(`${instr.title} also exists with Ángel Vargas`);
+    expect(v.facts[0]!.text).toContain(`${instr.title} also exists with Angel Vargas`);
   });
   it("a setting over a pinned tanda: keep the setting and skip the tanda, or move it", () => {
     const pinned = withTanda(night, 22, { pinned: { by: "dj", reason: "mine" }, locked: true });
