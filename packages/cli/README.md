@@ -12,6 +12,7 @@ pnpm tdj deploy        # checks, pnpm install, build, sst deploy; prints the URL
 pnpm tdj status        # URL, version it answers with, whether /admin still waits for its owner
 pnpm tdj connectors    # Spotify, YouTube, Google, Dropbox: console steps, then the keys (secrets typed hidden)
 pnpm tdj connectors --check   # which connector keys are set, and whether the running app sees them
+pnpm tdj connectors --guide   # every setup guide of Settings → Connections (links, values to paste); changes nothing
 pnpm tdj destroy       # remove a stage (type its name to confirm)
 pnpm tdj guide         # the step-by-step guide
 pnpm tdj apple         # project owner: Apple + GitHub release setup
