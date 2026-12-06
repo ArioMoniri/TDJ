@@ -133,52 +133,84 @@ export function dirStore(dir) {
 /** AWS SSM Parameter Store SecureStrings under `prefix` (values never on a command line). */
 export function ssmStore(prefix, run = defaultRun) {
   const name = (n) => `${prefix.replace(/\/$/, "")}/${n}`;
+  const getRaw = (n) => {
+    const r = run(
+      "aws",
+      [
+        "ssm",
+        "get-parameter",
+        "--name",
+        name(n),
+        "--with-decryption",
+        "--query",
+        "Parameter.Value",
+        "--output",
+        "text",
+      ],
+      { allowFail: true },
+    );
+    return r.status === 0 ? r.stdout.replace(/\n$/, "") : null;
+  };
+  const putRaw = (n, value) => {
+    const dir = mkdtempSync(join(tmpdir(), "tdj-ssm-"));
+    const file = join(dir, "in.json");
+    // Intelligent-Tiering: Standard (free) when ≤ 4 KB, Advanced (8 KB, $0.05/month) for a larger .p12
+    writeFileSync(
+      file,
+      JSON.stringify({
+        Name: name(n),
+        Value: value,
+        Type: "SecureString",
+        Overwrite: true,
+        Tier: "Intelligent-Tiering",
+      }),
+      { mode: 0o600 },
+    );
+    try {
+      run("aws", ["ssm", "put-parameter", "--cli-input-json", `file://${file}`]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  };
+  const delRaw = (n) => run("aws", ["ssm", "delete-parameter", "--name", name(n)], { allowFail: true });
+  const partsOf = (v) => (v?.startsWith(SSM_PARTS) ? Number(v.slice(SSM_PARTS.length)) || 0 : 0);
   return {
     kind: `ssm:${prefix}`,
     async get(n) {
-      const r = run(
-        "aws",
-        [
-          "ssm",
-          "get-parameter",
-          "--name",
-          name(n),
-          "--with-decryption",
-          "--query",
-          "Parameter.Value",
-          "--output",
-          "text",
-        ],
-        { allowFail: true },
-      );
-      return r.status === 0 ? r.stdout.replace(/\n$/, "") : null;
-    },
-    async put(n, value) {
-      const dir = mkdtempSync(join(tmpdir(), "tdj-ssm-"));
-      const file = join(dir, "in.json");
-      // Intelligent-Tiering: Standard (free) when ≤ 4 KB, Advanced (8 KB, $0.05/month) for a larger .p12
-      writeFileSync(
-        file,
-        JSON.stringify({
-          Name: name(n),
-          Value: value,
-          Type: "SecureString",
-          Overwrite: true,
-          Tier: "Intelligent-Tiering",
-        }),
-        { mode: 0o600 },
-      );
-      try {
-        run("aws", ["ssm", "put-parameter", "--cli-input-json", `file://${file}`]);
-      } finally {
-        rmSync(dir, { recursive: true, force: true });
+      const v = getRaw(n);
+      const parts = partsOf(v);
+      if (!parts) return v;
+      let out = "";
+      for (let k = 0; k < parts; k++) {
+        const part = getRaw(`${n}.part${k}`);
+        if (part == null) return null;
+        out += part;
       }
+      return out;
+    },
+    // 2026-12: a provisioning profile with the iCloud container is past SSM's 8192 characters: a larger value is
+    // kept in parts (`<name>.part0…`), the name itself saying how many
+    async put(n, value) {
+      const before = partsOf(getRaw(n));
+      if (value.length <= SSM_MAX) {
+        putRaw(n, value);
+        for (let k = 0; k < before; k++) delRaw(`${n}.part${k}`);
+        return;
+      }
+      const parts = Math.ceil(value.length / SSM_MAX);
+      for (let k = 0; k < parts; k++) putRaw(`${n}.part${k}`, value.slice(k * SSM_MAX, (k + 1) * SSM_MAX));
+      putRaw(n, `${SSM_PARTS}${parts}`);
+      for (let k = parts; k < before; k++) delRaw(`${n}.part${k}`);
     },
     async del(n) {
-      run("aws", ["ssm", "delete-parameter", "--name", name(n)], { allowFail: true });
+      const before = partsOf(getRaw(n));
+      for (let k = 0; k < before; k++) delRaw(`${n}.part${k}`);
+      delRaw(n);
     },
   };
 }
+const SSM_MAX = 4000;
+const SSM_PARTS = "tdj-parts:";
 
 export function storeFrom(spec, run = defaultRun) {
   if (spec.startsWith("dir:")) return dirStore(spec.slice(4));

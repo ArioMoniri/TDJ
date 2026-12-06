@@ -18,6 +18,7 @@ import {
   manualSteps,
   profileHasICloud,
   setup,
+  ssmStore,
 } from "../apple-setup.mjs";
 import { AscError, createClient, loadKey, makeToken } from "../asc.mjs";
 
@@ -469,4 +470,35 @@ test("iCloud: the capability is enabled with its settings when the App ID lacks 
       settings: [{ key: "ICLOUD_VERSION", options: [{ key: "XCODE_6", enabled: true }] }],
     },
   ]);
+});
+
+test("ssm store: a value past SSM's limit is kept in parts and read back whole; a shorter one replaces the parts", async () => {
+  const params = new Map();
+  const run = (_cmd, args) => {
+    const at = (flag) => args[args.indexOf(flag) + 1];
+    if (args[1] === "put-parameter") {
+      const j = JSON.parse(readFileSync(at("--cli-input-json").replace("file://", ""), "utf8"));
+      assert.ok(j.Value.length <= 8192, "no value past the Advanced tier's limit");
+      params.set(j.Name, j.Value);
+      return { status: 0, stdout: "" };
+    }
+    if (args[1] === "get-parameter")
+      return params.has(at("--name"))
+        ? { status: 0, stdout: `${params.get(at("--name"))}\n` }
+        : { status: 254, stdout: "" };
+    if (args[1] === "delete-parameter") params.delete(at("--name"));
+    return { status: 0, stdout: "" };
+  };
+  const store = ssmStore("/tdj/apple", run);
+  const big = "A".repeat(4000) + "B".repeat(4000) + "C".repeat(1500);
+  await store.put("IOS_APPSTORE_PROFILE", big);
+  assert.equal(await store.get("IOS_APPSTORE_PROFILE"), big);
+  assert.equal(params.get("/tdj/apple/IOS_APPSTORE_PROFILE"), "tdj-parts:3");
+  await store.put("IOS_APPSTORE_PROFILE", "short");
+  assert.equal(await store.get("IOS_APPSTORE_PROFILE"), "short");
+  assert.deepEqual([...params.keys()], ["/tdj/apple/IOS_APPSTORE_PROFILE"]);
+  await store.put("IOS_APPSTORE_PROFILE", big);
+  await store.del("IOS_APPSTORE_PROFILE");
+  assert.equal(params.size, 0);
+  assert.equal(await store.get("MISSING"), null);
 });
