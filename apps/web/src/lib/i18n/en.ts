@@ -593,6 +593,10 @@ export const en = {
   "booth.nowCard.holding_after_this_song": "Holding after this song",
   "booth.nowCard.no_30_s_clip_of_this": "No 30 s clip of this song: the rehearsal passes over it",
   "booth.nowCard.no_measurement": " · no measurement",
+  "booth.media.closing": "Last song of the night · {rhythm}",
+  "booth.media.cortina": "Cortina · tanda {tanda} of {tandas}",
+  "booth.media.opening": "Opening · {rhythm}",
+  "booth.media.tanda": "Tanda {tanda} of {tandas} · {rhythm} · song {k} of {n}",
   "booth.nowCard.not_rehearsable_no_clip_of_the":
     "{length} not rehearsable: no clip of the Spotify recording",
   "booth.nowCard.nothing_to_play_this_song_from": "Nothing to play this song from: passed over",
@@ -1111,7 +1115,6 @@ export const en = {
   "booth.store.audio_output_changed": "Audio output changed.",
   "booth.store.birthday_vals_the_next_vals_tanda":
     "Birthday vals: the next vals tanda is marked; the booth holds before it.",
-  "booth.store.cortina_tanda": "Cortina · tanda {tanda}",
   "booth.store.folder_permission_needed_to_play_your": "Folder permission needed to play your files.",
   "booth.store.keep_the_laptop_awake_system_settings": "Keep the laptop awake (System Settings → Energy).",
   "booth.store.link_folder": "Link folder…",
@@ -1125,7 +1128,6 @@ export const en = {
   "booth.store.spotify_could_not_play_it": "Spotify could not play it",
   "booth.store.spotify_plays_only_to_the_room":
     "Spotify plays only to the room: link the file to pre-listen in the headphones",
-  "booth.store.tanda": "Tanda {tanda} · {rhythm}",
   "booth.store.the_browser_blocked_playback_tap_again": "the browser blocked playback: tap again",
   "booth.store.the_browser_is_holding_the_sound":
     "The browser is holding the sound back. Tap to turn the sound on.",
@@ -6532,6 +6534,16 @@ export const en = {
   "settings.booth.always_dark": "Always dark in the Booth",
   "settings.booth.always_dark_tip":
     "Off: the Booth follows Appearance like every page. On: the Booth stays dark, for a dim room.",
+  "settings.booth.alerts": "Notify me when the music stops",
+  "settings.booth.alerts_tip":
+    "A notification when a call, a plug-out or the system holds the music, and when ten minutes of the night are left. Only while T-DJ is not the window in front.",
+  "settings.booth.alerts_denied":
+    "Notifications are blocked for T-DJ. Allow them in the browser's site settings, then turn this on.",
+  "notify.stopped.title": "The music stopped",
+  "notify.stopped.body": "The night is held. Open T-DJ and press Resume.",
+  "notify.stopped.body_at": "The night is held at {where}. Open T-DJ and press Resume.",
+  "notify.ending.title": "Ten minutes left",
+  "notify.ending.body": "The night ends in about ten minutes.",
   "tandaCard.example_pick": "Hand-picked",
   "tandaCard.example_pick_tip":
     "Chosen by hand for this example night: the rules leave it unchanged, on this night only",

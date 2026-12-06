@@ -24,10 +24,13 @@ import { playsIn } from "@/lib/favourites";
 import { makeNightLog, makeSnapshot } from "@/lib/history";
 import { t as tx } from "@/lib/i18n";
 import { boothCortinaStop, musicSec } from "@/lib/lengths";
+import { sendAlert } from "@/lib/notify";
+import { boothMeta, type Say } from "@/lib/nowPlayingMeta";
 import { cancelPowerFrame, frameBudget, isSaving, powerFrame } from "@/lib/power";
 import { markSpotifyBurst } from "@/lib/spotifyBurst";
 import { useStore } from "@/lib/store";
 import { toast } from "@/lib/toast";
+import { NightAlerts } from "./alerts";
 import {
   type AuditionMedia,
   type AuditionSchedule,
@@ -881,6 +884,7 @@ export const useBooth = create<BoothStore>()((set, get) => ({
     media ??= new BoothMedia();
     media.setPlaying(true);
     watchVisibility();
+    watchAlerts();
     await ctx.resume().catch(() => {});
     if (!engine) {
       const a = adapters();
@@ -1575,6 +1579,7 @@ export const useBooth = create<BoothStore>()((set, get) => ({
     logToHistory(true);
     await saveNight(null);
     media?.setPlaying(false);
+    media?.setMetadata(null);
     await media?.release();
     set({ started: false, state: "stopped" });
   },
@@ -1816,18 +1821,7 @@ function onEngineEvent(e: EngineEvent) {
     if (e.to === "stopped") useBooth.setState({ starting: eng.starting });
     void persistNight();
   } else if (e.type === "item") {
-    const it = s.plan?.items[e.planIndex];
-    if (it && media) {
-      media.setMetadata({
-        title: it.title,
-        artist: it.artist,
-        album:
-          it.kind === "cortina"
-            ? tx("booth.store.cortina_tanda", { tanda: it.tanda })
-            : tx("booth.store.tanda", { tanda: it.tanda, rhythm: it.rhythm }),
-      });
-      media.setPosition(engine?.currentLength() ?? it.lengthSec, 0);
-    }
+    syncNowPlaying(e.planIndex);
     useBooth.setState({
       current: engine?.current ? { ...engine.current } : null,
       planIndex: e.planIndex,
@@ -1839,6 +1833,7 @@ function onEngineEvent(e: EngineEvent) {
     logToHistory(true);
     void saveNight(null);
     media?.setPlaying(false);
+    media?.setMetadata(null);
     void media?.release();
     useBooth.setState({ started: false });
   } else if (e.type === "birthday") {
@@ -1856,6 +1851,22 @@ function onEngineEvent(e: EngineEvent) {
   }
 }
 
+/** 2026-12: the system's Now Playing for the item that sounds (lib/nowPlayingMeta.ts): song, orchestra, place. */
+const sayMeta: Say = (l) =>
+  l.key === "tanda"
+    ? tx("booth.media.tanda", l)
+    : l.key === "cortina"
+      ? tx("booth.media.cortina", l)
+      : tx(l.key === "opening" ? "booth.media.opening" : "booth.media.closing", l);
+function syncNowPlaying(planIndex: number, atSec = 0) {
+  const items = useBooth.getState().plan?.items;
+  if (!items || !media) return;
+  const m = boothMeta(items, planIndex, sayMeta);
+  if (!m) return;
+  media.setMetadata(m);
+  media.setPosition(engine?.currentLength() ?? items[planIndex]!.lengthSec, atSec);
+}
+
 function applyMediaHandlers() {
   const s = useBooth.getState();
   if (!media) return;
@@ -1869,6 +1880,8 @@ function applyMediaHandlers() {
       next: () => s.next(),
       // 2026-11: the same Previous as the transport (restart past 3 s, else one back)
       previous: () => void s.previous(),
+      // 2026-12: the lock screen's scrubber is the Booth's seek bar
+      seek: (sec) => void s.seek(sec),
     }),
   );
 }
@@ -1884,8 +1897,11 @@ function applyPlan(r: { playlist: Playlist; plan: BoothRows }) {
     ...(s.started ? {} : derive(r.plan, s.planIndex, 0, capFor(s.sources, s.rehearsal))),
   });
   if (!engine) return;
-  if (s.started) engine.replacePlan(r.plan, entities, s.sources);
-  else engine.load(r.plan, entities, s.sources);
+  if (s.started) {
+    engine.replacePlan(r.plan, entities, s.sources);
+    // the place line ("Tanda 3 of 25") follows an edit of the night
+    if (engine.current) syncNowPlaying(engine.planIndex, engine.position());
+  } else engine.load(r.plan, entities, s.sources);
 }
 
 /**
@@ -2063,6 +2079,42 @@ function startFadeRun(
       else void s.crossfadeNext();
     },
   });
+}
+
+/**
+ * 2026-12: the two alerts of lib/booth/alerts.ts (the music was held; ten minutes are left), for a DJ whose T-DJ
+ * window is not in front. On its own slow timer and the guard's store: the frame clock above stops in a hidden tab.
+ */
+const nightAlerts = new NightAlerts();
+let alertTimer: ReturnType<typeof setInterval> | null = null;
+let alertSubscribed = false;
+let alertArmed = false;
+function checkAlerts() {
+  const s = useBooth.getState();
+  const live = s.state === "playing" || s.state === "cortina";
+  const kinds = nightAlerts.step({
+    started: s.started,
+    live,
+    heldFor: useAudio.getState().heldFor,
+    remainingSec: engine && s.started ? engine.remaining().remainingSec : s.remaining,
+  });
+  const on = useStore.getState().settings.boothAlerts === true;
+  for (const k of kinds) sendAlert(k, on, s.plan?.items[s.planIndex]?.title ?? null);
+  // the timer lives from Start to the night's end (Start arms it a moment before the night counts as started)
+  if (s.started) alertArmed = true;
+  else if (alertArmed && alertTimer) {
+    clearInterval(alertTimer);
+    alertTimer = null;
+    alertArmed = false;
+  }
+}
+function watchAlerts() {
+  if (typeof window === "undefined") return;
+  if (!alertSubscribed) {
+    alertSubscribed = true;
+    useAudio.subscribe(checkAlerts);
+  }
+  alertTimer ??= setInterval(checkAlerts, 5000);
 }
 
 function startTicking() {

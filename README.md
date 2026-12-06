@@ -24,10 +24,26 @@ commit ([docs/RELEASING.md](docs/RELEASING.md)).
 <p align="center" data-store-status="coming-soon"><sub><b>Coming to the App Store.</b> The iPhone, iPad and Mac apps are in TestFlight beta while App Review is pending; the store links open once the listing is approved.</sub></p>
 
 - **iPhone and iPad**: iOS and iPadOS 16 or later. One universal app; the Booth keeps playing with the screen locked.
-- **Mac App Store**: the same purchase as iPhone and iPad (it is free), sandboxed, macOS 13 or later.
-- **Mac download**: one DMG for Apple silicon and Intel, signed and notarised, and it updates itself (it asks
-  first). Each [release](https://github.com/ArioMoniri/TDJ/releases) carries a `SHA256SUMS` file:
+- **Mac App Store**: the same purchase as iPhone and iPad (it is free), sandboxed, macOS 13 Ventura or later,
+  Apple silicon and Intel.
+- **Mac download**: one DMG for Apple silicon and Intel (a universal app, so there is no separate Intel
+  download), macOS 13 Ventura or later, signed and notarised, and it updates itself (it asks first). Each
+  [release](https://github.com/ArioMoniri/TDJ/releases) carries a `SHA256SUMS` file:
   `shasum -a 256 -c SHA256SUMS`.
+- **Homebrew**: the same DMG as a cask, from this repository:
+
+  ```sh
+  brew tap ariomoniri/tdj https://github.com/ArioMoniri/TDJ
+  brew install --cask ariomoniri/tdj/t-dj
+  ```
+
+  The tap is this whole repository, so the first `brew tap` takes a while. The cask is not in the official
+  homebrew-cask yet; that is a later step (it asks for a project to be notable first).
+- **Older Macs**: the Mac app runs on every Mac that runs macOS 13 Ventura, which is Intel Macs from about 2017
+  on. Keep macOS at 13.3 or later (free in Software Update): on 13.0 to 13.2 the app says so instead of opening
+  half-drawn. macOS 12 Monterey and earlier cannot run it, because its screens need the system web engine of
+  Safari 16.4, and an app gets that engine from macOS itself, not from a Safari update. On those Macs use the web
+  app in a current Chrome or Firefox.
 - **Web**: deploy your own in one click to your AWS account, or run it on your own computer
   ([docs/SELF_DEPLOY.md](docs/SELF_DEPLOY.md)); any key you add stays in your browser or on your server.
   Settings → About says when a newer version is live; reload when the night is over.

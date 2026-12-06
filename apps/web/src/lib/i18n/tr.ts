@@ -755,6 +755,10 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "booth.nowCard.holding_after_this_song": "Bu şarkıdan sonra bekletiliyor",
   "booth.nowCard.no_30_s_clip_of_this": "Bu şarkının 30 sn'lik klibi yok: prova onu atlıyor",
   "booth.nowCard.no_measurement": " · ölçüm yok",
+  "booth.media.closing": "Gecenin son şarkısı · {rhythm}",
+  "booth.media.cortina": "Kortina · tanda {tanda}/{tandas}",
+  "booth.media.opening": "Açılış · {rhythm}",
+  "booth.media.tanda": "Tanda {tanda}/{tandas} · {rhythm} · şarkı {k}/{n}",
   "booth.nowCard.not_rehearsable_no_clip_of_the":
     "{length} parça prova edilemiyor: Spotify kaydının klibi yok",
   "booth.nowCard.nothing_to_play_this_song_from": "Bu şarkıyı çalacak kaynak yok: atlandı",
@@ -1279,7 +1283,6 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "booth.store.audio_output_changed": "Ses çıkışı değişti.",
   "booth.store.birthday_vals_the_next_vals_tanda":
     "Doğum günü valsi: sıradaki vals tandası işaretlendi; kabin ondan önce bekler.",
-  "booth.store.cortina_tanda": "Kortina · {tanda}. tanda",
   "booth.store.folder_permission_needed_to_play_your": "Dosyalarınızı çalmak için klasör izni gerekiyor.",
   "booth.store.keep_the_laptop_awake_system_settings":
     "Dizüstü bilgisayarı uyanık tutun (Sistem Ayarları → Enerji).",
@@ -1294,7 +1297,6 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "booth.store.spotify_could_not_play_it": "Spotify bunu çalamadı",
   "booth.store.spotify_plays_only_to_the_room":
     "Spotify yalnızca salona çalar: kulaklıkta ön dinleme için dosyayı bağlayın",
-  "booth.store.tanda": "{tanda}. tanda · {rhythm}",
   "booth.store.the_browser_blocked_playback_tap_again": "tarayıcı çalmayı engelledi: yeniden dokunun",
   "booth.store.the_browser_is_holding_the_sound": "Tarayıcı sesi bekletiyor. Sesi açmak için dokunun.",
   "booth.store.the_next_tanda_is_not_a":
@@ -6748,6 +6750,16 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "settings.booth.always_dark": "Kabin hep koyu",
   "settings.booth.always_dark_tip":
     "Kapalı: Kabin her sayfa gibi Görünüm'ü izler. Açık: loş bir salon için Kabin hep koyu kalır.",
+  "settings.booth.alerts": "Müzik durunca bildir",
+  "settings.booth.alerts_tip":
+    "Bir arama, çıkan bir kablo ya da sistem müziği beklettiğinde ve gecenin bitmesine on dakika kaldığında bildirim. Yalnızca T-DJ öndeki pencere değilken.",
+  "settings.booth.alerts_denied":
+    "T-DJ için bildirimler engelli. Tarayıcının site ayarlarından izin verin, sonra bunu açın.",
+  "notify.stopped.title": "Müzik durdu",
+  "notify.stopped.body": "Gece bekletiliyor. T-DJ'i açıp Devam et'e basın.",
+  "notify.stopped.body_at": "Gece şurada bekletiliyor: {where}. T-DJ'i açıp Devam et'e basın.",
+  "notify.ending.title": "On dakika kaldı",
+  "notify.ending.body": "Gece yaklaşık on dakika sonra bitiyor.",
   "tandaCard.example_pick": "Elle seçilmiş",
   "tandaCard.example_pick_tip":
     "Bu örnek gece için elle seçildi: kurallar onu yalnızca bu gece için değiştirmez",

@@ -8,7 +8,7 @@ owner can do. Design: [specs/r22-apps-plan.md](specs/r22-apps-plan.md). Owner ch
 
 | Artefact | Signed with | Goes to | Updates |
 |---|---|---|---|
-| `TDJ-macOS.dmg` — universal (Apple silicon + Intel), macOS 13+ | Developer ID Application, hardened runtime; app **and** DMG notarised + stapled | GitHub Release (README "Download for macOS") | in-app: `latest.json` on the newest release, the dialog shows the release notes, installs and relaunches |
+| `TDJ-macOS.dmg` — universal (Apple silicon + Intel), macOS 13+ (see "Which Macs") | Developer ID Application, hardened runtime; app **and** DMG notarised + stapled | GitHub Release (README "Download for macOS") | in-app: `latest.json` on the newest release, the dialog shows the release notes, installs and relaunches |
 | `TDJ-MacAppStore.pkg` — universal, App Sandbox | Apple Distribution + Mac Installer Distribution, Mac App Store profile | TestFlight → Mac App Store | App Store |
 | `TDJ-iOS.ipa` — one universal app for iPhone and iPad, iOS/iPadOS 16+; iPhone portrait, iPad every orientation and Split View | Apple Distribution, iOS App Store profile | TestFlight → App Store | App Store |
 | the web app (`apps/web`) | — | AWS (deploy-aws.yml), same commit | reload; Settings → About says when a newer version is live |
@@ -16,6 +16,73 @@ owner can do. Design: [specs/r22-apps-plan.md](specs/r22-apps-plan.md). Owner ch
 All three apps are the same Tauri 2 app (`apps/desktop`). Bundle ID `com.ariomoniri.tdj` on every platform (one
 App Store record, universal purchase: iPhone, iPad and Mac), Team `FF68N39FU5`. Until 2026-11 the IPA was iPad-only
 (`TARGETED_DEVICE_FAMILY "2"`); it is now `"1,2"` and the `ipad` target name still works as an alias of `ios`.
+
+## Which Macs (and why not older ones)
+
+One DMG serves every supported Mac: it is a universal app (Apple silicon and Intel in one binary,
+`--target universal-apple-darwin`), so there is no separate Intel or "legacy" download. The minimum is
+`bundle.macOS.minimumSystemVersion` in `apps/desktop/src-tauri/tauri.conf.json` (13.0, Ventura: Intel Macs from
+about 2017 on). The release text (`scripts/release/release-notes.mjs`), the README's "Get T-DJ" list and the
+Homebrew cask read or are tested against that one value (`scripts/release/test/cask.test.mjs`).
+
+What bounds it, checked 2026-12 on the built bundle (`apps/desktop/ui/dist`):
+
+| Layer | Floor | Why |
+|---|---|---|
+| Tauri 2 (wry, tao) | macOS 10.15 | Tauri's own minimum |
+| Rust code and plugins | macOS 10.15 | CoreMIDI, CoreAudio, MediaPlayer, Keychain, security-scoped bookmarks; the one newer call (Low Power Mode, macOS 12) is checked before use (`src/power.rs`) |
+| The UI's CSS (Tailwind 4) | **Safari 16.4 engine** | 114 `color-mix()` (Safari 16.2), 43 `@container` (16.0), 40 `:has()` (15.4), `@property` (16.4; Tailwind ships a fallback for 16.0 to 16.3), `dvh` (15.4). `linear()` easing, `text-wrap: balance`, `scrollbar-gutter`, `field-sizing` and scroll timelines are used too, but only as refinements an older engine ignores |
+| The UI's JavaScript (Next 16) | Safari 16.4 | Next's default browser targets |
+
+The app's web view is WKWebView, the system's WebKit. It moves with macOS updates, not with Safari's: Safari 16
+and 17 for Big Sur and Monterey bring their own engine for Safari alone, and apps keep the system one (Tauri's
+[webview versions](https://v2.tauri.app/reference/webview-versions/): Monterey 12.5.1 is the Safari 15.6.1
+engine, Big Sur 11.5 the Safari 14.1.2 one, Ventura 13.3 the Safari 16.4 one). So:
+
+- **macOS 13.3 and later**: runs as built.
+- **macOS 13.0 to 13.2** (Safari 16.1 to 16.3 engine): the bundle still opens there (the minimum stays 13.0 so an
+  installed copy keeps updating), and the bridge shim (`apps/desktop/ui/bridge-shim.js`) shows "T-DJ needs a
+  system update" with the way to Software Update, and a Continue anyway button, instead of a half-drawn window.
+  The same message covers iOS and iPadOS 16.0 to 16.3.
+- **macOS 12 and earlier**: not supported, and a second "legacy" DMG would not change that: the engine there
+  cannot draw the UI, whatever the binary's minimum says. The web app in a current Chrome or Firefox is the way
+  on those Macs (docs/SELF_DEPLOY.md).
+
+Not verified on hardware: no Mac with macOS 12 was available. If a Monterey Mac with Safari 17 shows the app
+drawing correctly (in Terminal:
+`defaults read /System/Library/Frameworks/WebKit.framework/Resources/Info.plist CFBundleVersion` prints 616 or
+higher), lower `minimumSystemVersion`; the tests then ask for the README, the cask and this page to follow.
+
+## Homebrew cask
+
+`Casks/t-dj.rb` makes this repository a Homebrew tap for the notarised DMG:
+
+```sh
+brew tap ariomoniri/tdj https://github.com/ArioMoniri/TDJ
+brew install --cask ariomoniri/tdj/t-dj
+```
+
+(The two-argument `brew tap` takes any Git URL, so the repository needs no `homebrew-` name. The fully
+qualified cask name is what Homebrew 6 trusts for a tap that is not its own.)
+
+The cask pins one release: its version and the SHA-256 of `T-DJ-<version>-macOS.dmg`. That hash exists only once
+the DMG is built, so the cask follows the release instead of leading it:
+
+1. `mac-build.sh` writes `t-dj.rb` next to `SHA256SUMS` in the build's output folder (the same text, for a look
+   before publishing).
+2. **After the release is published**, on the release branch: `pnpm release:cask` (reads the published
+   `SHA256SUMS`), then commit `Casks/t-dj.rb`. Until then `brew install` gives the previous version, and the app
+   updates itself on first launch (`auto_updates true`).
+3. `node scripts/release/cask.mjs --check` (and the release tests) fail if the file was edited by hand or its
+   `depends_on macos:` is not the app's minimum.
+
+The whole file is generated by `scripts/release/cask.mjs`. `brew` does not run on the Linux machines that check
+this repository: the Ruby is syntax-checked (`ruby -c`) and the stanzas follow docs.brew.sh (Cask Cookbook, Taps,
+Tap Trust, `brew livecheck`), but `brew audit --cask` and a real install need a Mac: run
+`brew audit --cask --online ariomoniri/tdj/t-dj` once after the first tap. `zap` removes what the app writes under
+`~/Library` for `com.ariomoniri.tdj`; the keys in the Keychain are not files and stay. Submitting to the official
+homebrew-cask is a later step: its acceptance policy asks for a notable project, and for the app to pass
+Gatekeeper (it does: signed and notarised).
 
 ## One version, one commit (linked releases)
 
