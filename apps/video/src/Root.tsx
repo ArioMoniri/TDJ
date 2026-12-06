@@ -2,7 +2,7 @@ import { Composition } from "remotion";
 import { Clip, type ClipProps, calculateClipMetadata, FPS, H, W } from "./Clip";
 import { calculateHandheld, HANDHELD_DEFAULTS, HandheldStill } from "./HandheldStill";
 import { calculateHeroMetadata, HERO_FPS, HERO_H, HERO_W, Hero, type HeroProps } from "./Hero";
-import { LAUNCH_FPS, LAUNCH_FRAMES, Launch } from "./Launch";
+import { calculateLaunchMetadata, LAUNCH_FPS, LAUNCH_FRAMES, Launch } from "./Launch";
 import { calculateShowcase, SHOWCASE_DEFAULTS, Showcase } from "./Showcase";
 import { calculateStorePreview, STORE_PREVIEW_DEFAULTS, StorePreview } from "./StorePreview";
 import { calculateDeviceFrameMetadata, DeviceFrame, type DeviceFrameProps } from "./three/DeviceFrame";
@@ -16,6 +16,18 @@ export const Root = () => (
       fps={LAUNCH_FPS}
       width={1920}
       height={1080}
+      defaultProps={{}}
+      calculateMetadata={calculateLaunchMetadata}
+    />
+    <Composition
+      id="LaunchVertical"
+      component={Launch}
+      durationInFrames={LAUNCH_FRAMES}
+      fps={LAUNCH_FPS}
+      width={1080}
+      height={1920}
+      defaultProps={{}}
+      calculateMetadata={calculateLaunchMetadata}
     />
     <Composition
       id="Clip"

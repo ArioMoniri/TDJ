@@ -1,7 +1,8 @@
 name: Store assets
 # Store creative (`pnpm store:creative`, apps/desktop/store/creative): screenshots of the bundled app UI for iPhone
 # 6.9" + 6.5", iPad 13" + 12.9", Mac 2880x1800 + 2560x1600 and iPhone Duo (outer + inner), 8 panels each, en-US + tr;
-# the product page Header and Search Results images; app previews for iPhone, iPad and Mac (Remotion, H.264 + AAC);
+# the product page Header and Search Results images; app previews for iPhone, iPad and Mac (recordings of the
+# app in use composed with Remotion, H.264 + AAC, docs/VIDEO.md);
 # metadata checks and a review page. Linux only, no macOS minutes. Uploading to App Store Connect (fastlane deliver
 # with the API key: metadata, screenshots and app previews, iOS then Mac) runs only when the upload input is set.
 # After deliver, apps/desktop/scripts/asset-library.mjs puts what deliver cannot place (the iPhone Duo sets and the
@@ -34,7 +35,7 @@ concurrency: store-assets-${{ github.ref }}
 jobs:
   assets:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v4

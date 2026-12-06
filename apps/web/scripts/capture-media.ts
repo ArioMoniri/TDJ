@@ -2,9 +2,11 @@
  * README media, captured from the real app (`pnpm media`).
  *
  *   1. clips  (scripts/media/clips.ts): each clip filmed with CDP screencast at 2× pixels, with a planned, eased
- *      cursor path → apps/video/public/raw/<clip>.{mp4,json}
- *   2. render (apps/video, composition "Clip"): cursor, click ripples, gentle zoom, rounded window on the brand
- *      background, 60 fps H.264 → media/readme/<clip>.mp4, then a looping GIF for the README (840 or 1680 px wide) → <clip>.gif
+ *      cursor path, and an event track (cursor, clicks, taps, scrolls, keys) beside the frames
+ *      → apps/video/public/raw/<clip>.{mp4,json}
+ *   2. render (apps/video, composition "Clip"; docs/VIDEO.md): zooms planned from the events, a drawn cursor, click
+ *      ripples, the recording as a rounded window with a soft shadow on the store creative's printed page,
+ *      60 fps H.264 → media/readme/<clip>.mp4, then a looping GIF for the README (840 px wide) → <clip>.gif
  *   3. stills (scripts/media/stills.ts): framed screenshots → media/readme/<still>.webp
  *
  * Run against a production build (`pnpm --filter @tdj/web build && pnpm --filter @tdj/web start -p 3417`) and
@@ -79,7 +81,7 @@ function fitRaw(raw: string) {
   renameSync(tmp, raw);
 }
 
-/** the Remotion composite, then a README GIF (two-pass palette, 25 fps, ≤ 4 MB by stepping the width down) */
+/** the Remotion composite, then a README GIF (two-pass palette, ≤ 8 MB by stepping the frame rate down) */
 function render(name: string) {
   const mp4 = `${OUT}/${name}.mp4`;
   for (const raw of [`${RAW}/${name}.mp4`, `${RAW}/${name}-phone.mp4`]) if (existsSync(raw)) fitRaw(raw);
@@ -121,29 +123,31 @@ function render(name: string) {
 
 /**
  * The README GIF from the 60 fps MP4. The README shows every clip at 840 px wide in one 16:10 column (2026-11,
- * owner): 1680 px (retina) where it fits under 8 MB (GitHub stops inlining at 10 MB), else 840 px, never narrower;
- * the frame rate gives way first. The README links each GIF to its MP4 for the full 60 fps.
+ * owner): 840 px, under 8 MB (GitHub stops inlining at 10 MB); the frame rate gives way first, the width last.
+ * (A retina GIF, 1680 px, of a clip on the printed page is 20 to 100 MB: not tried.) The README links each GIF to
+ * its MP4 for the full 60 fps.
  */
 const GIF_MAX = 8 * 1024 * 1024;
-const GIF_LADDER: Array<[fps: number, width: number, dither: string]> = [
-  [25, 1680, "sierra2_4a"],
-  [20, 1680, "sierra2_4a"],
-  [25, 840, "sierra2_4a"],
-  [20, 840, "bayer:bayer_scale=3"],
-  [15, 840, "bayer:bayer_scale=3"],
-  [12, 840, "none"],
-  [10, 840, "none"],
-  [8, 840, "none"],
+const GIF_LADDER: Array<[fps: number, width: number, dither: string, colors: number]> = [
+  [25, 840, "sierra2_4a", 160],
+  [20, 840, "bayer:bayer_scale=3", 160],
+  [15, 840, "bayer:bayer_scale=3", 128],
+  [12, 840, "none", 128],
+  [10, 840, "none", 96],
+  // a long clip (the Booth, search: 17 to 20 s of a moving camera) gives up width last
+  [10, 720, "none", 96],
+  [8, 720, "none", 64],
+  [8, 600, "none", 64],
 ];
 function gif(name: string) {
   const mp4 = `${OUT}/${name}.mp4`;
   const gif = `${OUT}/${name}.gif`;
-  for (const [fps, w, dither] of GIF_LADDER) {
+  for (const [fps, w, dither, colors] of GIF_LADDER) {
     ffmpeg([
       "-i",
       mp4,
       "-vf",
-      `fps=${fps},scale=${w}:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=160:stats_mode=diff[p];[b][p]paletteuse=dither=${dither}:diff_mode=rectangle`,
+      `fps=${fps},scale=${w}:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=${colors}:stats_mode=diff[p];[b][p]paletteuse=dither=${dither}:diff_mode=rectangle`,
       "-loop",
       "0",
       "-threads",

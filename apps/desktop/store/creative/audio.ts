@@ -5,6 +5,7 @@
  * with the accents of a tango marcato, a syncopa every fourth bar, and a reedy lead with a little vibrato that
  * stands in for a bandoneon. 48 kHz stereo, 16-bit WAV.
  */
+import { writeFileSync } from "node:fs";
 
 const NOTE = (n: number) => 440 * 2 ** ((n - 69) / 12);
 // MIDI notes: chord tones per bar, bass root
@@ -119,4 +120,12 @@ export function wav(ch: { l: Float32Array; r?: Float32Array }, rate = 48000): Bu
   h.write("data", 36);
   h.writeUInt32LE(data.length, 40);
   return Buffer.concat([h, data]);
+}
+
+// `tsx store/creative/audio.ts --out=<file.wav> --seconds=<n>`: the bed alone (the launch film takes it, apps/video/scripts/launch.mjs)
+if (process.argv[1]?.endsWith("creative/audio.ts")) {
+  const arg = (k: string) => process.argv.find((a) => a.startsWith(`--${k}=`))?.split("=")[1];
+  const out = arg("out");
+  if (!out) throw new Error("--out=<file.wav>");
+  writeFileSync(out, wav(tangoBed(Number(arg("seconds") ?? 30)), 48000));
 }

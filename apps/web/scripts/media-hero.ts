@@ -2,7 +2,8 @@
  * The README hero, end to end: `pnpm media:hero` (from the repo root).
  *
  *   1. capture  (scripts/media/hero.ts): the app filmed on a 1280 × 800 screen → apps/video/public/raw/hero.{mp4,json}
- *   2. compose  (apps/video, composition "Hero"): a laptop opens, the recording plays on its screen, the lid shuts
+ *   2. compose  (apps/video, composition "Hero"): the store creative's print page (headline, flat laptop, the
+ *               record), the camera goes in to the screen, the recording plays, the page is pushed back in
  *   3. encode   media/readme/hero.mp4 (H.264), hero.webm (VP9) for the website / store preview, and hero.gif for the
  *               README (≤ 8 MB, the largest width/fps on the ladder that fits; GitHub stops inlining at 10 MB)
  *   4. README   the hero `<img>` under the tagline points at hero.gif (linked to hero.mp4)
@@ -13,11 +14,11 @@
  *   --skip=capture   reuse the last capture (re-compose / re-encode only)
  *   --keep-master    keep the lossless composite (media/readme/.hero.master.mp4); then --skip=capture,render re-encodes only
  *   --concurrency=N  Remotion's render threads (default 2: the machine is shared)
- *   --blur=N         camera motion blur on the lid with N sub-frames (N× the WebGL cost of those frames; default off)
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright";
+import { INTRO, OUTRO } from "../../video/src/hero-timing";
 import { ffmpeg } from "./media/ffmpeg";
 import { heroClip } from "./media/hero";
 
@@ -39,8 +40,8 @@ const clock = () => {
 
 /**
  * The README shows the hero at 840 px. A GIF pays for every pixel that changes (a moving camera costs ~120 KB a
- * frame at 960 px), so: the camera holds still while the app plays (Hero's default), the intro and the outro (lid,
- * camera) run at half the frame rate, frames identical to the last one are dropped (mpdecimate; the GIF keeps the
+ * frame at 960 px), so: the camera holds still while the app plays, the intro and the outro (the page, the camera's
+ * push) run at half the frame rate, frames identical to the last one are dropped (mpdecimate; the GIF keeps the
  * timing), and bayer dithering keeps flat areas identical from frame to frame. Retina (1680) never fits 8 MB.
  */
 const LADDER: Array<[fps: number, width: number, colors: number, dither: string]> = [
@@ -50,9 +51,9 @@ const LADDER: Array<[fps: number, width: number, colors: number, dither: string]
   [16, 840, 128, "bayer:bayer_scale=3"],
   [12, 840, 128, "none"],
 ];
-/** Hero.tsx: INTRO and OUTRO, in seconds */
-const INTRO_S = 4.2;
-const OUTRO_S = 2.8;
+/** the beats the camera moves in, seconds (apps/video/src/hero-timing.ts) */
+const INTRO_S = INTRO;
+const OUTRO_S = OUTRO;
 
 function gif(src: string, dst: string) {
   const dur = Number(
@@ -86,7 +87,7 @@ function readme() {
   const f = `${ROOT}README.md`;
   const md = readFileSync(f, "utf8");
   const line =
-    '<p align="center"><a href="media/readme/hero.mp4"><img src="media/readme/hero.gif" width="840" alt="T-DJ on a laptop: the lid opens, one tap composes a four-hour night, the Booth opens and a transition between two songs is set to Fade"/></a></p>';
+    '<p align="center"><a href="media/readme/hero.mp4"><img src="media/readme/hero.gif" width="840" alt="T-DJ on a laptop, on a printed page that reads A milonga, built the way a DJ builds it: one tap composes a four-hour night, the Booth opens and a transition between two songs is set to Fade"/></a></p>';
   // the first centred media paragraph after the tagline
   const next = md.replace(
     /<p align="center"><a href="media\/readme\/[\w-]+\.mp4"><img src="media\/readme\/[\w-]+\.gif"[^\n]*<\/p>/,
@@ -130,31 +131,6 @@ async function main() {
   const master = `${OUT}/.${NAME}.master.mp4`;
   if (!skip.has("render")) {
     const t = clock();
-    // the panel's pictures while the lid opens and shuts: the capture's first and last frames
-    const raw = `${RAW}/hero.mp4`;
-    ffmpeg(["-i", raw, "-frames:v", "1", "-q:v", "2", `${RAW}/hero-first.jpg`]);
-    ffmpeg(["-sseof", "-0.2", "-i", raw, "-frames:v", "1", "-q:v", "2", `${RAW}/hero-last.jpg`]);
-    // the laptop at rest, rendered once in WebGL: the app part of the film is this still with the video on it
-    execFileSync(
-      "pnpm",
-      [
-        "--filter",
-        "@tdj/video",
-        "exec",
-        "remotion",
-        "still",
-        "src/index.ts",
-        "Hero",
-        `${RAW}/hero-rest.png`,
-      ].concat([
-        `--props=${JSON.stringify({ name: "hero", mode: "rest" })}`,
-        "--frame=0",
-        "--gl=swangle",
-        "--log=error",
-      ]),
-      { stdio: "inherit", cwd: ROOT },
-    );
-    console.log(`  rest still: ${t()}`);
     execFileSync(
       "pnpm",
       [
@@ -166,9 +142,8 @@ async function main() {
         "src/index.ts",
         "Hero",
         master,
-        `--props=${JSON.stringify({ name: "hero", rest: true, blur: Number(arg("blur") ?? 0) })}`,
+        `--props=${JSON.stringify({ name: "hero" })}`,
         "--timeout=180000",
-        "--gl=swangle",
         "--codec=h264",
         "--crf=14",
         `--concurrency=${concurrency}`,

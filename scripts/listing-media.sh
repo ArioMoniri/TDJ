@@ -4,8 +4,11 @@
 #      → apps/desktop/fastlane/{screenshots*,product_page}; the banners are cut from the header → media/
 #   2. the web app is built and served, and the README stills are captured → media/readme/*.webp
 #   3. build output and the server are removed again
-# Flags: --clips also films the README clips and GIFs (slow, needs about 8 GB free memory);
-#        --store-only / --readme-only run one half. App previews are made by the Store assets workflow.
+# Flags: --clips also films the README clips, and from the same recordings makes the clips and their GIFs, the README
+#        hero (media/readme/hero.*) and the launch film (media/video/launch*.mp4): slow (about an hour on four
+#        cores), needs about 8 GB free memory; docs/VIDEO.md describes the pipeline;
+#        --store-only / --readme-only run one half. App previews are made by the Store assets workflow
+#        (or pnpm --filter @tdj/desktop store:creative --previews=iphone,ipad,mac).
 # Nothing is uploaded anywhere. Chromium: $CHROMIUM or /opt/pw-browsers/chromium.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -51,9 +54,11 @@ if [ "$readme" = 1 ]; then
   done
   if [ "$clips" = 1 ]; then
     TDJ_URL="http://localhost:$PORT" pnpm --filter @tdj/web media
+    TDJ_URL="http://localhost:$PORT" pnpm --filter @tdj/web media:hero
+    pnpm video
   else
     TDJ_URL="http://localhost:$PORT" pnpm --filter @tdj/web media --skip=clips,render
   fi
   node scripts/check-readme.mjs
 fi
-echo "listing media done: review apps/desktop/fastlane/screenshots*/ and media/readme/, then commit"
+echo "listing media done: review apps/desktop/fastlane/screenshots*/, media/readme/ and media/video/, then commit"

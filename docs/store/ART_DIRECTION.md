@@ -11,7 +11,10 @@ A milonga DJ's night as a **two-colour print job**: a record sleeve, a typed set
 has a real print culture (78 rpm labels, Buenos Aires *fileteado* signage, programme cards) and none of it glows.
 So: flat inks on warm paper, heavy Didone headlines, condensed labels, a typewriter face for the DJ's own notes,
 halftone dots where a shadow or a tint is needed, and the app itself shown as it is. No dancers, no roses, no
-bandoneons, no gradients, no glass, no 3D renders, no generated imagery (Higgsfield was not used).
+bandoneons, no gradients, no glass, no 3D renders, no generated imagery in anything the store shows: the screenshots,
+the header images and the app previews are the app and type alone. The videos carry the same look
+([docs/VIDEO.md](../VIDEO.md)); only the launch film has three short generated shots (Higgsfield), screened into
+halftone and printed in ink, between recordings of the app and never in place of one.
 
 ## Colour
 

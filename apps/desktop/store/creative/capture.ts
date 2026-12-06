@@ -69,6 +69,8 @@ export async function newContext(
   locale: Locale,
   dark: boolean,
   rooms?: RoomServer,
+  /** motion: the app's own animations stay on (the app previews' recordings; a screenshot wants them settled) */
+  opts: { motion?: boolean } = {},
 ): Promise<{ ctx: BrowserContext; page: Page }> {
   const d = CAPTURE[id];
   const ctx = await browser.newContext({
@@ -78,7 +80,7 @@ export async function newContext(
     isMobile: d.touch,
     ...(d.ua ? { userAgent: UA[d.ua] } : {}),
     colorScheme: dark ? "dark" : "light",
-    reducedMotion: "reduce",
+    reducedMotion: opts.motion ? "no-preference" : "reduce",
     locale: locale === "tr" ? "tr-TR" : "en-US",
   });
   await installTauriMock(ctx, { platform: d.native, ...(rooms ? { linked: LINKED } : {}) });
