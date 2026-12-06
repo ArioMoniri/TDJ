@@ -734,6 +734,23 @@ export const SETTINGS: SettingEntry[] = [
     syn: "musicbrainz metadata recordings künye kayıt",
   },
   {
+    id: "google-permissions",
+    section: "connections",
+    label: "connectors.google_permissions",
+    help: "connectors.drive_files_youtube_playlists",
+    target: ["#connector-google-permissions"],
+    syn: "google permissions drive youtube scopes access izin erişim",
+  },
+  {
+    id: "owner-setup",
+    section: "connections",
+    label: "connectors.owner_setup",
+    help: "connectors.turn_on_one_tap_logins_for",
+    target: ["#connector-owner-setup"],
+    syn: "site owner admin setup one tap sign in keys site sahibi yönetici kurulum",
+    only: "web",
+  },
+  {
     id: "webhook",
     section: "connections",
     label: "connectors.bring_your_own_automation",

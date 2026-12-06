@@ -2042,7 +2042,7 @@ function TandaBlock({
       data-selected={selected || undefined}
       className={selected ? "[&>div]:ring-2 [&>div]:ring-inset [&>div]:ring-[var(--tint)]" : ""}
     >
-      <div className="cell" data-leading="tile">
+      <div className="cell build-tanda-head" data-leading="tile">
         <button
           type="button"
           className="drag-handle icon-btn icon-btn-bare -my-2 -ml-3 h-11 w-8 shrink-0 text-[var(--label-3)]"
@@ -2054,7 +2054,7 @@ function TandaBlock({
         </button>
         <button
           type="button"
-          className="flex min-h-11 min-w-0 flex-1 items-center gap-3 text-left"
+          className="build-tanda-select flex min-h-11 min-w-0 flex-1 items-center gap-3 text-left"
           onClick={onSelect}
           aria-pressed={selected}
           aria-label={tx("builder.select_tanda", { n: ti + 1, family: family(s0) })}
@@ -2065,7 +2065,7 @@ function TandaBlock({
           </span>
           <span className="min-w-0 flex-1">
             <span className="block truncate">{family(s0)}</span>
-            <span className="mt-0.5 flex flex-wrap items-center gap-1.5">
+            <span className="build-tanda-meta mt-0.5 flex flex-wrap items-center gap-1.5">
               <TandaTypeBadge
                 rhythm={s0.rhythm}
                 singer={t.find((s) => s.vocal)?.singer ?? null}
@@ -2073,7 +2073,7 @@ function TandaBlock({
                 mixed={isMixedTanda({ songs: t })}
                 songs={t}
               />
-              <span className="text-caption1 tabular-nums text-[var(--label-2)]" data-testid="tanda-total">
+              <span className="build-tanda-total text-caption1 tabular-nums text-[var(--label-2)]" data-testid="tanda-total">
                 {tx(t.length === 1 ? "play.songs_total_one" : "play.songs_total", {
                   n: t.length,
                   total: totalText(total),

@@ -99,6 +99,31 @@
     display: none;
   }
 }
+/* 2026-12 (walkthrough item 9, again): beside its drag handle, + and ⋯ (and Move up from the second tanda on) a
+   tanda's words had 64 to 120 px of a 360 px column — the orchestra cut, its length one word a line. In a narrow
+   night column the words take the header's whole line and the tanda's buttons sit on their own line under them, at
+   the right edge, each still 44 px. */
+@container build-night (max-width: 479.98px) {
+  .build-tanda-head {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    row-gap: 0;
+  }
+  .build-tanda-head > .build-tanda-select {
+    flex: 1 1 calc(100% - 3rem);
+  }
+  .build-tanda-head > :not(.drag-handle):not(.build-tanda-select) button,
+  .build-tanda-head > button:not(.drag-handle):not(.build-tanda-select) {
+    margin-block: 0;
+  }
+  /* the type, then the length under it, each on one line (two lines of words beside the cover) */
+  .build-tanda-meta {
+    row-gap: 2px;
+  }
+  .build-tanda-total {
+    white-space: nowrap;
+  }
+}
 .build-side {
   display: contents;
 }
@@ -109,8 +134,12 @@
   grid-area: next;
 }
 /* Walkthrough 2026-12 (item 9: at 1440 the night column was 27 % ≈ 300 px, its titles "M…", "J…" and the tanda's
-   line one word a row). The night column is never narrower than 360 px: two columns only from 760 px, three from
-   1040 px with the night at 36 % (400 px at least); below that the page is one column. */
+   line one word a row). The night column is never narrower than 360 px: two columns only from 760 px; below that the
+   page is one column.
+   Three columns only where both hold at once — the night at 360 px or more, and the search still the page's centre
+   and its widest column (the panels beside it are one width, so its centre is the page's): from 1132 px
+   (360 + 24 + more than 360 + 24 + 360). Narrower than that the search runs across the top. (The first version of
+   item 9 gave the night 36 % from 1040 px: the search sat 68 px off the centre, narrower than the night.) */
 @container build (min-width: 760px) {
   .build-layout {
     grid-template-columns: minmax(360px, 1fr) minmax(0, 1fr);
@@ -125,9 +154,9 @@
     gap: var(--space-2, 8px);
   }
 }
-@container build (min-width: 1040px) {
+@container build (min-width: 1132px) {
   .build-layout {
-    grid-template-columns: minmax(400px, 36%) minmax(0, 1fr) minmax(240px, 24%);
+    grid-template-columns: minmax(360px, 1fr) minmax(0, 1.2fr) minmax(360px, 1fr);
     grid-template-areas: "night main side";
   }
   .build-night,

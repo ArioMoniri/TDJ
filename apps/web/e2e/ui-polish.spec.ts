@@ -779,7 +779,8 @@ for (const v of [
       await expect(page.locator("#build-search")).toBeVisible();
       // the search's centre is the layout's centre (±2 px)
       expect(Math.abs((main.l + main.r) / 2 - (layout.l + layout.r) / 2)).toBeLessThanOrEqual(2);
-      const three = layout.w >= 960;
+      // (three columns from 1132 px of layout: the night never under 360 px, the search wider than it — build.css)
+      const three = layout.w >= 1132;
       if (three) {
         // night | search | guidance and What comes next, the search the widest
         expect(night.r).toBeLessThanOrEqual(main.l + 1);

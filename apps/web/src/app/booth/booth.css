@@ -1726,6 +1726,23 @@ html[data-booth] {
   white-space: nowrap;
   overflow-wrap: normal;
 }
+/* 2026-12: a column of 360 px or less wraps the title and the orchestra line (globals.css, walkthrough item 8), so
+   its rows grow with their words: held at 52 px, the wrapped lines ran out of the row, over the rows beside it and
+   over the tanda header's buttons ("Shusheta" on top of Skip tonight at 1024 px, which took the tap). The cover
+   steps aside there, its room given to the words (the row's number, the way to its sheet, stays). */
+@container booth-set (max-width: 360px) {
+  .booth .booth-set .booth-row {
+    height: auto;
+  }
+  .booth .booth-set .booth-row-title {
+    overflow: visible;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .booth .booth-set .booth-row > .booth-art {
+    display: none;
+  }
+}
 /* a narrow column gives the artist line the room: the era glyph steps aside (BPM / key already did below 420) */
 @container booth-set (max-width: 460px) {
   .booth-row .booth-era-slot {
