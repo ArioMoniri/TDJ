@@ -227,7 +227,9 @@ function Song({ s, now, extras }: { s: FloorState; now: number; extras: boolean 
           </span>
         ) : null}
         {s.tanda > 0 && s.tandas > 0 && (
-          <span className="floor-tanda">{t("floor.tanda_of", { n: s.tanda, of: s.tandas })}</span>
+          <span className="floor-tanda" data-testid="floor-tanda">
+            {t("floor.tanda_of", { n: s.tanda, of: s.tandas })}
+          </span>
         )}
       </header>
       <div className="floor-body">

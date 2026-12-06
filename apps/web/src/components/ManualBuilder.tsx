@@ -1831,7 +1831,7 @@ function GuideRow({ line, onFix, busy }: { line: GuideLine; onFix: (f: GuideFix)
               : tx("builder.fix_cortina");
   return (
     <div
-      className="cell flex-wrap gap-x-3 gap-y-0"
+      className="cell flex-wrap gap-x-3 gap-y-1.5"
       data-testid="build-guide-line"
       data-key={line.key}
       data-ok={line.ok || undefined}
@@ -1848,7 +1848,7 @@ function GuideRow({ line, onFix, busy }: { line: GuideLine; onFix: (f: GuideFix)
       {f && fixLabel && (
         <button
           type="button"
-          className="btn btn-ghost min-h-11 shrink-0 px-3 max-sm:ml-8"
+          className="btn btn-ghost ml-auto min-h-11 shrink-0 px-3"
           onClick={() => onFix(f)}
           disabled={busy}
           data-testid="build-fix"

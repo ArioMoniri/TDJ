@@ -395,7 +395,7 @@ export function SliderRow({
         <label htmlFor={sid} data-row-label>
           {label}
         </label>
-        <span className="flex items-center gap-1">
+        <span className="slider-row-trail flex min-w-0 flex-1 items-center justify-end gap-1">
           {children}
           <span className="cell-value tabular-nums">{display}</span>
         </span>

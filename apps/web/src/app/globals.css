@@ -2821,7 +2821,9 @@ html.theming *::after {
 }
 @container booth-set (max-width: 360px) {
   .booth-row-title .marquee,
-  .booth-row-title .marquee-inner {
+  .booth-row-title .marquee-inner,
+  .booth-row-sub .marquee,
+  .booth-row-sub .marquee-inner {
     white-space: normal;
     overflow-wrap: anywhere;
   }
@@ -3920,4 +3922,82 @@ html:has([data-testid="now-view"]) .app-toast {
   body > .print-root {
     display: block !important;
   }
+}
+
+/* =====================================================================================================================
+   2026-12 — the calm pass (the owner: "there is an overlap issue here and also the ui is still a bit overwhelming in
+   some parts … more like apple music and apple native apps"). Layout, spacing and type only; no motion here.
+   ===================================================================================================================== */
+
+/* a slider row's value ("4 h · ≈21 tandas"): the value's 55 % cap was 55 % of its own shrink-wrapped box, so it broke
+   into three lines over the slider on a phone. The trailing side takes the row's free room and the value fills it. */
+.slider-row-trail > .cell-value {
+  max-width: 100%;
+}
+
+/* the tanda inspector (Compose, wide): one leading action in the tanda's card, the rest a grouped list under it —
+   a tinted glyph and a label per 44 px row, hairlines inset to the label, Remove in red */
+.inspector-actions > * {
+  display: block;
+  width: 100%;
+}
+.inspector-actions-list .inspector-action {
+  gap: var(--space-3);
+  min-height: 44px;
+  font-size: var(--text-subhead);
+  line-height: var(--text-subhead--line-height);
+  box-shadow: inset 0 var(--separator-w) var(--separator);
+}
+.inspector-actions-list .inspector-action::before {
+  display: none;
+}
+.inspector-actions-list > :first-child,
+.inspector-actions-list > :first-child .inspector-action {
+  box-shadow: none;
+}
+.inspector-actions-list .inspector-action > svg {
+  flex: none;
+  color: var(--tint);
+}
+.inspector-actions-list .inspector-action[data-tone="destructive"],
+.inspector-actions-list .inspector-action[data-tone="destructive"] > svg {
+  color: var(--destructive-text);
+}
+
+/* the night's header on a phone (Compose, a night open): the cover and the title on the first line; under them the
+   score at the left and Play / like / dislike at the right, on one line (they were two stacked rows) */
+@media (max-width: 599.98px) {
+  .result-head.result-head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: var(--space-3);
+    align-items: center;
+  }
+  .result-head > .result-head-top {
+    display: contents;
+  }
+  .result-head > .result-head-top > :nth-child(2) {
+    grid-column: 2 / -1;
+  }
+  .result-head > .result-head-top > .result-head-actions {
+    grid-column: 3;
+    grid-row: 2;
+    justify-self: end;
+  }
+  .result-head > .result-head-score {
+    grid-column: 1 / 3;
+    grid-row: 2;
+    justify-self: start;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+  .result-head > :not(.result-head-top, .result-head-score) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* a tanda card's tone ("Mixed keys · steady · 135 BPM"): a quiet caption, not one more pill beside the type, the
+   pick and the cohesion (its tooltip still explains it) */
+.tanda-tone {
+  font-weight: 400;
 }

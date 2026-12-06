@@ -142,7 +142,7 @@ export function NowPlayingView({ onInfo }: { onInfo?: (planIndex: number) => voi
     <>
       <Body close={close} onInfo={onInfo} onFloor={() => setFloor(true)} closing={closing} />
       {floor && (
-        <div data-testid="now-floor-mode">
+        <div className="now-floor-mode" data-testid="now-floor-mode">
           <FloorScreen />
           <div className="now-floor-tools">
             <button

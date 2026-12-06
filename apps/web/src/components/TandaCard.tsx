@@ -410,7 +410,7 @@ function TandaCardImpl({
                 )}
                 {tone && (
                   <Tip
-                    className="min-w-0 max-w-full"
+                    className="min-w-0 max-w-full max-sm:basis-full"
                     text={tx("tandaCard.the_tanda_s_tone_energy", {
                       p1: tone.mode
                         ? `${tone.mode === "mixed" ? tx("tandaCard.mixed_major_and_minor_keys") : tx("tandaCard.keys", { mode: toneMode(tone.mode) })}${tone.keys.length ? ` (${tone.keys.join(", ")})` : ""}, `
@@ -420,7 +420,7 @@ function TandaCardImpl({
                     })}
                   >
                     <span
-                      className="text-caption1 block min-w-0 max-w-full rounded-full bg-[var(--fill-4)] px-2 py-0.5 font-medium text-[var(--label-2)]"
+                      className="tanda-tone text-caption1 block min-w-0 max-w-full text-[var(--label-2)]"
                       data-testid="tanda-tone"
                     >
                       <FitText text={toneText(tone)} />
