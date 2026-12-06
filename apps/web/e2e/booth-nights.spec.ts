@@ -402,7 +402,7 @@ test("the Booth follows Appearance: light by day with AA contrast everywhere; Al
       theme: document.documentElement.dataset.theme ?? "auto",
       dark: document.documentElement.classList.contains("dark"),
     }));
-  expect(await theme()).toEqual({ theme: "light", dark: false });
+  await expect.poll(theme).toEqual({ theme: "light", dark: false });
   // (the empty state rises in after its grace: read it at rest)
   await page.waitForTimeout(1500);
   const e = await contrastFailures(page, "[data-testid='booth-empty']");
@@ -411,7 +411,7 @@ test("the Booth follows Appearance: light by day with AA contrast everywhere; Al
   // a night loaded, before and during the night: every Booth text at AA in light
   await page.getByTestId("booth-empty-history-0").click();
   await ready(page);
-  expect(await theme()).toEqual({ theme: "light", dark: false });
+  await expect.poll(theme).toEqual({ theme: "light", dark: false });
   const a = await contrastFailures(page);
   expect(a.checked).toBeGreaterThan(40);
   expect(a.out, a.out.join("\n")).toEqual([]);
@@ -428,7 +428,7 @@ test("the Booth follows Appearance: light by day with AA contrast everywhere; Al
   await page.waitForTimeout(800);
   await page.goto("/booth");
   await ready(page);
-  expect(await theme()).toEqual({ theme: "dark", dark: true });
+  await expect.poll(theme).toEqual({ theme: "dark", dark: true });
   await page.goto("/settings?section=appearance");
   await page.getByRole("radio", { name: "Light" }).first().click();
   await page.waitForTimeout(800);
@@ -440,7 +440,7 @@ test("the Booth follows Appearance: light by day with AA contrast everywhere; Al
   await page.waitForTimeout(800);
   await page.goto("/booth");
   await ready(page);
-  expect(await theme()).toEqual({ theme: "dark", dark: true });
+  await expect.poll(theme).toEqual({ theme: "dark", dark: true });
   const d = await contrastFailures(page);
   expect(d.out, d.out.join("\n")).toEqual([]);
   await shot(page, "booth-always-dark");
