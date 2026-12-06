@@ -206,6 +206,11 @@ editable, and fails while the only one is in review. The App Review contact is t
 or sent from the optional secrets `TDJ_REVIEW_FIRST_NAME`, `TDJ_REVIEW_LAST_NAME`, `TDJ_REVIEW_EMAIL` and
 `TDJ_REVIEW_PHONE` (never committed).
 
+After a UI change, **`pnpm listing:media`** (`scripts/listing-media.sh`) redoes every committed picture in one go:
+the store screenshot sets and header images, the banners cut from the header, and the README stills (`--clips` also
+films the README clips; `--store-only` / `--readme-only` run one half). It builds what it needs, stops its server
+and removes the build output; nothing is uploaded. Look at the images, then commit them.
+
 Screenshots, header images and app previews, **one command** (Linux or Mac; Chromium, Remotion, ffmpeg; ~45 min):
 
 ```bash

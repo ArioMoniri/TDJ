@@ -612,6 +612,29 @@ const DEFS: Record<
       await page.waitForTimeout(1500);
     },
   ],
+  /** Settings → Connections: one row per service, each with its guided setup */
+  connections: [
+    "desktop",
+    "light",
+    async (page, base) => {
+      await page.goto(`${base}/settings?section=connections`, { waitUntil: "networkidle" });
+      await page.getByTestId("connections").waitFor({ timeout: 20_000 });
+      await page.mouse.move(1270, 790);
+      await page.waitForTimeout(1000);
+    },
+  ],
+  /** the night's set list as it prints (Export → Print / Save as PDF) */
+  print: [
+    "desktop",
+    "light",
+    async (page, base) => {
+      await openFeatured(page, base);
+      await page.goto(`${base}/print`, { waitUntil: "networkidle" });
+      await page.getByTestId("print-page").first().waitFor({ timeout: 30_000 });
+      await page.mouse.move(1270, 790);
+      await page.waitForTimeout(1000);
+    },
+  ],
   /** the app in Turkish (Settings → Language → Auto follows the browser); TDJ_URL_TR points at another build if needed */
   turkish: ["desktop", "light", (page, base) => resultArc(page, process.env.TDJ_URL_TR ?? base)],
 };
