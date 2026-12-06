@@ -2073,7 +2073,10 @@ function TandaBlock({
                 mixed={isMixedTanda({ songs: t })}
                 songs={t}
               />
-              <span className="build-tanda-total text-caption1 tabular-nums text-[var(--label-2)]" data-testid="tanda-total">
+              <span
+                className="build-tanda-total text-caption1 tabular-nums text-[var(--label-2)]"
+                data-testid="tanda-total"
+              >
                 {tx(t.length === 1 ? "play.songs_total_one" : "play.songs_total", {
                   n: t.length,
                   total: totalText(total),
