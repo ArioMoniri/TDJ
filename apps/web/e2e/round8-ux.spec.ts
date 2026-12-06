@@ -163,7 +163,8 @@ test("phone: an icon-only Booth button in the result header, one disclosure on t
   // the mini-player: one glass unit with the tab bar; the primary bar leaves meanwhile
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(500);
-  const playBtn = page.getByRole("button", { name: /^Play / }).first();
+  // (2026-12: the opening La Cumparsita row comes first and may have no preview; a song of tanda 1 has one)
+  const playBtn = page.locator("#tanda-1").getByRole("button", { name: /^Play / }).first();
   await playBtn.scrollIntoViewIfNeeded();
   await playBtn.click();
   const player = page.getByTestId("mini-player");
