@@ -1,0 +1,3002 @@
+{
+  "sets": {
+    "duoInner/en-US": {
+      "width": 2853,
+      "height": 2007,
+      "panels": [
+        {
+          "id": "01_compose",
+          "size": 205,
+          "lines": 2,
+          "head": {
+            "x": 128,
+            "y": 271,
+            "w": 1682,
+            "h": 385
+          },
+          "deck": {
+            "x": 128,
+            "y": 692,
+            "w": 1083,
+            "h": 121
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": [
+            {
+              "x": 653,
+              "y": 1193,
+              "w": 517,
+              "h": 75
+            }
+          ]
+        },
+        {
+          "id": "02_booth",
+          "size": 205,
+          "lines": 2,
+          "head": {
+            "x": 1141,
+            "y": 271,
+            "w": 1441,
+            "h": 385
+          },
+          "deck": {
+            "x": 1141,
+            "y": 692,
+            "w": 1083,
+            "h": 121
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "03_transition",
+          "size": 181,
+          "lines": 2,
+          "head": {
+            "x": 128,
+            "y": 1401,
+            "w": 1738,
+            "h": 340
+          },
+          "deck": {
+            "x": 128,
+            "y": 1776,
+            "w": 1083,
+            "h": 121
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": [
+            {
+              "x": 248,
+              "y": 662,
+              "w": 355,
+              "h": 75
+            }
+          ]
+        },
+        {
+          "id": "04_import",
+          "size": 205,
+          "lines": 2,
+          "head": {
+            "x": 128,
+            "y": 271,
+            "w": 1679,
+            "h": 385
+          },
+          "deck": {
+            "x": 128,
+            "y": 692,
+            "w": 1083,
+            "h": 121
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "05_dna",
+          "size": 268,
+          "lines": 2,
+          "head": {
+            "x": 128,
+            "y": 271,
+            "w": 1870,
+            "h": 504
+          },
+          "deck": {
+            "x": 128,
+            "y": 810,
+            "w": 1083,
+            "h": 121
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "06_build",
+          "size": 149,
+          "lines": 3,
+          "head": {
+            "x": 1427,
+            "y": 271,
+            "w": 1083,
+            "h": 420
+          },
+          "deck": {
+            "x": 1427,
+            "y": 726,
+            "w": 1083,
+            "h": 121
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "07_floor",
+          "size": 159,
+          "lines": 1,
+          "head": {
+            "x": 430,
+            "y": 1662,
+            "w": 1992,
+            "h": 149
+          },
+          "deck": {
+            "x": 572,
+            "y": 1846,
+            "w": 1709,
+            "h": 60
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "08_settings",
+          "size": 158,
+          "lines": 2,
+          "head": {
+            "x": 128,
+            "y": 271,
+            "w": 1711,
+            "h": 297
+          },
+          "deck": {
+            "x": 128,
+            "y": 603,
+            "w": 1083,
+            "h": 121
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        }
+      ]
+    },
+    "duoInner/tr": {
+      "width": 2853,
+      "height": 2007,
+      "panels": [
+        {
+          "id": "01_compose",
+          "size": 181,
+          "lines": 2,
+          "head": {
+            "x": 128,
+            "y": 271,
+            "w": 1705,
+            "h": 340
+          },
+          "deck": {
+            "x": 128,
+            "y": 646,
+            "w": 1083,
+            "h": 121
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": [
+            {
+              "x": 699,
+              "y": 1193,
+              "w": 471,
+              "h": 75
+            }
+          ]
+        },
+        {
+          "id": "02_booth",
+          "size": 205,
+          "lines": 2,
+          "head": {
+            "x": 1141,
+            "y": 271,
+            "w": 1473,
+            "h": 385
+          },
+          "deck": {
+            "x": 1141,
+            "y": 692,
+            "w": 1083,
+            "h": 121
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "03_transition",
+          "size": 181,
+          "lines": 2,
+          "head": {
+            "x": 128,
+            "y": 1401,
+            "w": 1395,
+            "h": 340
+          },
+          "deck": {
+            "x": 128,
+            "y": 1776,
+            "w": 1083,
+            "h": 121
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": [
+            {
+              "x": 237,
+              "y": 662,
+              "w": 355,
+              "h": 75
+            }
+          ]
+        },
+        {
+          "id": "04_import",
+          "size": 169,
+          "lines": 2,
+          "head": {
+            "x": 128,
+            "y": 271,
+            "w": 1704,
+            "h": 318
+          },
+          "deck": {
+            "x": 128,
+            "y": 624,
+            "w": 1083,
+            "h": 121
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "05_dna",
+          "size": 268,
+          "lines": 2,
+          "head": {
+            "x": 128,
+            "y": 271,
+            "w": 1794,
+            "h": 504
+          },
+          "deck": {
+            "x": 128,
+            "y": 810,
+            "w": 1083,
+            "h": 60
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "06_build",
+          "size": 161,
+          "lines": 2,
+          "head": {
+            "x": 1427,
+            "y": 271,
+            "w": 1297,
+            "h": 303
+          },
+          "deck": {
+            "x": 1427,
+            "y": 609,
+            "w": 1083,
+            "h": 121
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "07_floor",
+          "size": 199,
+          "lines": 1,
+          "head": {
+            "x": 430,
+            "y": 1624,
+            "w": 1994,
+            "h": 187
+          },
+          "deck": {
+            "x": 681,
+            "y": 1846,
+            "w": 1491,
+            "h": 60
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "08_settings",
+          "size": 205,
+          "lines": 2,
+          "head": {
+            "x": 128,
+            "y": 271,
+            "w": 1514,
+            "h": 385
+          },
+          "deck": {
+            "x": 128,
+            "y": 692,
+            "w": 1083,
+            "h": 60
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        }
+      ]
+    },
+    "duoOuter/en-US": {
+      "width": 1398,
+      "height": 2034,
+      "panels": [
+        {
+          "id": "01_compose",
+          "size": 160,
+          "lines": 3,
+          "head": {
+            "x": 98,
+            "y": 179,
+            "w": 1196,
+            "h": 451
+          },
+          "deck": {
+            "x": 98,
+            "y": 662,
+            "w": 965,
+            "h": 107
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "02_booth",
+          "size": 165,
+          "lines": 2,
+          "head": {
+            "x": 98,
+            "y": 179,
+            "w": 1160,
+            "h": 310
+          },
+          "deck": {
+            "x": 98,
+            "y": 521,
+            "w": 965,
+            "h": 107
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "03_transition",
+          "size": 125,
+          "lines": 2,
+          "head": {
+            "x": 98,
+            "y": 1569,
+            "w": 1200,
+            "h": 235
+          },
+          "deck": {
+            "x": 98,
+            "y": 1835,
+            "w": 965,
+            "h": 107
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "04_import",
+          "size": 146,
+          "lines": 2,
+          "head": {
+            "x": 98,
+            "y": 179,
+            "w": 1196,
+            "h": 274
+          },
+          "deck": {
+            "x": 98,
+            "y": 485,
+            "w": 965,
+            "h": 107
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "05_dna",
+          "size": 216,
+          "lines": 3,
+          "head": {
+            "x": 98,
+            "y": 179,
+            "w": 1112,
+            "h": 609
+          },
+          "deck": {
+            "x": 98,
+            "y": 820,
+            "w": 965,
+            "h": 107
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "06_build",
+          "size": 158,
+          "lines": 3,
+          "head": {
+            "x": 98,
+            "y": 179,
+            "w": 1148,
+            "h": 446
+          },
+          "deck": {
+            "x": 98,
+            "y": 656,
+            "w": 965,
+            "h": 107
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "07_floor",
+          "size": 130,
+          "lines": 2,
+          "head": {
+            "x": 270,
+            "y": 1559,
+            "w": 857,
+            "h": 244
+          },
+          "deck": {
+            "x": 98,
+            "y": 1835,
+            "w": 1202,
+            "h": 107
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "08_settings",
+          "size": 165,
+          "lines": 3,
+          "head": {
+            "x": 98,
+            "y": 179,
+            "w": 1078,
+            "h": 465
+          },
+          "deck": {
+            "x": 98,
+            "y": 676,
+            "w": 965,
+            "h": 107
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        }
+      ]
+    },
+    "duoOuter/tr": {
+      "width": 1398,
+      "height": 2034,
+      "panels": [
+        {
+          "id": "01_compose",
+          "size": 160,
+          "lines": 3,
+          "head": {
+            "x": 98,
+            "y": 179,
+            "w": 1199,
+            "h": 451
+          },
+          "deck": {
+            "x": 98,
+            "y": 662,
+            "w": 965,
+            "h": 107
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "02_booth",
+          "size": 165,
+          "lines": 2,
+          "head": {
+            "x": 98,
+            "y": 179,
+            "w": 1185,
+            "h": 310
+          },
+          "deck": {
+            "x": 98,
+            "y": 521,
+            "w": 965,
+            "h": 107
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "03_transition",
+          "size": 140,
+          "lines": 2,
+          "head": {
+            "x": 98,
+            "y": 1541,
+            "w": 1079,
+            "h": 263
+          },
+          "deck": {
+            "x": 98,
+            "y": 1835,
+            "w": 965,
+            "h": 107
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "04_import",
+          "size": 144,
+          "lines": 3,
+          "head": {
+            "x": 98,
+            "y": 179,
+            "w": 1067,
+            "h": 406
+          },
+          "deck": {
+            "x": 98,
+            "y": 617,
+            "w": 965,
+            "h": 107
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "05_dna",
+          "size": 216,
+          "lines": 3,
+          "head": {
+            "x": 98,
+            "y": 179,
+            "w": 828,
+            "h": 609
+          },
+          "deck": {
+            "x": 98,
+            "y": 820,
+            "w": 965,
+            "h": 54
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "06_build",
+          "size": 158,
+          "lines": 3,
+          "head": {
+            "x": 98,
+            "y": 179,
+            "w": 1004,
+            "h": 446
+          },
+          "deck": {
+            "x": 98,
+            "y": 656,
+            "w": 965,
+            "h": 107
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "07_floor",
+          "size": 130,
+          "lines": 2,
+          "head": {
+            "x": 253,
+            "y": 1559,
+            "w": 891,
+            "h": 244
+          },
+          "deck": {
+            "x": 98,
+            "y": 1835,
+            "w": 1202,
+            "h": 107
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "08_settings",
+          "size": 165,
+          "lines": 3,
+          "head": {
+            "x": 98,
+            "y": 179,
+            "w": 793,
+            "h": 465
+          },
+          "deck": {
+            "x": 98,
+            "y": 676,
+            "w": 965,
+            "h": 54
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        }
+      ]
+    },
+    "ipad129/en-US": {
+      "width": 2048,
+      "height": 2732,
+      "panels": [
+        {
+          "id": "01_compose",
+          "size": 235,
+          "lines": 3,
+          "head": {
+            "x": 143,
+            "y": 240,
+            "w": 1756,
+            "h": 663
+          },
+          "deck": {
+            "x": 143,
+            "y": 949,
+            "w": 1413,
+            "h": 157
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "02_booth",
+          "size": 242,
+          "lines": 2,
+          "head": {
+            "x": 143,
+            "y": 240,
+            "w": 1701,
+            "h": 455
+          },
+          "deck": {
+            "x": 143,
+            "y": 741,
+            "w": 1413,
+            "h": 157
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "03_transition",
+          "size": 183,
+          "lines": 2,
+          "head": {
+            "x": 143,
+            "y": 2062,
+            "w": 1757,
+            "h": 344
+          },
+          "deck": {
+            "x": 143,
+            "y": 2452,
+            "w": 1413,
+            "h": 157
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": [
+            {
+              "x": 1129,
+              "y": 489,
+              "w": 408,
+              "h": 86
+            }
+          ]
+        },
+        {
+          "id": "04_import",
+          "size": 215,
+          "lines": 2,
+          "head": {
+            "x": 143,
+            "y": 240,
+            "w": 1761,
+            "h": 404
+          },
+          "deck": {
+            "x": 143,
+            "y": 691,
+            "w": 1413,
+            "h": 157
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "05_dna",
+          "size": 290,
+          "lines": 3,
+          "head": {
+            "x": 143,
+            "y": 240,
+            "w": 1493,
+            "h": 818
+          },
+          "deck": {
+            "x": 143,
+            "y": 1104,
+            "w": 1413,
+            "h": 157
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "06_build",
+          "size": 213,
+          "lines": 3,
+          "head": {
+            "x": 143,
+            "y": 240,
+            "w": 1548,
+            "h": 601
+          },
+          "deck": {
+            "x": 143,
+            "y": 887,
+            "w": 1413,
+            "h": 157
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "07_floor",
+          "size": 174,
+          "lines": 2,
+          "head": {
+            "x": 450,
+            "y": 2079,
+            "w": 1147,
+            "h": 327
+          },
+          "deck": {
+            "x": 143,
+            "y": 2452,
+            "w": 1761,
+            "h": 157
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "08_settings",
+          "size": 242,
+          "lines": 3,
+          "head": {
+            "x": 143,
+            "y": 240,
+            "w": 1581,
+            "h": 682
+          },
+          "deck": {
+            "x": 143,
+            "y": 969,
+            "w": 1413,
+            "h": 157
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        }
+      ]
+    },
+    "ipad129/tr": {
+      "width": 2048,
+      "height": 2732,
+      "panels": [
+        {
+          "id": "01_compose",
+          "size": 234,
+          "lines": 3,
+          "head": {
+            "x": 143,
+            "y": 240,
+            "w": 1754,
+            "h": 660
+          },
+          "deck": {
+            "x": 143,
+            "y": 946,
+            "w": 1413,
+            "h": 157
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "02_booth",
+          "size": 242,
+          "lines": 2,
+          "head": {
+            "x": 143,
+            "y": 240,
+            "w": 1738,
+            "h": 455
+          },
+          "deck": {
+            "x": 143,
+            "y": 741,
+            "w": 1413,
+            "h": 157
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "03_transition",
+          "size": 189,
+          "lines": 2,
+          "head": {
+            "x": 143,
+            "y": 2050,
+            "w": 1456,
+            "h": 355
+          },
+          "deck": {
+            "x": 143,
+            "y": 2452,
+            "w": 1413,
+            "h": 157
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": [
+            {
+              "x": 1102,
+              "y": 489,
+              "w": 408,
+              "h": 86
+            }
+          ]
+        },
+        {
+          "id": "04_import",
+          "size": 193,
+          "lines": 3,
+          "head": {
+            "x": 143,
+            "y": 240,
+            "w": 1430,
+            "h": 544
+          },
+          "deck": {
+            "x": 143,
+            "y": 831,
+            "w": 1413,
+            "h": 157
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "05_dna",
+          "size": 290,
+          "lines": 3,
+          "head": {
+            "x": 143,
+            "y": 240,
+            "w": 1111,
+            "h": 818
+          },
+          "deck": {
+            "x": 143,
+            "y": 1104,
+            "w": 1413,
+            "h": 79
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "06_build",
+          "size": 218,
+          "lines": 2,
+          "head": {
+            "x": 143,
+            "y": 240,
+            "w": 1756,
+            "h": 410
+          },
+          "deck": {
+            "x": 143,
+            "y": 696,
+            "w": 1413,
+            "h": 157
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "07_floor",
+          "size": 175,
+          "lines": 1,
+          "head": {
+            "x": 147,
+            "y": 2241,
+            "w": 1753,
+            "h": 165
+          },
+          "deck": {
+            "x": 143,
+            "y": 2452,
+            "w": 1761,
+            "h": 157
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "08_settings",
+          "size": 242,
+          "lines": 3,
+          "head": {
+            "x": 143,
+            "y": 240,
+            "w": 1164,
+            "h": 682
+          },
+          "deck": {
+            "x": 143,
+            "y": 969,
+            "w": 1413,
+            "h": 79
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        }
+      ]
+    },
+    "ipad13/en-US": {
+      "width": 2064,
+      "height": 2752,
+      "panels": [
+        {
+          "id": "01_compose",
+          "size": 237,
+          "lines": 3,
+          "head": {
+            "x": 144,
+            "y": 242,
+            "w": 1771,
+            "h": 668
+          },
+          "deck": {
+            "x": 144,
+            "y": 957,
+            "w": 1424,
+            "h": 159
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "02_booth",
+          "size": 244,
+          "lines": 2,
+          "head": {
+            "x": 144,
+            "y": 242,
+            "w": 1715,
+            "h": 459
+          },
+          "deck": {
+            "x": 144,
+            "y": 747,
+            "w": 1424,
+            "h": 159
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "03_transition",
+          "size": 184,
+          "lines": 2,
+          "head": {
+            "x": 144,
+            "y": 2077,
+            "w": 1767,
+            "h": 346
+          },
+          "deck": {
+            "x": 144,
+            "y": 2470,
+            "w": 1424,
+            "h": 159
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": [
+            {
+              "x": 1138,
+              "y": 492,
+              "w": 411,
+              "h": 87
+            }
+          ]
+        },
+        {
+          "id": "04_import",
+          "size": 216,
+          "lines": 2,
+          "head": {
+            "x": 144,
+            "y": 242,
+            "w": 1769,
+            "h": 406
+          },
+          "deck": {
+            "x": 144,
+            "y": 695,
+            "w": 1424,
+            "h": 159
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "05_dna",
+          "size": 293,
+          "lines": 3,
+          "head": {
+            "x": 144,
+            "y": 242,
+            "w": 1508,
+            "h": 826
+          },
+          "deck": {
+            "x": 144,
+            "y": 1115,
+            "w": 1424,
+            "h": 159
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "06_build",
+          "size": 214,
+          "lines": 3,
+          "head": {
+            "x": 144,
+            "y": 242,
+            "w": 1555,
+            "h": 603
+          },
+          "deck": {
+            "x": 144,
+            "y": 892,
+            "w": 1424,
+            "h": 159
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "07_floor",
+          "size": 175,
+          "lines": 2,
+          "head": {
+            "x": 455,
+            "y": 2094,
+            "w": 1154,
+            "h": 329
+          },
+          "deck": {
+            "x": 144,
+            "y": 2470,
+            "w": 1775,
+            "h": 159
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "08_settings",
+          "size": 244,
+          "lines": 3,
+          "head": {
+            "x": 144,
+            "y": 242,
+            "w": 1594,
+            "h": 688
+          },
+          "deck": {
+            "x": 144,
+            "y": 977,
+            "w": 1424,
+            "h": 159
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        }
+      ]
+    },
+    "ipad13/tr": {
+      "width": 2064,
+      "height": 2752,
+      "panels": [
+        {
+          "id": "01_compose",
+          "size": 236,
+          "lines": 3,
+          "head": {
+            "x": 144,
+            "y": 242,
+            "w": 1769,
+            "h": 665
+          },
+          "deck": {
+            "x": 144,
+            "y": 954,
+            "w": 1424,
+            "h": 159
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "02_booth",
+          "size": 244,
+          "lines": 2,
+          "head": {
+            "x": 144,
+            "y": 242,
+            "w": 1753,
+            "h": 459
+          },
+          "deck": {
+            "x": 144,
+            "y": 747,
+            "w": 1424,
+            "h": 159
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "03_transition",
+          "size": 190,
+          "lines": 2,
+          "head": {
+            "x": 144,
+            "y": 2066,
+            "w": 1464,
+            "h": 357
+          },
+          "deck": {
+            "x": 144,
+            "y": 2470,
+            "w": 1424,
+            "h": 159
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": [
+            {
+              "x": 1111,
+              "y": 492,
+              "w": 411,
+              "h": 87
+            }
+          ]
+        },
+        {
+          "id": "04_import",
+          "size": 195,
+          "lines": 3,
+          "head": {
+            "x": 144,
+            "y": 242,
+            "w": 1445,
+            "h": 550
+          },
+          "deck": {
+            "x": 144,
+            "y": 839,
+            "w": 1424,
+            "h": 159
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "05_dna",
+          "size": 293,
+          "lines": 3,
+          "head": {
+            "x": 144,
+            "y": 242,
+            "w": 1123,
+            "h": 826
+          },
+          "deck": {
+            "x": 144,
+            "y": 1115,
+            "w": 1424,
+            "h": 79
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "06_build",
+          "size": 220,
+          "lines": 2,
+          "head": {
+            "x": 144,
+            "y": 242,
+            "w": 1772,
+            "h": 414
+          },
+          "deck": {
+            "x": 144,
+            "y": 702,
+            "w": 1424,
+            "h": 159
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "07_floor",
+          "size": 177,
+          "lines": 1,
+          "head": {
+            "x": 145,
+            "y": 2257,
+            "w": 1773,
+            "h": 166
+          },
+          "deck": {
+            "x": 144,
+            "y": 2470,
+            "w": 1775,
+            "h": 159
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "08_settings",
+          "size": 244,
+          "lines": 3,
+          "head": {
+            "x": 144,
+            "y": 242,
+            "w": 1173,
+            "h": 688
+          },
+          "deck": {
+            "x": 144,
+            "y": 977,
+            "w": 1424,
+            "h": 79
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        }
+      ]
+    },
+    "iphone65/en-US": {
+      "width": 1284,
+      "height": 2778,
+      "panels": [
+        {
+          "id": "01_compose",
+          "size": 199,
+          "lines": 4,
+          "head": {
+            "x": 90,
+            "y": 244,
+            "w": 894,
+            "h": 748
+          },
+          "deck": {
+            "x": 90,
+            "y": 1030,
+            "w": 1104,
+            "h": 128
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": [
+            {
+              "x": 623,
+              "y": 1838,
+              "w": 503,
+              "h": 73
+            }
+          ]
+        },
+        {
+          "id": "02_booth",
+          "size": 197,
+          "lines": 3,
+          "head": {
+            "x": 90,
+            "y": 244,
+            "w": 907,
+            "h": 556
+          },
+          "deck": {
+            "x": 90,
+            "y": 838,
+            "w": 1104,
+            "h": 128
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "03_transition",
+          "size": 138,
+          "lines": 3,
+          "head": {
+            "x": 90,
+            "y": 2098,
+            "w": 1056,
+            "h": 389
+          },
+          "deck": {
+            "x": 90,
+            "y": 2525,
+            "w": 1104,
+            "h": 128
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": [
+            {
+              "x": 667,
+              "y": 976,
+              "w": 345,
+              "h": 73
+            }
+          ]
+        },
+        {
+          "id": "04_import",
+          "size": 171,
+          "lines": 3,
+          "head": {
+            "x": 90,
+            "y": 244,
+            "w": 1099,
+            "h": 482
+          },
+          "deck": {
+            "x": 90,
+            "y": 764,
+            "w": 1104,
+            "h": 128
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "05_dna",
+          "size": 221,
+          "lines": 4,
+          "head": {
+            "x": 90,
+            "y": 244,
+            "w": 847,
+            "h": 831
+          },
+          "deck": {
+            "x": 90,
+            "y": 1113,
+            "w": 1104,
+            "h": 128
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "06_build",
+          "size": 162,
+          "lines": 4,
+          "head": {
+            "x": 90,
+            "y": 244,
+            "w": 905,
+            "h": 609
+          },
+          "deck": {
+            "x": 90,
+            "y": 891,
+            "w": 1104,
+            "h": 128
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "07_floor",
+          "size": 167,
+          "lines": 2,
+          "head": {
+            "x": 91,
+            "y": 2173,
+            "w": 1101,
+            "h": 314
+          },
+          "deck": {
+            "x": 90,
+            "y": 2525,
+            "w": 1104,
+            "h": 128
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "08_settings",
+          "size": 184,
+          "lines": 4,
+          "head": {
+            "x": 90,
+            "y": 244,
+            "w": 1007,
+            "h": 692
+          },
+          "deck": {
+            "x": 90,
+            "y": 974,
+            "w": 1104,
+            "h": 128
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        }
+      ]
+    },
+    "iphone65/tr": {
+      "width": 1284,
+      "height": 2778,
+      "panels": [
+        {
+          "id": "01_compose",
+          "size": 183,
+          "lines": 4,
+          "head": {
+            "x": 90,
+            "y": 244,
+            "w": 1104,
+            "h": 688
+          },
+          "deck": {
+            "x": 90,
+            "y": 970,
+            "w": 1104,
+            "h": 128
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": [
+            {
+              "x": 623,
+              "y": 1838,
+              "w": 458,
+              "h": 73
+            }
+          ]
+        },
+        {
+          "id": "02_booth",
+          "size": 197,
+          "lines": 3,
+          "head": {
+            "x": 90,
+            "y": 244,
+            "w": 895,
+            "h": 556
+          },
+          "deck": {
+            "x": 90,
+            "y": 838,
+            "w": 1104,
+            "h": 128
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "03_transition",
+          "size": 143,
+          "lines": 2,
+          "head": {
+            "x": 90,
+            "y": 2218,
+            "w": 1102,
+            "h": 269
+          },
+          "deck": {
+            "x": 90,
+            "y": 2525,
+            "w": 1104,
+            "h": 128
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": [
+            {
+              "x": 623,
+              "y": 976,
+              "w": 345,
+              "h": 73
+            }
+          ]
+        },
+        {
+          "id": "04_import",
+          "size": 149,
+          "lines": 3,
+          "head": {
+            "x": 90,
+            "y": 244,
+            "w": 1104,
+            "h": 420
+          },
+          "deck": {
+            "x": 90,
+            "y": 702,
+            "w": 1104,
+            "h": 128
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "05_dna",
+          "size": 276,
+          "lines": 3,
+          "head": {
+            "x": 90,
+            "y": 244,
+            "w": 1058,
+            "h": 778
+          },
+          "deck": {
+            "x": 90,
+            "y": 1060,
+            "w": 1104,
+            "h": 64
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "06_build",
+          "size": 173,
+          "lines": 3,
+          "head": {
+            "x": 90,
+            "y": 244,
+            "w": 1099,
+            "h": 488
+          },
+          "deck": {
+            "x": 90,
+            "y": 770,
+            "w": 1104,
+            "h": 128
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "07_floor",
+          "size": 161,
+          "lines": 2,
+          "head": {
+            "x": 90,
+            "y": 2185,
+            "w": 1104,
+            "h": 303
+          },
+          "deck": {
+            "x": 90,
+            "y": 2525,
+            "w": 1104,
+            "h": 128
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "08_settings",
+          "size": 205,
+          "lines": 3,
+          "head": {
+            "x": 90,
+            "y": 244,
+            "w": 986,
+            "h": 578
+          },
+          "deck": {
+            "x": 90,
+            "y": 860,
+            "w": 1104,
+            "h": 64
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        }
+      ]
+    },
+    "iphone69/en-US": {
+      "width": 1320,
+      "height": 2868,
+      "panels": [
+        {
+          "id": "01_compose",
+          "size": 205,
+          "lines": 4,
+          "head": {
+            "x": 92,
+            "y": 252,
+            "w": 921,
+            "h": 771
+          },
+          "deck": {
+            "x": 92,
+            "y": 1062,
+            "w": 1135,
+            "h": 132
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": [
+            {
+              "x": 638,
+              "y": 1897,
+              "w": 517,
+              "h": 75
+            }
+          ]
+        },
+        {
+          "id": "02_booth",
+          "size": 203,
+          "lines": 3,
+          "head": {
+            "x": 92,
+            "y": 252,
+            "w": 935,
+            "h": 572
+          },
+          "deck": {
+            "x": 92,
+            "y": 863,
+            "w": 1135,
+            "h": 132
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "03_transition",
+          "size": 142,
+          "lines": 3,
+          "head": {
+            "x": 92,
+            "y": 2168,
+            "w": 1087,
+            "h": 400
+          },
+          "deck": {
+            "x": 92,
+            "y": 2607,
+            "w": 1135,
+            "h": 132
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": [
+            {
+              "x": 684,
+              "y": 1008,
+              "w": 354,
+              "h": 75
+            }
+          ]
+        },
+        {
+          "id": "04_import",
+          "size": 176,
+          "lines": 3,
+          "head": {
+            "x": 92,
+            "y": 252,
+            "w": 1131,
+            "h": 496
+          },
+          "deck": {
+            "x": 92,
+            "y": 787,
+            "w": 1135,
+            "h": 132
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "05_dna",
+          "size": 228,
+          "lines": 4,
+          "head": {
+            "x": 92,
+            "y": 252,
+            "w": 874,
+            "h": 857
+          },
+          "deck": {
+            "x": 92,
+            "y": 1148,
+            "w": 1135,
+            "h": 132
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "06_build",
+          "size": 167,
+          "lines": 4,
+          "head": {
+            "x": 92,
+            "y": 252,
+            "w": 933,
+            "h": 628
+          },
+          "deck": {
+            "x": 92,
+            "y": 919,
+            "w": 1135,
+            "h": 132
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "07_floor",
+          "size": 172,
+          "lines": 2,
+          "head": {
+            "x": 93,
+            "y": 2245,
+            "w": 1134,
+            "h": 323
+          },
+          "deck": {
+            "x": 92,
+            "y": 2607,
+            "w": 1135,
+            "h": 132
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "08_settings",
+          "size": 190,
+          "lines": 4,
+          "head": {
+            "x": 92,
+            "y": 252,
+            "w": 1040,
+            "h": 714
+          },
+          "deck": {
+            "x": 92,
+            "y": 1005,
+            "w": 1135,
+            "h": 132
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        }
+      ]
+    },
+    "iphone69/tr": {
+      "width": 1320,
+      "height": 2868,
+      "panels": [
+        {
+          "id": "01_compose",
+          "size": 188,
+          "lines": 4,
+          "head": {
+            "x": 92,
+            "y": 252,
+            "w": 1134,
+            "h": 707
+          },
+          "deck": {
+            "x": 92,
+            "y": 998,
+            "w": 1135,
+            "h": 132
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": [
+            {
+              "x": 638,
+              "y": 1897,
+              "w": 470,
+              "h": 75
+            }
+          ]
+        },
+        {
+          "id": "02_booth",
+          "size": 203,
+          "lines": 3,
+          "head": {
+            "x": 92,
+            "y": 252,
+            "w": 922,
+            "h": 572
+          },
+          "deck": {
+            "x": 92,
+            "y": 863,
+            "w": 1135,
+            "h": 132
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "03_transition",
+          "size": 147,
+          "lines": 2,
+          "head": {
+            "x": 92,
+            "y": 2292,
+            "w": 1133,
+            "h": 276
+          },
+          "deck": {
+            "x": 92,
+            "y": 2607,
+            "w": 1135,
+            "h": 132
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": [
+            {
+              "x": 639,
+              "y": 1008,
+              "w": 354,
+              "h": 75
+            }
+          ]
+        },
+        {
+          "id": "04_import",
+          "size": 153,
+          "lines": 3,
+          "head": {
+            "x": 92,
+            "y": 252,
+            "w": 1134,
+            "h": 431
+          },
+          "deck": {
+            "x": 92,
+            "y": 722,
+            "w": 1135,
+            "h": 132
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "05_dna",
+          "size": 284,
+          "lines": 3,
+          "head": {
+            "x": 92,
+            "y": 252,
+            "w": 1088,
+            "h": 801
+          },
+          "deck": {
+            "x": 92,
+            "y": 1092,
+            "w": 1135,
+            "h": 66
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "06_build",
+          "size": 178,
+          "lines": 3,
+          "head": {
+            "x": 92,
+            "y": 252,
+            "w": 1131,
+            "h": 502
+          },
+          "deck": {
+            "x": 92,
+            "y": 793,
+            "w": 1135,
+            "h": 132
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "07_floor",
+          "size": 165,
+          "lines": 2,
+          "head": {
+            "x": 95,
+            "y": 2258,
+            "w": 1131,
+            "h": 310
+          },
+          "deck": {
+            "x": 92,
+            "y": 2607,
+            "w": 1135,
+            "h": 132
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "08_settings",
+          "size": 211,
+          "lines": 3,
+          "head": {
+            "x": 92,
+            "y": 252,
+            "w": 1015,
+            "h": 595
+          },
+          "deck": {
+            "x": 92,
+            "y": 886,
+            "w": 1135,
+            "h": 66
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        }
+      ]
+    },
+    "mac/en-US": {
+      "width": 2880,
+      "height": 1800,
+      "panels": [
+        {
+          "id": "01_compose",
+          "size": 201,
+          "lines": 2,
+          "head": {
+            "x": 130,
+            "y": 243,
+            "w": 1649,
+            "h": 378
+          },
+          "deck": {
+            "x": 130,
+            "y": 657,
+            "w": 1093,
+            "h": 122
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": [
+            {
+              "x": 442,
+              "y": 963,
+              "w": 522,
+              "h": 76
+            }
+          ]
+        },
+        {
+          "id": "02_booth",
+          "size": 191,
+          "lines": 2,
+          "head": {
+            "x": 1152,
+            "y": 243,
+            "w": 1343,
+            "h": 359
+          },
+          "deck": {
+            "x": 1152,
+            "y": 638,
+            "w": 1093,
+            "h": 122
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": [
+            {
+              "x": 2304,
+              "y": 1232,
+              "w": 452,
+              "h": 76
+            }
+          ]
+        },
+        {
+          "id": "03_transition",
+          "size": 163,
+          "lines": 2,
+          "head": {
+            "x": 130,
+            "y": 1237,
+            "w": 1565,
+            "h": 306
+          },
+          "deck": {
+            "x": 130,
+            "y": 1579,
+            "w": 1093,
+            "h": 122
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": [
+            {
+              "x": 493,
+              "y": 636,
+              "w": 358,
+              "h": 76
+            }
+          ]
+        },
+        {
+          "id": "04_import",
+          "size": 191,
+          "lines": 2,
+          "head": {
+            "x": 130,
+            "y": 243,
+            "w": 1565,
+            "h": 359
+          },
+          "deck": {
+            "x": 130,
+            "y": 638,
+            "w": 1093,
+            "h": 122
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "05_dna",
+          "size": 271,
+          "lines": 2,
+          "head": {
+            "x": 130,
+            "y": 243,
+            "w": 1891,
+            "h": 509
+          },
+          "deck": {
+            "x": 130,
+            "y": 788,
+            "w": 1093,
+            "h": 122
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "06_build",
+          "size": 134,
+          "lines": 3,
+          "head": {
+            "x": 1440,
+            "y": 243,
+            "w": 974,
+            "h": 378
+          },
+          "deck": {
+            "x": 1440,
+            "y": 656,
+            "w": 1093,
+            "h": 122
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "07_floor",
+          "size": 160,
+          "lines": 1,
+          "head": {
+            "x": 438,
+            "y": 1463,
+            "w": 2005,
+            "h": 150
+          },
+          "deck": {
+            "x": 577,
+            "y": 1649,
+            "w": 1725,
+            "h": 61
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "08_settings",
+          "size": 159,
+          "lines": 2,
+          "head": {
+            "x": 130,
+            "y": 243,
+            "w": 1722,
+            "h": 299
+          },
+          "deck": {
+            "x": 130,
+            "y": 578,
+            "w": 1093,
+            "h": 122
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        }
+      ]
+    },
+    "mac/tr": {
+      "width": 2880,
+      "height": 1800,
+      "panels": [
+        {
+          "id": "01_compose",
+          "size": 183,
+          "lines": 2,
+          "head": {
+            "x": 130,
+            "y": 243,
+            "w": 1723,
+            "h": 344
+          },
+          "deck": {
+            "x": 130,
+            "y": 623,
+            "w": 1093,
+            "h": 122
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": [
+            {
+              "x": 489,
+              "y": 963,
+              "w": 475,
+              "h": 76
+            }
+          ]
+        },
+        {
+          "id": "02_booth",
+          "size": 191,
+          "lines": 2,
+          "head": {
+            "x": 1152,
+            "y": 243,
+            "w": 1372,
+            "h": 359
+          },
+          "deck": {
+            "x": 1152,
+            "y": 638,
+            "w": 1093,
+            "h": 122
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": [
+            {
+              "x": 2326,
+              "y": 1232,
+              "w": 475,
+              "h": 76
+            }
+          ]
+        },
+        {
+          "id": "03_transition",
+          "size": 163,
+          "lines": 2,
+          "head": {
+            "x": 130,
+            "y": 1237,
+            "w": 1256,
+            "h": 306
+          },
+          "deck": {
+            "x": 130,
+            "y": 1579,
+            "w": 1093,
+            "h": 122
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": [
+            {
+              "x": 486,
+              "y": 684,
+              "w": 358,
+              "h": 76
+            }
+          ]
+        },
+        {
+          "id": "04_import",
+          "size": 171,
+          "lines": 2,
+          "head": {
+            "x": 130,
+            "y": 243,
+            "w": 1724,
+            "h": 321
+          },
+          "deck": {
+            "x": 130,
+            "y": 600,
+            "w": 1093,
+            "h": 122
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "05_dna",
+          "size": 271,
+          "lines": 2,
+          "head": {
+            "x": 130,
+            "y": 243,
+            "w": 1814,
+            "h": 509
+          },
+          "deck": {
+            "x": 130,
+            "y": 788,
+            "w": 1093,
+            "h": 61
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "06_build",
+          "size": 162,
+          "lines": 2,
+          "head": {
+            "x": 1440,
+            "y": 243,
+            "w": 1305,
+            "h": 305
+          },
+          "deck": {
+            "x": 1440,
+            "y": 583,
+            "w": 1093,
+            "h": 122
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "07_floor",
+          "size": 201,
+          "lines": 1,
+          "head": {
+            "x": 433,
+            "y": 1425,
+            "w": 2014,
+            "h": 189
+          },
+          "deck": {
+            "x": 687,
+            "y": 1649,
+            "w": 1506,
+            "h": 61
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "08_settings",
+          "size": 201,
+          "lines": 2,
+          "head": {
+            "x": 130,
+            "y": 243,
+            "w": 1484,
+            "h": 378
+          },
+          "deck": {
+            "x": 130,
+            "y": 657,
+            "w": 1093,
+            "h": 61
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        }
+      ]
+    },
+    "mac2560/en-US": {
+      "width": 2560,
+      "height": 1600,
+      "panels": [
+        {
+          "id": "01_compose",
+          "size": 178,
+          "lines": 2,
+          "head": {
+            "x": 115,
+            "y": 216,
+            "w": 1460,
+            "h": 335
+          },
+          "deck": {
+            "x": 115,
+            "y": 582,
+            "w": 972,
+            "h": 108
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": [
+            {
+              "x": 393,
+              "y": 856,
+              "w": 464,
+              "h": 67
+            }
+          ]
+        },
+        {
+          "id": "02_booth",
+          "size": 170,
+          "lines": 2,
+          "head": {
+            "x": 1024,
+            "y": 216,
+            "w": 1195,
+            "h": 320
+          },
+          "deck": {
+            "x": 1024,
+            "y": 567,
+            "w": 972,
+            "h": 108
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": [
+            {
+              "x": 2048,
+              "y": 1096,
+              "w": 402,
+              "h": 67
+            }
+          ]
+        },
+        {
+          "id": "03_transition",
+          "size": 144,
+          "lines": 2,
+          "head": {
+            "x": 115,
+            "y": 1102,
+            "w": 1383,
+            "h": 271
+          },
+          "deck": {
+            "x": 115,
+            "y": 1404,
+            "w": 972,
+            "h": 108
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": [
+            {
+              "x": 439,
+              "y": 565,
+              "w": 318,
+              "h": 67
+            }
+          ]
+        },
+        {
+          "id": "04_import",
+          "size": 170,
+          "lines": 2,
+          "head": {
+            "x": 115,
+            "y": 216,
+            "w": 1393,
+            "h": 320
+          },
+          "deck": {
+            "x": 115,
+            "y": 567,
+            "w": 972,
+            "h": 108
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "05_dna",
+          "size": 241,
+          "lines": 2,
+          "head": {
+            "x": 115,
+            "y": 216,
+            "w": 1681,
+            "h": 453
+          },
+          "deck": {
+            "x": 115,
+            "y": 701,
+            "w": 972,
+            "h": 108
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "06_build",
+          "size": 119,
+          "lines": 3,
+          "head": {
+            "x": 1280,
+            "y": 216,
+            "w": 865,
+            "h": 336
+          },
+          "deck": {
+            "x": 1280,
+            "y": 583,
+            "w": 972,
+            "h": 108
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "07_floor",
+          "size": 143,
+          "lines": 1,
+          "head": {
+            "x": 384,
+            "y": 1300,
+            "w": 1792,
+            "h": 134
+          },
+          "deck": {
+            "x": 513,
+            "y": 1466,
+            "w": 1534,
+            "h": 54
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "08_settings",
+          "size": 141,
+          "lines": 2,
+          "head": {
+            "x": 115,
+            "y": 216,
+            "w": 1527,
+            "h": 265
+          },
+          "deck": {
+            "x": 115,
+            "y": 513,
+            "w": 972,
+            "h": 108
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        }
+      ]
+    },
+    "mac2560/tr": {
+      "width": 2560,
+      "height": 1600,
+      "panels": [
+        {
+          "id": "01_compose",
+          "size": 163,
+          "lines": 2,
+          "head": {
+            "x": 115,
+            "y": 216,
+            "w": 1535,
+            "h": 306
+          },
+          "deck": {
+            "x": 115,
+            "y": 554,
+            "w": 972,
+            "h": 108
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": [
+            {
+              "x": 434,
+              "y": 856,
+              "w": 422,
+              "h": 67
+            }
+          ]
+        },
+        {
+          "id": "02_booth",
+          "size": 170,
+          "lines": 2,
+          "head": {
+            "x": 1024,
+            "y": 216,
+            "w": 1221,
+            "h": 320
+          },
+          "deck": {
+            "x": 1024,
+            "y": 567,
+            "w": 972,
+            "h": 108
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": [
+            {
+              "x": 2068,
+              "y": 1096,
+              "w": 422,
+              "h": 67
+            }
+          ]
+        },
+        {
+          "id": "03_transition",
+          "size": 144,
+          "lines": 2,
+          "head": {
+            "x": 115,
+            "y": 1102,
+            "w": 1110,
+            "h": 271
+          },
+          "deck": {
+            "x": 115,
+            "y": 1404,
+            "w": 972,
+            "h": 108
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": [
+            {
+              "x": 432,
+              "y": 608,
+              "w": 318,
+              "h": 67
+            }
+          ]
+        },
+        {
+          "id": "04_import",
+          "size": 152,
+          "lines": 2,
+          "head": {
+            "x": 115,
+            "y": 216,
+            "w": 1532,
+            "h": 286
+          },
+          "deck": {
+            "x": 115,
+            "y": 533,
+            "w": 972,
+            "h": 108
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "05_dna",
+          "size": 241,
+          "lines": 2,
+          "head": {
+            "x": 115,
+            "y": 216,
+            "w": 1613,
+            "h": 453
+          },
+          "deck": {
+            "x": 115,
+            "y": 701,
+            "w": 972,
+            "h": 54
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "06_build",
+          "size": 144,
+          "lines": 2,
+          "head": {
+            "x": 1280,
+            "y": 216,
+            "w": 1160,
+            "h": 271
+          },
+          "deck": {
+            "x": 1280,
+            "y": 518,
+            "w": 972,
+            "h": 108
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "07_floor",
+          "size": 178,
+          "lines": 1,
+          "head": {
+            "x": 388,
+            "y": 1267,
+            "w": 1783,
+            "h": 167
+          },
+          "deck": {
+            "x": 611,
+            "y": 1466,
+            "w": 1338,
+            "h": 54
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        },
+        {
+          "id": "08_settings",
+          "size": 178,
+          "lines": 2,
+          "head": {
+            "x": 115,
+            "y": 216,
+            "w": 1314,
+            "h": 335
+          },
+          "deck": {
+            "x": 115,
+            "y": 582,
+            "w": 972,
+            "h": 54
+          },
+          "overflow": false,
+          "covered": 0,
+          "tags": []
+        }
+      ]
+    }
+  },
+  "headers": {
+    "header-21x9/en-US": {
+      "width": 3840,
+      "height": 1646,
+      "safe": {
+        "x": 1097,
+        "y": 493,
+        "width": 1646,
+        "height": 661
+      },
+      "boxes": [
+        {
+          "x": 1736,
+          "y": 577,
+          "w": 367,
+          "h": 132
+        },
+        {
+          "x": 1489,
+          "y": 759,
+          "w": 863,
+          "h": 117
+        },
+        {
+          "x": 1337,
+          "y": 876,
+          "w": 1166,
+          "h": 117
+        },
+        {
+          "x": 1801,
+          "y": 1042,
+          "w": 238,
+          "h": 28
+        }
+      ]
+    },
+    "header-21x9/tr": {
+      "width": 3840,
+      "height": 1646,
+      "safe": {
+        "x": 1097,
+        "y": 493,
+        "width": 1646,
+        "height": 661
+      },
+      "boxes": [
+        {
+          "x": 1736,
+          "y": 577,
+          "w": 367,
+          "h": 132
+        },
+        {
+          "x": 1432,
+          "y": 759,
+          "w": 976,
+          "h": 117
+        },
+        {
+          "x": 1475,
+          "y": 876,
+          "w": 890,
+          "h": 117
+        },
+        {
+          "x": 1766,
+          "y": 1042,
+          "w": 308,
+          "h": 28
+        }
+      ]
+    },
+    "universal-16x9/en-US": {
+      "width": 5244,
+      "height": 2950,
+      "safe": {
+        "x": 1921,
+        "y": 660,
+        "width": 1402,
+        "height": 962
+      },
+      "boxes": [
+        {
+          "x": 2422,
+          "y": 847,
+          "w": 400,
+          "h": 144
+        },
+        {
+          "x": 2145,
+          "y": 1063,
+          "w": 954,
+          "h": 130
+        },
+        {
+          "x": 1977,
+          "y": 1193,
+          "w": 1290,
+          "h": 130
+        },
+        {
+          "x": 2449,
+          "y": 1395,
+          "w": 347,
+          "h": 40
+        }
+      ]
+    },
+    "universal-16x9/tr": {
+      "width": 5244,
+      "height": 2950,
+      "safe": {
+        "x": 1921,
+        "y": 660,
+        "width": 1402,
+        "height": 962
+      },
+      "boxes": [
+        {
+          "x": 2422,
+          "y": 847,
+          "w": 400,
+          "h": 144
+        },
+        {
+          "x": 2082,
+          "y": 1063,
+          "w": 1080,
+          "h": 130
+        },
+        {
+          "x": 2130,
+          "y": 1193,
+          "w": 984,
+          "h": 130
+        },
+        {
+          "x": 2398,
+          "y": 1395,
+          "w": 448,
+          "h": 40
+        }
+      ]
+    }
+  }
+}

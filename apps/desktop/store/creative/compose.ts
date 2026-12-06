@@ -1,50 +1,35 @@
 /**
- * Store creative v4, step 2: the screenshot sets and the product page header images, all on the black stage of
- * Apple's product pages (showcase.ts): one device per panel, the whole device in view, a real capture on its
- * screen, a small product line and one white headline above it. The devices are 3D renders (apps/video: the laptop,
- * "Showcase"; the phone, tablet and foldable, "HandheldStill"), made once per size before the page is drawn.
+ * Store creative v5, step 2: the screenshot sets and the product page header images, drawn as print (print.ts,
+ * docs/store/ART_DIRECTION.md): each set is one sheet of eight panels side by side, cut into panels by moving the
+ * sheet under a viewport of the exact upload size and taking an opaque JPEG of each.
  *
- * Each set is laid out as a strip of panels side by side; the page is cut into panels by moving the strip under a
- * viewport of the exact upload size and taking an opaque JPEG of each.
+ * Before a set is cut the page fits every headline to its box and measures what it shows; a headline that would be
+ * clipped, run off its panel or lie on a device stops the run. The measurements go into <out>/store-creative.json,
+ * which the tests read (test/creative.test.ts).
  * Output: <out>/<set dir>/<locale>/<panel>_<set>.jpg and <out>/product_page/<locale>/<header>.png
  */
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { type Browser, chromium } from "playwright";
-import { fitHandheld, type HandheldFit } from "../../../video/src/three/handheld";
 import { flattenAlpha, info, jpegSize } from "../../scripts/png.mjs";
 import { RAW } from "./capture";
 import {
-  appRect,
-  arcSvg,
-  DISPLAY_STACK,
-  handheldFit,
-  handheldHtml,
-  handheldPanelHtml,
-  headerLaptop,
-  headlineSize,
-  LEADING,
-  litHtml,
-  macPanelHtml,
-  PLACE,
-  renderHandheld,
-  renderShowcase,
-  roomHtml,
-  stageCss,
-  stageGrid,
-  type Tone,
-} from "./showcase";
+  FIT_SCRIPT,
+  familyOf,
+  GRID,
+  headerDevices,
+  headerSheetHtml,
+  MEASURE_SCRIPT,
+  sheetHtml,
+} from "./print";
 import {
   type CaptureId,
-  HEADER_COPY,
   HEADERS,
   type HeaderSpec,
   headerFile,
   type Locale,
-  lines,
   PANELS,
-  plain,
   SETS,
   type SetId,
   SHOTS,
@@ -52,135 +37,70 @@ import {
 } from "./spec";
 
 const WORK = fileURLToPath(new URL("../out/creative/work/", import.meta.url));
-const REPO = fileURLToPath(new URL("../../../../", import.meta.url));
 
 export const rawPath = (cap: CaptureId, locale: Locale, shot: string, full = false) =>
   `${RAW}${cap}/${locale}/${shot}${full ? "-full" : ""}.png`;
 
 export const darkShot = (id: string) => !!SHOTS.find((s) => s.id === id)?.dark;
 
-/** the size the Mac laptop is rendered at (the larger Mac set; 2560 × 1600 is the same picture scaled) */
-const MAC_STILL = { width: SETS.mac.out.width, height: SETS.mac.out.height };
+/** One set and locale: its eight panels side by side on one sheet. */
+export const stripHtml = (setId: SetId, locale: Locale) =>
+  sheetHtml(setId, locale, (shot) => rawPath(SETS[setId].capture, locale, shot));
 
-/** the 3D devices a page needs: the laptop per tone, or one handheld */
-export type Stills = { laptop?: Record<Tone, string>; handheld?: string };
+/** The product page header for one locale. */
+export const headerHtml = (h: HeaderSpec, locale: Locale) =>
+  headerSheetHtml(h, locale, (cap, shot) => rawPath(cap, locale, shot));
 
-const page = (W: number, H: number, n: number, locale: Locale, body: string) =>
-  `<!doctype html><html lang="${locale === "tr" ? "tr" : "en"}"><head><meta charset="utf-8"><style>
-${stageCss()}
-html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden;background:#050508}
-#strip{position:absolute;left:0;top:0;width:${W * n}px;height:${H}px;transform:translateX(calc(var(--panel,0) * -${W}px))}
-</style></head><body><div id="strip">${body}</div></body></html>`;
-
-/**
- * One set and locale: its panels side by side, each the black stage with the device and one capture on its
- * screen. `stills`: the laptop rendered for light and dark captures (Mac sets), or the set's handheld.
- */
-export function stripHtml(setId: SetId, locale: Locale, stills: Stills): string {
-  const set = SETS[setId];
-  const { width: W, height: H } = set.out;
-  const g = stageGrid(set.frame, W, H);
-  const size = headlineSize(
-    g,
-    PANELS.map((p) => p.headline[locale]),
-  );
-  const fit = handheldFit(setId);
-  const panels = PANELS.map((panel, i) => {
-    const capture = rawPath(set.capture, locale, panel.shot);
-    const dark = darkShot(panel.shot);
-    if (!fit)
-      return macPanelHtml({
-        W,
-        H,
-        x0: W * i,
-        capture,
-        frame: stills.laptop![dark ? "dark" : "light"],
-        headline: panel.headline[locale],
-        size,
-        arc: arcSvg(W, H, PANELS.length, i),
-      });
-    return handheldPanelHtml({
-      W,
-      H,
-      x0: W * i,
-      frame: set.frame,
-      capture: set.capture,
-      src: capture,
-      still: stills.handheld!,
-      fit,
-      dark,
-      headline: panel.headline[locale],
-      size,
-      arc: arcSvg(W, H, PANELS.length, i),
-    });
-  });
-  return page(W, H, PANELS.length, locale, panels.join("\n"));
+/** what the page measured for one panel (px, relative to the panel) */
+export interface PanelMeasure {
+  id: string;
+  /** the headline's size after fitting, and its lines */
+  size: number;
+  lines: number;
+  head: { x: number; y: number; w: number; h: number };
+  deck: { x: number; y: number; w: number; h: number };
+  overflow: boolean;
+  /** sample points of the words that a device, the slip or a tag lies on */
+  covered: number;
+  tags: Array<{ x: number; y: number; w: number; h: number }>;
 }
-
-/** the Mac sets (kept for the older name) */
-export const macStripHtml = (setId: SetId, locale: Locale, frames: Record<Tone, string>) =>
-  stripHtml(setId, locale, { laptop: frames });
-
-/**
- * The header's layout: the laptop left of Apple's art safe area, the tablet and the phone (in front, lower) right
- * of it, all on one black stage; the lockup and the words in the safe area.
- */
-export function headerLayout(h: HeaderSpec) {
-  const { width: W, height: H, safe } = h;
-  const pad = W * 0.012;
-  // the laptop's canvas: everything left of the safe area
-  const lapW = 2 * Math.floor((safe.x - pad) / 2);
-  const laptop = {
-    canvas: { x: 0, y: 0, w: lapW, h: H },
-    place: headerLaptop(lapW, H, { top: H * 0.16, bottom: H * 0.88, left: lapW * 0.06, right: lapW * 0.94 }),
-  };
-  const rx = safe.x + safe.width + pad;
-  const rw = W - W * 0.03 - rx;
-  const tablet = fitHandheld("tablet", { x: rx, y: H * 0.12, w: rw * 0.74, h: H * 0.72 });
-  const phone = fitHandheld("phone", { x: rx + rw * 0.58, y: H * 0.36, w: rw * 0.42, h: H * 0.56 });
-  return { laptop, tablet, phone };
+export interface Manifest {
+  sets: Record<string, { width: number; height: number; panels: PanelMeasure[] }>;
+  headers: Record<
+    string,
+    {
+      width: number;
+      height: number;
+      safe: HeaderSpec["safe"];
+      boxes: Array<{ x: number; y: number; w: number; h: number }>;
+    }
+  >;
 }
+export const MANIFEST = "store-creative.json";
 
-/** The product page header: the devices in the room, the lockup and the words in Apple's safe area. No film grain
- * here: these are lossless PNGs of up to 5244 px, and noise makes them four times the size. */
-export function headerHtml(
-  h: HeaderSpec,
-  locale: Locale,
-  stills: { laptop: string; tablet: string; phone: string },
-): string {
-  const { width: W, height: H, safe } = h;
-  const L = headerLayout(h);
-  const lockup = readFileSync(join(REPO, "brand/lockup-mono.svg"), "utf8").replace(
-    /<title[^>]*>.*?<\/title>/s,
-    "",
-  );
-  const src = (cap: CaptureId, shot: string) => rawPath(cap, locale, shot);
-  const url = (f: string) => pathToFileURL(f).href;
-  const lap = L.laptop;
-  const r = appRect(lap.canvas.w, lap.canvas.h, lap.place);
-  const lapHtml = `<img class="cap" src="${url(src("mac", "compose"))}" style="position:absolute;left:${lap.canvas.x + r.x}px;top:${lap.canvas.y + r.y}px;width:${r.w}px;height:${r.h}px">
-<img class="dev" src="${url(stills.laptop)}" style="position:absolute;left:${lap.canvas.x}px;top:${lap.canvas.y}px;width:${lap.canvas.w}px;height:${lap.canvas.h}px">`;
-  const hand = (frame: "tablet" | "phone", fit: HandheldFit, shot: string, still: string) =>
-    handheldHtml({ frame, capture: frame, src: src(frame, shot), still, fit, dark: darkShot(shot) });
-  const lockH = safe.height * 0.22;
-  const ls = lines(HEADER_COPY[locale]);
-  const longest = Math.max(...ls.map((l) => [...plain(l)].length));
-  const textSize = Math.min(safe.height * 0.17, (safe.width * 0.96) / (longest * 0.56));
-  return `<!doctype html><html lang="${locale === "tr" ? "tr" : "en"}"><head><meta charset="utf-8"><style>
-${stageCss()}
-html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden;background:#050508}
-.room{position:absolute;inset:0;overflow:hidden}
-.safe{position:absolute;left:${safe.x}px;top:${safe.y}px;width:${safe.width}px;height:${safe.height}px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:${safe.height * 0.08}px;z-index:6;text-align:center}
-.safe svg{height:${lockH}px;width:auto;display:block;filter:invert(1);opacity:.92}
-.safe h1{position:static;font-size:${textSize}px;line-height:${LEADING}}
-</style></head><body>
-<div class="room">${roomHtml()}</div>
-${lapHtml}
-${hand("tablet", L.tablet, "booth", stills.tablet)}
-${hand("phone", L.phone, "transition", stills.phone)}
-<div class="vig soft"></div>
-<div class="safe">${lockup}<h1 style="font-family:${DISPLAY_STACK}">${ls.map((l) => `<span class="ln">${litHtml(l)}</span>`).join("")}</h1></div>
-</body></html>`;
+/** the least a headline may be after fitting (a fraction of the panel's shorter side): it must read in search results */
+export const MIN_HEAD = { portrait: 0.085, page: 0.07, wide: 0.06 } as const;
+
+/** What is wrong with a measured panel; nothing when it is fit to print. */
+export function panelProblems(m: PanelMeasure, W: number, H: number): string[] {
+  const fam = familyOf(W, H);
+  const out: string[] = [];
+  const edge = GRID[fam].margin * W * 0.6;
+  if (m.overflow) out.push("a word is wider than the headline's box");
+  for (const [name, r] of [
+    ["headline", m.head],
+    ["deck", m.deck],
+  ] as const)
+    if (r.x < edge || r.y < edge || r.x + r.w > W - edge || r.y + r.h > H - edge)
+      out.push(`the ${name} runs to the panel's edge`);
+  if (m.covered) out.push(`a device or a tag lies on the words (${m.covered} points)`);
+  if (m.size < MIN_HEAD[fam] * Math.min(W, H))
+    out.push(`the headline is set at ${m.size}px, too small to read in search results`);
+  if (m.head.y + m.head.h > m.deck.y + 2) out.push("the headline runs into the deck");
+  for (const t of m.tags)
+    if (t.x < 0 || t.y < 0 || t.x + t.w > W || t.y + t.h > H)
+      out.push("a call-out's tag is cut by the panel's edge");
+  return out;
 }
 
 const arg = (k: string) =>
@@ -193,57 +113,22 @@ async function launch(): Promise<Browser> {
   const exe = process.env.CHROMIUM ?? "/opt/pw-browsers/chromium";
   return chromium.launch({
     ...(exe ? { executablePath: exe } : {}),
-    args: ["--no-sandbox", "--allow-file-access-from-files"],
+    args: ["--no-sandbox", "--allow-file-access-from-files", "--font-render-hinting=none"],
   });
 }
 
-/** every 3D still the sets and headers need (rendered before the page browser starts: one Chromium at a time) */
-function renderStills(sets: SetId[], headers: boolean) {
-  const bySet: Partial<Record<SetId, Stills>> = {};
-  let mac: Record<Tone, string> | null = null;
-  for (const id of sets) {
-    const fit = handheldFit(id);
-    if (fit) bySet[id] = { handheld: renderHandheld({ kind: fit.kind, scale: fit.scale, dir: WORK }) };
-    else {
-      // a transparent ground: the room and the set's arc show round the laptop, as round the handhelds
-      mac ??= {
-        light: renderShowcase({
-          ...MAC_STILL,
-          place: PLACE.storeMac,
-          tone: "light",
-          dir: WORK,
-          transparent: true,
-        }),
-        dark: renderShowcase({
-          ...MAC_STILL,
-          place: PLACE.storeMac,
-          tone: "dark",
-          dir: WORK,
-          transparent: true,
-        }),
-      };
-      bySet[id] = { laptop: mac };
-    }
-  }
-  const byHeader: Record<string, { laptop: string; tablet: string; phone: string }> = {};
-  if (headers)
-    for (const h of HEADERS) {
-      const L = headerLayout(h);
-      byHeader[h.id] = {
-        laptop: renderShowcase({
-          width: L.laptop.canvas.w,
-          height: L.laptop.canvas.h,
-          place: L.laptop.place,
-          tone: "light",
-          dir: WORK,
-          transparent: true,
-        }),
-        tablet: renderHandheld({ kind: "tablet", scale: L.tablet.scale, dir: WORK }),
-        phone: renderHandheld({ kind: "phone", scale: L.phone.scale, dir: WORK }),
-      };
-    }
-  return { bySet, byHeader };
+function readManifest(out: string): Manifest {
+  const f = join(out, MANIFEST);
+  if (existsSync(f))
+    try {
+      return JSON.parse(readFileSync(f, "utf8")) as Manifest;
+    } catch {}
+  return { sets: {}, headers: {} };
 }
+
+/** the captures a header needs */
+const headerNeeds = (h: HeaderSpec) =>
+  headerDevices(h).map((d) => [d.capture, d.shot] as [CaptureId, string]);
 
 /** Draws every panel of the given sets and the header images into `out`. Returns the files written. */
 export async function compose(o: {
@@ -255,52 +140,72 @@ export async function compose(o: {
 }): Promise<string[]> {
   const written: string[] = [];
   mkdirSync(WORK, { recursive: true });
-  const ready = o.sets.filter((setId) =>
-    o.locales.some((locale) => {
-      const set = SETS[setId];
-      const missing = PANELS.map((p) => p.shot).filter((s) => !existsSync(rawPath(set.capture, locale, s)));
-      if (missing.length)
-        console.warn(
-          `  ${setId} ${locale}: no capture for ${[...new Set(missing)].join(", ")} (run capture first)`,
-        );
-      return !missing.length;
-    }),
-  );
-  const stills = renderStills(ready, o.headers !== false);
+  mkdirSync(o.out, { recursive: true });
+  const manifest = readManifest(o.out);
   const browser = await launch();
   try {
-    for (const setId of ready) {
+    for (const setId of o.sets) {
       const set = SETS[setId];
-      const tab = await browser.newPage({ viewport: { width: set.out.width, height: set.out.height } });
+      const { width: W, height: H } = set.out;
+      const tab = await browser.newPage({ viewport: { width: W, height: H } });
       for (const locale of o.locales) {
-        if (PANELS.some((p) => !existsSync(rawPath(set.capture, locale, p.shot)))) continue;
+        const missing = [...new Set(PANELS.map((p) => p.shot))].filter(
+          (s) => !existsSync(rawPath(set.capture, locale, s)),
+        );
+        if (missing.length) {
+          console.warn(`  ${setId} ${locale}: no capture for ${missing.join(", ")} (run capture first)`);
+          continue;
+        }
         const html = `${WORK}${setId}-${locale}.html`;
-        writeFileSync(html, stripHtml(setId, locale, stills.bySet[setId]!));
+        writeFileSync(html, stripHtml(setId, locale));
         await tab.goto(pathToFileURL(html).href, { waitUntil: "load" });
         await tab.evaluate(() => document.fonts.ready);
-        // every headline fits its panel (no line wider than its box)
-        const wide = await tab.evaluate(() =>
-          [...document.querySelectorAll("h1")]
-            .filter((el) => el.scrollWidth > el.clientWidth + 1)
-            .map((el) => el.textContent),
-        );
-        if (wide.length)
-          throw new Error(`${setId} ${locale}: headline wider than the panel: ${wide.join(" | ")}`);
+        await tab.evaluate(FIT_SCRIPT);
+        // a call-out whose tag would be cut by its panel (the screen moved under it) is left out, leader and all
+        const dropped = await tab.evaluate(() => {
+          let n = 0;
+          for (const panel of document.querySelectorAll(".panel")) {
+            const pr = panel.getBoundingClientRect();
+            for (const tag of panel.querySelectorAll(".tag")) {
+              const r = tag.getBoundingClientRect();
+              if (r.left >= pr.left && r.top >= pr.top && r.right <= pr.right && r.bottom <= pr.bottom)
+                continue;
+              const lead = tag.previousElementSibling;
+              if (lead?.classList.contains("lead")) lead.remove();
+              tag.remove();
+              n++;
+            }
+          }
+          return n;
+        });
+        if (dropped)
+          console.log(`  ${setId} ${locale}: ${dropped} call-out(s) left out (no room in the panel)`);
+        const panels: PanelMeasure[] = [];
         for (let i = 0; i < PANELS.length; i++) {
           await tab.evaluate(
             (k) => document.getElementById("strip")!.style.setProperty("--panel", String(k)),
             i,
           );
+          const all = (await tab.evaluate(MEASURE_SCRIPT)) as PanelMeasure[];
+          const m = all[i]!;
+          const bad = panelProblems(m, W, H);
+          if (bad.length) {
+            // DRAFT=1: draw it anyway, to look at what is wrong
+            if (!process.env.DRAFT) throw new Error(`${setId} ${locale} ${m.id}: ${bad.join("; ")}`);
+            console.warn(`  ${setId} ${locale} ${m.id}: ${bad.join("; ")}`);
+          }
+          panels.push(m);
           const jpg = await tab.screenshot({ type: "jpeg", quality: o.quality ?? 92 });
           const got = jpegSize(jpg);
-          if (got.width !== set.out.width || got.height !== set.out.height || got.components !== 3)
+          if (got.width !== W || got.height !== H || got.components !== 3)
             throw new Error(`${setId} ${PANELS[i]!.id}: ${got.width}×${got.height}×${got.components}`);
           const target = join(o.out, shotFile(setId, locale, PANELS[i]!.id));
           mkdirSync(dirname(target), { recursive: true });
           writeFileSync(target, jpg);
           written.push(target);
         }
-        rmSync(html, { force: true });
+        manifest.sets[`${setId}/${locale}`] = { width: W, height: H, panels };
+        if (!process.env.KEEP_WORK) rmSync(html, { force: true });
         console.log(`composed ${setId} ${locale}: ${PANELS.length} panels`);
       }
       await tab.close();
@@ -309,39 +214,48 @@ export async function compose(o: {
       for (const h of HEADERS) {
         const tab = await browser.newPage({ viewport: { width: h.width, height: h.height } });
         for (const locale of o.locales) {
-          const need: Array<[CaptureId, string]> = [
-            ["mac", "compose"],
-            ["tablet", "booth"],
-            ["phone", "transition"],
-          ];
-          const missing = need.filter(([c, s]) => !existsSync(rawPath(c, locale, s)));
+          const missing = headerNeeds(h).filter(([c, s]) => !existsSync(rawPath(c, locale, s)));
           if (missing.length) {
             console.warn(`  ${h.id} ${locale}: no capture for ${missing.map((m) => m.join("/")).join(", ")}`);
             continue;
           }
           const html = `${WORK}${h.id}-${locale}.html`;
-          writeFileSync(html, headerHtml(h, locale, stills.byHeader[h.id]!));
+          writeFileSync(html, headerHtml(h, locale));
           await tab.goto(pathToFileURL(html).href, { waitUntil: "load" });
           await tab.evaluate(() => document.fonts.ready);
-          // the lockup and every line of the words inside Apple's art safe area
-          const outside = await tab.evaluate((sa) => {
-            const bad: string[] = [];
-            for (const el of document.querySelectorAll(".safe > svg, .safe .ln")) {
+          await tab.evaluate(FIT_SCRIPT);
+          // the lockup, every line of the words and the small line: all inside Apple's art safe area, none clipped
+          const boxes = await tab.evaluate(() =>
+            [...document.querySelectorAll(".safe > svg, .safe .ln, .safe > p")].map((el) => {
               const r = el.getBoundingClientRect();
-              const w = el.classList.contains("ln") ? (el as HTMLElement).scrollWidth : r.width;
-              const left = r.left + r.width / 2 - w / 2;
-              if (
-                left < sa.x - 1 ||
-                left + w > sa.x + sa.width + 1 ||
-                r.top < sa.y - 1 ||
-                r.bottom > sa.y + sa.height + 1
-              )
-                bad.push(el.textContent || "lockup");
-            }
-            return bad;
-          }, h.safe);
-          if (outside.length)
-            throw new Error(`${h.id} ${locale}: outside the safe area: ${outside.join(" | ")}`);
+              const w = Math.max(r.width, (el as HTMLElement).scrollWidth || 0);
+              return {
+                x: Math.round(r.left + r.width / 2 - w / 2),
+                y: Math.round(r.top),
+                w: Math.round(w),
+                h: Math.round(r.height),
+              };
+            }),
+          );
+          const sa = h.safe;
+          const outside = boxes.filter(
+            (b) => b.x < sa.x || b.x + b.w > sa.x + sa.width || b.y < sa.y || b.y + b.h > sa.y + sa.height,
+          );
+          if (outside.length || boxes.length < 4)
+            throw new Error(`${h.id} ${locale}: outside the safe area: ${JSON.stringify(outside)}`);
+          // and nothing drawn lies on them
+          const covered = await tab.evaluate(
+            (bs) =>
+              bs.filter((b) =>
+                [0.02, 0.5, 0.98].some((f) =>
+                  document
+                    .elementsFromPoint(b.x + b.w * f, b.y + b.h / 2)
+                    .some((e) => e.closest(".dev,svg.art")),
+                ),
+              ).length,
+            boxes,
+          );
+          if (covered) throw new Error(`${h.id} ${locale}: a device or the record lies on the words`);
           // Apple takes no alpha channel: the page is opaque, so dropping it changes no pixel
           const png = flattenAlpha(await tab.screenshot({ type: "png" }), [0, 0, 0]);
           const meta = info(png);
@@ -352,7 +266,8 @@ export async function compose(o: {
           mkdirSync(dirname(target), { recursive: true });
           writeFileSync(target, png);
           written.push(target);
-          rmSync(html, { force: true });
+          manifest.headers[`${h.id}/${locale}`] = { width: h.width, height: h.height, safe: h.safe, boxes };
+          if (!process.env.KEEP_WORK) rmSync(html, { force: true });
           console.log(`composed ${h.id} ${locale}`);
         }
         await tab.close();
@@ -360,16 +275,21 @@ export async function compose(o: {
     }
   } finally {
     await browser.close();
-    // the device stills are intermediate: the next run renders its own
     if (!process.env.KEEP_WORK) rmSync(WORK, { recursive: true, force: true });
   }
+  const sorted: Manifest = {
+    sets: Object.fromEntries(Object.entries(manifest.sets).sort(([a], [b]) => a.localeCompare(b))),
+    headers: Object.fromEntries(Object.entries(manifest.headers).sort(([a], [b]) => a.localeCompare(b))),
+  };
+  writeFileSync(join(o.out, MANIFEST), `${JSON.stringify(sorted, null, 2)}\n`);
   return written;
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   compose({
     out: arg("out")?.[0] ?? fileURLToPath(new URL("../../fastlane/", import.meta.url)),
-    sets: (arg("sets") as SetId[] | undefined) ?? (Object.keys(SETS) as SetId[]),
+    // --sets=none: the header images only
+    sets: ((arg("sets") as SetId[] | undefined) ?? (Object.keys(SETS) as SetId[])).filter((s) => s in SETS),
     locales: (arg("locales") as Locale[] | undefined) ?? ["en-US", "tr"],
     headers: !process.argv.includes("--no-headers"),
   }).catch((e) => {

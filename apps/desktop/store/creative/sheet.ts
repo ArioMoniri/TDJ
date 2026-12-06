@@ -1,5 +1,5 @@
 /**
- * Store creative v2, step 4: one page to review everything before it goes up: every set as the panorama it is
+ * Store creative v5 ("Edición", docs/store/ART_DIRECTION.md), step 4: one page to review everything before it goes up: every set as the panorama it is
  * (panels edge to edge), the header images with Apple's safe area drawn on them, the previews with their poster
  * frames and measured specs, and what goes up by hand. Paths are relative to the output folder.
  */
@@ -27,10 +27,12 @@ export function sheet(out: string, locales: Locale[] = LOCALES): string {
   for (const locale of locales) {
     parts.push(`<h2>${locale}</h2>`);
     parts.push(
-      `<table><tr><th>Panel</th><th>Headline</th><th>Characters</th></tr>${PANELS.map((p) => {
-        const n = [...plain(p.headline[locale]).replace("\n", " ")].length;
-        return `<tr><td>${p.id}</td><td>${esc(plain(p.headline[locale])).replace("\n", "<br>")}</td><td class="${n > 30 ? "bad" : ""}">${n} / 30</td></tr>`;
-      }).join("")}</table>`,
+      `<table><tr><th>Panel</th><th>Kicker</th><th>Headline</th><th>Characters</th><th>Deck</th></tr>${PANELS.map(
+        (p) => {
+          const n = [...plain(p.headline[locale])].length;
+          return `<tr><td>${p.id}</td><td>${esc(p.kicker[locale])}</td><td>${esc(plain(p.headline[locale]))}</td><td class="${n > 50 ? "bad" : ""}">${n} / 50</td><td>${esc(p.deck[locale])}</td></tr>`;
+        },
+      ).join("")}</table>`,
     );
     for (const id of SET_IDS) {
       const set = SETS[id];
@@ -82,7 +84,7 @@ h1{margin:0 0 4px}p,figcaption{color:var(--muted)}table{border-collapse:collapse
 .pano{display:flex;overflow-x:auto;gap:0;border-radius:8px;margin-bottom:20px}.pano img{height:340px;width:auto;display:block;flex:none}
 .heads{display:grid;gap:16px}.hd{position:relative;max-width:100%}.hd img{width:100%;display:block;border-radius:6px}.hd i{position:absolute;border:2px dashed #fff;outline:2px dashed #000;outline-offset:-4px}
 .pv{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}.pv video{height:420px;max-width:100%;background:#000;border-radius:8px}figure{margin:0}
-</style></head><body><h1>T-DJ store creative v2</h1>
+</style></head><body><h1>T-DJ store creative v5 · Edición</h1>
 <p>Generated ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC by <code>pnpm store:creative</code>. Each row is one App Store set, panels edge to edge as they scroll on the product page.</p>
 ${parts.join("\n")}</body></html>`;
 }

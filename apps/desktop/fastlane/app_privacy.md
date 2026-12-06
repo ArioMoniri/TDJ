@@ -62,7 +62,10 @@ protection only).
 ## Age rating (App Store Connect → the version → Age Rating)
 
 `fastlane/metadata/app_rating_config.json` uploads the classic answers (all "None", no gambling, no
-unrestricted web access). Answer the newer questions by hand:
+unrestricted web access). `scripts/release/review-readiness.mjs` answers three newer yes/no questions **No**
+through the API while they are unanswered (social media, dating and relationships, shared location) and leaves the
+optional ones empty (Kids age band, Korea's GRAC number, an information URL). Check the rest by hand once
+(docs/store/PUBLISH_CHECKLIST.md, B3):
 - User-generated content: **No** · Messaging or chat: **No** · Advertising: **No** · Parental controls: **No** ·
   Age assurance: **No** · Health or wellness topics: **No** · Loot boxes: **No**.
 - AI / generated content: **Yes** — the optional AI DJ writes short text about music with the DJ's own key.

@@ -1,10 +1,34 @@
 # Store screenshots, header images, previews and banners
 
 What the App Store images, videos and banners look like, why, and where they come from. Everything is generated from
-code, so a UI change is one command away from new images: **`pnpm store:creative`** (store creative v4,
+code, so a UI change is one command away from new images: **`pnpm store:creative`** (store creative v5,
 `apps/desktop/store/creative/*`, below) makes the screenshots, the product page header images and the app previews;
 `pnpm store:banner` cuts the README and social banners from the header image. The first set (v1,
 `pnpm store:shots`, `store/scenes.ts`) is described after v2.
+
+## Store creative v5 (2026-12-06): "Edición", a two-colour print job
+
+The owner's verdict on v4 was that it looked generated: a black stage, a 3D device in the middle, the same layout
+eight times. v5 replaces the stills with an art-directed print campaign; the one-page brief is
+[../store/ART_DIRECTION.md](../store/ART_DIRECTION.md). In short:
+
+- **Look.** Warm paper, ink and the brand rose; Abril Fatface headlines, Archivo labels, Chivo Mono notes (all OFL,
+  bundled in `store/creative/fonts/`); halftone dots for shadows; a seeded paper grain. No gradients, glass, glow or
+  3D renders in the stills, and no generated imagery.
+- **Layout.** `store/creative/print.ts` holds three families (`portrait`, `page`, `wide`), eight different
+  compositions each. A shellac record crosses panels 1 and 2, a rose disc 5 and 6, a typed set list sits on panel 4,
+  a stamp on panel 8. Devices are flat drawings in true proportions with the real capture exactly on the screen.
+- **Words.** A kicker, a headline with one accent run, one sentence of deck (`spec.ts → PANELS`); the headline is
+  fitted in the page.
+- **Robust to UI changes.** Call-outs are placed from element positions measured at capture time
+  (`Shot.anchors` → `<shot>.json` beside the capture) and are left out when an anchor is gone. While drawing, the
+  page measures every headline and deck; clipped, covered or too-small text fails the run (`panelProblems`), and
+  the measurements are committed as `fastlane/store-creative.json` for the tests.
+- **Header.** The same sleeve: the lockup (now reading T-DJ, with the hyphen) and one line inside Apple's safe
+  area, the record, a rose sun and the three devices outside it. Apple's sizes and safe areas were read again on
+  2026-12-06 and are unchanged (below, and [../store/PUBLISH_CHECKLIST.md](../store/PUBLISH_CHECKLIST.md)).
+- **Unchanged.** Sizes, file names, folders, the capture, the app previews (still v4's Remotion films) and the
+  upload path.
 
 ## Store creative v4 (2026-12-05): the 1.1 listing, one lit word, the night's arc through the set
 

@@ -1,12 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 698 256" role="img" aria-labelledby="t">
-  <title id="t">TDJ</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 710 256" role="img" aria-labelledby="t">
+  <title id="t">T-DJ</title>
   <g id="symbol">
     <path id="record" fill="#0B0A10" d="M217.98 108 A100 100 0 1 1 200 68 L166.65 68 A76 76 0 1 0 193.32 108 Z"/>
     <path id="tanda" fill="#C9426A" d="M49.99 156 H132 V76 H244 V100 H108 V180 H65.4 A75.4 75.4 0 0 1 49.99 156 Z"/>
   </g>
   <g id="wordmark" fill="#0B0A10" fill-rule="evenodd">
     <path id="T" d="M276 40 H428 V62 H364 V216 H340 V62 H276 Z"/>
-    <path id="D" d="M444 40 H508 A90 88 0 0 1 508 216 H444 Z M468 62 H508 A66 66 0 0 1 508 194 H468 Z"/>
-    <path id="J" d="M654 40 H678 V179 A40 40 0 0 1 598 179 H622 A16 16 0 0 0 654 179 Z"/>
+    <path id="hyphen" d="M388 117 H432 V139 H388 Z"/>
+    <path id="D" d="M456 40 H520 A90 88 0 0 1 520 216 H456 Z M480 62 H520 A66 66 0 0 1 520 194 H480 Z"/>
+    <path id="J" d="M666 40 H690 V179 A40 40 0 0 1 610 179 H634 A16 16 0 0 0 666 179 Z"/>
   </g>
 </svg>

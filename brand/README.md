@@ -42,7 +42,7 @@ reads as a falling step; neither gives an unintended word or symbol. At 16 px th
 | `logo-dark.svg` | Dark backgrounds: cream ring (thinned) + light rose line |
 | `logo-reversed.svg` | One-colour cream, thinned, for ink/rose backgrounds |
 | `logo-small.svg` | Small-size cut (no overpass gaps) — favicon source, ≤ 24 px |
-| `lockup.svg` / `lockup-mono.svg` / `lockup-dark.svg` | Horizontal lockup (symbol + TDJ), 698 × 256 |
+| `lockup.svg` / `lockup-mono.svg` / `lockup-dark.svg` | Horizontal lockup (symbol + T-DJ, with the hyphen, as the product is written), 710 × 256 |
 | `lockup-stacked.svg` (+ `-mono`, `-dark`) | Stacked lockup, 448 × 480, square formats and social |
 | `logo-app-icon.svg` | Ink tile, rx 22 %, mark at 64 %, nudged up 2 % (same as `apps/web/public/icon.svg`) |
 | `logo-animated.svg` | SMIL: the record draws on, then the tanda line; final frame equals the master |
