@@ -32,20 +32,24 @@ const digest = (seed: number) => {
   return createHash("sha256").update(JSON.stringify(rest)).digest("hex").slice(0, 16);
 };
 
-/** seed → digest, taken on e72a968 + the 2026-12 engine commits, before the lists moved */
+/**
+ * seed → digest, taken on e72a968 + the 2026-12 engine commits, before the lists moved.
+ * 2026-12-06: seeds 2, 3, 7, 9, 10, 12 re-taken after the D'Arienzo fallback note was reworded (vmRepeat.ts, wording
+ * only): with the old wording put back these six give the old digests, so the music is the same.
+ */
 const BEFORE: Record<number, string> = {
   1: "884f5599b26abe6b",
-  2: "8957a5f9875f59c6",
-  3: "df6bb7acbe5b627b",
+  2: "d2855cacf311b069",
+  3: "67de3baf1f55310d",
   4: "daeb34c7607831ee",
   5: "40b45b0fb05a7396",
   6: "e4031d8b1fda8b2f",
-  7: "13a0a40e2beed26b",
+  7: "ef40f0dda459db4d",
   8: "e0acf92cfad5db35",
-  9: "54e4a8f19f291190",
-  10: "65df34668c437bfd",
+  9: "b88e208175d6fbed",
+  10: "a7699086cf0644d3",
   11: "462c6581537c3ed1",
-  12: "af6949ec315bc7b4",
+  12: "fb2a78a3ffdb442b",
 };
 
 beforeAll(async () => {
