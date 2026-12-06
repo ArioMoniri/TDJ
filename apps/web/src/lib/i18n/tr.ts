@@ -6939,6 +6939,8 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "guide.invalid.google_client_id": "Bu bir Client ID değil: .apps.googleusercontent.com ile biter.",
   "guide.invalid.sync_code": "Bu bir eşitleme kodu değil: tango- ile başlar ve dörderli yedi gruptur.",
   "guide.keyless.note": "Kurulacak bir şey yok: hesap da anahtar da gerekmez.",
+  "guide.limitation":
+    "Bu hizmet için tek dokunuşla giriş bu sürümde henüz yok. Bilinen bir kısıtlamadır ve ileriki bir sürümde kalkacak. O zamana kadar aşağıdaki adımlar bir kereliğine yaklaşık beş dakika sürer.",
   "guide.apple_music.note": "Apple Music henüz T-DJ'de yok. Şimdilik kurulacak bir şey yok.",
   "guide.google_drive.web_none":
     "Tarayıcıda Google Drive, yalnızca site sahibinin açabileceği bir giriş ister. Mac, iPhone ve iPad uygulamaları Drive'a kendileri bağlanır.",

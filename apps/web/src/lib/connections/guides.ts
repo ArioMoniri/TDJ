@@ -786,6 +786,11 @@ export interface Plan {
   /** behind the sheet's one disclosure */
   advanced: GuideId[];
   note?: MsgKey;
+  /**
+   * 2026-12: one-tap sign-in is not in this build, so the DJ sets up their own app or key once. Said plainly above
+   * the steps (a current limitation), and only until the service is connected.
+   */
+  limitation?: MsgKey;
 }
 
 /**
@@ -805,14 +810,14 @@ export function planFor(service: ServiceId, c: PlanContext): Plan {
       const via = oneTap("spotify");
       return via
         ? { primary: "spotify", via, advanced: ["spotify_own"] }
-        : { primary: "spotify_own", via: "own", advanced: [] };
+        : { primary: "spotify_own", via: "own", advanced: [], limitation: "guide.limitation" };
     }
     case "dropbox": {
       if (c.own.dropbox) return { primary: "dropbox_own", via: "own", advanced: [] };
       const via = oneTap("dropbox");
       return via
         ? { primary: "dropbox", via, advanced: ["dropbox_own"] }
-        : { primary: "dropbox_own", via: "own", advanced: [] };
+        : { primary: "dropbox_own", via: "own", advanced: [], limitation: "guide.limitation" };
     }
     case "google_drive": {
       if (c.app && c.own.google) return { primary: "google_drive_own", via: "own", advanced: [] };
@@ -820,10 +825,10 @@ export function planFor(service: ServiceId, c: PlanContext): Plan {
       if (via) return { primary: "google_drive", via, advanced: c.app ? ["google_drive_own"] : [] };
       // a browser cannot keep the secret Google's web clients need: the apps, or the server's owner
       if (!c.app) return { primary: null, via: null, advanced: [], note: "guide.google_drive.web_none" };
-      return { primary: "google_drive_own", via: "own", advanced: [] };
+      return { primary: "google_drive_own", via: "own", advanced: [], limitation: "guide.limitation" };
     }
     case "youtube":
-      return { primary: "youtube_key", via: "own", advanced: [] };
+      return { primary: "youtube_key", via: "own", advanced: [], limitation: "guide.limitation" };
     case "ai":
       return { primary: "ai_key", via: "own", advanced: [] };
     case "sync":

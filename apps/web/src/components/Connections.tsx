@@ -690,6 +690,9 @@ function GuideSheet({
           id={`guide-status-${service}`}
         />
         {plan.note && !g && <Para id={`guide-note-${service}`}>{t(plan.note)}</Para>}
+        {plan.limitation && shown === plan.primary && state !== "connected" && (
+          <Para id={`guide-limitation-${service}`}>{t(plan.limitation)}</Para>
+        )}
       </Group>
 
       {g && steps.length > 0 && (

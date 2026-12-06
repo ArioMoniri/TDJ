@@ -205,13 +205,30 @@ describe("which guide a service opens on (progressive)", () => {
     own: { spotify: false, dropbox: false, google: false },
   };
   it("nothing configured: the guided setup of the DJ's own app, never a dead button", () => {
-    expect(planFor("spotify", none)).toEqual({ primary: "spotify_own", via: "own", advanced: [] });
-    expect(planFor("dropbox", none)).toEqual({ primary: "dropbox_own", via: "own", advanced: [] });
+    expect(planFor("spotify", none)).toEqual({
+      primary: "spotify_own",
+      via: "own",
+      advanced: [],
+      limitation: "guide.limitation",
+    });
+    expect(planFor("dropbox", none)).toEqual({
+      primary: "dropbox_own",
+      via: "own",
+      advanced: [],
+      limitation: "guide.limitation",
+    });
     expect(planFor("google_drive", { ...none, app: true })).toEqual({
       primary: "google_drive_own",
       via: "own",
       advanced: [],
+      limitation: "guide.limitation",
     });
+    // 2026-12: said as a current limitation above the steps; never when one tap exists or the DJ's own ID is set
+    expect(planFor("youtube", none).limitation).toBe("guide.limitation");
+    expect(planFor("spotify", { ...none, own: { ...none.own, spotify: true } }).limitation).toBeUndefined();
+    expect(
+      planFor("dropbox", { ...none, builtIn: { ...none.builtIn, dropbox: true } }).limitation,
+    ).toBeUndefined();
   });
   it("a build with Client IDs: one tap, the own-app steps behind the disclosure", () => {
     const app = { ...none, app: true, builtIn: { spotify: true, dropbox: true, google: true } };

@@ -6722,6 +6722,8 @@ export const en = {
   "guide.invalid.google_client_id": "That is not a Client ID: it ends with .apps.googleusercontent.com.",
   "guide.invalid.sync_code": "That is not a sync code: it starts with tango- and has seven groups of four.",
   "guide.keyless.note": "Nothing to set up: it needs no account and no key.",
+  "guide.limitation":
+    "One-tap sign-in for this service is not in this version yet. It is a known limitation and a future version will remove it. Until then, the steps below take about five minutes, once.",
   "guide.apple_music.note": "Apple Music is not in T-DJ yet. Nothing to set up for now.",
   "guide.google_drive.web_none":
     "In a browser, Google Drive needs a sign-in that only the site owner can turn on. The Mac, iPhone and iPad apps connect to Drive by themselves.",
