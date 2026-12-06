@@ -74,7 +74,7 @@ const FIXES = new Set([
   "closing",
 ]);
 
-const REVIEW_FIXES = new Set(["side", "removeSide", "order", "guide"]);
+const REVIEW_FIXES = new Set(["side", "removeSide", "order", "guide", "cortinas"]);
 /** the DJ's Compose settings a review follows (only the night and tanda rules; anything else is dropped) */
 export function reviewSettings(x: unknown): Partial<ComposeOptions> | undefined {
   if (!x || typeof x !== "object") return undefined;
@@ -95,6 +95,10 @@ export function reviewFixOf(x: unknown): ReviewFix | null {
   if (f.kind === "order")
     return Array.isArray(f.order) && f.order.length <= 400
       ? { kind: "order", order: f.order.map(int) }
+      : null;
+  if (f.kind === "cortinas")
+    return Array.isArray(f.tandas) && f.tandas.length <= 400
+      ? { kind: "cortinas", tandas: f.tandas.map(int) }
       : null;
   if (f.kind === "side")
     return typeof f.songId === "string"

@@ -695,7 +695,8 @@ function lookupOf(d: ImportMatchDeps): Lookup {
       if (l) l.includes(s) || l.push(s);
       else byTitle.set(k, [s]);
     }
-    if (!orch.has(s.orchestraId))
+    // (the catalogue's placeholder orchestra "Unknown" is nobody a line can name: "Some Unknown Band" is not it)
+    if (!orch.has(s.orchestraId) && s.orchestraId !== "unknown" && normTitle(s.orchestra) !== "unknown")
       orch.set(s.orchestraId, {
         id: s.orchestraId,
         name: s.orchestra,
@@ -890,6 +891,13 @@ function matchCortina(L: Lookup, it: ImportItem): Cortina | null {
   );
 }
 
+/** the item's other readings once `v` is the one in use (the first reading goes back among the variants) */
+const readingsBut = (it: ImportItem, v: Pick<ImportItem, "title" | "artists">) =>
+  [{ title: it.title, artists: it.artists }, ...(it.variants ?? []).filter((w) => w !== v)].map((w) => ({
+    title: w.title,
+    artists: w.artists,
+  }));
+
 export interface MatchedItem {
   item: ImportItem;
   match: ImportMatch | null;
@@ -942,6 +950,18 @@ export function matchItem(it: ImportItem, deps: ImportMatchDeps): MatchedItem {
       match: { kind: "cortina", id: c.id, confidence: 0.95, level: "sure", by: "cortina" },
       cortina: c,
     };
+  // walkthrough 2026-12 (item 6): a pasted "Mina - Tintarella di luna" reads title-first ("Mina" by "Tintarella di
+  // luna"); the other reading is a cortina the DJ's list knows — only when both its title and its artist say so
+  for (const v of it.variants ?? []) {
+    if (!v.artists.length) continue;
+    const vc = matchCortina(L, { ...it, ...v });
+    if (vc)
+      return {
+        item: { ...it, ...v, variants: readingsBut(it, v) },
+        match: { kind: "cortina", id: vc.id, confidence: 0.9, level: "sure", by: "cortina" },
+        cortina: vc,
+      };
+  }
   const tries: ImportItem[] = [it, ...(it.variants ?? []).map((v) => ({ ...it, ...v }))];
   let best: { s: Song; conf: number; by: ImportMatch["by"]; corrected: boolean; alt: Song[] } | null = null;
   for (const x of tries) {
@@ -986,9 +1006,48 @@ export function matchItem(it: ImportItem, deps: ImportMatchDeps): MatchedItem {
   return { item: it, match: null, song: externalSong(it, L) };
 }
 
-/** every item in order */
+/** every item in order; a line the words leave open is then read as its neighbours play (`preferNeighbours`) */
 export function matchImport(items: readonly ImportItem[], deps: ImportMatchDeps): MatchedItem[] {
-  return items.map((it) => matchItem(it, deps));
+  return preferNeighbours(
+    items.map((it) => matchItem(it, deps)),
+    deps,
+  );
+}
+
+/**
+ * Walkthrough 2026-12 (item 6): "Ricardo Tanturi - Recuerdo" between two Tanturi valses matched the 1942 tango of
+ * the same title, and split the vals tanda in three. A match that is not sure, on a line that says nothing but a
+ * title and an orchestra, has other recordings as close (`alternatives`); when the lines beside it play another
+ * orchestra-and-rhythm than the one chosen, and none beside it plays the chosen one, the alternative of the
+ * neighbours' family is the recording. The first reading stays the first alternative (one tap back in the review).
+ */
+function preferNeighbours(matched: MatchedItem[], deps: ImportMatchDeps): MatchedItem[] {
+  const L = lookupOf(deps);
+  const family = (x: MatchedItem | undefined) =>
+    x?.match?.kind === "song" && x.song && !x.item.cortina ? `${x.song.orchestraId}|${x.song.rhythm}` : null;
+  const families = matched.map(family);
+  return matched.map((x, i) => {
+    const own = families[i];
+    const it = x.item;
+    if (!own || !x.match || x.match.level === "sure" || !x.alternatives?.length) return x;
+    if (it.year || it.spotifyUri || it.youtubeId || it.tdjId || it.isrc || it.genre || it.tanda !== undefined)
+      return x;
+    const beside = [families[i - 1], families[i + 1]].filter((f): f is string => !!f);
+    if (!beside.length || beside.includes(own)) return x;
+    // (two neighbours that disagree say nothing)
+    if (beside.length === 2 && beside[0] !== beside[1]) return x;
+    const alt = x.alternatives
+      .map((id) => L.byId.get(id))
+      .find((s): s is Song => !!s && `${s.orchestraId}|${s.rhythm}` === beside[0]);
+    if (!alt) return x;
+    const confidence = Math.min(x.match.confidence, 0.8);
+    return {
+      ...x,
+      song: alt,
+      match: { ...x.match, id: alt.id, confidence, level: levelOf(confidence) },
+      alternatives: [x.match.id, ...x.alternatives.filter((id) => id !== alt.id)],
+    };
+  });
 }
 
 const RHYTHM_OF_GENRE = (g: string | undefined, title: string): DanceRhythm | null => {
@@ -1105,11 +1164,38 @@ export function detectStructure(items: readonly MatchedItem[], deps?: ImportMatc
   /** a recording the source really holds (a stream, a file, a length, a genre): words alone are no evidence of a cortina */
   const recorded = (it: ImportItem) =>
     !!(it.spotifyUri || it.youtubeId || it.file || it.durationSec || it.genre || it.album);
+  /**
+   * walkthrough 2026-12 (item 6): how the list writes its lines. A pasted line reads "Title – Orchestra" first; when
+   * most of the lines that matched name their orchestra in the first half ("Orchestra – Title"), a line nothing
+   * matched is read that way too ("ABBA - Dancing Queen" is Dancing Queen by ABBA).
+   */
+  let artistFirst = 0;
+  let titleFirst = 0;
+  for (const x of items) {
+    if (x.match?.kind !== "song" || !x.song || !x.item.variants?.length) continue;
+    if (x.item.artists.some((a) => artistNames(x.song!.orchestra, a) < 2)) titleFirst++;
+    else if (artistNames(x.song.orchestra, x.item.title) < 2) artistFirst++;
+  }
+  const flipped = (it: ImportItem): ImportItem => {
+    if (artistFirst <= titleFirst || it.file || it.spotifyUri || it.youtubeId) return it;
+    const was = normTitle(it.title);
+    const v = (it.variants ?? []).find((w) => normTitle(w.artists.join(" ")) === was);
+    return v ? { ...it, ...v, variants: readingsBut(it, v) } : it;
+  };
+  /** some reading of the line credits an orchestra of the catalogue by its name as written */
+  const namesAnOrchestra = (it: ImportItem) =>
+    [it, ...(it.variants ?? [])].some((r) =>
+      r.artists.some((a) => L?.orchestras.some((o) => artistNames(o.name, a) === 0)),
+    );
+  /** a matched catalogue side (what a tanda is made of) */
+  const isSide = (x: MatchedItem | undefined) => !!x && x.match?.kind === "song" && !x.item.cortina;
+  /** cortinas read only from where a line stands: no evidence that the DJ marked every tanda with one */
+  const placed = new Set<number>();
   const titleCount = new Map<string, number>();
   for (const x of items)
     if (!x.match || x.match.kind === "cortina")
       titleCount.set(normTitle(x.item.title), (titleCount.get(normTitle(x.item.title)) ?? 0) + 1);
-  const entries: ImportEntry[] = items.map((x) => {
+  const entries: ImportEntry[] = items.map((x, i) => {
     const it = x.item;
     if (it.closing && x.match?.kind !== "cortina") return { ...x, role: it.closing };
     if (it.cortina)
@@ -1132,9 +1218,32 @@ export function detectStructure(items: readonly MatchedItem[], deps?: ImportMatc
             ? "not-tango"
             : null;
     if (why) return { ...x, role: "cortina", why, cortina: externalCortina(it) };
+    // walkthrough 2026-12 (item 6): one line by nobody the catalogue knows (in no reading, spelt as it is: a near
+    // miss of a surname, "ABBA", is no orchestra here), alone between two runs of catalogue sides that are not one
+    // tanda (another orchestra or rhythm on the other side of it), is the cortina between them
+    const before = items[i - 1];
+    const after = items[i + 1];
+    if (
+      L &&
+      !rhythm &&
+      !namesAnOrchestra(it) &&
+      isSide(before) &&
+      isSide(after) &&
+      familyOf(before!) !== familyOf(after!) &&
+      !it.breakBefore &&
+      !after!.item.breakBefore
+    ) {
+      const read = flipped(it);
+      placed.add(i);
+      return { ...x, item: read, role: "cortina", why: "not-tango", cortina: externalCortina(read) };
+    }
     // an unmatched line stays a side ("Not found"), read the way that names an orchestra when one does
     if (known && known !== it && L) return { ...x, item: known, song: externalSong(known, L), role: "side" };
-    return { ...x, role: "side" };
+    if (known || !L) return { ...x, role: "side" };
+    const read = flipped(it);
+    return read === it
+      ? { ...x, role: "side" }
+      : { ...x, item: read, song: externalSong(read, L), role: "side" };
   });
   // the opening / closing La Cumparsita
   const sides = entries.map((e, i) => [e, i] as const).filter(([e]) => e.role === "side");
@@ -1169,12 +1278,18 @@ export function detectStructure(items: readonly MatchedItem[], deps?: ImportMatc
     if (t !== undefined) prevTanda = t;
   });
   const hinted = entries.some((e) => e.item.tanda !== undefined || e.item.breakBefore);
-  const hasCortina = entries.some((e) => e.role === "cortina");
+  // (cortinas read only from where a line stands are no sign that the DJ marked every tanda)
+  const hasCortina = entries.some((e, i) => e.role === "cortina" && !placed.has(i));
+  const groups = groupsOf(entries);
+  const tooLongAt = (g: number[]) => g.length > (TANDA_MAX[rhythmOfEntry(entries[g[0]!]!)] ?? 5) + 1;
+  // walkthrough 2026-12 (item 6): a list with a cortina here and there and none between two of its tandas (a group
+  // too long to be one) does not mark its tandas with cortinas: every group is then read as runs of one family
+  const partial = !hinted && groups.some(tooLongAt);
   // runs of one family where nothing else marks the tandas (or a group too long to be one tanda)
-  for (const g of groupsOf(entries)) {
-    const tooLong = g.length > (TANDA_MAX[rhythmOfEntry(entries[g[0]!]!)] ?? 5) + 1;
+  for (const g of groups) {
+    const tooLong = tooLongAt(g);
     if (hinted && !tooLong) continue;
-    if (hasCortina && !tooLong) continue;
+    if (hasCortina && !tooLong && !partial) continue;
     let runStart = 0;
     const cut = (from: number, to: number) => {
       // a run longer than a tanda: even pieces of at most the rhythm's usual size

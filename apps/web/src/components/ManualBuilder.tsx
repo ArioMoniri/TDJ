@@ -40,6 +40,7 @@ import {
   addSongsTo,
   addTanda,
   type Draft,
+  type DraftFrame,
   type DraftSong,
   draftFit,
   draftIds,
@@ -49,10 +50,12 @@ import {
   moveSong,
   moveTanda,
   newTanda,
+  draftNight as nightOfDraft,
   openTanda,
   removeSong,
   removeTanda,
   slimSong,
+  wholeMinutes,
 } from "@/lib/build";
 import { BIG_FOUR_NAME, type GuideFix, type GuideLine, guideLines } from "@/lib/buildGuide";
 import { recordSnapshot, useEditHistory } from "@/lib/editHistory";
@@ -63,7 +66,7 @@ import { makeSnapshot } from "@/lib/history";
 import { useMediaQuery } from "@/lib/hooks";
 import { lazy, t as tx } from "@/lib/i18n";
 import { bindingsOf, formatCombo } from "@/lib/keymap";
-import { fmtLen, tandaTotal, totalText } from "@/lib/lengths";
+import { fmtLen, nightLength, tandaTotal, totalText } from "@/lib/lengths";
 import { DUR, EASE } from "@/lib/motion";
 import { creditName, isGuitarsLabel, orchestraName } from "@/lib/orchestraName";
 import { PlayListContext } from "@/lib/playback";
@@ -297,6 +300,8 @@ export function ManualBuilder() {
   const [ready, setReady] = useState(false);
   const [next, setNext] = useState<Next | null>(null);
   const [plan, setPlan] = useState<Plan | null>(null);
+  /** what "Use this night" adds to the draft (walkthrough 2026-12, item 4): the Cumparsitas and the cortinas */
+  const [frame, setFrame] = useState<DraftFrame | null>(null);
   const [loading, setLoading] = useState(false);
   const [rhythm, setRhythm] = useState<"auto" | "tango" | "vals" | "milonga">("auto");
   const [query, setQuery] = useState("");
@@ -422,6 +427,9 @@ export function ManualBuilder() {
   };
   const selIndex = sel === "new" ? -1 : Math.min(sel, draft.length - 1);
 
+  /** the two Cumparsita switches as the engine's rule (the same for the live frame and for "Use this night") */
+  const cumparsita =
+    meta.opening && meta.closing ? "both" : meta.opening ? "open" : meta.closing ? "close" : "none";
   // the live suggestions, again after every change
   const seq = useRef(0);
   const [_reroll, setReroll] = useState(0);
@@ -442,19 +450,32 @@ export function ManualBuilder() {
             rhythm: rhythm === "auto" ? undefined : rhythm,
             suggest: suggestOn,
             favourites,
+            frame: cumparsita,
           }),
         });
-        const j = (await r.json()) as { next?: Next; plan?: Plan };
+        const j = (await r.json()) as { next?: Next; plan?: Plan; frame?: DraftFrame };
         if (n === seq.current) {
           setNext(j.next ?? null);
           if (j.plan) setPlan(j.plan);
+          setFrame(j.frame ?? null);
         }
       } finally {
         if (n === seq.current) setLoading(false);
       }
     }, 120);
     return () => clearTimeout(t);
-  }, [draft, ready, suggestOn, rhythm, options, settings.learn, myLearned, repoLearned, favourites]);
+  }, [
+    draft,
+    ready,
+    suggestOn,
+    rhythm,
+    options,
+    settings.learn,
+    myLearned,
+    repoLearned,
+    favourites,
+    cumparsita,
+  ]);
 
   const qseq = useRef(0);
   const anyFilter = !!(
@@ -728,8 +749,7 @@ export function ManualBuilder() {
     if (!draft.length) return;
     setFinishing(true);
     try {
-      const cum =
-        meta.opening && meta.closing ? "both" : meta.opening ? "open" : meta.closing ? "close" : "none";
+      const cum = cumparsita;
       const o = {
         ...options,
         closeWithCumparsita: meta.closing,
@@ -786,7 +806,18 @@ export function ManualBuilder() {
     setCortinaAt(null);
   };
 
-  const minutes = draftMinutes(draft);
+  // walkthrough 2026-12 (item 4: "24 of 240 min" here, 20 min in Compose): the length of the night "Use this night"
+  // makes, by Compose's own measure (lib/lengths.ts) — its Cumparsitas and cortinas counted, floored to the minute
+  const minutes = useMemo(
+    () =>
+      wholeMinutes(
+        nightLength(nightOfDraft(draft, frame, meta) as unknown as Playlist, {
+          cortinaStopSec: settings.cortinaStopSec,
+          cortinaHookStart: settings.cortinaHookStart,
+        }).sec,
+      ),
+    [draft, frame, meta, settings.cortinaStopSec, settings.cortinaHookStart],
+  );
   /** the night's rhythm cycle, as the menu says it: "T T V T T M" */
   const cycleText = patternString(options as ComposeOptions)
     .split("")
@@ -2054,7 +2085,10 @@ function TandaBlock({
                 songs={t}
               />
               <span className="text-caption1 tabular-nums text-[var(--label-2)]" data-testid="tanda-total">
-                {tx("play.songs_total", { n: t.length, total: totalText(total) })}
+                {tx(t.length === 1 ? "play.songs_total_one" : "play.songs_total", {
+                  n: t.length,
+                  total: totalText(total),
+                })}
                 {ys.length
                   ? ` · ${Math.min(...ys)}${Math.max(...ys) !== Math.min(...ys) ? `–${Math.max(...ys)}` : ""}`
                   : ""}
@@ -2122,7 +2156,7 @@ function TandaBlock({
         <Tip text={tx("manualBuilder.remove_this_tanda")}>
           <button
             type="button"
-            className="icon-btn icon-btn-bare -mr-2 -my-2 h-11 w-11 text-[var(--destructive)]"
+            className="build-extra icon-btn icon-btn-bare -mr-2 -my-2 h-11 w-11 text-[var(--destructive)]"
             onClick={onRemove}
             aria-label={tx("manualBuilder.remove_tanda", { p1: ti + 1 })}
           >
@@ -2194,7 +2228,7 @@ function TandaBlock({
                   <Tip text={tx("manualBuilder.remove_this_side")}>
                     <button
                       type="button"
-                      className="icon-btn icon-btn-bare -mr-2 -my-2 h-11 w-11 text-[var(--label-3)]"
+                      className="build-extra icon-btn icon-btn-bare -mr-2 -my-2 h-11 w-11 text-[var(--label-3)]"
                       onClick={() => onRemoveSide(si)}
                       aria-label={tx("manualBuilder.remove", { title: s.title })}
                     >

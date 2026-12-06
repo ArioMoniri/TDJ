@@ -8,8 +8,9 @@ import {
   type ReviewSeverity,
 } from "@tdj/core";
 import { create } from "zustand";
+import { createJSONStorage, persist } from "zustand/middleware";
 import { undoEdit } from "./editHistory";
-import { t } from "./i18n";
+import { plural, t } from "./i18n";
 import { gateEdit, ruleText } from "./ruleCheck";
 import { spotCall } from "./spot";
 import { fullOptions } from "./store";
@@ -36,7 +37,40 @@ interface ReviewState {
   /** the Booth's banner folded for this night */
   folded: Record<string, boolean>;
 }
-export const useNightReview = create<ReviewState>(() => ({ active: null, ignored: {}, folded: {} }));
+/** where this browser keeps the review (which night, what was ignored) */
+export const REVIEW_KEY = "tdj-night-review-v1";
+/** the ignores of this many nights are kept (the newest) */
+export const REVIEW_NIGHTS_KEPT = 20;
+/**
+ * Walkthrough 2026-12 (item 12: "import a list, leave some suggestions open, reload: the whole suggestions panel is
+ * gone"): the review belongs to the night, and the night comes back after a reload — so does its review. Kept in this
+ * browser beside the night: which night is under review and where, and what the DJ ignored on it. The findings
+ * themselves are read again from the night (they follow the Compose settings). Closing the review stays closed.
+ */
+export const useNightReview = create<ReviewState>()(
+  persist(() => ({ active: null, ignored: {}, folded: {} }) as ReviewState, {
+    name: REVIEW_KEY,
+    version: 1,
+    storage: createJSONStorage(() => localStorage),
+    partialize: (s) => ({ active: s.active, ignored: s.ignored }) as ReviewState,
+    merge: (kept, cur) => {
+      const k = (kept ?? {}) as Partial<ReviewState>;
+      const active =
+        k.active &&
+        typeof k.active.nightId === "string" &&
+        (k.active.mode === "compose" || k.active.mode === "booth")
+          ? k.active
+          : null;
+      return { ...cur, active, ignored: k.ignored && typeof k.ignored === "object" ? k.ignored : {} };
+    },
+  }),
+);
+/** `ignored` with night `id` as its newest entry, the oldest dropped past REVIEW_NIGHTS_KEPT */
+function withIgnored(all: Record<string, string[]>, id: string, list: string[]): Record<string, string[]> {
+  const { [id]: _was, ...rest } = all;
+  const keys = Object.keys(rest).slice(-(REVIEW_NIGHTS_KEPT - 1));
+  return { ...Object.fromEntries(keys.map((k) => [k, rest[k]!])), [id]: list };
+}
 
 /** start reviewing a night where it was imported (Compose or the Booth) */
 export function startReview(nightId: string, mode: ReviewMode): void {
@@ -47,11 +81,11 @@ export function stopReview(): void {
 }
 export function ignoreFinding(nightId: string, id: string): void {
   useNightReview.setState((s) => ({
-    ignored: { ...s.ignored, [nightId]: [...new Set([...(s.ignored[nightId] ?? []), id])] },
+    ignored: withIgnored(s.ignored, nightId, [...new Set([...(s.ignored[nightId] ?? []), id])]),
   }));
 }
 export function unignoreAll(nightId: string): void {
-  useNightReview.setState((s) => ({ ignored: { ...s.ignored, [nightId]: [] } }));
+  useNightReview.setState((s) => ({ ignored: withIgnored(s.ignored, nightId, []) }));
 }
 
 /**
@@ -136,7 +170,7 @@ export async function applySafeFixes(
     toast(t("review.nothing_safe"));
     return 0;
   }
-  return (await commit(playlist, r, t("review.applied_safe", { count: n }), apply)) ? n : 0;
+  return (await commit(playlist, r, plural("review.applied_safe", n), apply)) ? n : 0;
 }
 
 /** the tandas in a new order (the review's suggestion, or a drag of the tanda list) */

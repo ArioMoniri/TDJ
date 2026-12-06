@@ -91,6 +91,13 @@
 }
 .build-night {
   grid-area: night;
+  container: build-night / inline-size;
+}
+/* a narrow night column keeps its titles: the remove buttons, which repeat the ⋯ menu, leave the row */
+@container build-night (max-width: 479.98px) {
+  .build-extra {
+    display: none;
+  }
 }
 .build-side {
   display: contents;
@@ -101,9 +108,12 @@
 .build-side-next {
   grid-area: next;
 }
-@container build (min-width: 640px) {
+/* Walkthrough 2026-12 (item 9: at 1440 the night column was 27 % ≈ 300 px, its titles "M…", "J…" and the tanda's
+   line one word a row). The night column is never narrower than 360 px: two columns only from 760 px, three from
+   1040 px with the night at 36 % (400 px at least); below that the page is one column. */
+@container build (min-width: 760px) {
   .build-layout {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(360px, 1fr) minmax(0, 1fr);
     grid-template-areas:
       "main main"
       "night side";
@@ -115,9 +125,9 @@
     gap: var(--space-2, 8px);
   }
 }
-@container build (min-width: 960px) {
+@container build (min-width: 1040px) {
   .build-layout {
-    grid-template-columns: minmax(240px, 27%) minmax(0, 1fr) minmax(240px, 27%);
+    grid-template-columns: minmax(400px, 36%) minmax(0, 1fr) minmax(240px, 24%);
     grid-template-areas: "night main side";
   }
   .build-night,
