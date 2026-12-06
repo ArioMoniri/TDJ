@@ -37,7 +37,9 @@ import type { ComposeOptions, DanceRhythm, Playlist, Song, Tanda } from "./types
  *     (`suggestReorder`) fixes what it can without a new fault, moving the fewest tandas, and is shown as a diff;
  *   cortinas and La Cumparsita: a gap with no cortina (high), the closing format's cortina before La Cumparsita
  *     (medium) or one too many (low), no closing La Cumparsita when the night closes with one (high), no opening one
- *     when it opens with one (low), a tanda of an unusual size (low).
+ *     when it opens with one (low), a tanda of an unusual size (low). Several gaps with no cortina are one finding
+ *     and one fix (never a list of the same line); a side an import did not find in the catalogue, and holds only
+ *     as words, is said so in plain words (high: it cannot play), for the DJ to pick the recording.
  *
  * `level: "booth"` keeps the blockers and high findings only (the Booth's banner is never noisy), and `fixedBefore`
  * drops what concerns the tandas that have played or play now (mid-night nothing that has started moves or changes).
@@ -64,14 +66,17 @@ export type ReviewKind =
   | "closingCortina"
   | "closing"
   | "opening"
-  | "size";
+  | "size"
+  | "notFound";
 
 /** a review fix: another recording in a chair, a side out, the tandas in a new order, or an edit guide's fix */
 export type ReviewFix =
   | { kind: "side"; tanda: number; side: number; songId: string }
   | { kind: "removeSide"; tanda: number; side: number }
   | { kind: "order"; order: number[] }
-  | { kind: "guide"; fix: GuideFix };
+  | { kind: "guide"; fix: GuideFix }
+  /** a cortina after each of these tandas (the missing cortinas of a night as one fix) */
+  | { kind: "cortinas"; tandas: number[] };
 
 export interface ReviewMessage {
   /** an i18n key (web: review.*) with its values */
@@ -385,6 +390,19 @@ export function nightOrderCost(
 ): number {
   return costOf(orderFaults(tandas, orderCtx(o)));
 }
+/** an order is judged from this many tandas on: the shortest turn that holds a vals and a milonga (T V T M) */
+export const MIN_TANDAS_TO_ORDER = 4;
+/** the night's rhythm cycle as letters ("TTVTTM"; tango-only: "T") */
+function cyclePattern(o: ComposeOptions): string {
+  if (o.pattern === "tango-only") return "T";
+  if (o.pattern === "custom")
+    return (
+      String(o.customPattern ?? "TTVTTM")
+        .toUpperCase()
+        .replace(/[^TVM]/g, "") || "TTVTTM"
+    );
+  return o.pattern === "TVTM" || o.pattern === "TMTV" ? o.pattern : "TTVTTM";
+}
 const costOf = (f: ReturnType<typeof orderFaults>) =>
   f.adjacent.length * 100 +
   f.lastFour.length * 100 +
@@ -399,6 +417,11 @@ const costOf = (f: ReturnType<typeof orderFaults>) =>
  * cycle, a vals / milonga among the last four when the rule is on, an orchestra twice in a row) without a new one,
  * moving as few tandas as it can: a deterministic descent over single moves and swaps of the tandas from
  * `fixedBefore` on. Null when the order has none of these faults or no order does better.
+ *
+ * Walkthrough 2026-12 (item 7: a file of a tango, a vals and a milonga tanda was told to open with the vals): an
+ * order that opens the night with a vals or a milonga is never suggested, and a night of fewer than MIN_TANDAS_TO_ORDER
+ * tandas (or than one turn of a shorter cycle) is too short to judge — a part of a night, a few tandas to try: nothing
+ * is suggested.
  */
 export function suggestReorder(
   p: Pick<Playlist, "tandas" | "options">,
@@ -411,6 +434,7 @@ export function suggestReorder(
   const f0 = orderFaults(p.tandas, c);
   const trigger = f0.adjacent.length + f0.lastFour.length + f0.runs.length + f0.repeat.length;
   if (!trigger || n - from < 2) return null;
+  if (n < Math.min(MIN_TANDAS_TO_ORDER, cyclePattern(o).length)) return null;
   const at = (order: number[]) => order.map((i) => p.tandas[i]!);
   const moved = (order: number[]) => order.reduce((a, i, k) => a + Math.abs(i - k), 0);
   let order = p.tandas.map((_, i) => i);
@@ -419,7 +443,10 @@ export function suggestReorder(
   for (let step = 0; step < 4 * n; step++) {
     let best: { order: number[]; cost: number; moved: number } | null = null;
     const consider = (cand: number[]) => {
-      const k = costOf(orderFaults(at(cand), c));
+      const fc = orderFaults(at(cand), c);
+      // (a night opens on a tango tanda: never a suggestion, however many other faults it would end)
+      if (fc.opener) return;
+      const k = costOf(fc);
       if (k >= cost) return;
       const m = moved(cand);
       if (!best || k < best.cost || (k === best.cost && m < best.moved))
@@ -566,6 +593,22 @@ export function reviewNight(p0: Playlist, deps: ComposeDeps, opts: ReviewOptions
       }
       add({ kind, severity, tanda: ti, side: si, ...m, ...(fix ? { fix } : {}), key: s.id });
     }
+    // walkthrough 2026-12 (item 6): a side the import did not find and holds only as words ("Tanda 9 · Unknown",
+    // with no warning) cannot play: said plainly, for the DJ to pick the recording (the web opens the picker)
+    t.songs.forEach((s, si) => {
+      if (!s.id.startsWith("ext:import:")) return;
+      add({
+        kind: "notFound",
+        severity: "high",
+        tanda: ti,
+        side: si,
+        ...msg("not_found", "Tanda {n}: “{title}” was not found in the catalogue", {
+          n: N,
+          title: titleOf(s),
+        }),
+        key: s.id,
+      });
+    });
     if (voiceSplit)
       add({
         kind: "voice",
@@ -600,12 +643,13 @@ export function reviewNight(p0: Playlist, deps: ComposeDeps, opts: ReviewOptions
         severity: "low",
         tanda: ti,
         side: null,
-        ...msg("size", "Tanda {n} has {k} songs; your {r} tandas have {s}", {
-          n: N,
-          k: size,
-          r: want.rhythm,
-          s: wantSize,
-        }),
+        ...msg(
+          size === 1 ? "size_one" : "size",
+          size === 1
+            ? "Tanda {n} has 1 song; your {r} tandas have {s}"
+            : "Tanda {n} has {k} songs; your {r} tandas have {s}",
+          { n: N, k: size, r: want.rhythm, s: wantSize },
+        ),
       });
   });
 
@@ -716,9 +760,11 @@ export function reviewNight(p0: Playlist, deps: ComposeDeps, opts: ReviewOptions
 
   // --- cortinas and La Cumparsita ---
   const breaks = new Set((p.breaks ?? []).map((b) => b.afterTanda));
-  if (o.cortinaStyle !== "none")
-    for (let i = 0; i < n - 1; i++) {
-      if (!live(i + 1) || p.tandas[i]!.cortina || breaks.has(i)) continue;
+  if (o.cortinaStyle !== "none") {
+    const gaps: number[] = [];
+    for (let i = 0; i < n - 1; i++) if (live(i + 1) && !p.tandas[i]!.cortina && !breaks.has(i)) gaps.push(i);
+    if (gaps.length === 1) {
+      const i = gaps[0]!;
       add({
         kind: "cortina",
         severity: "high",
@@ -731,7 +777,27 @@ export function reviewNight(p0: Playlist, deps: ComposeDeps, opts: ReviewOptions
           safe: true,
         },
       });
+    } else if (gaps.length > 1) {
+      // walkthrough 2026-12 (item 6): ten lines "No cortina between tandas a and b" were one thing said ten times
+      const shown = gaps.slice(0, 8).map((i) => i + 1);
+      add({
+        kind: "cortina",
+        severity: "high",
+        tanda: gaps[0]!,
+        side: null,
+        ...msg("cortinas_missing", "{k} gaps between tandas have no cortina (after tandas {list})", {
+          k: gaps.length,
+          list: shown.join(", ") + (gaps.length > shown.length ? "…" : ""),
+        }),
+        fix: {
+          ...msg("fix.add_cortinas", "Add the {k} cortinas", { k: gaps.length }),
+          fix: { kind: "cortinas", tandas: gaps },
+          safe: true,
+        },
+        key: "all",
+      });
     }
+  }
   const place = cumparsitaPlacement(o);
   const fmt = closingFormatOf(o);
   const last = p.tandas[n - 1];
@@ -879,6 +945,17 @@ export function applyReviewFix(p: Playlist, fix: ReviewFix, deps: ComposeDeps): 
       return reorderTandas(p, fix.order, deps);
     case "guide":
       return applyGuideFix(p, fix.fix, deps, 1);
+    case "cortinas": {
+      let cur = p;
+      let reason: string | undefined;
+      for (const i of fix.tandas) {
+        if (!cur.tandas[i] || cur.tandas[i]!.cortina || i >= cur.tandas.length - 1) continue;
+        const r = applyGuideFix(cur, { kind: "cortina", tanda: i }, deps, 1 + i);
+        if (r.reason) reason = r.reason;
+        else cur = r.playlist;
+      }
+      return cur === p ? { playlist: p, reason: reason ?? "no gap without a cortina" } : { playlist: cur };
+    }
   }
 }
 

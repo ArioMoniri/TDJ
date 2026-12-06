@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { create } from "zustand";
 import { useBooth } from "@/lib/booth/store";
 import { canUndo, undoEdit, useEditHistory } from "@/lib/editHistory";
-import { fmtNumber, t } from "@/lib/i18n";
+import { fmtNumber, plural, t } from "@/lib/i18n";
 import {
   applyFinding,
   applyOrder,
@@ -24,6 +24,7 @@ import { useStore } from "@/lib/store";
 import type { Playlist } from "@/lib/types";
 import { Group, RhythmTile } from "../Form";
 import { Sheet } from "../Sheet";
+import { SwapSheet } from "../SwapSheet";
 import { rhythmWord } from "../ui/TandaTypeBadge";
 import { useDragReorder } from "../ui/useDragReorder";
 import "./review.css";
@@ -77,15 +78,22 @@ const SEV_TONE: Record<ReviewSeverity, string> = {
   low: "var(--label-3)",
 };
 
+/** a tanda's years: "1941" for one year, "1938–1942" for a span (walkthrough 2026-12: never "1941–1941") */
+export const yearsText = (r: readonly number[] | null | undefined) =>
+  !r?.length ? "" : r[0] === r[r.length - 1] ? String(r[0]) : `${r[0]}–${r[r.length - 1]}`;
+
 function FindingRow({
   f,
   onApply,
   onIgnore,
+  onPick,
   busy,
 }: {
   f: ReviewFinding;
   onApply: () => void;
   onIgnore?: () => void;
+  /** a side the import did not find: the DJ picks the recording */
+  onPick?: () => void;
   busy: boolean;
 }) {
   return (
@@ -115,6 +123,17 @@ function FindingRow({
             data-testid="review-apply"
           >
             {t("review.apply")}
+          </button>
+        )}
+        {onPick && (
+          <button
+            type="button"
+            className="btn btn-plain min-h-[44px]"
+            onClick={onPick}
+            disabled={busy}
+            data-testid="review-pick"
+          >
+            {t("review.pick")}
           </button>
         )}
         {onIgnore && (
@@ -171,7 +190,7 @@ function TandaOrder({
                 {t("import.tanda_n", { n: i + 1 })} · {x.orchestra}
               </span>
               <span className="text-footnote block truncate text-[var(--label-2)]">
-                {[x.singer ?? t("review.instrumental"), x.yearRange?.join("–")].filter(Boolean).join(" · ")}
+                {[x.singer ?? t("review.instrumental"), yearsText(x.yearRange)].filter(Boolean).join(" · ")}
               </span>
             </span>
             {i >= disabledBefore && (
@@ -201,9 +220,16 @@ export function ReviewPanel() {
   const { review, busy, settings } = useReview(playlist, "compose", on);
   const [working, setWorking] = useState(false);
   const [rules, setRules] = useState(false);
+  const [pickAt, setPickAt] = useState<{ i: number; k: number } | null>(null);
   useEditHistory((s) => s.past.length);
   if (!on || !playlist) return null;
-  const apply = (p: Playlist) => useStore.getState().setPlaylist(p);
+  // walkthrough 2026-12 (item 12: after the fixes Compose said 52 min and History still 44): a fix is an edit of the
+  // night's History entry too, as every other edit of the night is
+  const apply = (p: Playlist, label?: string) => {
+    const st = useStore.getState();
+    st.setPlaylist(p);
+    st.recordNightEdit(p, label ?? t("composer.changed_a_song"), "swap");
+  };
   const run = async (f: () => Promise<unknown>) => {
     setWorking(true);
     try {
@@ -231,8 +257,7 @@ export function ReviewPanel() {
             {!review
               ? t("review.checking")
               : findings.length
-                ? t("review.summary", {
-                    count: fmtNumber(findings.length),
+                ? plural("review.summary", findings.length, {
                     important: fmtNumber(
                       findings.filter((f) => f.severity === "blocker" || f.severity === "high").length,
                     ),
@@ -289,6 +314,11 @@ export function ReviewPanel() {
                 busy={working || busy}
                 onApply={() => void run(() => applyFinding(playlist, f, settings, apply))}
                 onIgnore={() => ignoreFinding(playlist.id, f.id)}
+                onPick={
+                  f.kind === "notFound" && f.tanda != null && f.side != null
+                    ? () => setPickAt({ i: f.tanda!, k: f.side! })
+                    : undefined
+                }
               />
             ))}
           </Group>
@@ -339,6 +369,13 @@ export function ReviewPanel() {
       />
       <p className="section-foot">{t("review.order_foot")}</p>
       <NightRulesSheet open={rules} onClose={() => setRules(false)} />
+      <SwapSheet
+        playlist={pickAt ? playlist : null}
+        tandaIndex={pickAt?.i ?? null}
+        trackIndex={pickAt?.k ?? null}
+        onClose={() => setPickAt(null)}
+        onApplied={(p) => apply(p, t("composer.changed_a_song"))}
+      />
     </section>
   );
 }

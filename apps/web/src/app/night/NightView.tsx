@@ -340,7 +340,7 @@ export default function NightPage() {
                           songs={t.songs}
                         />
                         <span className="tabular-nums" data-testid="tanda-total">
-                          {tx("play.songs_total", {
+                          {tx(t.songs.length === 1 ? "play.songs_total_one" : "play.songs_total", {
                             n: t.songs.length,
                             total: totalText(tandaTotal(t.songs, p.booth?.songCues)),
                           })}

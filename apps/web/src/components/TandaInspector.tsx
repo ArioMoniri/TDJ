@@ -130,7 +130,10 @@ export function TandaInspector({
           <dt>{tx("tandaInspector.length")}</dt>
           <dd data-testid="inspector-total">
             {total
-              ? tx("play.songs_total", { n: t.songs.length, total: totalText(total) })
+              ? tx(t.songs.length === 1 ? "play.songs_total_one" : "play.songs_total", {
+                  n: t.songs.length,
+                  total: totalText(total),
+                })
               : mmss(t.durationSec)}
           </dd>
         </dl>

@@ -70,7 +70,7 @@ import { rateTap, ratingOf, undoRate } from "@/lib/likes";
 import { describePreferences } from "@/lib/memory";
 import { DUR, EASE, rise, STAGGER } from "@/lib/motion";
 import { playInBooth } from "@/lib/nightActions";
-import { nightEraLabel, nightSub, nightTitle } from "@/lib/nightName";
+import { lengthText, nightEraLabel, nightSub, nightTitle } from "@/lib/nightName";
 import { startReview } from "@/lib/nightReview";
 import { creditName } from "@/lib/orchestraName";
 import { nightItems, PlayListContext } from "@/lib/playback";
@@ -300,6 +300,8 @@ function fmtDuration(sec: number) {
   const total = Math.floor(wholeSec(sec) / 60);
   const h = Math.floor(total / 60);
   const m = total % 60;
+  // walkthrough 2026-12 (item 6: an imported night read "0 h 44 min"): under an hour, the minutes alone
+  if (!h) return lengthText(sec);
   return tx("composer.h_min", { h, p1: String(m).padStart(2, "0") });
 }
 

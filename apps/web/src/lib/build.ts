@@ -1,4 +1,4 @@
-import type { Song } from "@tdj/core";
+import type { Cortina, Song } from "@tdj/core";
 
 /**
  * Round 22 — the hand-built night's draft (Compose → Build by hand): the tandas the DJ picked, as slim songs. Pure
@@ -19,7 +19,8 @@ export type DraftSong = Pick<
   | "fame"
   | "durationSec"
 > & {
-  spotify?: { uri: string } | null;
+  /** the checked recording: its length is the one Compose and the Booth print (lib/lengths.ts sideSec) */
+  spotify?: { uri: string; durationMs?: number } | null;
   /** 2026-11: the cached preview (tap to play in the builder) */
   resolved?: Pick<NonNullable<Song["resolved"]>, "provider" | "id" | "previewUrl"> | null;
 };
@@ -39,7 +40,13 @@ export function slimSong(s: Song | DraftSong): DraftSong {
     energy: s.energy !== undefined ? Math.round(s.energy) : undefined,
     fame: s.fame,
     durationSec: s.durationSec,
-    spotify: s.spotify?.uri ? { uri: s.spotify.uri } : null,
+    // walkthrough 2026-12 (item 4: a tanda read 10:36 in Build and 10:34 in Compose): the recording's own length too
+    spotify: s.spotify?.uri
+      ? {
+          uri: s.spotify.uri,
+          ...(typeof s.spotify.durationMs === "number" ? { durationMs: s.spotify.durationMs } : {}),
+        }
+      : null,
     resolved: s.resolved?.previewUrl
       ? { provider: s.resolved.provider, id: s.resolved.id, previewUrl: s.resolved.previewUrl }
       : null,
@@ -122,6 +129,50 @@ export function moveTanda(d: Draft, from: number, to: number): Draft {
 export const draftIds = (d: Draft) => d.map((t) => t.map((s) => s.id));
 export const draftMinutes = (d: Draft) =>
   Math.round(d.reduce((a, t) => a + t.length * (t[0]?.rhythm === "tango" ? 2.8 : 2.5) + 0.75, 0));
+
+/**
+ * Walkthrough 2026-12 (item 4: Build said "24 of 240 min", Compose 20 min for the same night, and "Use this night"
+ * lost the opening, the closing and the cortinas). What the engine adds to the DJ's tandas when the night is used
+ * (POST /api/build `frame`: core buildManualNight with the builder's two Cumparsita switches): the builder measures
+ * the same night Compose will show.
+ */
+export interface DraftFrame {
+  opening: DraftSong | null;
+  closing: DraftSong | null;
+  /** the cortina after each tanda (the última's by the closing format), null: none */
+  cortinas: Array<Cortina | null>;
+}
+/** the builder's own choices beside the draft */
+export interface DraftMeta {
+  cortinas: Array<Cortina | null>;
+  opening: boolean;
+  closing: boolean;
+}
+/**
+ * The draft as the night "Use this night" makes: the engine's opening and closing La Cumparsita (each only while its
+ * switch is on), a cortina after every tanda as the engine places them, the DJ's picked cortina over the engine's in
+ * its gap (never after the última: that one follows the closing format). Without a frame yet: the sides alone.
+ */
+export function draftNight(
+  d: Draft,
+  frame: DraftFrame | null,
+  meta: DraftMeta,
+): {
+  opening: DraftSong | null;
+  closing: DraftSong | null;
+  tandas: Array<{ songs: DraftSong[]; cortina: Cortina | null }>;
+} {
+  return {
+    opening: meta.opening ? (frame?.opening ?? null) : null,
+    closing: meta.closing ? (frame?.closing ?? null) : null,
+    tandas: d.map((songs, i) => ({
+      songs,
+      cortina: (i < d.length - 1 ? meta.cortinas[i] : null) ?? frame?.cortinas[i] ?? null,
+    })),
+  };
+}
+/** whole minutes played, floored as every printed length is (lib/lengths.ts wholeSec; Compose's header) */
+export const wholeMinutes = (sec: number) => Math.max(0, Math.floor(Math.floor(sec + 1e-6) / 60));
 
 /** 2026-11: sides into tanda `ti` at place `at` (the "Add song before / after" of a side); skips sides already in */
 export function addSongsAt(d: Draft, ti: number, at: number, songs: DraftSong[]): Draft {
