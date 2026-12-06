@@ -559,14 +559,13 @@ test("Energy tonight: one-line title, a compact Scrub, the plot across the card,
         eyebrowCut: (eyebrow as HTMLElement).scrollWidth > (eyebrow as HTMLElement).clientWidth + 1,
         scrubName: scrub.getAttribute("aria-label") ?? "",
         said: eyebrow.textContent ?? "",
-        scrubHit: (() => {
-          const a = getComputedStyle(scrub, "::after");
-          const b = r(scrub);
-          const pad = (v: string) => -(Number.parseFloat(v) || 0);
-          return Math.min(b.width + pad(a.left) + pad(a.right), b.height + pad(a.top) + pad(a.bottom));
-        })(),
+        // 2026-12: the button itself is the 44 px target; the compact pill is drawn inside it (::before)
+        scrubHit: Math.min(r(scrub).width, r(scrub).height),
         lineH: Number.parseFloat(getComputedStyle(eyebrow).lineHeight) || 17,
-        scrubH: r(scrub).height,
+        scrubH: (() => {
+          const a = getComputedStyle(scrub, "::before");
+          return r(scrub).height - (Number.parseFloat(a.top) || 0) - (Number.parseFloat(a.bottom) || 0);
+        })(),
         scrubCy: r(scrub).top + r(scrub).height / 2,
         eyebrowCy: r(eyebrow).top + r(eyebrow).height / 2,
         plot: r(svg),
@@ -581,7 +580,7 @@ test("Energy tonight: one-line title, a compact Scrub, the plot across the card,
     expect(m.eyebrowCut, `${name}: the title is cut`).toBe(false);
     expect(m.scrubName, name).toBe("Scrub");
     expect(m.said, `${name}: a reader hears the full title`).toContain("Energy tonight");
-    expect(m.scrubHit, `${name}: Scrub is a 44 px target`).toBeGreaterThanOrEqual(43.5);
+    expect(m.scrubHit, `${name}: Scrub is a 44 px target`).toBeGreaterThanOrEqual(44);
     expect(m.scrubH, name).toBeLessThanOrEqual(36);
     expect(Math.abs(m.scrubCy - m.eyebrowCy), name).toBeLessThanOrEqual(2);
     // the dots use most of the plot's width (they sat in its middle third)

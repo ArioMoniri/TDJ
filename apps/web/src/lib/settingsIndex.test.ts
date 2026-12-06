@@ -4,6 +4,7 @@ import { tr } from "./i18n/tr";
 import {
   fold,
   hashTarget,
+  labelsOf,
   SECTION_GROUPS,
   SECTION_META,
   SECTIONS,
@@ -119,5 +120,72 @@ describe("deep links", () => {
 
   it("folds case and Turkish letters", () => {
     expect(fold("İstanbul KULAKLIK Müzik")).toBe("istanbul kulaklik muzik");
+  });
+});
+
+/** 2026-12 (function check): queries that found nothing, or the wrong setting first */
+describe("every setting is found by its own label", () => {
+  it("finds the settings the function check missed", () => {
+    expect(first("Always dark in the Booth")).toBe("booth-always-dark");
+    expect(first("big four")).toMatch(/^tanda-big-four-/);
+    expect(ids("big four")).toEqual(
+      expect.arrayContaining(["tanda-big-four-spread", "tanda-big-four-apart"]),
+    );
+    expect(first("one voice")).toBe("tanda-one-voice");
+    expect(first("Tempo band")).toBe("tanda-tempo-band");
+    expect(first("Level band")).toBe("tanda-level-band");
+    expect(first("Era badges")).toBe("indicator-era");
+    expect(first("Learn from floor reactions")).toBe("floor-learn-switch");
+    expect(first("Use the featured night's edits")).toBe("featured-use");
+    // the switch itself is in Compose and the Booth's night bar: Settings lands on the night's closing rules
+    expect(ids("last four").length).toBeGreaterThan(0);
+    expect(ids("last four")).toContain("night-closing");
+  });
+
+  it('"sync" and "sync code" return the Sync group', () => {
+    expect(first("sync")).toBe("sync");
+    expect(searchSettings("sync")[0]?.section).toBe("library");
+    const code = ids("sync code");
+    expect(code.slice(0, 3).every((id) => id.startsWith("sync"))).toBe(true);
+    expect(code).toEqual(expect.arrayContaining(["sync", "sync-join", "sync-show-code"]));
+    expect(first("eşitleme")).toBe("sync");
+    expect(first("eşitleme kodu")).toMatch(/^sync/);
+  });
+
+  it('"Key" is the Key indicator, before the AI key', () => {
+    const got = ids("Key");
+    expect(got[0]).toBe("indicator-key");
+    expect(got).toContain("ai-key");
+    expect(first("API key")).toBe("ai-key");
+    expect(first("Ton")).toBe("indicator-key");
+  });
+
+  it("a whole label typed as shown, in English or Turkish, puts its own setting first", () => {
+    for (const e of SETTINGS) {
+      const labels = [e.label, ...(e.also ?? [])].filter((k): k is keyof typeof en => !!k);
+      const shown = [...labels.flatMap((k) => [en[k], tr[k]]), e.name].filter((x): x is string => !!x);
+      expect(shown.length, e.id).toBeGreaterThan(0);
+      for (const text of shown) {
+        if (/\{\w+\}/.test(text)) continue;
+        // (two rows may share a label: Deezer the service and Deezer the data source; each leads with the others)
+        const same = SETTINGS.filter((x) => labelsOf(x).includes(fold(text))).map((x) => x.id);
+        const got = [...ids(text, false), ...ids(text, true)];
+        expect(same, `${e.id}: ${text}`).toContain(e.id);
+        expect(same, `${e.id}: ${text}`).toContain(got[0]);
+        const lead = ids(text, e.only === "app").slice(0, same.length);
+        expect(lead, `${e.id}: ${text}`).toContain(e.id);
+      }
+    }
+  });
+
+  it("Turkish synonyms find the new entries", () => {
+    expect(first("kabin hep koyu")).toBe("booth-always-dark");
+    expect(first("büyük dört")).toMatch(/^tanda-big-four-/);
+    expect(first("tek ses")).toBe("tanda-one-voice");
+    expect(first("tempo aralığı")).toBe("tanda-tempo-band");
+    expect(first("seviye aralığı")).toBe("tanda-level-band");
+    expect(first("dönem rozetleri")).toBe("indicator-era");
+    expect(first("pist tepkilerinden öğren")).toBe("floor-learn-switch");
+    expect(ids("son dört").length).toBeGreaterThan(0);
   });
 });

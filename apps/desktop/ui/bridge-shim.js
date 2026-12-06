@@ -139,6 +139,8 @@
     setTimeout(() => {
       if (e.defaultPrevented) return; // the page's command registry handled it
       if (NAV[id] && location.pathname !== NAV[id]) location.assign(NAV[id]);
+      // File → Print Set List… on a page whose command listener has not loaded yet: the set list, then its dialog
+      else if (id === "export.print") location.assign("/print?go=1");
       else if (KEYS[id]) {
         const target =
           document.activeElement && document.activeElement !== document.body
