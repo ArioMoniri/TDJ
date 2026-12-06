@@ -676,6 +676,22 @@ const Row = memo(function Row({
   const sp = spotifyOf(entity);
   // one fixed action slot (44 px): Find… a file where the night needs one, else the checked Spotify recording
   const find = missing && !!it.id && (!rehearsal || !sp?.url);
+  // the orchestra line's words (drawn below; whole, they are the line's accessible name)
+  const subHead =
+    it.kind === "cortina"
+      ? metaLine(tx("booth.setColumn.cortina", { artist: it.artist }), yearText(it.year))
+      : metaLine(it.artist, yearText(it.year));
+  const subCortina = it.kind === "cortina" ? ` · ${cortinaStartOf(it, cortinaEdits).label}` : "";
+  const subTail = `${entity && "tempo" in entity && tempoLevel(entity) ? ` · ${tempoLevel(entity)}` : ""}${
+    source === "spotify"
+      ? tx("booth.setColumn.spotify")
+      : missing
+        ? rehearsal
+          ? tx("booth.setColumn.no_clip")
+          : tx("booth.setColumn.no_source")
+        : ""
+  }`;
+  const subText = `${subHead}${subCortina}${subTail}`;
   return (
     // biome-ignore lint/a11y/useKeyWithClickEvents: the row's own button is the keyboard control; the row widens its target
     <li
@@ -739,23 +755,18 @@ const Row = memo(function Row({
           <FitText text={`${it.title}${it.birthday ? tx("booth.setColumn.birthday") : ""}`} />
         </span>
         <span className="booth-row-sub text-footnote block text-[var(--label-2)]">
-          {it.kind === "cortina"
-            ? metaLine(tx("booth.setColumn.cortina", { artist: it.artist }), yearText(it.year))
-            : metaLine(it.artist, yearText(it.year))}
-          {/* 2026-11: where the cortina starts (its chorus, so the floor knows it at once) */}
-          {it.kind === "cortina" && (
-            <span data-testid="booth-cortina-start" title={cortinaSpan(it.trimInSec ?? 0, it.stopSec ?? 0)}>
-              {` · ${cortinaStartOf(it, cortinaEdits).label}`}
-            </span>
-          )}
-          {entity && "tempo" in entity && tempoLevel(entity) ? ` · ${tempoLevel(entity)}` : ""}
-          {source === "spotify"
-            ? tx("booth.setColumn.spotify")
-            : missing
-              ? rehearsal
-                ? tx("booth.setColumn.no_clip")
-                : tx("booth.setColumn.no_source")
-              : ""}
+          {/* 2026-12: one line where the column has the room for it (booth.css), and like the title above it a cut
+              line slides to its end on hover / focus (ui/FitText.tsx) — never a silent cut */}
+          <FitText text={subText}>
+            {subHead}
+            {/* 2026-11: where the cortina starts (its chorus, so the floor knows it at once) */}
+            {it.kind === "cortina" && (
+              <span data-testid="booth-cortina-start" title={cortinaSpan(it.trimInSec ?? 0, it.stopSec ?? 0)}>
+                {subCortina}
+              </span>
+            )}
+            {subTail}
+          </FitText>
         </span>
       </button>
       {picked && (

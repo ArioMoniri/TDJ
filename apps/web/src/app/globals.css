@@ -2821,7 +2821,9 @@ html.theming *::after {
 }
 @container booth-set (max-width: 360px) {
   .booth-row-title .marquee,
-  .booth-row-title .marquee-inner {
+  .booth-row-title .marquee-inner,
+  .booth-row-sub .marquee,
+  .booth-row-sub .marquee-inner {
     white-space: normal;
     overflow-wrap: anywhere;
   }
