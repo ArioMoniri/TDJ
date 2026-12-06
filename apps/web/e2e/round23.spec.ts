@@ -301,7 +301,7 @@ test.describe("sidebar and wide layouts", () => {
       .locator("#side-tonight-list")
       .getByRole("button")
       .nth(2);
-    const orchestra = (await third.locator("span.truncate").first().innerText())
+    const orchestra = (await third.locator("[lang=es]").first().innerText())
       .replace(/^(Tanda 3|3\. tanda):\s*/, "")
       .trim();
     await third.click();

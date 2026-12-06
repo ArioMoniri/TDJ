@@ -121,6 +121,8 @@ test("phone: an icon-only Booth button in the result header, one disclosure on t
   browser,
 }) => {
   const { ctx, page } = await phone(browser);
+  // (2026-12: the mini-player needs a clip; the test never depends on the network for one)
+  await mockPreviews(page);
   await page.goto("/");
   await expect(page.getByTestId("first-run")).toBeVisible();
   await page.getByTestId("bar-compose").click();
@@ -163,8 +165,13 @@ test("phone: an icon-only Booth button in the result header, one disclosure on t
   // the mini-player: one glass unit with the tab bar; the primary bar leaves meanwhile
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(500);
-  // (2026-12: the opening La Cumparsita row comes first and may have no preview; a song of tanda 1 has one)
-  const playBtn = page.locator("#tanda-1").getByRole("button", { name: /^Play / }).first();
+  // (2026-12: the opening La Cumparsita row comes first and may have no preview; and "Play tanda 1" opens a sheet; the first song's own row)
+  const playBtn = page
+    .locator("#tanda-1")
+    .getByRole("listitem")
+    .first()
+    .getByRole("button", { name: /^Play / })
+    .nth(1);
   await playBtn.scrollIntoViewIfNeeded();
   await playBtn.click();
   const player = page.getByTestId("mini-player");

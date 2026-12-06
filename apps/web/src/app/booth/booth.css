@@ -1168,6 +1168,10 @@ html[data-booth] {
 .booth .booth-chip {
   background: var(--booth-fill);
   color: var(--label);
+  /* 2026-12: a long chip (the night's total on a phone) wraps inside the card, never past the screen */
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .booth .booth-bypass {
   color: var(--tint-text);
