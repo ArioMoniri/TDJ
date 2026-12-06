@@ -12,7 +12,16 @@ import {
   SkipForward,
   X,
 } from "lucide-react";
-import { type KeyboardEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  type KeyboardEvent,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { create } from "zustand";
 import { FitText } from "@/components/ui/FitText";
 import { durationLabel } from "@/lib/booth/plan";
@@ -21,6 +30,8 @@ import { beatPhase, beatSource, type FloorState, floorOf } from "@/lib/floor";
 import { haptic } from "@/lib/haptics";
 import { t } from "@/lib/i18n";
 import type { Lyrics } from "@/lib/lyrics";
+import { calm } from "@/lib/motion";
+import { growNowCover, NOW_EXIT_MS, rememberNowSource, shrinkNowCover } from "@/lib/nowMorph";
 import { motionOff, useNowPrefs, watchNowPrefs } from "@/lib/nowPrefs";
 import { orchestraName } from "@/lib/orchestraName";
 import { readPlaying } from "@/lib/playingPosition";
@@ -46,7 +57,11 @@ import "../floor/floor.css";
 /** the full-screen play view's open flag (NowCard's "Now playing" opens it) */
 export const useNowView = create<{ open: boolean; set: (o: boolean) => void }>()((set) => ({
   open: false,
-  set: (open) => set({ open }),
+  set: (open) => {
+    // the cover the view grows from, measured while it is still on screen (lib/nowMorph.ts)
+    if (open) rememberNowSource();
+    set({ open });
+  },
 }));
 
 type Tab = "lyrics" | "video" | "rhythm" | "about";
@@ -109,10 +124,23 @@ export function NowPlayingView({ onInfo }: { onInfo?: (planIndex: number) => voi
   useEffect(() => {
     if (!open) setFloor(false);
   }, [open]);
-  if (!open) return null;
+  // 2026-12: closed, the view stays for its way out (motion.css: it fades and drops, its cover goes back to the mini
+  // player's), inert meanwhile; no wait when calm (Reduce Motion, Battery saver). Opened again meanwhile, it stays.
+  const [closing, setClosing] = useState(false);
+  const [was, setWas] = useState(open);
+  if (was !== open) {
+    setWas(open);
+    setClosing(was && !open && !calm());
+  }
+  useEffect(() => {
+    if (!closing) return;
+    const id = setTimeout(() => setClosing(false), NOW_EXIT_MS);
+    return () => clearTimeout(id);
+  }, [closing]);
+  if (!open && !closing) return null;
   return (
     <>
-      <Body close={close} onInfo={onInfo} onFloor={() => setFloor(true)} />
+      <Body close={close} onInfo={onInfo} onFloor={() => setFloor(true)} closing={closing} />
       {floor && (
         <div data-testid="now-floor-mode">
           <FloorScreen />
@@ -158,11 +186,24 @@ function Body({
   close,
   onInfo,
   onFloor,
+  closing,
 }: {
   close: () => void;
   onInfo?: (i: number) => void;
   onFloor: () => void;
+  closing: boolean;
 }) {
+  // the cover travels from, and back to, the mini player's cover (lib/nowMorph.ts), in step with the view
+  const view = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const a = view.current ? growNowCover(view.current) : null;
+    return () => a?.cancel();
+  }, []);
+  useLayoutEffect(() => {
+    if (!closing || !view.current) return;
+    const a = shrinkNowCover(view.current);
+    return () => a?.cancel();
+  }, [closing]);
   const planIndex = useBooth((s) => s.planIndex);
   const item = useBooth((s) => s.plan?.items[s.planIndex] ?? null);
   const entity = useBooth((s) => s.entities[s.planIndex] ?? null);
@@ -240,7 +281,10 @@ function Body({
   const who = song ? whoOf(orchestraName(song), song.singer) : { orchestra: item?.artist ?? "", singer: "" };
   return (
     <div
+      ref={view}
       className="now-view now-view-v2 now-view-v3"
+      data-closing={closing || undefined}
+      inert={closing}
       role="dialog"
       aria-modal="true"
       aria-label={t("song.now_playing")}

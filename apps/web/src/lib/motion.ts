@@ -1,13 +1,15 @@
 import type { Transition, Variants } from "motion/react";
 
 /**
- * TDJ motion tokens (docs/design/motion-system.md §2, merged with motion-composer.md §0).
- * One tango beat ≈ 500 ms; durations are subdivisions. Seconds, because motion/react takes seconds.
+ * TDJ motion tokens (docs/design/motion-system.md §2, merged with motion-composer.md §0): the same numbers as the
+ * CSS tokens (globals.css --dur-*, motion.css for their roles). Seconds, because motion/react takes seconds.
+ * quick 150 ms (a control answering the hand, anything leaving) · pop 250 ms (a menu, a popover, the tab pill) ·
+ * nav 350 ms (a sheet, Now playing, a toast) · slow 500 ms (emphasis, once).
  */
 export const dur = {
-  xs: 0.125,
+  xs: 0.15,
   s: 0.25,
-  m: 0.375,
+  m: 0.35,
   l: 0.5,
   loop: 1.2,
   breathe: 3,
@@ -24,6 +26,8 @@ export const ease = {
   breathe: [0.45, 0, 0.55, 1],
   /** things moving from A to B on screen (composer morphs, nudges) */
   inOut: [0.65, 0, 0.35, 1],
+  /** UIKit's sheet curve: the way out of a sheet, a menu or Now playing (motion.css --ease-ios) */
+  ios: [0.32, 0.72, 0, 1],
 } as const;
 
 export const spring = {
@@ -31,8 +35,10 @@ export const spring = {
   thumb: { type: "spring", stiffness: 520, damping: 42, mass: 0.8 },
   /** Switch knob. */
   knob: { type: "spring", stiffness: 700, damping: 40 },
-  /** Export sheet, undo toast rise. */
+  /** Sheets, the mini player and the toast rising: critically damped, settled in ~350 ms, interruptible. */
   sheet: { type: "spring", stiffness: 380, damping: 38, mass: 1 },
+  /** A menu or popover growing from its anchor: a touch of life, settled in ~250 ms. */
+  pop: { type: "spring", stiffness: 560, damping: 38, mass: 0.8 },
   /** Lock icon dip, energy-curve dots, download check (composer "snappy"). */
   snappy: { type: "spring", stiffness: 520, damping: 34, mass: 0.8 },
   /** Layout moves, card swaps (composer "gentle"). */
@@ -73,8 +79,52 @@ export const fade: Variants = {
 export const sheetUp: Variants = {
   hidden: { opacity: 0, y: 24 },
   show: { opacity: 1, y: 0, transition: spring.sheet },
-  exit: { opacity: 0, y: 16, transition: t.exit },
+  exit: { opacity: 0, y: 16, transition: { duration: dur.xs, ease: ease.ios } },
 };
+
+/** A bottom sheet on a phone: up from the edge on the spring, back down on the sheet curve. */
+export const sheetSlide = {
+  initial: { y: "100%" },
+  animate: { y: 0, transition: spring.sheet },
+  exit: { y: "100%", transition: { duration: dur.s, ease: ease.ios } },
+} as const;
+/** A centred panel on a wider window (a sheet on desktop, an alert). */
+export const panelPop = {
+  initial: { opacity: 0, scale: 0.96, y: 12 },
+  animate: { opacity: 1, scale: 1, y: 0, transition: spring.sheet },
+  exit: { opacity: 0, scale: 0.98, transition: { duration: dur.xs, ease: ease.ios } },
+} as const;
+/** The dimmed backdrop behind a sheet. */
+export const scrim = {
+  initial: { opacity: 0 },
+  animate: { opacity: 1, transition: { duration: dur.s, ease: ease.settle } },
+  exit: { opacity: 0, transition: { duration: dur.xs, ease: ease.settle } },
+} as const;
+/** A menu or popover: it grows from its anchor (the caller sets `transformOrigin`) and leaves faster than it came. */
+export const menuPop = {
+  initial: { opacity: 0, scale: 0.9 },
+  animate: {
+    opacity: 1,
+    scale: 1,
+    transition: { ...spring.pop, opacity: { duration: dur.xs, ease: ease.settle } },
+  },
+  exit: { opacity: 0, scale: 0.96, transition: { duration: dur.xs, ease: ease.ios } },
+} as const;
+/** The calm version of any of the above (Reduce Motion, Battery saver): a short cross-fade, nothing travels. */
+export const crossFade = {
+  initial: { opacity: 0 },
+  animate: { opacity: 1, transition: { duration: dur.xs } },
+  exit: { opacity: 0, transition: { duration: dur.xs } },
+} as const;
+
+/**
+ * Imperative code (the Web Animations API, a timer waiting on an exit) asks here whether anything may travel:
+ * not under Reduce Motion, not while Battery saver is on (`power-saver` on <html>, components/PowerSaver.tsx).
+ */
+export const calm = (): boolean =>
+  typeof window === "undefined" ||
+  document.documentElement.classList.contains("power-saver") ||
+  (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches);
 
 export const toastIn: Variants = {
   // the toast drops in from the top chrome (wave 2)

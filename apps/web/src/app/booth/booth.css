@@ -2382,7 +2382,7 @@ html[data-booth] {
   line-height: 20px;
   padding: 0 9px;
   border: 1px solid transparent;
-  transition: background-color 120ms ease;
+  transition: background-color var(--dur-xs, 150ms) var(--ease-settle, ease);
 }
 .booth .booth-gap .booth-gap-btn:hover > span,
 .booth .booth-gap .booth-gap-btn:focus-visible > span {

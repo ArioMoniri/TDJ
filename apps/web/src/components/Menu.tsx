@@ -6,7 +6,7 @@ import { createPortal } from "react-dom";
 import { haptic } from "@/lib/haptics";
 import { useMediaQuery } from "@/lib/hooks";
 import { type Insets, type Placement, placeMenu } from "@/lib/menuPlace";
-import { DUR, EASE } from "@/lib/motion";
+import { crossFade, menuPop } from "@/lib/motion";
 import { Sheet } from "./Sheet";
 import { useTip } from "./ui/Tip";
 
@@ -336,10 +336,7 @@ export function Menu({
           id={id}
           role="menu"
           aria-label={label}
-          initial={{ opacity: 0, scale: reduced ? 1 : 0.96 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: reduced ? 1 : 0.98 }}
-          transition={{ duration: DUR.base, ease: EASE.out }}
+          {...(reduced ? crossFade : menuPop)}
           style={{
             transformOrigin: `${at.up ? "bottom" : "top"} ${align === "right" ? "right" : "left"}`,
             top: at.top,

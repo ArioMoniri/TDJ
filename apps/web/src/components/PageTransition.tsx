@@ -26,7 +26,7 @@ export function PageTransition({ children }: { children: ReactNode }) {
       key={path}
       data-testid="page-transition"
       initial={navigated.current ? { opacity: 0 } : false}
-      animate={{ opacity: 1, transition: r ? t.press : t.enter }}
+      animate={{ opacity: 1, transition: r ? t.press : t.fade }}
     >
       {children}
     </motion.div>

@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { t } from "@/lib/i18n";
-import { toastIn } from "@/lib/motion";
+import { dur, toastIn } from "@/lib/motion";
 import { useSheetOpen, useSheets } from "@/lib/sheets";
 import { readingTtl, toastStale } from "@/lib/toast";
 
@@ -146,7 +146,7 @@ export function Toast({ toast: item, onDismiss }: { toast: ToastItem | null; onD
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: dur.xs }}
             className="overflow-hidden"
             onFocus={() => setFocused(true)}
             onBlur={() => setFocused(false)}

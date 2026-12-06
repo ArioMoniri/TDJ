@@ -160,10 +160,10 @@
   --system-green: #28b24c;
   --system-gold: #e8b85a;
 
-  /* Motion tokens: one tango beat ≈ 500 ms, durations are subdivisions (docs/design/motion-system.md §2) */
-  --dur-xs: 125ms;
+  /* Motion tokens (docs/design/motion-system.md §2; their roles, curves and the calm modes: motion.css) */
+  --dur-xs: 150ms;
   --dur-s: 250ms;
-  --dur-m: 375ms;
+  --dur-m: 350ms;
   --dur-l: 500ms;
   --dur-loop: 1200ms;
   --dur-breathe: 3000ms;
@@ -516,7 +516,7 @@ a {
   }
 }
 .nudge-x {
-  animation: nudge-x 0.24s var(--ease-settle) 1;
+  animation: nudge-x var(--dur-s) var(--ease-settle) 1;
 }
 .energy-bar > span {
   transition: transform var(--dur-l) var(--ease-in-out);
@@ -534,7 +534,7 @@ a {
 }
 .lock-pop {
   display: inline-flex;
-  animation: lock-pop 0.22s var(--ease-settle) 1;
+  animation: lock-pop var(--dur-s) var(--ease-settle) 1;
 }
 /* Cortina / Listen "audio" marker (motion-composer.md §2.9, motion-system.md §3.9): four 2 px bars that breathe on
    transform only, and only while the row is hovered, focused or open; frame 0 (static bars) everywhere else */
@@ -1157,7 +1157,7 @@ li + li > .cell[data-leading="num"]:first-child::before,
   font-size: var(--text-body);
   line-height: var(--text-body--line-height);
   transition:
-    background 0.2s ease,
+    background var(--dur-xs) var(--ease-settle),
     opacity var(--dur-xs) var(--ease-settle);
   -webkit-tap-highlight-color: transparent;
   /* press feedback is opacity, never scale (round4-ux.md P2-4) */
@@ -2455,7 +2455,7 @@ html[data-sidebar="collapsed"]:not([data-sidebar-animating]) [data-testid="sideb
   }
 }
 .rise {
-  animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: rise var(--dur-m) var(--ease-out) both;
 }
 @media (prefers-reduced-motion: reduce) {
   .rise {
@@ -3772,7 +3772,7 @@ html[data-capture] [role="tooltip"] {
 @media (hover: hover) and (pointer: fine) {
   [data-testid="toast"] .toast-close {
     opacity: 0;
-    transition: opacity 120ms ease;
+    transition: opacity var(--dur-xs) var(--ease-settle);
   }
   [data-testid="toast"]:hover .toast-close,
   [data-testid="toast"]:focus-within .toast-close {

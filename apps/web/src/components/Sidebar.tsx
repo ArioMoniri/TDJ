@@ -16,7 +16,7 @@ import { useDock } from "@/lib/dock/store";
 import { haptic } from "@/lib/haptics";
 import { fmtDate, t as tx } from "@/lib/i18n";
 import { nightMusicSec } from "@/lib/lengths";
-import { spring } from "@/lib/motion";
+import { calm, spring } from "@/lib/motion";
 import { askDeleteNights, deleteLabel, protectedReason } from "@/lib/nightDelete";
 import { lengthText } from "@/lib/nightName";
 import { orchestraName } from "@/lib/orchestraName";
@@ -97,8 +97,8 @@ const offsetOf = (s: Saved) => {
   const traffic = r.classList.contains("titlebar-overlay") && r.dataset.fullscreen === undefined ? 78 : 0;
   return s.collapsed ? traffic + 52 : s.w;
 };
-const moving = () =>
-  matchMedia("(min-width: 900px)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+// (not when calm: Reduce Motion, Battery saver — lib/motion.ts)
+const moving = () => matchMedia("(min-width: 900px)").matches && !calm();
 let running: { anims: Animation[]; finish: () => void } | null = null;
 
 /**
@@ -498,7 +498,7 @@ export function Sidebar() {
                   <ChevronRight
                     size={14}
                     aria-hidden
-                    className="shrink-0 transition-transform duration-200"
+                    className="shrink-0 transition-transform"
                     style={{ transform: tonightOpen ? "rotate(90deg)" : undefined }}
                   />
                   {/* 2026-11: the count and length on their own line under "Tonight", never cut nor hidden (the

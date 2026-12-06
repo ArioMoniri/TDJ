@@ -295,6 +295,7 @@ export function BoothMini() {
         onClick={back}
         aria-label={t("booth.ui2.mini_back")}
         data-testid="booth-mini-back"
+        data-now-source
       >
         <Artwork entity={entity} orchestra={orchestra} size={44} />
       </button>

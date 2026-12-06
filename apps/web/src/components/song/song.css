@@ -109,8 +109,8 @@ body:has(.dna-overlay) .z-50:has(> [data-testid="sides-sheet"]) {
   border-radius: 8px;
   text-align: left;
   transition:
-    color 160ms ease,
-    background-color 160ms ease;
+    color var(--dur-xs, 150ms) var(--ease-settle, ease),
+    background-color var(--dur-xs, 150ms) var(--ease-settle, ease);
 }
 .lyric-line:hover {
   background: var(--fill-4);
@@ -796,8 +796,8 @@ html:has(.dna-overlay) #tdj-youtube-dock {
   opacity: 0.3;
   overflow-wrap: anywhere;
   transition:
-    opacity 0.35s ease,
-    background-color 0.16s ease;
+    opacity var(--dur-m, 350ms) var(--ease-settle, ease),
+    background-color var(--dur-xs, 150ms) var(--ease-settle, ease);
 }
 .lyric-line.lyric-line-big:hover {
   opacity: 0.6;
