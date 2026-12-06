@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { DELETE, GET, OPTIONS, PUT } from "@/app/api/sync/route";
-import { formatCode } from "@/lib/sync/code";
+import { formatCode, newCode } from "@/lib/sync/code";
 import { deriveKeys, open, recordId, seal } from "@/lib/sync/crypto";
 import { type Item, SyncEngine, type Transport } from "@/lib/sync/engine";
+import { newDeviceKey, openHandover, sealHandover } from "@/lib/sync/handover";
 import {
   memoryStore,
   readSpace,
@@ -113,6 +114,118 @@ describe("/api/sync", () => {
     expect((await put(k.id, [{ rid, blob: await seal(k, 2, rid) }])).status).toBe(410);
     const mem = (syncStore() as ReturnType<typeof memoryStore>).mem;
     expect([...mem.records.keys()].some((x) => x.startsWith(spaceKey(k.id)))).toBe(false);
+  });
+});
+
+describe("a retired space hands each device its own envelope", () => {
+  const del = (id: string, body?: unknown, device = "device-one") =>
+    DELETE(
+      new Request(URL0, {
+        method: "DELETE",
+        headers: headers(id, { "x-tdj-device": device }),
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      }),
+    );
+  const getAs = (id: string, device: string) =>
+    GET(new Request(`${URL0}?since=0`, { headers: headers(id, { "x-tdj-device": device }) }));
+  /** a space of its own for each test (the store is the process's) */
+  const filled = async () => {
+    const k = await deriveKeys(newCode());
+    const rid = await recordId(k, "memory");
+    await put(k.id, [{ rid, blob: await seal(k, 1, rid) }]);
+    return { k, rid };
+  };
+
+  it("410 carries the envelope left for the asking device, and for no other", async () => {
+    const { k, rid } = await filled();
+    const mac = await newDeviceKey();
+    const next = formatCode("zyxwvtsrqpnmkjhgfedcba9876");
+    const env = await sealHandover(k, mac.pub, "mac-00000001", next);
+    expect((await del(k.id, { handover: { "mac-00000001": env } })).status).toBe(200);
+    const forMac = await getAs(k.id, "mac-00000001");
+    expect(forMac.status).toBe(410);
+    const body = (await forMac.json()) as { handover?: string };
+    expect(await openHandover(k, mac, "mac-00000001", body.handover)).toBe(next);
+    // the removed device, a device with no tag: told the code was replaced, given nothing
+    const forLost = await getAs(k.id, "lost-0000001");
+    expect(forLost.status).toBe(410);
+    expect(await forLost.json()).not.toHaveProperty("handover");
+    const anon = await GET(
+      new Request(`${URL0}?since=0`, {
+        headers: { "x-tdj-sync-id": k.id, "x-forwarded-for": `10.9.9.${ip}` },
+      }),
+    );
+    expect(await anon.json()).not.toHaveProperty("handover");
+    // a write to the retired space is refused the same way
+    const w = await put(k.id, [{ rid, blob: await seal(k, 2, rid) }], { "x-tdj-device": "mac-00000001" });
+    expect(w.status).toBe(410);
+    expect(((await w.json()) as { handover?: string }).handover).toBe(env);
+  });
+
+  it("the server holds the envelope as ciphertext: neither code is in its store", async () => {
+    const { k } = await filled();
+    const mac = await newDeviceKey();
+    const next = formatCode("zyxwvtsrqpnmkjhgfedcba9876");
+    await del(k.id, { handover: { "mac-00000001": await sealHandover(k, mac.pub, "mac-00000001", next) } });
+    const mem = (syncStore() as ReturnType<typeof memoryStore>).mem;
+    const stored = JSON.stringify([...mem.manifests]);
+    for (const secret of [next, next.replace(/-/g, ""), CODE, k.id, (await deriveKeys(next)).id])
+      expect(stored).not.toContain(secret);
+    const m = mem.manifests.get(spaceKey(k.id))!;
+    expect(Buffer.from(m.hand!["mac-00000001"]!, "base64url").toString("latin1")).not.toContain("tango");
+  });
+
+  it("a space retired once keeps its envelopes: a second reset cannot swap or remove them", async () => {
+    const { k } = await filled();
+    const mac = await newDeviceKey();
+    const attacker = await newDeviceKey();
+    const next = formatCode("zyxwvtsrqpnmkjhgfedcba9876");
+    const env = await sealHandover(k, mac.pub, "mac-00000001", next);
+    await del(k.id, { handover: { "mac-00000001": env } });
+    const evil = await sealHandover(
+      k,
+      attacker.pub,
+      "mac-00000001",
+      formatCode("0000000000000000000000000a"),
+    );
+    expect((await del(k.id, { handover: { "mac-00000001": evil } }, "lost-0000001")).status).toBe(200);
+    expect((await del(k.id, undefined, "lost-0000001")).status).toBe(200);
+    expect(((await (await getAs(k.id, "mac-00000001")).json()) as { handover?: string }).handover).toBe(env);
+  });
+
+  it("refuses anything that is not an envelope, a bad tag, and too many", async () => {
+    const { k } = await filled();
+    const mac = await newDeviceKey();
+    const env = await sealHandover(k, mac.pub, "mac-00000001", CODE);
+    expect((await del(k.id, { handover: { "mac-00000001": CODE } })).status).toBe(400);
+    expect(
+      (await del(k.id, { handover: { "mac-00000001": await seal(k, { code: CODE }, "x") } })).status,
+    ).toBe(400);
+    expect((await del(k.id, { handover: { "bad tag!": env } })).status).toBe(400);
+    expect((await del(k.id, { handover: [env] })).status).toBe(400);
+    expect((await del(k.id, { handover: { "mac-00000001": `${env}${"A".repeat(600)}` } })).status).toBe(400);
+    const many = Object.fromEntries(
+      Array.from({ length: SYNC_LIMITS.devices + 1 }, (_, i) => [
+        `device-${String(i).padStart(4, "0")}`,
+        env,
+      ]),
+    );
+    expect((await del(k.id, { handover: many })).status).toBe(413);
+    const invalid = await DELETE(
+      new Request(URL0, { method: "DELETE", headers: headers(k.id), body: "{not json" }),
+    );
+    expect(invalid.status).toBe(400);
+    // none of those retired the space
+    expect((await get(k.id)).status).toBe(200);
+    // an empty handover is a plain reset
+    expect((await del(k.id, { handover: {} })).status).toBe(200);
+    expect((await get(k.id)).status).toBe(410);
+  });
+
+  it("a space nobody wrote to cannot be retired in advance", async () => {
+    const k = await deriveKeys(formatCode("0000000000000000000000000b"));
+    expect((await del(k.id)).status).toBe(200);
+    expect((await get(k.id)).status).toBe(200);
   });
 });
 

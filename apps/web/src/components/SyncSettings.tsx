@@ -1,25 +1,42 @@
 "use client";
-import { Cloud, KeyRound, Laptop, QrCode as QrIcon, RefreshCw, Smartphone } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { Cloud, KeyRound, QrCode as QrIcon, RefreshCw } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ActionRow, FieldRow, Group, Row, SegmentedRow, SwitchRow, Tile } from "@/components/Form";
-import { QrCode } from "@/components/QrCode";
-import { Sheet } from "@/components/Sheet";
+import {
+  DeviceSheet,
+  DeviceTile,
+  type JoinPreview,
+  JoinPreviewSheet,
+  LinkDeviceSheet,
+  when,
+} from "@/components/sync/SyncSheets";
 import { APP } from "@/lib/app/target";
 import { DOCS_URL } from "@/lib/connections/catalog";
 import { downloadBlob } from "@/lib/download";
-import { fmtDate } from "@/lib/i18n";
+import { plural } from "@/lib/i18n";
 import { useT } from "@/lib/i18n/useT";
+import { useStore } from "@/lib/store";
 import { BUILD_SYNC_URL, type ServerMode, startSync, useSync } from "@/lib/sync/client";
-import { codeLink, normalizeCode } from "@/lib/sync/code";
+import { codeFromHash, codeProblem, formatTyping, normalizeCode } from "@/lib/sync/code";
 import { exportEncrypted, exportPlain, LIBRARY_EXT, mergeImport, readLibraryFile } from "@/lib/sync/file";
-import { storeSide } from "@/lib/sync/local";
+import { storeSide, storesReady } from "@/lib/sync/local";
 import { toast } from "@/lib/toast";
 
 /**
  * Settings → Sync (docs/SYNC.md), one self-contained block: it slots into the Settings page as is, or into a "Sync"
- * category of a categorized Settings. Turn on / join with a code, the code and its QR code, status, devices, the
- * sync server, iCloud (the Apple apps), Leave, Reset, and the library file for anyone without either.
+ * category of a categorized Settings. Turn on / join with a code or a link, Link another device (QR code, link,
+ * code), status with what is waiting to be sent, the devices (rename this one, remove another), the sync server,
+ * iCloud (the Apple apps), Leave, Change sync code, and the library file for anyone without either.
+ *
+ * Joining always shows the library first and asks (components/sync/SyncSheets.tsx): a link opened by mistake, or one
+ * somebody else sent, never joins by itself.
  */
+/** the stores hold this device's nights (a look at a library counts them) */
+async function storesLoaded(ms = 8000): Promise<void> {
+  const end = Date.now() + ms;
+  while (!storesReady() && Date.now() < end) await new Promise((r) => setTimeout(r, 100));
+}
+
 /** the guide for running a T-DJ of your own (the UI links to it; it never prints a file path) */
 const SELF_DEPLOY_GUIDE = DOCS_URL.replace(/CONNECTORS\.md$/, "SELF_DEPLOY.md");
 
@@ -28,6 +45,10 @@ export function SyncSettings() {
   const s = useSync();
   const [joinCode, setJoinCode] = useState("");
   const [joinError, setJoinError] = useState(false);
+  const [preview, setPreview] = useState<JoinPreview | null>(null);
+  const [deviceOpen, setDeviceOpen] = useState<string | null>(null);
+  const [canPaste, setCanPaste] = useState(false);
+  const localNights = useStore((x) => x.history.length);
   const [busy, setBusy] = useState<string | null>(null);
   const [showCode, setShowCode] = useState(false);
   const [armed, setArmed] = useState<"leave" | "reset" | null>(null);
@@ -39,16 +60,62 @@ export function SyncSettings() {
   const fileInput = useRef<HTMLInputElement>(null);
   const c = s.config;
 
+  /** look at the library a code opens, then ask (nothing is joined or written until the DJ says so) */
+  const look = useCallback(async (code: string) => {
+    setPreview({ code, peek: null });
+    await storesLoaded();
+    const peek = await useSync
+      .getState()
+      .peek(code)
+      .catch(() => null);
+    // (closed, or another code asked for, while it looked)
+    setPreview((cur) =>
+      cur?.code === code
+        ? {
+            code,
+            peek: peek ?? {
+              reachable: false,
+              replaced: false,
+              records: 0,
+              nights: 0,
+              shared: 0,
+              devices: [],
+            },
+          }
+        : cur,
+    );
+  }, []);
+
   useEffect(() => {
     startSync();
+    setCanPaste(typeof navigator !== "undefined" && typeof navigator.clipboard?.readText === "function");
+    // a code in the address (#sync=… from a QR code or a link): taken out of the address at once (it is never sent
+    // anywhere, and does not stay in the history), then shown as a library to join
+    const fromLink = () => {
+      if (!/(^#|&)sync=/.test(location.hash)) return;
+      const code = codeFromHash(location.hash);
+      history.replaceState(null, "", `${location.pathname}${location.search}#settings-sync`);
+      if (!code) return setJoinError(true);
+      void useSync
+        .getState()
+        .init()
+        .then(() => {
+          if (useSync.getState().config?.code === code) return toast(t("devsync.already_linked"));
+          setJoinCode(code);
+          void look(code);
+        });
+    };
+    fromLink();
     void s.init();
-    // a code in the address (#sync=… from a link): ready to join, never sent anywhere
-    const m = /[#&]sync=([^&]+)/.exec(location.hash);
-    if (m) {
-      setJoinCode(normalizeCode(decodeURIComponent(m[1]!)) ?? "");
-      history.replaceState(null, "", location.pathname + location.search);
-    }
-  }, [s.init]);
+    window.addEventListener("hashchange", fromLink);
+    return () => window.removeEventListener("hashchange", fromLink);
+  }, [s.init, look, t]);
+  // another device changed the code and left the new one for this device: say so once
+  useEffect(() => {
+    if (s.followed <= 0) return;
+    toast(t("devsync.followed"));
+    useSync.setState({ followed: 0 });
+  }, [s.followed, t]);
   const saved = c?.server ?? s.pendingServer;
   useEffect(() => {
     if (saved.mode === "custom") setUrl(saved.url);
@@ -67,15 +134,95 @@ export function SyncSettings() {
       setBusy(null);
     }
   };
-  const when = (iso: string | number) =>
-    fmtDate(iso, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-  const join = () =>
+  const join = () => {
+    const code = normalizeCode(joinCode);
+    setJoinError(!code);
+    if (!code) return;
+    if (c?.code === code) return toast(t("devsync.already_linked"));
+    void look(code);
+  };
+  const confirmJoin = (replace: boolean) =>
     run("join", async () => {
-      const ok = await s.join(joinCode);
+      if (!preview) return;
+      const ok = await s.join(preview.code, { replace });
+      setPreview(null);
       setJoinError(!ok);
-      if (ok) setJoinCode("");
+      if (ok) {
+        setJoinCode("");
+        toast(t("devsync.joined"));
+      }
     });
+  const paste = () =>
+    void navigator.clipboard.readText().then(
+      (text) => {
+        setJoinCode(formatTyping(text));
+        setJoinError(false);
+      },
+      () => {},
+    );
+  /** what the join field says under its label: how far the code is, or what is wrong with it */
+  const problem = codeProblem(joinCode);
+  const joinHint = (fallback: string) => {
+    const bad = (text: string) => <span className="text-[var(--destructive)]">{text}</span>;
+    if (!problem) return fallback;
+    if (problem.problem === "chars") return bad(t("devsync.code_chars"));
+    if (problem.problem === "long") return bad(t("devsync.code_long"));
+    if (problem.problem === "typo") return bad(t("devsync.bad_code"));
+    if (problem.problem === "short") {
+      const more = plural("devsync.code_short", problem.missing ?? 0);
+      return joinError ? bad(more) : more;
+    }
+    return joinError ? bad(t("devsync.bad_code")) : fallback;
+  };
+  const joinField = (label: string) => (
+    <FieldRow
+      label={label}
+      sub={<span data-testid="sync-join-hint">{joinHint(t("devsync.join_sub"))}</span>}
+      id="sync-join-code"
+      tile={
+        <Tile color="#007aff">
+          <KeyRound size={16} strokeWidth={2} />
+        </Tile>
+      }
+    >
+      <input
+        id="sync-join-code"
+        className="field field-value min-w-0 flex-1 font-mono"
+        placeholder="tango-…"
+        value={joinCode}
+        onChange={(e) => {
+          setJoinCode(formatTyping(e.target.value));
+          setJoinError(false);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && joinCode.trim()) join();
+        }}
+        aria-invalid={joinError || undefined}
+        autoComplete="off"
+        autoCapitalize="none"
+        autoCorrect="off"
+        spellCheck={false}
+        data-testid="sync-join-input"
+      />
+      {!joinCode.trim() && canPaste ? (
+        <button type="button" className="btn-plain -mr-2 min-h-11" onClick={paste} data-testid="sync-paste">
+          {t("devsync.paste")}
+        </button>
+      ) : (
+        <button
+          type="button"
+          className="btn-plain -mr-2 min-h-11"
+          disabled={!joinCode.trim() || busy === "join"}
+          onClick={join}
+          data-testid="sync-join"
+        >
+          {t("devsync.join_button")}
+        </button>
+      )}
+    </FieldRow>
+  );
 
+  const failing = !!c?.on && s.status !== "syncing" && !!s.error;
   const statusText = !c?.on
     ? t("devsync.status_off")
     : s.status === "syncing"
@@ -85,6 +232,16 @@ export function SyncSettings() {
         : s.lastSync
           ? t("devsync.status_ok", { time: when(s.lastSync) })
           : t("devsync.status_idle");
+  /** after Remove a device or Change sync code: what happened, and the sheet to link by hand when someone must */
+  const changed = (r: { code: string; manual: number } | null, done: string) => {
+    if (!r) return toast(t("devsync.change_offline"));
+    if (r.manual > 0) {
+      toast(plural("devsync.needs_code", r.manual));
+      setShowCode(true);
+    } else toast(done);
+  };
+  /** a T-DJ site another device can open in its browser: this one, or the sync server the app uses */
+  const webOrigin = APP ? (s.server ?? "") : typeof location !== "undefined" ? location.origin : "";
 
   const serverItems: Array<[ServerMode, string]> = [
     ["default", t("devsync.server_default")],
@@ -148,49 +305,7 @@ export function SyncSettings() {
               onClick={() => run("create", () => s.create().then(() => setShowCode(true)))}
               data-testid="sync-start"
             />
-            <FieldRow
-              label={t("devsync.join")}
-              sub={
-                joinError ? (
-                  <span className="text-[var(--destructive)]">{t("devsync.bad_code")}</span>
-                ) : (
-                  t("devsync.join_sub")
-                )
-              }
-              id="sync-join-code"
-              tile={
-                <Tile color="#007aff">
-                  <KeyRound size={16} strokeWidth={2} />
-                </Tile>
-              }
-            >
-              <input
-                id="sync-join-code"
-                className="field field-value min-w-0 flex-1 font-mono"
-                placeholder="tango-…"
-                value={joinCode}
-                onChange={(e) => {
-                  setJoinCode(e.target.value);
-                  setJoinError(false);
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && joinCode.trim()) join();
-                }}
-                autoComplete="off"
-                autoCapitalize="none"
-                spellCheck={false}
-                data-testid="sync-join-input"
-              />
-              <button
-                type="button"
-                className="btn-plain -mr-2 min-h-11"
-                disabled={!joinCode.trim() || busy === "join"}
-                onClick={join}
-                data-testid="sync-join"
-              >
-                {t("devsync.join_button")}
-              </button>
-            </FieldRow>
+            {joinField(t("devsync.join"))}
           </>
         ) : (
           <>
@@ -207,8 +322,13 @@ export function SyncSettings() {
             <Row
               label={t("devsync.status")}
               sub={
-                <span data-testid="sync-status" data-status={s.status}>
-                  {statusText}
+                <span data-testid="sync-status" data-status={s.status} aria-live="polite">
+                  <span className={failing ? "text-[var(--destructive)]" : undefined}>{statusText}</span>
+                  {c.on && s.pending > 0 && s.status !== "syncing" && (
+                    <span className="block" data-testid="sync-pending">
+                      {plural("devsync.pending", s.pending)}
+                    </span>
+                  )}
                 </span>
               }
               busy={s.status === "syncing"}
@@ -221,10 +341,12 @@ export function SyncSettings() {
                   disabled={s.status === "syncing"}
                   data-testid="sync-now"
                 >
-                  {t("devsync.sync_now")}
+                  {t(failing && s.status !== "replaced" ? "devsync.retry" : "devsync.sync_now")}
                 </button>
               )}
             </Row>
+            {/* the code was changed elsewhere and this device was not carried over: the new code goes here */}
+            {s.status === "replaced" && joinField(t("devsync.join_new"))}
             <Row
               tile={
                 <Tile color="#5856d6">
@@ -246,17 +368,12 @@ export function SyncSettings() {
           {devices.map((d) => (
             <Row
               key={d.id}
-              tile={
-                <Tile color="#8e8e93">
-                  {/mac|windows|other/.test(d.platform) ? (
-                    <Laptop size={16} strokeWidth={2} />
-                  ) : (
-                    <Smartphone size={16} strokeWidth={2} />
-                  )}
-                </Tile>
-              }
+              tile={<DeviceTile platform={d.platform} />}
               label={d.self ? `${d.name} · ${t("devsync.this_device")}` : d.name}
               sub={d.seenMs ? t("devsync.last_seen", { time: when(d.seenMs) }) : undefined}
+              chevron
+              onClick={() => setDeviceOpen(d.id)}
+              data-testid={d.self ? "sync-device-self" : "sync-device"}
             />
           ))}
         </Group>
@@ -373,12 +490,7 @@ export function SyncSettings() {
             onClick={() => {
               if (armed !== "reset") return setArmed("reset");
               setArmed(null);
-              void run("reset", async () => {
-                if (await s.reset()) {
-                  toast(t("devsync.reset_done"));
-                  setShowCode(true);
-                }
-              });
+              void run("reset", async () => changed(await s.reset(), t("devsync.reset_done")));
             }}
             id="sync-reset"
           />
@@ -440,35 +552,37 @@ export function SyncSettings() {
         />
       </Group>
 
-      <Sheet
-        open={showCode && !!c}
-        onClose={() => setShowCode(false)}
-        title={t("devsync.code_title")}
-        trailing={t("settings.done")}
-      >
-        {c && (
-          <Group footer={t("devsync.code_foot")}>
-            <div className="flex flex-col items-center gap-4 px-4 py-5">
-              <QrCode value={codeLink(c.code)} label={t("devsync.qr_label")} size={200} />
-              <code className="text-body select-all break-all text-center font-mono" data-testid="sync-code">
-                {c.code}
-              </code>
-              <button
-                type="button"
-                className="btn-plain min-h-11"
-                onClick={() =>
-                  void navigator.clipboard?.writeText(c.code).then(
-                    () => toast(t("devsync.copied")),
-                    () => {},
-                  )
-                }
-              >
-                {t("devsync.copy")}
-              </button>
-            </div>
-          </Group>
-        )}
-      </Sheet>
+      {c && (
+        <LinkDeviceSheet
+          open={showCode}
+          onClose={() => setShowCode(false)}
+          code={c.code}
+          webOrigin={webOrigin}
+        />
+      )}
+      <JoinPreviewSheet
+        preview={preview}
+        localNights={localNights}
+        switching={!!c && !!preview && c.code !== preview.code}
+        busy={busy === "join"}
+        onClose={() => setPreview(null)}
+        onJoin={confirmJoin}
+        onRetry={() => preview && void look(preview.code)}
+      />
+      <DeviceSheet
+        device={devices.find((d) => d.id === deviceOpen) ?? null}
+        seenMs={devices.find((d) => d.id === deviceOpen)?.seenMs ?? 0}
+        busy={busy === "device"}
+        onClose={() => setDeviceOpen(null)}
+        onRename={(name) => void run("device", () => s.renameDevice(name))}
+        onRemove={(id) =>
+          void run("device", async () => {
+            const r = await s.removeDevice(id);
+            setDeviceOpen(null);
+            changed(r, t("devsync.device_removed"));
+          })
+        }
+      />
     </div>
   );
 }

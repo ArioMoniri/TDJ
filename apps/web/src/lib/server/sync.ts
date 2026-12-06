@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { looksSealed } from "@/lib/sync/crypto";
+import { looksLikeHandover } from "@/lib/sync/handover";
 import { dbEnabled, dynamoDoc } from "./db";
 
 /**
@@ -62,6 +63,11 @@ export interface Manifest {
   dev: Record<string, number>;
   /** the space was reset (its code replaced): devices still on the old code are told so, and cannot refill it */
   gone?: boolean;
+  /**
+   * with `gone`: device tag → the new code sealed for that device by the device that changed it (lib/sync/
+   * handover.ts). Ciphertext the server cannot open; each device is given only its own.
+   */
+  hand?: Record<string, string>;
 }
 export interface StoredRecord {
   rid: string;
@@ -72,10 +78,16 @@ export class SyncError extends Error {
   constructor(
     readonly status: number,
     message: string,
+    /** a 410 to a device the new code was sealed for: its envelope */
+    readonly handover?: string,
   ) {
     super(message);
   }
 }
+const REPLACED = "This sync code was replaced on another device.";
+/** what a device still on a retired code is told: 410, with the envelope left for it (if any) */
+const replaced = (m: Manifest, device: string | null) =>
+  new SyncError(410, REPLACED, device ? m.hand?.[device] : undefined);
 
 /** The storage behind the route: DynamoDB or memory, the same semantics. */
 export interface SyncStore {
@@ -85,8 +97,8 @@ export interface SyncStore {
   putRecord(space: string, r: StoredRecord): Promise<void>;
   getRecord(space: string, rid: string): Promise<StoredRecord | null>;
   touchDevice(space: string, tag: string, ms: number): Promise<void>;
-  /** removes the records and leaves a `gone` manifest (expiring after GONE_TTL_DAYS) */
-  drop(space: string, rids: string[]): Promise<void>;
+  /** removes the records and leaves a `gone` manifest with the envelopes (expiring after GONE_TTL_DAYS) */
+  drop(space: string, rids: string[], hand?: Record<string, string>): Promise<void>;
 }
 export const GONE_TTL_DAYS = 60;
 
@@ -127,9 +139,9 @@ export function memoryStore(
       const m = mem.manifests.get(s);
       if (m) m.dev[tag] = ms;
     },
-    async drop(s, rids) {
+    async drop(s, rids, hand) {
       for (const rid of rids) mem.records.delete(key(s, rid));
-      mem.manifests.set(s, { ver: 0, recs: {}, dev: {}, gone: true });
+      mem.manifests.set(s, { ver: 0, recs: {}, dev: {}, gone: true, ...(hand ? { hand } : {}) });
     },
   };
 }
@@ -152,6 +164,7 @@ function dynamoStore(): SyncStore {
         recs: (it.recs as Record<string, Entry>) ?? {},
         dev: (it.dev as Record<string, number>) ?? {},
         ...(it.gone ? { gone: true } : {}),
+        ...(it.gone && it.hand ? { hand: it.hand as Record<string, string> } : {}),
       };
     },
     async claim(s, expect, next) {
@@ -204,7 +217,7 @@ function dynamoStore(): SyncStore {
         }),
       ).catch(() => {});
     },
-    async drop(s, rids) {
+    async drop(s, rids, hand) {
       const { send, Delete } = await dynamoDoc();
       for (let i = 0; i < rids.length; i += 10)
         await Promise.all(
@@ -217,7 +230,7 @@ function dynamoStore(): SyncStore {
       await send(
         new Put({
           TableName: table(),
-          Item: { pk: mpk(s), ver: 0, recs: {}, dev: {}, gone: true, ttl: gone },
+          Item: { pk: mpk(s), ver: 0, recs: {}, dev: {}, gone: true, ...(hand ? { hand } : {}), ttl: gone },
         }),
       );
     },
@@ -240,10 +253,11 @@ export async function readSpace(
   space: string,
   since: number,
   now = Date.now(),
+  device: string | null = null,
 ): Promise<{ version: number; more: boolean; records: StoredRecord[]; devices: Record<string, number> }> {
   const m = await store.manifest(space);
   if (!m) return { version: 0, more: false, records: [], devices: {} };
-  if (m.gone) throw new SyncError(410, "This sync code was replaced on another device.");
+  if (m.gone) throw replaced(m, device);
   const changed = Object.entries(m.recs)
     .map(([rid, e]) => [rid, Number(e[0]), Number(e[2])] as const)
     .filter(([, v]) => v > since)
@@ -289,7 +303,7 @@ export async function writeSpace(
 ): Promise<number> {
   for (let attempt = 0; attempt < 8; attempt++) {
     const cur = (await store.manifest(space)) ?? emptyManifest();
-    if (cur.gone) throw new SyncError(410, "This sync code was replaced on another device.");
+    if (cur.gone) throw replaced(cur, device);
     const next: Manifest = structuredClone(cur);
     let total = Object.values(next.recs).reduce((a, e) => a + e[1], 0);
     for (const it of items) {
@@ -333,6 +347,41 @@ export function parseWrite(body: unknown): Array<{ rid: string; blob: string }> 
     out.push({ rid: r.rid, blob: r.blob });
   }
   return out;
+}
+
+/**
+ * Checks the body of a reset (DELETE): nothing, or `{ handover: { <device tag>: <envelope> } }`, the new code sealed
+ * for each device that stays. Only tags and envelope-shaped ciphertext, within the limits.
+ */
+export function parseHandover(body: unknown): Record<string, string> | undefined {
+  const h = (body as { handover?: unknown } | null)?.handover;
+  if (h === undefined || h === null) return undefined;
+  if (typeof h !== "object" || Array.isArray(h)) throw new SyncError(400, "Bad handover.");
+  const entries = Object.entries(h as Record<string, unknown>);
+  if (entries.length > SYNC_LIMITS.devices) throw new SyncError(413, "Too many devices.");
+  const out: Record<string, string> = {};
+  for (const [tag, blob] of entries) {
+    if (!isDeviceTag(tag) || !looksLikeHandover(blob)) throw new SyncError(400, "Bad handover.");
+    out[tag] = blob;
+  }
+  return entries.length ? out : undefined;
+}
+
+/**
+ * Retires a space (Reset sync code, Remove a device): its records are deleted and devices still on the old code are
+ * told it was replaced. A space retired once stays as it was left: a later reset (from a device that was shut out)
+ * cannot swap the envelopes the other devices are waiting for.
+ */
+export async function retireSpace(
+  store: SyncStore,
+  space: string,
+  hand?: Record<string, string>,
+): Promise<void> {
+  const m = await store.manifest(space);
+  if (m?.gone) return;
+  // a space nobody wrote to is not marked: there is no device to tell, and no way to squat an unused id
+  if (!m) return;
+  await store.drop(space, Object.keys(m.recs), hand);
 }
 
 /* ---------- rate limits (per server instance, as rooms) ---------- */

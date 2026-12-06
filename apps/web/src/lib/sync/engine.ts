@@ -71,6 +71,8 @@ export interface DeviceInfo {
   id: string;
   name: string;
   platform: string;
+  /** this device's public key (handover.ts): how a new sync code reaches it when another device changes the code */
+  pk?: string;
 }
 export interface TransportReport {
   name: string;
@@ -78,6 +80,10 @@ export interface TransportReport {
   pulled: number;
   pushed: number;
   error?: string;
+  /** the failed request's HTTP status (410: the code was replaced) */
+  status?: number;
+  /** with a 410: the new code, sealed for this device by the device that changed it (handover.ts) */
+  handover?: string;
   devices?: Record<string, number>;
 }
 export interface Report {
@@ -91,6 +97,8 @@ export interface SpaceDevice {
   platform: string;
   seen: string;
   self: boolean;
+  /** its public key, when it has one (a device on an older version has none and cannot be handed a new code) */
+  pk?: string;
 }
 interface TransportState {
   cursor: string | null;
@@ -242,14 +250,18 @@ export class SyncEngine {
     const seenAt = Date.parse(String(dv.seen ?? "")) || 0;
     if (
       !dr ||
+      !isLive(dr) ||
       dv.name !== this.device.name ||
       dv.platform !== this.device.platform ||
+      (this.device.pk !== undefined && dv.pk !== this.device.pk) ||
       this.now() - seenAt > DEVICE_EVERY_MS
     ) {
+      // (a device still syncing is in the list: a record removed elsewhere comes back with this write)
       const values = {
         name: this.device.name,
         platform: this.device.platform,
         seen: new Date(this.now()).toISOString(),
+        ...(this.device.pk !== undefined ? { pk: this.device.pk } : {}),
       };
       this.doc.set(dname, writeFields(dr, dname, values, this.clock));
       changed = true;
@@ -304,6 +316,7 @@ export class SyncEngine {
         platform: String(v.platform ?? ""),
         seen: String(v.seen ?? ""),
         self: id === this.device.id,
+        ...(typeof v.pk === "string" ? { pk: v.pk } : {}),
       });
     }
     return out.sort((a, b) => (a.seen < b.seen ? 1 : a.seen > b.seen ? -1 : 0));
@@ -428,6 +441,12 @@ export class SyncEngine {
           pulled: 0,
           pushed: 0,
           error: (e as Error)?.message || String(e),
+          ...(typeof (e as { status?: unknown })?.status === "number"
+            ? { status: (e as { status: number }).status }
+            : {}),
+          ...(typeof (e as { handover?: unknown })?.handover === "string"
+            ? { handover: (e as { handover: string }).handover }
+            : {}),
         });
       }
       // an edit made while the network answered goes into the log before anything is applied over it
@@ -454,6 +473,45 @@ export class SyncEngine {
     const ok = recs.filter(isRec);
     for (const r of ok) for (const x of stampsOf(r)) this.clock.observe(x);
     return mergeInto(this.doc, ok).length;
+  }
+
+  /**
+   * Takes a device out of the space's list (its record becomes a tombstone). True when it was there. This is
+   * bookkeeping, not access control: a device that still has the code writes itself back the next time it syncs.
+   * Shutting a device out takes a new code (client.ts `rotate`).
+   */
+  removeDevice(id: string): boolean {
+    const name = `${DEVICE}${id}`;
+    const r = this.doc.get(name);
+    if (!r || !isLive(r)) return false;
+    this.doc.set(name, deleteRec(r, this.clock));
+    return true;
+  }
+
+  /**
+   * This device leaves: its record is taken out of the list and that is sent everywhere it can be (best effort: a
+   * device that leaves offline stays listed with its last-seen time).
+   */
+  async retire(): Promise<void> {
+    await this.load();
+    if (!this.removeDevice(this.device.id)) return;
+    for (const t of this.transports) await this.exchange(t).catch(() => null);
+    await this.save();
+  }
+
+  /**
+   * How many records are waiting to be sent: those some transport does not hold as they are here (0 after a round
+   * that reached every transport).
+   */
+  async pending(): Promise<number> {
+    let most = 0;
+    for (const t of this.transports) {
+      const st = await this.state(t.name);
+      let n = 0;
+      for (const [name, r] of this.doc) if (st.held[await this.rid(name)] !== fingerprint(r)) n += 1;
+      most = Math.max(most, n);
+    }
+    return most;
   }
 
   /** Forget this space on this device (Leave sync): the log and every transport's state. */
