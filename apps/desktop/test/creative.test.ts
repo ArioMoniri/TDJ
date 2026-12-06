@@ -1,5 +1,5 @@
 /**
- * Store creative v3 (store/creative): the sizes and limits Apple sets, the black stage's layout (the whole device in
+ * Store creative v4 (store/creative): the sizes and limits Apple sets, the black stage's layout (the whole device in
  * view, the words above it, each capture on its screen), what a store picture may show, all checked before anything
  * is rendered; and the rendered files when they are there (`pnpm store:creative` writes them into fastlane/).
  */

@@ -1,10 +1,51 @@
 # Store screenshots, header images, previews and banners
 
 What the App Store images, videos and banners look like, why, and where they come from. Everything is generated from
-code, so a UI change is one command away from new images: **`pnpm store:creative`** (store creative v2,
+code, so a UI change is one command away from new images: **`pnpm store:creative`** (store creative v4,
 `apps/desktop/store/creative/*`, below) makes the screenshots, the product page header images and the app previews;
-`pnpm store:banner` the README and social banners. The first set (v1, `pnpm store:shots`, `store/scenes.ts`) is kept
-for the banners' captures and is described after v2.
+`pnpm store:banner` cuts the README and social banners from the header image. The first set (v1,
+`pnpm store:shots`, `store/scenes.ts`) is described after v2.
+
+## Store creative v4 (2026-12-05): the 1.1 listing, one lit word, the night's arc through the set
+
+For the 1.1 listing the set shows the screens added since 1.0 and takes its method from the
+**app-store-screenshots** skill (github.com/ParthJadhav/app-store-screenshots, MIT), used as a design reference
+only: nothing of it is installed or run, and its bundled device bezels are not used (the devices stay our own 3D
+models). What changed from v3 (the stage, the devices, the sizes and the header layout stay):
+
+- **Method.** A screenshot is an advert for one idea. The deck is an arc: the hero (a whole milonga in one tap),
+  what sets the app apart (the Booth, transitions you can hear), one feature a panel, a closer. Headlines are two
+  lines of two to four words, one word lit, a period at the end; they must read at the store's thumbnail size.
+- **Style.** The skill's "Midnight Glow Pro" (a dark room, one accent hue, a soft light behind the device, film
+  grain), with its hue swapped for the brand's rose (`#E0557A`) on the brand's ink (`#0B0A10`). Chosen because it
+  is the black stage v3 already had, warmed with the one colour the app itself uses; none of the skill's novelty
+  styles (clay, neon, paper) fits a tool used in a dim room (`showcase.ts → STYLE, roomHtml, grainHtml`).
+- **One line through the set.** A thin rose energy arc (the app's own picture of a night: warm up, peak, rest,
+  peak, La Cumparsita) runs behind the devices from the first panel to the last (`showcase.ts → arcSvg`). It is
+  the set's one cross-panel element; no text and no device crosses a seam.
+- **Screens.** Import a night with its review (a pasted set list, matched on the device) and Settings with its
+  categories and search are in; Rooms and the Library left the screenshots (Rooms needs a server the DJ links, so
+  a first-time visitor cannot reach that screen; it stays in the description and the app previews). Room names in
+  the previews are plain ("Saturday milonga"), and the transition editor's note about estimates is hidden.
+
+| # | en-US | tr | Screen |
+|---|---|---|---|
+| 1 | A whole **milonga**, / in one tap. | Tek dokunuşla / bir **milonga**. | Compose, the featured night with its cover and arc |
+| 2 | Play the night / from the **Booth**. | Geceyi / **Kabin**'den çalın. | the Booth playing |
+| 3 | **Transitions** / you can hear. | Duyabildiğiniz / **geçişler**. | the transition editor, Fade picked |
+| 4 | Import a night, / get a **review**. | Geceyi aktarın, / **öneriler** alın. | a pasted set list in Compose with the review's suggestions |
+| 5 | Each song's **DNA**, / year by year. | Her şarkının **DNA**'sı, / yıl yıl. | Song DNA (Malena) |
+| 6 | Build by hand, / rule by **rule**. | Elle kurun, / **liste** yanınızda. | Build by hand with its checklist |
+| 7 | A **Floor** screen / for dancers. | Dansçılar için / **Pist** ekranı. | the Floor screen |
+| 8 | Every **setting**, / one search. | Her **ayar**, / tek aramada. | Settings: categories and search |
+
+Apple's specifications, read again on 2026-12-05 (App Store Connect Help → Reference → Creative assets
+specifications, Screenshot specifications, App preview specifications): product page header 21:9, 3840×1646 PNG,
+art safe area 1646×661 at (1097, 493); search results 3:2, 1920×1280 to 3840×2560, safe area at most 2168×1030 at
+(836, 765); universal asset 16:9, 5244×2950 PNG, safe area 1402×962 at (1921, 660), usable for the header and the
+search results; no transparency. Creative assets are optional, and Apple's help page lists them for iOS and
+iPadOS apps (shown on iOS 27 and iPadOS 27 or later); the Mac run of `asset-library.mjs` places only what the
+catalog offers for the Mac version and says so when that is nothing. Sizes of the screenshot sets are unchanged.
 
 ## Store creative v3 (2026-11-16): Apple's black stage on every display
 
@@ -77,9 +118,9 @@ at 5 s). The previews show the captures full screen with a few words on a brand-
 Booth, Transition, Build, Song DNA, Rooms), between the lockup at the start and "For tango DJs" at the end; the sound
 is an original synthesised marcato in A minor (`audio.ts`), no recording.
 
-Examples at the upload size (draft render of 2026-11-16, before the last UI fixes; `pnpm store:creative` makes the
+Examples at the upload size (v4, rendered 2026-12-05; `pnpm store:creative` makes the
 full set): [iPhone 6.9"](store-creative/01_compose_iphone69.jpg), [iPad 13" (tr)](store-creative/03_transition_ipad13.jpg),
-[Mac](store-creative/06_rooms_mac.jpg), [iPhone Duo, inner](store-creative/08_library_duoInner.jpg),
+[Mac](store-creative/04_import_mac.jpg), [iPhone Duo, inner](store-creative/08_settings_duoInner.jpg),
 [Header 21:9](store-creative/header-21x9_en-US.jpg) (JPEG copy; the upload is a PNG), the
 [iPhone preview's poster frame](store-creative/preview-poster_IPHONE_67.jpg).
 
@@ -139,10 +180,10 @@ as `UIStatusBarStyleDefault` does.
 
 ## Banners
 
-`apps/desktop/store/banner.ts` draws `media/social-preview.png` (1280×640) and `media/store-banner.webp`
-(2560×1280): the same ground, the dark lockup, the headline "Build a milonga the way a tango DJ does", and the Mac,
-iPad and iPhone captures from the screenshot run. The README opens with the banner; GitHub's social preview is set
-by hand once (Settings → Social preview).
+`apps/desktop/store/banner.ts` (`pnpm store:banner`, after `pnpm store:creative`) cuts `media/social-preview.png`
+(1280×640) and `media/store-banner.webp` (2560×1280) from the store's universal header image (en-US): its middle
+2:1 band, so the README, the social preview and the App Store page show one picture. The README opens with the
+banner; GitHub's social preview is set by hand once (Settings → Social preview).
 
 Read every image before committing: `apps/desktop/store/out/contact-sheet.html` shows them all with the metadata
 and its limits.

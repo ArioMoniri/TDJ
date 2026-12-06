@@ -1,5 +1,5 @@
 /**
- * Store creative v3, step 2: the screenshot sets and the product page header images, all on the black stage of
+ * Store creative v4, step 2: the screenshot sets and the product page header images, all on the black stage of
  * Apple's product pages (showcase.ts): one device per panel, the whole device in view, a real capture on its
  * screen, a small product line and one white headline above it. The devices are 3D renders (apps/video: the laptop,
  * "Showcase"; the phone, tablet and foldable, "HandheldStill"), made once per size before the page is drawn.
@@ -14,10 +14,10 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { type Browser, chromium } from "playwright";
 import { fitHandheld, type HandheldFit } from "../../../video/src/three/handheld";
 import { flattenAlpha, info, jpegSize } from "../../scripts/png.mjs";
-import { esc } from "./art";
 import { RAW } from "./capture";
 import {
   appRect,
+  arcSvg,
   DISPLAY_STACK,
   handheldFit,
   handheldHtml,
@@ -25,10 +25,12 @@ import {
   headerLaptop,
   headlineSize,
   LEADING,
+  litHtml,
   macPanelHtml,
   PLACE,
   renderHandheld,
   renderShowcase,
+  roomHtml,
   stageCss,
   stageGrid,
   type Tone,
@@ -66,7 +68,7 @@ export type Stills = { laptop?: Record<Tone, string>; handheld?: string };
 const page = (W: number, H: number, n: number, locale: Locale, body: string) =>
   `<!doctype html><html lang="${locale === "tr" ? "tr" : "en"}"><head><meta charset="utf-8"><style>
 ${stageCss()}
-html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden;background:#000}
+html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden;background:#050508}
 #strip{position:absolute;left:0;top:0;width:${W * n}px;height:${H}px;transform:translateX(calc(var(--panel,0) * -${W}px))}
 </style></head><body><div id="strip">${body}</div></body></html>`;
 
@@ -95,6 +97,7 @@ export function stripHtml(setId: SetId, locale: Locale, stills: Stills): string 
         frame: stills.laptop![dark ? "dark" : "light"],
         headline: panel.headline[locale],
         size,
+        arc: arcSvg(W, H, PANELS.length, i),
       });
     return handheldPanelHtml({
       W,
@@ -108,6 +111,7 @@ export function stripHtml(setId: SetId, locale: Locale, stills: Stills): string 
       dark,
       headline: panel.headline[locale],
       size,
+      arc: arcSvg(W, H, PANELS.length, i),
     });
   });
   return page(W, H, PANELS.length, locale, panels.join("\n"));
@@ -137,7 +141,8 @@ export function headerLayout(h: HeaderSpec) {
   return { laptop, tablet, phone };
 }
 
-/** The product page header: the devices on the black stage, the lockup and the words in Apple's safe area. */
+/** The product page header: the devices in the room, the lockup and the words in Apple's safe area. No film grain
+ * here: these are lossless PNGs of up to 5244 px, and noise makes them four times the size. */
 export function headerHtml(
   h: HeaderSpec,
   locale: Locale,
@@ -158,21 +163,23 @@ export function headerHtml(
   const hand = (frame: "tablet" | "phone", fit: HandheldFit, shot: string, still: string) =>
     handheldHtml({ frame, capture: frame, src: src(frame, shot), still, fit, dark: darkShot(shot) });
   const lockH = safe.height * 0.22;
-  const ls = lines(plain(HEADER_COPY[locale]));
-  const longest = Math.max(...ls.map((l) => [...l].length));
+  const ls = lines(HEADER_COPY[locale]);
+  const longest = Math.max(...ls.map((l) => [...plain(l)].length));
   const textSize = Math.min(safe.height * 0.17, (safe.width * 0.96) / (longest * 0.56));
   return `<!doctype html><html lang="${locale === "tr" ? "tr" : "en"}"><head><meta charset="utf-8"><style>
 ${stageCss()}
-html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden;background:#000}
+html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden;background:#050508}
+.room{position:absolute;inset:0;overflow:hidden}
 .safe{position:absolute;left:${safe.x}px;top:${safe.y}px;width:${safe.width}px;height:${safe.height}px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:${safe.height * 0.08}px;z-index:6;text-align:center}
 .safe svg{height:${lockH}px;width:auto;display:block;filter:invert(1);opacity:.92}
 .safe h1{position:static;font-size:${textSize}px;line-height:${LEADING}}
 </style></head><body>
+<div class="room">${roomHtml()}</div>
 ${lapHtml}
 ${hand("tablet", L.tablet, "booth", stills.tablet)}
 ${hand("phone", L.phone, "transition", stills.phone)}
 <div class="vig soft"></div>
-<div class="safe">${lockup}<h1 style="font-family:${DISPLAY_STACK}">${ls.map((l) => `<span class="ln">${esc(l)}</span>`).join("")}</h1></div>
+<div class="safe">${lockup}<h1 style="font-family:${DISPLAY_STACK}">${ls.map((l) => `<span class="ln">${litHtml(l)}</span>`).join("")}</h1></div>
 </body></html>`;
 }
 
@@ -198,9 +205,22 @@ function renderStills(sets: SetId[], headers: boolean) {
     const fit = handheldFit(id);
     if (fit) bySet[id] = { handheld: renderHandheld({ kind: fit.kind, scale: fit.scale, dir: WORK }) };
     else {
+      // a transparent ground: the room and the set's arc show round the laptop, as round the handhelds
       mac ??= {
-        light: renderShowcase({ ...MAC_STILL, place: PLACE.storeMac, tone: "light", dir: WORK }),
-        dark: renderShowcase({ ...MAC_STILL, place: PLACE.storeMac, tone: "dark", dir: WORK }),
+        light: renderShowcase({
+          ...MAC_STILL,
+          place: PLACE.storeMac,
+          tone: "light",
+          dir: WORK,
+          transparent: true,
+        }),
+        dark: renderShowcase({
+          ...MAC_STILL,
+          place: PLACE.storeMac,
+          tone: "dark",
+          dir: WORK,
+          transparent: true,
+        }),
       };
       bySet[id] = { laptop: mac };
     }

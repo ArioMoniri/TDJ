@@ -1,34 +1,38 @@
-T-DJ bir tango milongasını, sahada çalan bir DJ nasıl kurarsa öyle kurar. Her tanda tek orkestradan, tek şarkıcıdan ve birbirine yakın yıllardan gelir. Her tandanın önünde, ardından gelene yakışan bir kortina çalar. Gece ısınır, zirveye çıkar, biraz dinlenir, bir kez daha yükselir ve La Cumparsita ile kapanır.
+T-DJ bir tango milongasını, sahada çalan bir DJ nasıl kurarsa öyle kurar: her tanda tek orkestradan, tek şarkıcıdan ve birbirine yakın yıllardan gelir; her tandanın önünde, ardından gelene yakışan bir kortina çalar; gece ısınır, zirveye çıkar, biraz dinlenir, bir kez daha yükselir ve La Cumparsita ile kapanır.
 
-İstanbul'da milonga çalıyorum ve T-DJ'yi kendi gecelerim için yaptım. Yaklaşık 19.000 kayıttan bütün geceyi taslak olarak hazırlar. Beğenmediğiniz yeri değiştirir, sonra çalarsınız.
+Bütün geceyi, uygulamanın içinde gelen yaklaşık 19.000 kayıtlık katalogdan taslak olarak hazırlar. Beğenmediğiniz yeri değiştirir, sonra çalarsınız.
 
 GECE OLUŞTUR
-Süreyi ve dönemi seçip Gece oluştur düğmesine basın. Her tanda neden orada olduğunu söyler, gecenin puanı da neyin kontrol edildiğini gösterir. Bir şarkıyı değiştirin, tutmak istediğiniz tandayı sabitleyin ya da "7. tandayı biraz sakinleştir" yazın; değişikliği onaylamadan önce görürsünüz.
+Süreyi ve dönemi seçip Gece oluştur düğmesine basın. Her tanda neden orada olduğunu söyler, gecenin puanı da neyin kontrol edildiğini gösterir. Kendi dil modeli API anahtarınızı eklerseniz "7. tandayı biraz sakinleştir" de yazabilirsiniz; değişikliği onaylamadan önce görürsünüz.
+
+BİR GECE İÇE AKTAR
+Bir set listesi yapıştırın ya da bir DJ uygulamasının çalma listesi dosyasını açın. T-DJ şarkıları kataloğuyla eşleştirir, tandalara böler ve geceyi kendi kurallarınıza göre inceler: tango tandasının içinde bir milonga, eksik bir kortina, sözlü bir tandada enstrümantal bir şarkı. Katıldığınız düzeltmeleri uygular, gerisini yok sayarsınız.
 
 KENDİN OLUŞTUR
-Her tandayı kendiniz seçmeyi seviyorsanız gecenizin yanında bir kontrol listesi durur: hedef süre, dört büyük orkestra, enerji eğrisi, TTVTTM döngüsü ve kortinalar. Her satırın tek dokunuşluk bir düzeltmesi vardır. T-DJ sıradaki yer için bütün tandalar önerir ve her birinin neden uyduğunu yazar.
+Her tandayı kendiniz seçmeyi seviyorsanız gecenizin yanında bir kontrol listesi durur: hedef süre, dört büyük orkestra, enerji eğrisi, TTVTTM döngüsü ve kortinalar. Her satırın tek dokunuşluk bir düzeltmesi vardır.
 
 KABİN
-Geceyi kendi müzik dosyalarınızdan, Spotify Premium ile Spotify Connect üzerinden ya da prova için 30 saniyelik önizlemelerle çalın. İki şarkı arasındaki boşluk, her kaydın sonundaki gerçek sessizlikten ölçülür; tanda ne birbirine yapışır ne de duraksar. Her geçişi elle ayarlayabilirsiniz: fade, blend ya da temiz bir boşluk. Önce dinleyip sonra karar verirsiniz.
+Geceyi kendi müzik dosyalarınızdan çalın ya da 30 saniyelik önizlemelerle prova edin. Kendi Spotify Premium hesabınızı bağlarsanız Kabin, Spotify Connect üzerinden de çalabilir. İki şarkı arasındaki boşluk, her kaydın sonundaki gerçek sessizlikten ölçülür; tanda ne birbirine yapışır ne de duraksar. Her geçişi elle ayarlayabilirsiniz: fade, blend ya da temiz bir boşluk.
 
-Bir şarkıyı dinlemek için üzerine dokunmanız yeter. Gece başladıktan sonra salonda bir şarkı çalmak onay ister; Sonraki ve Fade için basılı tutmanız gerekir. Yanlışlıkla yapılan bir dokunuş şarkıyı kesmez. Saat, La Cumparsita'ya ne kadar kaldığını gösterir.
+Bir şarkıyı dinlemek için üzerine dokunmanız yeter. Gece başladıktan sonra salonda bir şarkı çalmak onay ister; Sonraki ve Fade için basılı tutmanız gerekir. Saat, La Cumparsita'ya ne kadar kaldığını gösterir.
+
+PİST EKRANI
+Şimdi çalıyor'da dansçılar için bir Pist ekranı vardır: orkestra, şarkının tandadaki sırası, sırada ne olduğu ve La Cumparsita'nın ne zaman çalacağı.
 
 PİST NE DİYOR
-Bir şarkıyı Pist dolu, İdare eder ya da Pist boşaldı diye işaretleyin; T-DJ bunu bir sonraki gece için hatırlar. Yaptığınız değişiklikler ve sabitlediğiniz tandalar da sayılır. Ayarlar'da öğrendiklerini kurallar halinde görürsünüz; ağırlığını artırıp azaltabilir, silebilir ya da kapatabilirsiniz.
-
-ODALAR VE DANSÇILAR
-İki DJ aynı gece üzerinde çalışabilir: biri oda açar, diğeri kodla katılır ve her düzenleme iki ekranda da görünür. Dansçılar odayı telefonlarında açıp çalan şarkıyı beğenebilir. Yalnızca sayılar tutulur, isimler asla. Odalar için Ayarlar'dan bağladığınız bir T-DJ sunucusu gerekir.
+Bir şarkıyı Pist dolu, İdare eder ya da Pist boşaldı diye işaretleyin; T-DJ bunu bir sonraki gece için hatırlar. Ayarlar'da öğrendiklerini kurallar halinde görürsünüz; ağırlığını artırıp azaltabilir, silebilir ya da kapatabilirsiniz.
 
 SİZE AİT VERİTABANI
-Her kayıt, orkestra ve kortina düzenlenebilir; düzenlemeleriniz gecelerinizle birlikte gelir. Arama yazım hatalarını affeder: "ventaron" yazınca Ventarrón çıkar, "di sarli 1941 instrumental" tam olarak bunu bulur.
+Her kayıt, orkestra ve kortina düzenlenebilir; düzenlemeleriniz gecelerinizle birlikte gelir. Arama yazım hatalarını affeder: "ventaron" yazınca Ventarrón çıkar, "di sarli 1941 instrumental" tam olarak bunu bulur. Şarkı DNA'sı bir şarkının bütün kayıtlarını yıllara göre gösterir.
 
-AKTAR VE PAYLAŞ
-Geceyi Spotify, Rekordbox, Traktor ya da Serato'ya gönderin, M3U8 olarak kaydedin ya da set listesini yazdırın. Bağlantı, .tdjnight dosyası ya da QR kod olarak paylaşın.
+GEÇMİŞ, AKTARMA VE PAYLAŞMA
+Geçmiş her geceyi cihazda tutar; dilediğiniz gibi yeniden adlandırır ya da silersiniz. Geceyi M3U8 ya da CSV olarak, Rekordbox, Traktor ya da Serato için kaydedin, set listesini yazdırın ya da .tdjnight dosyası veya QR kod olarak paylaşın. Bir Spotify hesabı bağlıysa T-DJ geceyi orada çalma listesi olarak da kaydedebilir.
+
+ODALAR
+İki DJ aynı gece üzerinde çalışabilir: biri oda açar, diğeri kodla katılır ve her düzenleme iki ekranda da görünür. Dansçılar odayı telefonlarında açıp çalan şarkıyı beğenebilir; yalnızca sayılar tutulur, isimler asla. Odalar için sizin ya da organizatörünüzün çalıştırdığı ve Ayarlar'dan bağladığınız bir T-DJ sunucusu gerekir.
 
 IPHONE, IPAD VE MAC'TE
-Üçü için tek uygulama. iPhone ve iPad'de ekran kilitliyken de gece çalmaya devam eder. Mac'te menü çubuğu komutları, medya tuşları ve son kortinaya kadar kapanmayan bir ekran vardır. Uygulama Türkçe ve İngilizce konuşur.
+Üçü için tek uygulama. iPhone ve iPad'de ekran kilitliyken de gece çalmaya devam eder. Mac'te menü çubuğu komutları, medya tuşları ve son kortinaya kadar kapanmayan bir ekran vardır. Ayarlar kategorilere ayrılmıştır ve hepsinde tek bir arama çalışır. Uygulama Türkçe ve İngilizce konuşur.
 
 GİZLİLİK
-Her şey cihazınızda çalışır. Hesap yoktur, bize hiçbir şey gönderilmez. Dil modeli kullanan özellikler kendi API anahtarınızla çalışır ve anahtar Anahtar Zinciri'nde kalır. Spotify ile çalmak için Spotify Premium gerekir.
-
-Geliştiren: Ariorad Moniri
+Her şey cihazınızda çalışır. Hesap, izleme ve analiz yoktur. Dil modeli özellikleri kendi API anahtarınızla çalışır ve anahtar Anahtar Zinciri'nde kalır. Cihazlarınız arasındaki eşitleme isteğe bağlıdır ve siz açana kadar kapalıdır; uçtan uca şifrelidir, yalnızca sizin cihazlarınız okuyabilir.
