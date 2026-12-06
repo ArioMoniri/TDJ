@@ -22,6 +22,25 @@ export const OPENER_CHOICES: ReadonlyArray<{ id: string; label: string }> = SHAP
 export const ULTIMA_CHOICES: ReadonlyArray<{ key: string; label?: string; labelKey?: string }> =
   SHAPE.ultimaChoices;
 
+// 2026-12: the lists below were written out in repair.ts, rules.ts, compose.ts, editCheck.ts, vmRepeat.ts and the
+// builder; moved here as they were (test/nightShapeMove.test.ts: the golden nights are the same byte for byte)
+/** the big four's full names (the edit check's and the builder's words) */
+export const BIG_FOUR_FULL: Readonly<Record<string, string>> = SHAPE.bigFourFull;
+/** the vocal closer families of a golden última (the última pool without D'Arienzo, De Angelis, Pugliese, Rodríguez) */
+export const ULTIMA_VOCAL_CLOSERS: readonly string[] = SHAPE.ultimaVocalClosers;
+/** the orchestras a repaired última may be (repair.ts) */
+export const ULTIMA_REPAIR_POOL: readonly string[] = SHAPE.ultimaRepairPool;
+/** never the first tanda of a night (rules.ts NEVER_OPEN is the set of these) */
+export const NEVER_OPEN_IDS: readonly string[] = SHAPE.neverOpen;
+/** a "colour" tanda: one softer, elegant tanda in the breather after the first peak */
+export const COLOUR_ORCHESTRAS: readonly string[] = SHAPE.colourOrchestras;
+/** the regulars a night can do without: one of them steps back per seed (never the canon-carrying orchestras) */
+export const NIGHT_ABSENTEES: readonly string[] = SHAPE.nightAbsentees;
+/** pseudo-orchestras of the catalogue that are never built into a tanda */
+export const TANDA_POOL_EXCLUDES: readonly string[] = SHAPE.tandaPoolExcludes;
+/** the orchestras the builder's "New tanda" offers first (the big four, then the usual chairs) */
+export const NEW_TANDA_ORCHESTRAS: ReadonlyArray<{ id: string; label: string }> = SHAPE.newTandaOrchestras;
+
 const PARTICLES = ["di", "de", "del", "da", "la"];
 /**
  * An orchestra's short name. "dj" (the default; the DJ's messages): "Juan D'Arienzo" → "D'Arienzo", "Carlos Di

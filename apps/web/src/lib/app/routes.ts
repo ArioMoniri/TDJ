@@ -3,6 +3,7 @@ import { artwork } from "@/lib/api/artwork";
 import { dna } from "@/lib/api/dna";
 import {
   adapt,
+  avoid,
   benchmark,
   checkEditRoute,
   compose,
@@ -10,6 +11,7 @@ import {
   feedback,
   improve,
   meta,
+  requestRoute,
   search,
   swap,
   swapOptions,
@@ -197,6 +199,8 @@ const LOCAL: Record<string, Partial<Record<Method, Handler>>> = {
   "/api/check-edit": { POST: checkEditRoute },
   "/api/swap": { POST: swap },
   "/api/adapt": { POST: adapt },
+  "/api/avoid": { POST: avoid },
+  "/api/request": { POST: requestRoute },
   "/api/swap-options": { POST: swapOptions },
   "/api/swap-track": { POST: swapTrack },
   "/api/tanda-set": { POST: tandaSet },

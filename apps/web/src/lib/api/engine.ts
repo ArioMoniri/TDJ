@@ -1,6 +1,8 @@
 import {
   adaptNext,
+  allowOrchestraTonight,
   applyFeedback,
+  avoidOrchestraTonight,
   BUILTIN_CORTINAS,
   benchmarkNight,
   checkEdit,
@@ -20,6 +22,7 @@ import {
   normalizeFavourites,
   type Playlist,
   replaceSide,
+  requestPlaces,
   type SwapOption,
   suggestFixes,
   swapOptions as swapOptionsFor,
@@ -231,6 +234,83 @@ export async function adapt(req: Request, d: ApiDeps): Promise<Response> {
     },
   );
   return json({ suggestion: s ? { ...s, playlist: forWire(s.playlist) } : null });
+}
+
+/**
+ * 2026-12 — "No more of this orchestra tonight" (core avoid.ts). Body: { playlist, orchestraId, from? (0-based: the
+ * first tanda that may change; the Booth passes the one after the playing tanda), frozen? (0-based tandas that
+ * cannot change), allow? (true: take the orchestra off the night's list again; no tanda changes), seed? }. The
+ * answer is { playlist, replaced, kept } (0-based tandas); nothing is stored outside the night.
+ */
+export async function avoid(req: Request, d: ApiDeps): Promise<Response> {
+  const body = await bodyJson<{
+    playlist?: Playlist;
+    orchestraId?: unknown;
+    from?: unknown;
+    frozen?: unknown;
+    allow?: unknown;
+    seed?: unknown;
+  }>(req);
+  if (!body?.playlist?.tandas) return bad("playlist required");
+  const id = typeof body.orchestraId === "string" ? body.orchestraId.trim() : "";
+  if (!id || id.length > 120) return bad("orchestraId required");
+  if (body.allow === true)
+    return json({ playlist: forWire(allowOrchestraTonight(body.playlist, id)), replaced: [], kept: [] });
+  const from = Number(body.from);
+  const frozen = Array.isArray(body.frozen) ? body.frozen.map(Number).filter(Number.isInteger) : [];
+  const { catalog, cortinas, contextModel } = d.catalogFor(body.playlist.options?.overrides as AppOverrides);
+  const r = avoidOrchestraTonight(
+    body.playlist,
+    id,
+    { catalog, cortinas, contextModel },
+    {
+      from: Number.isInteger(from) && from > 0 ? from : 0,
+      frozen,
+      // (the same night and orchestra give the same answer every time; a caller asking for another passes a seed)
+      seed: Number.isFinite(Number(body.seed)) ? Number(body.seed) : stableSeed(body.playlist, 0, undefined),
+    },
+  );
+  return json({ playlist: forWire(r.playlist), replaced: r.replaced, kept: r.kept });
+}
+
+/**
+ * 2026-12 — a dancer's request (core request.ts). Body: { playlist, orchestraId, rhythm? ("tango" | "vals" |
+ * "milonga"), from? (0-based: the first tanda that may change), frozen?, seed? }. The answer is { places: up to three
+ * nights (on the wire), each with the 0-based tanda the orchestra would play as and how far it sits from the energy
+ * the arc wants there; ahead: its tandas still to come; reason?: why there is no place }. Nothing is applied here.
+ */
+export async function requestRoute(req: Request, d: ApiDeps): Promise<Response> {
+  const body = await bodyJson<{
+    playlist?: Playlist;
+    orchestraId?: unknown;
+    rhythm?: unknown;
+    from?: unknown;
+    frozen?: unknown;
+    seed?: unknown;
+  }>(req);
+  if (!body?.playlist?.tandas) return bad("playlist required");
+  const id = typeof body.orchestraId === "string" ? body.orchestraId.trim() : "";
+  if (!id || id.length > 120) return bad("orchestraId required");
+  const rhythm =
+    body.rhythm === "tango" || body.rhythm === "vals" || body.rhythm === "milonga" ? body.rhythm : undefined;
+  const from = Number(body.from);
+  const frozen = Array.isArray(body.frozen) ? body.frozen.map(Number).filter(Number.isInteger) : [];
+  const { catalog, cortinas, contextModel } = d.catalogFor(body.playlist.options?.overrides as AppOverrides);
+  const r = requestPlaces(
+    body.playlist,
+    { orchestraId: id, ...(rhythm ? { rhythm } : {}) },
+    { catalog, cortinas, contextModel },
+    {
+      from: Number.isInteger(from) && from > 0 ? from : 0,
+      frozen,
+      seed: Number.isFinite(Number(body.seed)) ? Number(body.seed) : stableSeed(body.playlist, 0, undefined),
+    },
+  );
+  return json({
+    places: r.places.map((x) => ({ playlist: forWire(x.playlist), index: x.index, energyOff: x.energyOff })),
+    ahead: r.ahead,
+    ...(r.reason ? { reason: r.reason } : {}),
+  });
 }
 
 /**

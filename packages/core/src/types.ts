@@ -531,6 +531,9 @@ export interface NightRules {
   warmupTandas?: number;
   /** round 15: the cool-down before the última — "lift" (the arc's own end lift) or "gentle" (6 points softer) */
   cooldown?: "lift" | "gentle";
+  /** 2026-12: the night's last vals — "auto" (the arc's own plan) or "gentle" (its slot planned 8 points softer and
+   * never a summit: the soft last vals the DJs' reviews ask for, strict R16-7). Off (auto) by default. */
+  finalVals?: "auto" | "gentle";
   /** at most one Pugliese tanda per night (false allows two in long marathons) */
   puglieseOnce?: boolean;
   /** allow one "colour" tanda (foxtrot, Pirincho milongas, Hugo Díaz) */
