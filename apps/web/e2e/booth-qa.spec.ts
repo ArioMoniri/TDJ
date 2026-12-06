@@ -369,6 +369,8 @@ test("9: iPad landscape with Controls open — whole cards, Back to now covers n
   for (let k = 0; k < 6; k++) await page.mouse.wheel(0, 900);
   const pill = page.getByTestId("booth-back-to-now");
   await expect(pill).toBeVisible({ timeout: 8000 });
+  // (the wheel's scroll and the pill's entrance have ended before anything is measured)
+  await page.waitForTimeout(600);
   const hits = await page.evaluate(() => {
     const p = document.querySelector('[data-testid="booth-back-to-now"]')!.getBoundingClientRect();
     const out: string[] = [];
@@ -380,7 +382,11 @@ test("9: iPad landscape with Controls open — whole cards, Back to now covers n
       const cy = r.top + r.height / 2;
       // a control you can see and tap (its centre is itself) must not sit under the bar
       if (document.elementFromPoint(cx, cy)?.closest("button") !== b) continue;
-      if (r.bottom > p.top + 1 && r.top < p.bottom - 1 && r.right > p.left && r.left < p.right)
+      // (2026-12: what the set list's own scroller clips is not on screen: only the part of the control inside it)
+      const clip = b.closest(".booth-set")?.getBoundingClientRect();
+      const top = Math.max(r.top, clip?.top ?? r.top);
+      const bottom = Math.min(r.bottom, clip?.bottom ?? r.bottom);
+      if (bottom > p.top + 1 && top < p.bottom - 1 && r.right > p.left && r.left < p.right)
         out.push(b.textContent ?? "");
     }
     return out;
