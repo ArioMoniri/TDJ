@@ -140,3 +140,15 @@ describe("batches and the offline file", () => {
     expect(file.contributions.map((c) => c.items.length)).toEqual(chunks.map((c) => c.length));
   });
 });
+
+describe("the owner status answer", () => {
+  it("a visitor's 200 { owner: false } is 'locked', never an error; an older server's 401 means the same", async () => {
+    const { ownerStatusOf } = await import("./collect");
+    expect(ownerStatusOf(200, { owner: false })).toBe("locked");
+    expect(ownerStatusOf(200, { owner: true })).toBe("owner");
+    expect(ownerStatusOf(401, null)).toBe("locked");
+    expect(ownerStatusOf(404, null)).toBe("unavailable");
+    expect(ownerStatusOf(500, null)).toBe("unavailable");
+    expect(ownerStatusOf(200, {})).toBe("unavailable");
+  });
+});

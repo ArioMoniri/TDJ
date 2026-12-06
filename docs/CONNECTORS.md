@@ -1,86 +1,142 @@
 # Connectors
 
-T-DJ talks to a handful of music services. Some need nothing; some need a login with an app registered at the
-provider; YouTube search can run on an API key. This page lists them all, explains how to set up each one step by
-step, and says what a self-hosted server or an organisation can do on top.
+T-DJ talks to a handful of music services. Some need nothing; some need a sign-in; YouTube search and the AI features
+run on a key. This page is the complete guide: for each service what it gives, who needs it, the exact steps with a
+link straight to the right page of the provider, its limits, and what to do when it does not work.
 
-Nothing here ships with the app: **the repository and the apps contain no client secret or API key**. Each service
-works with one of three things:
+**In the app you do not need this page.** Settings → Connections shows one row per service with its status
+(*Connected*, *Needs setup* or *Optional*) and one button. The button opens the same steps as below: a link to the
+exact page, each value to paste with a Copy button, one field for the result, and **Test connection**, which makes one
+real request and says in plain words what is wrong. The steps here, the steps in the app and what `pnpm tdj connectors`
+prints are the same text: all three are rendered from `apps/web/src/lib/connections/guides.ts`
+(`pnpm guides:build` rewrites the blocks on this page; a test fails when they drift).
 
-1. **The server's credentials**, when the person who runs a T-DJ server sets them (environment variables, AWS Parameter
-   Store or `/admin`). A self-hosted server always uses its own credentials first when they are set.
-2. **Your own credentials ("bring your own")**, where the provider allows a *public client* (one that has no secret).
-   You enter them in **Settings → Connections**. They stay on your device (the Keychain in the Mac and iPad apps, this
-   browser's storage on the web) and go only to that provider, never to a TDJ server.
-3. **Nothing**: the keyless services work for everyone. When a service has neither of the first two, Settings says so
-   in one plain sentence and names what is missing.
+Nothing here ships with the code: **the repository contains no client secret and no API key**. Each service works
+with one of these:
+
+1. **One tap**, when the build you use carries a public Client ID for that service (Spotify, Dropbox, and Google Drive
+   in the apps). The sign-in runs on your device with PKCE: no client secret exists, and no server is in the path.
+2. **Your own credentials**, where the provider allows a public client. You follow the guided setup once; the result
+   stays on your device (the Keychain in the Mac, iPhone and iPad apps, this browser's storage on the web), goes only
+   to that provider, and is never stored on or logged by a TDJ server.
+3. **The server's credentials**, when the person who runs a T-DJ server set them (see
+   [SELF_DEPLOY.md](SELF_DEPLOY.md#connectors-for-your-own-deployment)).
+4. **Nothing**: Deezer, MusicBrainz and LRCLIB work for everyone.
+
+`<bundle id>` below is the bundle ID of the apps you use, and `https://your-app.example` the address of the web app
+you use. In the app both are filled in for you.
 
 - [Every connector at a glance](#every-connector-at-a-glance)
 - [Spotify](#spotify)
 - [YouTube Data API v3](#youtube-data-api-v3)
 - [Google Drive (OAuth)](#google-drive-oauth)
 - [Dropbox](#dropbox)
+- [AI provider keys](#ai-provider-keys)
+- [Sync code](#sync-code)
 - [Apple Music (MusicKit)](#apple-music-musickit)
 - [Deezer, MusicBrainz, LRCLIB](#deezer-musicbrainz-lrclib)
-- [Seamless connectors with Pipedream Connect](#seamless-connectors-with-pipedream-connect)
+- [Pipedream Connect (optional)](#pipedream-connect-optional)
+- [For whoever builds the apps](#for-whoever-builds-the-apps)
 - [For self-hosters: environment variables](#for-self-hosters-environment-variables)
 - [For organisations](#for-organisations)
 
 ## Every connector at a glance
 
-| Connector | What T-DJ uses it for | Login or key needed | Limits and costs | Bring your own |
+| Connector | What T-DJ uses it for | How a DJ connects | Limits and costs | Without a server |
 |---|---|---|---|---|
-| **Spotify** | Playlists of a night, full tracks in Listen and the live view, ISRC matching | Login with a Spotify app (the server's, or your own Client ID) | Free. Development Mode: **5 users** per app, each listed by e-mail; the owner needs Premium. Extended quota: organisations with **250,000+ monthly users** only | **Yes**: Client ID (PKCE, no secret), web and apps |
-| **YouTube** | "Find a video" (Now playing → Video); YouTube playlists of a night | Search: an API key (yours or the server's) or a Google login. Playlists: a Google login | Free. **10,000 units a day per Google Cloud project**; one search costs **100** (so about 100 searches a day) | **Yes**: an API key, web and apps |
-| **Google Drive** | Export files (Rekordbox, Traktor, M3U8, CSV…) into a `TDJ` folder | Google login (the server's OAuth client, or your own in the apps) | Free. Unverified apps: 100 test users, sign-ins last 7 days | **Apps only**: an iOS OAuth client ID (PKCE). Google's web clients always need a secret, so the web uses the server's |
-| **Dropbox** | Export files into `/Apps/<app name>/<set name>/` | Dropbox login (the server's app, or your own app key) | Free. 500 linked users in development; Dropbox asks for a production review at 50 | **Yes**: an app key (PKCE, no secret), web and apps |
-| **Apple Music** | Not in T-DJ yet (planned: playlists) | A MusicKit developer token (the owner's) + each listener's Apple Music subscription | Apple Developer Program, $99 a year | No (the developer token is the owner's) |
-| **Deezer** | 30-second previews, song details | Nothing | Public API, about 50 requests per 5 seconds | Not needed |
-| **MusicBrainz** | Recording dates, singers, labels | Nothing | About 1 request a second per client | Not needed |
-| **LRCLIB** | Synced lyrics for songs and cortinas | Nothing | Open and free | Not needed |
-| **Pipedream Connect** (optional, server) | "Connect Spotify (one tap)", and the same for YouTube, Dropbox, Google Drive: Pipedream's own OAuth apps, no developer app per DJ | The server's Pipedream project (`PIPEDREAM_*`) | Free in development (10 test users); production from $99 a month; see [below](#seamless-connectors-with-pipedream-connect) | Not needed: that is its point |
-
-In the app, **Settings → Connections** shows the same list: one status per service (*Ready*, *Your own*, *Sign in*,
-*Off*), what it unlocks, its limits, the fields for your own credentials, and "Set up your own" with the exact redirect
-address to copy. Logins with the server's apps stay under **Settings → Accounts and services**.
+| **Spotify** | Playlists of a night, full tracks in Listen and the live view, ISRC matching | One tap (the build's Spotify app), or your own Client ID | Free. Development Mode: **5 users** per app, each listed by e-mail; the app's owner needs Premium | **Yes**: PKCE, no secret, web and apps |
+| **YouTube** | "Find a video" (Now playing → Video); YouTube playlists of a night | Search: an API key (yours or the server's). Playlists: a Google sign-in through a server | Free. **10,000 units a day per Google Cloud project**; one search costs **100** | **Yes** for search: your API key |
+| **Google Drive** | Export files (Rekordbox, Traktor, M3U8, CSV…) into a `TDJ` folder | Apps: one tap (the build's Google client), or your own iOS client. Web: the server's Google client | Free. In Testing: 100 test users, sign-ins last 7 days | **Apps only** (Google's web clients need a secret) |
+| **Dropbox** | Export files into `/Apps/<app name>/<set name>/` | One tap (the build's Dropbox app; the apps then ask for a code), or your own app key | Free. 500 linked users in development; a production review at 50 | **Yes**: PKCE, no secret, web and apps |
+| **AI provider** | The assistant, reviews of a night, rule proposals | Your own key (Anthropic, OpenAI, Google, OpenRouter…) | Paid by use, to the provider | **Yes**: your key |
+| **Sync** | The same nights and settings on every device | A sync code made on one device, entered on the next | Free; needs a sync server | Needs a sync server ([SYNC.md](SYNC.md)) |
+| **Apple Music** | Not in T-DJ yet (planned: playlists) | — | Apple Developer Program, $99 a year | No |
+| **Deezer**, **MusicBrainz**, **LRCLIB** | Previews and song details; recording dates; synced lyrics | Nothing | Public and free | Not needed |
+| **Pipedream Connect** (optional, server) | One-tap sign-ins through Pipedream's own OAuth apps | The server's Pipedream project | Free in development (10 test users); production from $99 a month | No: it is a server feature |
 
 ---
 
 ## Spotify
 
-
 Every T-DJ (the Mac app, the iPhone and iPad app, the web and a self-hosted server) signs in to Spotify with
-Authorization Code + PKCE: a public client, so **no client secret is ever needed or asked for**.
+Authorization Code + PKCE: a public client, so **no client secret is ever needed or asked for** on a device.
 
-### Which Spotify app signs you in
+### Sign in
 
-| Setting | What signs you in |
-|---|---|
-| Your own Client ID in Settings → Connections → Spotify → Advanced | your own Spotify app |
-| nothing there | the app's built-in Spotify app (`TDJ_SPOTIFY_CLIENT_ID`, baked in at build time) |
+<!-- guide:spotify -->
+**What it gives:** Playlists of your nights in your Spotify, and full tracks in Listen and the Booth.
 
-Your own Client ID is kept **on this device only**: in the Keychain in the Mac, iPhone and iPad apps
-(`spotify.client_id`, `apps/desktop/src-tauri/src/secrets.rs`), in this browser's local storage on the web.
+**Who needs it:** Every DJ who plays or exports with Spotify.
 
-Why: since February 2026 a Spotify app in Development Mode admits **5 listed users**, and Extended Quota needs an
-organisation with 250k+ monthly active users. Past those 5, a DJ signs in with a free Spotify app of their own.
-When Spotify refuses an account ("User not registered in the Developer Dashboard", `invalid_client`, a 403 from
-`/v1/me`), Settings says so in plain words and offers **Use my own Spotify app**.
+**Limits:** Spotify lets a small app sign in 5 listed people. If Spotify refuses you, use your own Spotify app (More options). Full tracks need Spotify Premium.
 
-### Use my own Spotify app: the steps
+1. Press Log in with Spotify. Spotify's own page opens.
+2. Press Agree there. T-DJ comes back signed in.
 
-1. Open <https://developer.spotify.com/dashboard> and choose **Create app** (any name and description).
-2. Under **Redirect URIs**, add exactly:
-   - the Mac, iPhone and iPad apps: `tdj://spotify-callback`
-   - the web app in your browser: `<origin>/callback` (for example `https://tdj.example.org/callback`)
-   - a self-hosted TDJ server's own "Log in with Spotify": also `<origin>/api/spotify/callback`
-3. Apps only: under **iOS**, add the bundle ID `com.ariomoniri.tdj`.
-4. Tick **Web API** and **Web Playback SDK**, accept the terms and save.
-5. In the app's **Settings → User Management**, add your name and the email of your Spotify account.
-6. Copy the **Client ID** from **Basic Information** and paste it in T-DJ under Settings → Connections → Spotify →
-   Advanced. No client secret: never paste it anywhere.
+If it does not work:
 
-Then **Log in with Spotify**. Settings lists the same steps (`apps/web/src/lib/spotifyOwnApp.ts`).
+- Spotify says you are not registered: the Spotify app that signs you in admits 5 listed people. Open More options and use your own Spotify app: free, about five minutes.
+- Songs play for 30 seconds only: full tracks need Spotify Premium.
+<!-- /guide:spotify -->
+
+### Use my own Spotify app
+
+Since February 2026 a Spotify app in Development Mode admits **5 listed users**. Past those 5, a DJ signs in with a
+free Spotify app of their own; it takes about five minutes. When Spotify refuses an account ("User not registered in
+the Developer Dashboard", `invalid_client`, a 403 from `/v1/me`), Settings says so and opens this guide. Your Client
+ID is kept on this device only: the Keychain in the apps (`spotify.client_id`), this browser's storage on the web.
+
+<!-- guide:spotify_own -->
+**What it gives:** The same Spotify sign-in, through a free Spotify app that is yours.
+
+**Who needs it:** A DJ whom Spotify refuses with the built-in sign-in, or anyone on a server without Spotify set up.
+
+**Limits:** Free. Your app signs in you and up to 4 more people you list. You need Spotify Premium to own the app. No client secret is ever needed: never paste one.
+
+1. Press Create app. Any name and description will do.
+   - [Open the Spotify dashboard](https://developer.spotify.com/dashboard)
+2. In the form, paste the values below exactly, tick Web API and Web Playback SDK, accept the terms and save.
+   - Redirect URI (the apps): `tdj://spotify-callback`
+   - Redirect URI (the web app): `https://your-app.example/callback`
+   - Bundle ID (under iOS) (the apps): `<bundle id>`
+3. Open your app's Settings → User Management and add your name and the e-mail of your Spotify account.
+4. Copy the Client ID from Basic Information and paste it here.
+5. Log in with Spotify.
+
+If it does not work:
+
+- “Invalid redirect URI”: the address in the dashboard differs from the one above by a character. Copy it again.
+- Spotify says you are not registered: add your own account under User Management (step 3).
+- A new app can take a few minutes before Spotify accepts it.
+<!-- /guide:spotify_own -->
+
+### A self-hosted server's own login
+
+The secret stays on the server ([environment variables](#for-self-hosters-environment-variables)), never in an app.
+
+<!-- guide:server_spotify -->
+**What it gives:** “Log in with Spotify” for every DJ of your server: playlists, full tracks in Listen, ISRC matching.
+
+**Who needs it:** A self-deployer who wants DJs to sign in without creating a Spotify app each.
+
+**Limits:** Development Mode: 5 listed users per Spotify app, and the app's owner needs Premium. Extended quota: organisations with 250,000+ monthly users only.
+
+1. Create app (any name and description). APIs used: Web API and Web Playback SDK.
+   - [Open the Spotify dashboard](https://developer.spotify.com/dashboard)
+2. Redirect URIs: add each of these exactly, then save.
+   - Redirect URI (the server's login): `https://your-app.example/api/spotify/callback`
+   - Redirect URI (your own Client ID in the browser): `https://your-app.example/callback`
+   - Redirect URI (the Mac, iPhone and iPad apps): `tdj://spotify-callback`
+3. User Management: add the name and Spotify e-mail of each DJ who logs in (5 at most in Development Mode).
+4. Basic Information: copy the Client ID, then View client secret and copy it.
+5. Give both to the server (`pnpm tdj connectors --only spotify`, or /admin), then press Test at /admin.
+
+If it does not work:
+
+- “INVALID_CLIENT: Invalid redirect URI”: the address in the dashboard differs from your server's by a character (http/https, a trailing slash, www).
+- A DJ sees “not registered in the Developer Dashboard”: add them under User Management, or they use their own Spotify app in Settings → Connections.
+- A local run: use http://127.0.0.1:3000, never localhost (Spotify rejects it).
+<!-- /guide:server_spotify -->
 
 ### How the apps' sign-in works
 
@@ -98,13 +154,6 @@ Then **Log in with Spotify**. Settings lists the same steps (`apps/web/src/lib/s
 Release builds must carry the built-in Client ID: `release-apps.yml` passes the repository variable
 `TDJ_SPOTIFY_CLIENT_ID`, and `scripts/release/mac-build.sh` stops when it is missing (`TDJ_ALLOW_NO_SPOTIFY=1` builds
 without it) and checks that the bundle and the DMG's binary carry it.
-
-### A self-hosted server's own login
-
-A server can also offer **Log in with Spotify** with its own Spotify app for every DJ: the dashboard steps above, then
-**View client secret** in Basic Information, stored as `SPOTIFY_CLIENT_ID` + `SPOTIFY_CLIENT_SECRET` on the server
-([below](#for-self-hosters-environment-variables)), never in an app. For a local run add
-`http://127.0.0.1:3000/api/spotify/callback` and `http://127.0.0.1:3000/callback` (Spotify rejects `localhost`).
 
 ### Development Mode and extended quota
 
@@ -136,23 +185,61 @@ T-DJ tries them in that order. Your own key's errors (quota used up, key refused
 
 ### Get an API key
 
-1. Open the **[Google Cloud console](https://console.cloud.google.com/)** and create a project (or pick one):
-   **[Create project](https://console.cloud.google.com/projectcreate)**.
-2. Turn on the API: **[YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com)** →
-   **Enable**.
-3. **[APIs & Services → Credentials](https://console.cloud.google.com/apis/credentials)** → **Create credentials** →
-   **API key**.
-4. **Restrict the key** (Edit API key):
-   - **API restrictions** → *Restrict key* → **YouTube Data API v3** only. Always do this.
-   - **Application restrictions**:
-     - a key for **your browser** on the web: *Websites* → add your T-DJ address, e.g. `https://your-app.example/*`;
-     - a key for **the Mac or iPad app**: *None* (the app calls Google directly; with *iOS apps* you would add the
-       bundle ID `com.ariomoniri.tdj`, but the Mac app does not send it, so leave it unrestricted and rely on the API
-       restriction);
-     - a key for **a server** (`YOUTUBE_API_KEY`): *None* (AWS Lambda has no fixed address); the API restriction
-       limits what a leaked key can do.
-5. Paste it in **Settings → Connections → YouTube → API key** (it stays on this device), or give it to the server as
-   `YOUTUBE_API_KEY` ([below](#for-self-hosters-environment-variables)).
+<!-- guide:youtube_key -->
+**What it gives:** “Find a video” for the song playing, straight from this device to YouTube.
+
+**Who needs it:** A DJ who wants videos without a Google sign-in. Free.
+
+**Limits:** About 100 searches a day per key (10,000 units; a search costs 100). A key cannot create playlists.
+
+1. Create a Google Cloud project, or pick one you have.
+   - [Create a project](https://console.cloud.google.com/projectcreate)
+2. Press Enable on YouTube Data API v3.
+   - [Open YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com)
+3. Press Create credentials → API key.
+   - [Open Credentials](https://console.cloud.google.com/apis/credentials)
+4. Edit the key: under API restrictions choose Restrict key → YouTube Data API v3. Under Application restrictions choose Websites with the address below in a browser, or None in the apps.
+   - Website (the web app): `https://your-app.example/*`
+5. Copy the key and paste it here.
+
+If it does not work:
+
+- A new key can take a few minutes before YouTube accepts it.
+- Today's searches are used up: the allowance starts again at midnight Pacific time.
+- The key is refused here but works elsewhere: check its Application restrictions (step 4).
+<!-- /guide:youtube_key -->
+
+How to restrict the key (Edit API key):
+
+- **API restrictions** → *Restrict key* → **YouTube Data API v3** only. Always do this: it limits what a leaked key
+  can do.
+- **Application restrictions**: a key for **your browser** on the web → *Websites* → your T-DJ address, e.g.
+  `https://your-app.example/*`; a key for **the Mac, iPhone or iPad app** → *None* (the Mac app does not send a
+  bundle ID); a key for **a server** → *None* (AWS Lambda has no fixed address).
+
+### A server's key
+
+<!-- guide:server_youtube -->
+**What it gives:** “Find a video” for every DJ of your server without a Google sign-in.
+
+**Who needs it:** A self-deployer; a DJ's own key in Settings works without it.
+
+**Limits:** 10,000 units a day per Google Cloud project; one search costs 100 (about 100 searches a day, shared by all DJs).
+
+1. Create a Google Cloud project (or pick one).
+   - [Create a project](https://console.cloud.google.com/projectcreate)
+2. Enable “YouTube Data API v3”.
+   - [Open YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com)
+3. Create credentials → API key.
+   - [Open Credentials](https://console.cloud.google.com/apis/credentials)
+4. Edit the key: API restrictions → Restrict key → YouTube Data API v3 only. Application restrictions: None (the server calls Google from changing addresses).
+5. Give it to the server: `pnpm tdj connectors --only youtube`.
+
+If it does not work:
+
+- “quotaExceeded”: the day's 10,000 units are used; they reset at midnight Pacific time.
+- “API key not valid” right after creating it: a new key can take a few minutes.
+<!-- /guide:server_youtube -->
 
 ### Quota math
 
@@ -177,18 +264,95 @@ login of that project. What T-DJ spends ([costs](https://developers.google.com/y
 
 ## Google Drive (OAuth)
 
-**What it unlocks:** export files (Rekordbox XML, Traktor NML, M3U8, CSV…) saved into a `TDJ` folder of your Drive, and
-(with the same login) YouTube playlists. T-DJ asks for **`drive.file`**: it sees only the files it created, which
-keeps the app out of Google's restricted-scope review.
+T-DJ asks for **`drive.file`** only: it sees the files it created and nothing else in your Drive, which keeps it out
+of Google's restricted-scope review.
 
-**Two ways:**
+**What Google allows, and what T-DJ therefore does** (Google's OAuth documentation for
+[native apps](https://developers.google.com/identity/protocols/oauth2/native-app) and
+[web servers](https://developers.google.com/identity/protocols/oauth2/web-server), read 5 December 2026):
 
-- **The server's Google client** (web and the apps through a linked server): a *Web application* client with a secret,
-  `GOOGLE_CLIENT_ID` + `GOOGLE_CLIENT_SECRET`.
-- **Your own client, in the Mac and iPad apps**: an **iOS** client, which has no secret, so the app signs in with PKCE
-  and keeps the refresh token in the Keychain. Enter its Client ID in **Settings → Connections → Google Drive**.
-  *Not on the web:* Google's web clients always require a client secret, which a browser cannot keep, so the web uses
-  the server's client.
+- A client of type **iOS** has no client secret; the app signs in with PKCE and comes back through the bundle ID as
+  a URL scheme, `<bundle id>:/oauth2redirect`. This is what the Mac, iPhone and iPad apps use, with the Client ID the
+  build carries (one tap) or your own.
+- A client of type **Web application** is refused at the token exchange without its client secret, PKCE or not. A
+  browser cannot keep a secret, so **the web app never signs in to Google by itself**: it uses the server's Google
+  client, and says so when the server has none.
+
+### Sign in (the apps)
+
+<!-- guide:google_drive -->
+**What it gives:** Export files saved into a T-DJ folder of your Google Drive.
+
+**Who needs it:** Optional: a DJ who keeps export files in Google Drive.
+
+**Limits:** T-DJ sees only the files it creates, never the rest of your Drive.
+
+1. Press Sign in with Google. Google's own page opens.
+2. Choose your account and press Continue. T-DJ comes back connected.
+
+If it does not work:
+
+- Google says access is blocked: this sign-in is still in testing and does not list you. Use your own Google client (More options), or ask whoever gave you T-DJ to add your e-mail.
+- Google asks again every week: that is Google's rule while a sign-in is in testing.
+<!-- /guide:google_drive -->
+
+### Use my own Google client (the apps)
+
+<!-- guide:google_drive_own -->
+**What it gives:** The same Drive export, through a free Google client that is yours.
+
+**Who needs it:** A DJ in the Mac, iPhone or iPad app on a build without Google set up.
+
+**Limits:** Free. While your consent screen is in testing, Google asks you to sign in again every 7 days. No client secret exists for this kind of client.
+
+1. Pick or create a project, then press Enable on Google Drive API.
+   - [Open Google Drive API](https://console.cloud.google.com/apis/library/drive.googleapis.com)
+2. Set up the consent screen: Audience External, add your own Google e-mail under Test users, and under Data access add the scope below.
+   - [Open Audience](https://console.cloud.google.com/auth/audience)
+   - Scope: `https://www.googleapis.com/auth/drive.file`
+3. Press Create credentials → OAuth client ID. Application type: iOS. Paste the bundle ID below.
+   - [Open Credentials](https://console.cloud.google.com/apis/credentials)
+   - Bundle ID (under iOS): `<bundle id>`
+4. Copy the Client ID and paste it here.
+5. Sign in with Google.
+
+If it does not work:
+
+- Google says access is blocked: add your own e-mail under Test users (step 2).
+- Google opens but T-DJ never comes back: the client's type must be iOS and its bundle ID exactly the one above.
+- Uploads fail: check that Google Drive API is enabled for the same project (step 1).
+<!-- /guide:google_drive_own -->
+
+### A server's Google client
+
+<!-- guide:server_google -->
+**What it gives:** “Connect with Google” for every DJ of your server: export files to Drive (drive.file) and YouTube playlists.
+
+**Who needs it:** A self-deployer. It is the only way to Google Drive in a browser: Google's web clients need a client secret, which only a server can keep.
+
+**Limits:** While the consent screen is in Testing: 100 test users and sign-ins that expire after 7 days. The youtube scope needs Google's verification before publishing.
+
+1. Enable “Google Drive API” (and “YouTube Data API v3” for playlists).
+   - [Open Google Drive API](https://console.cloud.google.com/apis/library/drive.googleapis.com)
+   - [Open YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com)
+2. Branding: app name, support e-mail, your domain. Audience: External, and add each DJ under Test users.
+   - [Open Branding](https://console.cloud.google.com/auth/branding)
+   - [Open Audience](https://console.cloud.google.com/auth/audience)
+3. Data access → Add or remove scopes: openid, email, profile and these.
+   - [Open Data access](https://console.cloud.google.com/auth/scopes)
+   - Scope (Drive, non-sensitive): `https://www.googleapis.com/auth/drive.file`
+   - Scope (YouTube playlists, sensitive): `https://www.googleapis.com/auth/youtube`
+4. Create credentials → OAuth client ID → Web application → Authorised redirect URIs.
+   - [Open Credentials](https://console.cloud.google.com/apis/credentials)
+   - Authorised redirect URI: `https://your-app.example/api/google/callback`
+5. Copy the Client ID and the Client secret and give both to the server: `pnpm tdj connectors --only google`.
+
+If it does not work:
+
+- “Error 400: redirect_uri_mismatch”: the Authorised redirect URI differs from your server's address by a character.
+- “Access blocked: this app has not completed verification”: the DJ's e-mail is not under Test users.
+- DJs must sign in again every week: the consent screen is still in Testing; publish it (drive.file alone needs only brand verification).
+<!-- /guide:server_google -->
 
 ### The consent screen (Google Auth Platform)
 
@@ -203,17 +367,6 @@ keeps the app out of Google's restricted-scope review.
 4. **[Data access](https://console.cloud.google.com/auth/scopes)** → **Add or remove scopes**: `openid`, `.../auth/userinfo.email`,
    `.../auth/userinfo.profile`, **`.../auth/drive.file`** (non-sensitive), and for playlists **`.../auth/youtube`**
    (sensitive).
-
-### The client
-
-- **For a server**: **[Clients](https://console.cloud.google.com/auth/clients)** → **Create client** → **Web
-  application** → **Authorised redirect URIs**: `https://your-app.example/api/google/callback` (and
-  `http://127.0.0.1:3000/api/google/callback` for a local run). Copy the **Client ID** and **Client secret** →
-  `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`.
-- **For your own client in the apps**: **Create client** → **iOS** → **Bundle ID** `com.ariomoniri.tdj` (or your own
-  build's). No secret is issued. The app signs in with the redirect URI **`com.ariomoniri.tdj:/oauth2redirect`**, which
-  it registers as a URL scheme; Settings → Connections → Google Drive shows both values with a Copy button. Paste the
-  **Client ID** (`…apps.googleusercontent.com`) there and press *Sign in with my Google client*.
 
 ### Verification
 
@@ -230,42 +383,147 @@ keeps the app out of Google's restricted-scope review.
 
 ## Dropbox
 
-**What it unlocks:** export files saved into a folder of your Dropbox (`/Apps/<app name>/<set name>/`), with a shared
-link when the app may make one.
+**What Dropbox allows, and what T-DJ therefore does** (Dropbox's
+[OAuth documentation](https://docs.dropboxapi.com/dropbox-api/docs/oauth), read 5 December 2026): PKCE without a client secret is supported for public clients, with refresh tokens
+(`token_access_type=offline`). A redirect URI must be **https** (or `http://localhost`); a custom scheme such as
+`tdj://` is not documented. So:
 
-**Two ways:**
+- **the web app** comes back to `https://your-app.example/connections/callback` and you are connected in one tap;
+- **the Mac, iPhone and iPad apps** use Dropbox's documented flow without a redirect: Dropbox shows a code after you
+  allow access, and you paste it once. The refresh token goes to the Keychain.
 
-- **The server's Dropbox app**: `DROPBOX_APP_KEY` + `DROPBOX_APP_SECRET`, redirect
-  `https://your-app.example/api/dropbox/callback`.
-- **Your own Dropbox app** (web and apps): only the **App key**, never the secret. T-DJ signs in with PKCE and uploads
-  straight from your device to Dropbox:
-  - **web**: Dropbox sends the browser back to `https://your-app.example/connections/callback`; the tokens stay in
-    this browser;
-  - **Mac and iPad apps**: no redirect is needed. The system browser shows a code after you allow access; paste it
-    in Settings → Connections → Dropbox → *Finish*. The refresh token goes to the Keychain.
+### Sign in
 
-### Create a Dropbox app
+<!-- guide:dropbox -->
+**What it gives:** Export files (Rekordbox, Traktor, M3U8…) saved into a T-DJ folder of your Dropbox.
 
-1. **[Dropbox App Console](https://www.dropbox.com/developers/apps)** → **Create app**.
-2. **Choose an API**: *Scoped access*. **Type of access**: **App folder** (T-DJ never sees the rest of your Dropbox).
-   Name it, e.g. `TDJ` (files then land in `/Apps/TDJ/`).
-3. **Permissions** tab: tick **`files.content.write`** and **`sharing.write`** (`account_info.read` is on by default)
-   → **Submit**.
-4. **Settings** tab → **OAuth 2**:
-   - **Allow public clients (Implicit Grant & PKCE)**: **Allow** (needed for your own app key).
-   - **Redirect URIs**: add the ones you use:
+**Who needs it:** Optional: a DJ who moves export files between devices with Dropbox.
 
-     | Used by | Redirect URI |
-     |---|---|
-     | the server's login | `https://your-app.example/api/dropbox/callback` |
-     | your own app key on the web | `https://your-app.example/connections/callback` |
-     | a local run | `http://127.0.0.1:3000/api/dropbox/callback`, `http://127.0.0.1:3000/connections/callback` |
-     | the Mac and iPad apps | none (the code is pasted) |
+**Limits:** T-DJ sees only its own folder, never the rest of your Dropbox.
 
-5. Copy the **App key** (Settings → Connections → Dropbox, or `DROPBOX_APP_KEY`) and, for a server only, the **App
-   secret** (`DROPBOX_APP_SECRET`).
-6. **Development** status serves up to **500** linked users; once **50** have linked it, Dropbox asks you to **Apply for
-   production** (a short form, usually a few days).
+1. Press Connect Dropbox. Dropbox's own page opens.
+2. *the web app:* Press Allow there. T-DJ comes back connected.
+3. *the apps:* Press Allow there. Dropbox shows a code: copy it, come back and paste it here.
+
+If it does not work:
+
+- The code is refused: it works once and for a few minutes. Press Connect Dropbox again.
+- Files are in Apps → the T-DJ folder of your Dropbox.
+<!-- /guide:dropbox -->
+
+### Use my own Dropbox app
+
+<!-- guide:dropbox_own -->
+**What it gives:** The same Dropbox export, through a free Dropbox app that is yours.
+
+**Who needs it:** A DJ on a build or server without Dropbox set up.
+
+**Limits:** Free. Only the App key is needed, never the App secret.
+
+1. Press Create app: Scoped access, App folder, any name.
+   - [Open the Dropbox App Console](https://www.dropbox.com/developers/apps)
+2. Open the Permissions tab, tick these two and press Submit.
+   - Permission: `files.content.write`
+   - Permission: `sharing.write`
+3. Open the Settings tab. Under OAuth 2, set Allow public clients (Implicit Grant & PKCE) to Allow, and add any address shown below under Redirect URIs.
+   - Redirect URI (the web app): `https://your-app.example/connections/callback`
+4. Copy the App key from the Settings tab and paste it here.
+5. *the web app:* Connect Dropbox.
+6. *the apps:* Connect Dropbox, then paste the code Dropbox shows.
+
+If it does not work:
+
+- “Invalid redirect URI”: the address in step 3 must be added exactly as shown.
+- Dropbox refuses the sign-in: check that public clients are allowed (step 3).
+- Uploads fail after connecting: tick the two permissions, press Submit, then connect again.
+<!-- /guide:dropbox_own -->
+
+### A server's Dropbox app
+
+<!-- guide:server_dropbox -->
+**What it gives:** “Connect Dropbox” for every DJ of your server: export files land in /Apps/<your app>/<set name>/ with a shared link.
+
+**Who needs it:** A self-deployer who wants the sign-in kept by the server. Without it, the build's Dropbox Client ID or a DJ's own app key signs in from the device (PKCE, no secret).
+
+**Limits:** Development status: 500 linked users; Dropbox asks for a production review once 50 have linked.
+
+1. Create app → Scoped access → App folder → a name (files land in /Apps/<name>/).
+   - [Open the Dropbox App Console](https://www.dropbox.com/developers/apps)
+2. Permissions tab: tick these (account_info.read is on by default) and press Submit.
+   - Permission: `files.content.write`
+   - Permission: `sharing.write`
+3. Settings tab → OAuth 2 → Redirect URIs: add these. For sign-ins from the device also set “Allow public clients (Implicit Grant & PKCE)” to Allow.
+   - Redirect URI (the server's login): `https://your-app.example/api/dropbox/callback`
+   - Redirect URI (sign-in from the browser, PKCE): `https://your-app.example/connections/callback`
+4. Copy the App key and the App secret and give both to the server: `pnpm tdj connectors --only dropbox`.
+
+If it does not work:
+
+- “Invalid redirect_uri”: it must be registered exactly; Dropbox accepts https addresses and http://localhost only.
+- Files do not appear: with App folder access they are under /Apps/<your app name>/ in the DJ's Dropbox.
+<!-- /guide:server_dropbox -->
+
+**Development** status serves up to **500** linked users; once **50** have linked it, Dropbox asks you to **Apply for
+production** (a short form, usually a few days).
+
+---
+
+## AI provider keys
+
+The assistant, the review of a night and rule proposals run on a model of a provider you choose, with your own key.
+The key stays on your device (the Keychain in the apps) and is sent with each request to that provider only; a TDJ
+server that relays the request never stores or logs it. A server's owner can also share one key with every DJ at
+`/admin`; Settings then says the server's key is in use.
+
+<!-- guide:ai_key -->
+**What it gives:** Reviews, ideas and answers about your night from the model you choose.
+
+**Who needs it:** Optional. T-DJ composes without it; a key adds the assistant.
+
+**Limits:** You pay the provider for what you use, usually a few cents a night.
+
+1. Choose a provider and open its keys page.
+   - [Open Anthropic's keys](https://console.anthropic.com/settings/keys)
+   - [Open OpenAI's keys](https://platform.openai.com/api-keys)
+   - [Open Gemini's keys](https://aistudio.google.com/apikey)
+   - [Open OpenRouter's keys](https://openrouter.ai/settings/keys)
+2. Create a key there and copy it at once: it is shown only once.
+3. Paste the key here.
+
+If it does not work:
+
+- The key is refused: copy it again, all of it, and check you chose its provider in step 1.
+- The provider says there is no credit: a new account often needs a payment method first.
+- A key made for an organisation also needs its organisation ID (More options).
+<!-- /guide:ai_key -->
+
+Where each provider issues keys: [Anthropic](https://console.anthropic.com/settings/keys) ·
+[OpenAI](https://platform.openai.com/api-keys) · [Google AI Studio](https://aistudio.google.com/apikey) ·
+[OpenRouter](https://openrouter.ai/settings/keys).
+
+---
+
+## Sync code
+
+No account: a sync code made on one device is the only thing that links your devices. Everything is encrypted on the
+device before it leaves; how it works and how to run a sync server of your own: [SYNC.md](SYNC.md).
+
+<!-- guide:sync -->
+**What it gives:** Your nights, History and settings the same on your phone, tablet, Mac and the web.
+
+**Who needs it:** Optional: a DJ with more than one device.
+
+**Limits:** No account and no password: a sync code is the only key, and everything is encrypted with it. Keep the code private.
+
+1. On your first device, open Sync and turn it on. It shows a sync code.
+2. On this device, type that code, or scan its QR code with the camera.
+3. Paste the code here to join.
+
+If it does not work:
+
+- The code is refused: check the last group; a typo is caught by its two check characters.
+- Nothing arrives: both devices must use the same sync server (Sync → Server).
+<!-- /guide:sync -->
 
 ---
 
@@ -284,7 +542,7 @@ bring-your-own: the developer token is the owner's, and a listener needs an Appl
 3. **Private key**: **[Keys](https://developer.apple.com/account/resources/authkeys/list)** → **+** → name it, tick
    **Media Services (MusicKit, ShazamKit, Apple Music Feed)** → **Configure** → choose the Media ID → Save → Continue
    → Register → **Download** the `.p8` file (**once only**) and note the **Key ID**.
-4. **The apps** (MusicKit on device): in **Identifiers → App IDs** → the app's bundle ID (`com.ariomoniri.tdj` for
+4. **The apps** (MusicKit on device): in **Identifiers → App IDs** → the app's bundle ID (`<bundle id>` for
    T-DJ's) → **App Services** → tick **MusicKit**.
 5. **Developer token**: a JWT signed **ES256** with the `.p8` key, header `{ "alg": "ES256", "kid": "<Key ID>" }`,
    claims `{ "iss": "<Team ID>", "iat": <now>, "exp": <at most 6 months later> }` and, for the web, an
@@ -300,17 +558,44 @@ bring-your-own: the developer token is the owner's, and a listener needs an Appl
 Keyless and free; nothing to set up. Deezer gives 30-second previews and song details (public API, about 50 requests
 per 5 seconds), MusicBrainz gives recording dates, singers and labels (about 1 request a second; T-DJ sends a
 descriptive User-Agent as MusicBrainz asks), and LRCLIB gives synced lyrics. If one of them is down, Settings →
-Connections still says *Ready*, and each feature that uses it says what it could not reach.
+Connections still lists them as *Connected*; **Test connection** asks each one, and each feature that uses it says what it could not reach.
 
 ---
 
-## Seamless connectors with Pipedream Connect
+## Pipedream Connect (optional)
 
-The goal: a DJ taps **Connect Spotify (one tap)**, signs in at Spotify, and is done, without anyone creating a
-developer app. [Pipedream Connect](https://pipedream.com/docs/connect) does that as an **optional, managed-OAuth
-layer on the server**. It is off unless the server has `PIPEDREAM_PROJECT_ID`, `PIPEDREAM_CLIENT_ID` and
-`PIPEDREAM_CLIENT_SECRET` in its environment; then Settings → Connections shows the one-tap button for Spotify,
-YouTube, Dropbox and Google Drive, and Settings → Accounts and services → Advanced lists the connected accounts.
+**Optional, and never needed.** Spotify, Dropbox and Google Drive connect from the device itself as described above.
+[Pipedream Connect](https://pipedream.com/docs/connect) is a managed-OAuth layer a server's owner may add: a DJ taps
+**Connect (one tap)**, signs in at the provider with Pipedream's own OAuth app, and no developer app is created by
+anyone. It costs money past ten test users and puts a third party in the path; read the trade-offs first. It is off
+unless the server has `PIPEDREAM_PROJECT_ID`, `PIPEDREAM_CLIENT_ID` and `PIPEDREAM_CLIENT_SECRET` in its environment.
+
+### Set it up (the server's owner)
+
+<!-- guide:pipedream -->
+**What it gives:** “Connect (one tap)” for Spotify, YouTube, Dropbox and Google Drive through Pipedream's own OAuth apps: no developer app per DJ.
+
+**Who needs it:** Optional. A self-deployer with many DJs who accepts a third party in the path and its price.
+
+**Limits:** Free plan: development only (10 test users). Production: the Startup plan, 100 users included, then a fee per user. Spotify through Pipedream cannot play full tracks in Listen.
+
+1. Create a project; its ID starts with proj_.
+   - [Open Pipedream projects](https://pipedream.com/projects)
+2. Workspace settings → API → New OAuth client: copy the Client ID and the Client secret.
+3. The project's Connect → Configuration: add your app's address under Allowed origins.
+   - Allowed origin: `https://your-app.example`
+4. Give the three values to the server's environment: `pnpm tdj connectors --only pipedream --target github`, then deploy again.
+5. Keep PIPEDREAM_ENVIRONMENT at development until your plan allows production users.
+   - [Read the Connect docs](https://pipedream.com/docs/connect)
+
+If it does not work:
+
+- No one-tap button in Settings: the three PIPEDREAM_* values must be in the server's environment (not Parameter Store); check with `pnpm tdj connectors --check`.
+- A DJ cannot connect on the free plan: in development each DJ must be signed in to pipedream.com while connecting.
+<!-- /guide:pipedream -->
+
+Check: `pnpm tdj connectors --check` says "the app has it on", and `GET <url>/api/connect/accounts` answers
+`enabled: true`. A local run: `pnpm tdj connectors --only pipedream --target local` (`apps/web/.env.local`).
 
 ### How it works in T-DJ
 
@@ -329,27 +614,10 @@ YouTube, Dropbox and Google Drive, and Settings → Accounts and services → Ad
    calls a minute per DJ, and answers with the provider's own status and body.
 4. **The apps** use it through a linked TDJ server (`/api/connect/*` is forwarded to it). Without a linked server, or
    with a server without Pipedream, they fall back to the built-in Spotify app (5 users) or the DJ's own credentials
-   ([Bring your own](#every-connector-at-a-glance)).
+   ([at a glance](#every-connector-at-a-glance)).
 
 Code: `apps/web/src/lib/server/connect.ts`, `apps/web/src/app/api/connect/*`, `apps/web/src/lib/connections/managed.ts`;
 tests on a mocked Pipedream in `apps/web/src/lib/server/connectProxy.test.ts`.
-
-### Set it up (the server's owner)
-
-1. Sign up at [pipedream.com](https://pipedream.com) and create a **project**
-   ([Projects](https://pipedream.com/projects)); note its ID (`proj_…`).
-2. **Workspace settings → API → OAuth clients → New OAuth client**: note the **Client ID** and **Client secret**.
-3. The project's **Connect → Configuration**: add your T-DJ address (e.g. `https://your-app.example`) to the allowed
-   origins.
-4. Give the server the three values, **environment only** (the server does not read them from Parameter Store):
-   - a fork: `pnpm tdj connectors --only pipedream --target github` (GitHub secrets through stdin, the names the
-     deploy workflow already forwards: `PIPEDREAM_PROJECT_ID`, `PIPEDREAM_CLIENT_ID`, `PIPEDREAM_CLIENT_SECRET`), then
-     run *Deploy to AWS*;
-   - a local run: `--target local` (`apps/web/.env.local`).
-5. Keep the repository variable `PIPEDREAM_ENVIRONMENT` at `development` (the default) until the plan allows
-   production users, then set it to `production`.
-6. Check: `pnpm tdj connectors --check` says "the app has it on", and `GET <url>/api/connect/accounts` answers
-   `enabled: true`.
 
 ### What it costs (Pipedream pricing, checked November 2026)
 
@@ -411,12 +679,62 @@ Sources: [Connect overview](https://pipedream.com/docs/connect),
 
 ---
 
+## For whoever builds the apps
+
+The one-tap buttons need a public Client ID in the build. These are **identifiers, not secrets**: each is visible in
+every sign-in link. They are never committed; a build reads them from repository variables
+(`.github/workflows/release-apps.yml`, `deploy-aws.yml`) or its environment (`scripts/release/version.mjs`), and
+ignores a malformed one. A build without one shows the guided setup of the DJ's own app instead of a button that
+cannot work.
+
+<!-- guide:app_builds -->
+**What it gives:** One-tap “Log in with Spotify”, “Connect Dropbox” and “Sign in with Google” from the device itself: PKCE, no client secret, no server.
+
+**Who needs it:** Whoever builds the Mac, iPhone and iPad apps (repository variables), and a self-deployer who wants one-tap Dropbox in the browser (build-time environment).
+
+**Limits:** Public identifiers only. Without one, Settings shows the guided setup for the DJ's own app instead of a sign-in button.
+
+1. Spotify: create an app with the apps' redirect URI and bundle ID (iOS), and add each DJ under User Management.
+   - [Open the Spotify dashboard](https://developer.spotify.com/dashboard)
+   - Redirect URI: `tdj://spotify-callback`
+   - iOS bundle ID: `<bundle id>`
+2. Dropbox: create a Scoped, App folder app with files.content.write and sharing.write; under OAuth 2 allow public clients (PKCE) and add the web redirect URI. The apps need no redirect: Dropbox shows a code the DJ pastes.
+   - [Open the Dropbox App Console](https://www.dropbox.com/developers/apps)
+   - Redirect URI (web): `https://your-app.example/connections/callback`
+3. Google (apps only): enable the Drive API, add the drive.file scope, then create an OAuth client ID of type iOS with the apps' bundle ID. No secret is issued.
+   - [Open Credentials](https://console.cloud.google.com/apis/credentials)
+   - Bundle ID: `<bundle id>`
+   - Scope: `https://www.googleapis.com/auth/drive.file`
+4. Set the three public IDs as repository variables (Settings → Secrets and variables → Actions → Variables), or in the build's environment, then build again.
+
+If it does not work:
+
+- A row still says “Needs setup” after setting a variable: the IDs are read at build time; build (or deploy) again.
+- Google sign-in opens but never comes back: the iOS client's bundle ID must be the build's own (TDJ_APP_BUNDLE_ID).
+<!-- /guide:app_builds -->
+
+| Repository variable | Becomes in the page | Used by |
+|---|---|---|
+| `TDJ_SPOTIFY_CLIENT_ID` | `NEXT_PUBLIC_TDJ_SPOTIFY_CLIENT_ID` | the apps |
+| `TDJ_DROPBOX_CLIENT_ID` | `NEXT_PUBLIC_TDJ_DROPBOX_CLIENT_ID` | the apps and the web app |
+| `TDJ_GOOGLE_CLIENT_ID` | `NEXT_PUBLIC_TDJ_GOOGLE_CLIENT_ID` | the apps |
+| `TDJ_APP_BUNDLE_ID` | `NEXT_PUBLIC_TDJ_BUNDLE_ID` | the bundle ID the guides show to copy |
+
+```bash
+gh variable set TDJ_DROPBOX_CLIENT_ID --body <app key>
+gh variable set TDJ_GOOGLE_CLIENT_ID --body <client id>.apps.googleusercontent.com
+```
+
+A DJ's own Client ID (Settings → Connections → the service → More options) always wins over the build's.
+
+---
+
 ## For self-hosters: environment variables
 
 A self-hosted server reads every connector credential from the **environment first, then AWS Parameter Store**
 (`/tdj/<stage>/<KEY>`, SecureString), so a value set either way works, and the environment wins
 (`apps/web/src/lib/server/config.ts`). `sst.config.ts` forwards these names to the server function when they are set;
-none of them reaches the browser.
+none of them reaches the browser. The short version for a new deployment, with the redirect addresses for your own domain, is in [SELF_DEPLOY.md](SELF_DEPLOY.md#connectors-for-your-own-deployment).
 
 | Variable | Connector | Secret? | Also settable at `/admin` |
 |---|---|---|---|
@@ -429,6 +747,8 @@ none of them reaches the browser.
 | `YOUTUBE_API_KEY` | YouTube search without a login | **yes** (keep it private) | no: use one of the ways below |
 | `NEXT_PUBLIC_APP_URL` | the public address used in redirect URIs | no | yes ("Public URL") |
 | `TDJ_SPOTIFY_CLIENT_ID` (repository *variable*) | the Client ID built into the Mac / iPad apps | no | no |
+| `TDJ_DROPBOX_CLIENT_ID` (repository *variable*) | one-tap Dropbox from the device (apps and web), [above](#for-whoever-builds-the-apps) | no (public) | no: read at build time |
+| `TDJ_GOOGLE_CLIENT_ID` (repository *variable*) | one-tap Google Drive in the apps | no (public) | no: read at build time |
 | `PIPEDREAM_PROJECT_ID`, `PIPEDREAM_CLIENT_ID` | Pipedream Connect (one tap) | no | no: **environment only** (GitHub secrets, the shell, `apps/web/.env.local`) |
 | `PIPEDREAM_CLIENT_SECRET` | Pipedream Connect | **yes** | no: environment only |
 | `PIPEDREAM_ENVIRONMENT` (repository *variable*) | `development` (default) or `production` | no | no |
@@ -460,7 +780,7 @@ none of them reaches the browser.
 - `curl https://your-app.example/api/admin/public` answers `providers` (`spotify`, `google`, `dropbox`: true when both
   the ID and the secret are set) and `keys.youtube`. No value is ever in it.
 - `/admin` → *Test* next to each service proves the saved pair against the provider.
-- In the app: **Settings → Connections**: each service reads *Ready* when the server's credentials work.
+- In the app: **Settings → Connections**: each service reads *Connected* once you are signed in, and **Test connection** proves it against the provider.
 
 ---
 

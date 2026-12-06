@@ -88,7 +88,15 @@ for (const kind of ["dynamo", "memory"] as const)
         expect((await r.json()).owner).toBe(false);
       }
       expect(fake.table.size).toBe(0);
-      expect((await get()).status).toBe(401);
+    });
+
+    it("asking who you are is not an error: a visitor gets 200 { owner: false } and nothing else", async () => {
+      for (const cookie of [undefined, "tdj_admin=garbage", "tdj_uid=abc.def"]) {
+        const r = await get(cookie);
+        expect(r.status).toBe(200);
+        expect(await r.json()).toEqual({ owner: false });
+        expect(r.headers.get("cache-control")).toContain("no-store");
+      }
     });
 
     it("an expired or forged owner session is refused", async () => {

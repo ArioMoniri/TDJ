@@ -52,6 +52,8 @@ jobs:
           TDJ_DOMAIN: ${{ vars.TDJ_DOMAIN }}
           ANTHROPIC_MODEL: ${{ vars.ANTHROPIC_MODEL }}
           NEXT_PUBLIC_APP_URL: ${{ vars.NEXT_PUBLIC_APP_URL }}
+          # one-tap Dropbox in the browser (docs/CONNECTORS.md): a public app key, PKCE, no secret
+          TDJ_DROPBOX_CLIENT_ID: ${{ vars.TDJ_DROPBOX_CLIENT_ID }}
           # Connectors (docs/DEPLOY.md → Connectors). Empty secrets are skipped by sst.config.ts; never echoed.
           SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
           SPOTIFY_CLIENT_SECRET: ${{ secrets.SPOTIFY_CLIENT_SECRET }}

@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useSaving } from "@/lib/power";
 
 /* Loaded on demand: the dotLottie player chunk and its WASM are not part of the first paint. */
-const DotLottieReact = dynamic(() => import("@lottiefiles/dotlottie-react").then((m) => m.DotLottieReact), {
+const DotLottieReact = dynamic(() => import("@/lib/lottie").then((m) => m.DotLottieReact), {
   ssr: false,
 });
 

@@ -39,6 +39,7 @@ import { FloorLearning } from "@/components/FloorLearning";
 import {
   ActionRow,
   FieldRow,
+  FoldGroup,
   Group,
   PickerRow,
   Row,
@@ -120,7 +121,7 @@ function WhenIdle({ children }: { children: React.ReactNode }) {
 }
 
 /* The dotLottie player loads with the first test result, not with the page. */
-const DotLottieReact = dynamic(() => import("@lottiefiles/dotlottie-react").then((m) => m.DotLottieReact), {
+const DotLottieReact = dynamic(() => import("@/lib/lottie").then((m) => m.DotLottieReact), {
   ssr: false,
 });
 
@@ -438,6 +439,7 @@ export default function Settings({ searchParams }: { searchParams: Promise<Searc
           {/* 2026-11: the Booth follows Appearance; always dark there only when the DJ turns this on */}
           <SwitchRow
             label={tx("settings.booth.always_dark")}
+            setting="booth-always-dark"
             tip={tx("settings.booth.always_dark_tip")}
             checked={settings.boothDark === true}
             onChange={(v) => setSettings({ boothDark: v })}
@@ -603,12 +605,23 @@ export default function Settings({ searchParams }: { searchParams: Promise<Searc
     ),
     connections: (
       <>
-        {APP && <AppConnections />}
-        <Connectors />
-        {/* 2026-11: every service, what it unlocks, your own keys and "Set up your own" (docs/CONNECTORS.md) */}
+        {/* 2026-12: one row per service, each with its guided setup (lib/connections/guides.ts, docs/CONNECTORS.md) */}
         <Connections />
-        {/* 2026-11: where song details look for lyrics (LRCLIB; opt-in Musixmatch and Genius with your key) */}
-        <LyricsConnections />
+        {APP && <AppConnections />}
+        {/*
+          2026-12: the server's own sign-ins, the automation and the lyrics keys, folded: the list above is what a
+          DJ needs. A deep link to anything in here opens it (SettingsShell → reveal).
+        */}
+        <FoldGroup
+          bare
+          id="connections-legacy"
+          header={tx("guide.legacy")}
+          summary={tx("guide.legacy_summary")}
+        >
+          <Connectors />
+          {/* 2026-11: where song details look for lyrics (LRCLIB; opt-in Musixmatch and Genius with your key) */}
+          <LyricsConnections />
+        </FoldGroup>
         {/* 2026-11: a connected service's playlist (or a file) as a night (app/import) */}
         <Group>
           <Row
@@ -718,6 +731,7 @@ export default function Settings({ searchParams }: { searchParams: Promise<Searc
               <>
                 <SegmentedRow
                   label={tx("settings.provider")}
+                  setting="ai-provider"
                   tip={tx("settings.the_company_whose_model_writes_your")}
                   value={ai.provider}
                   items={AI_PROVIDERS}

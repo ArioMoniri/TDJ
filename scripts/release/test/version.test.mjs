@@ -13,6 +13,7 @@ import {
   commitSha,
   compareVersions,
   isVersion,
+  publicClientId,
   ROOT,
   readRelease,
   releaseEnv,
@@ -172,4 +173,16 @@ test("the release workflow verifies the updater assets before publishing and kee
   assert.match(sh, /verify-updater\.mjs/);
   assert.doesNotMatch(sh, /ios build[^\n]*--build-number/);
   assert.match(sh, /bundleVersion\\":\\"\$BUILD/);
+});
+
+test("the build's Dropbox and Google Client IDs: from the environment, well formed or nothing", () => {
+  const dropbox = "a1b2c3d4e5f6g7h";
+  const google = `${"1".repeat(12)}-${"a".repeat(32)}.apps.googleusercontent.com`;
+  const env = releaseEnv(ROOT, { TDJ_DROPBOX_CLIENT_ID: dropbox, TDJ_GOOGLE_CLIENT_ID: google });
+  assert.equal(env.NEXT_PUBLIC_TDJ_DROPBOX_CLIENT_ID, dropbox);
+  assert.equal(env.NEXT_PUBLIC_TDJ_GOOGLE_CLIENT_ID, google);
+  assert.equal(releaseEnv(ROOT, {}).NEXT_PUBLIC_TDJ_DROPBOX_CLIENT_ID, "");
+  assert.equal(releaseEnv(ROOT, {}).NEXT_PUBLIC_TDJ_GOOGLE_CLIENT_ID, "");
+  assert.equal(publicClientId("dropbox", { TDJ_DROPBOX_CLIENT_ID: "not a key" }), "");
+  assert.equal(publicClientId("google", { TDJ_GOOGLE_CLIENT_ID: "https://example.org" }), "");
 });

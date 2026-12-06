@@ -2,7 +2,16 @@ import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { HELP, main, parse } from "../src/cli.mjs";
-import { CONNECTOR_KEYS, CONNECTORS, LOCAL_ENV, pick, readLocal } from "../src/connectors.mjs";
+import {
+  CONNECTOR_KEYS,
+  CONNECTORS,
+  GUIDES,
+  guideLines,
+  guideOf,
+  LOCAL_ENV,
+  pick,
+  readLocal,
+} from "../src/connectors.mjs";
 import * as v from "../src/validate.mjs";
 import { checkout, fakeSys, IDENTITY, output, quiet } from "./helpers.mjs";
 
@@ -387,5 +396,67 @@ describe("tdj connectors --check", () => {
     expect(text).not.toContain("SETUP_CODE");
     // reads names only: no --with-decryption anywhere
     expect(sys.lines().join("\n")).not.toContain("--with-decryption");
+  });
+});
+
+describe("tdj connectors: the same guides as the app and the docs", () => {
+  it("takes each service's steps, limits, console and docs section from guides.json", () => {
+    const owner = {
+      spotify: "server_spotify",
+      youtube: "server_youtube",
+      google: "server_google",
+      dropbox: "server_dropbox",
+      pipedream: "pipedream",
+    };
+    for (const c of CONNECTORS) {
+      const g = guideOf(owner[/** @type {keyof typeof owner} */ (c.id)]);
+      expect(c.unlocks).toBe(g.gives);
+      expect(c.limits).toBe(g.limits);
+      expect(c.console).toBe(g.console);
+      expect(c.docs).toBe(g.docs);
+      expect(c.steps("https://dj.example")).toEqual(guideLines(g, "https://dj.example"));
+      expect(c.console).toMatch(/^https:\/\//);
+    }
+    // the guides a DJ follows in Settings are there too, and no value is left unfilled
+    for (const id of ["spotify_own", "youtube_key", "dropbox_own", "google_drive_own", "ai_key", "sync"])
+      expect(guideOf(id).audience).toBe("dj");
+    for (const g of GUIDES)
+      expect(guideLines(g, "https://dj.example", "org.example.tdj").join("\n")).not.toMatch(
+        /\{(origin|bundle)\}/,
+      );
+    const docs = readFileSync(new URL("../../../docs/CONNECTORS.md", import.meta.url), "utf8");
+    for (const g of GUIDES) for (const s of g.steps) for (const l of s.links) expect(docs).toContain(l);
+  });
+
+  it("--guide prints every guide for the deployment's address, asks nothing and needs no AWS", async () => {
+    const dir = checkout({ url: "https://dj.example" });
+    const o = output();
+    const sys = fakeSys();
+    const opened = /** @type {string[]} */ ([]);
+    expect(parse(["connectors", "--guide"]).flags).toMatchObject({ guide: true });
+    expect(HELP).toMatch(/connectors --guide/);
+    const code = await main(["connectors", "--guide"], {
+      ...base,
+      open: (u) => void opened.push(u),
+      log: o.log,
+      env: { TDJ_APP_BUNDLE_ID: "org.example.tdj" },
+      cwd: dir,
+      run: sys.run,
+      live: sys.live,
+    });
+    expect(code).toBe(0);
+    const text = strip(o.text());
+    for (const g of GUIDES) expect(text).toContain(g.title);
+    expect(text).toContain("https://developer.spotify.com/dashboard");
+    expect(text).toContain("https://console.cloud.google.com/apis/credentials");
+    expect(text).toContain("https://www.dropbox.com/developers/apps");
+    expect(text).toContain("https://dj.example/connections/callback");
+    expect(text).toContain("https://dj.example/api/google/callback");
+    expect(text).toContain("tdj://spotify-callback");
+    expect(text).toContain("org.example.tdj    (Bundle ID)");
+    expect(text).toContain("https://www.googleapis.com/auth/drive.file");
+    expect(text).toContain("TDJ_DROPBOX_CLIENT_ID");
+    expect(opened).toEqual([]);
+    expect(sys.lines().join("\n")).not.toMatch(/aws|gh secret/);
   });
 });

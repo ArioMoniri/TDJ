@@ -1,5 +1,6 @@
 import { challengeS256, createState, createVerifier } from "@/lib/app/pkce";
-import { type Invoke, type OwnProvider, readByo, writeByo } from "./byo";
+import { type BuiltInIds, builtInClientId } from "./builtIn";
+import { type Invoke, type OwnProvider, ownClientId, readByo, signedOut, writeByo } from "./byo";
 
 /**
  * 2026-11 — signing in with the DJ's own app at Dropbox (web and apps) and Google Drive (apps): Authorization Code
@@ -109,6 +110,8 @@ interface Pending {
   clientId: string;
   redirectUri?: string;
   next: string;
+  /** signed in with the build's Client ID, not one the DJ typed (lib/connections/builtIn.ts) */
+  builtIn?: boolean;
 }
 
 export interface OwnDeps {
@@ -122,6 +125,8 @@ export interface OwnDeps {
   session?: Pick<Storage, "getItem" | "setItem" | "removeItem"> | null;
   origin?: string;
   now?: () => number;
+  /** tests: the Client IDs the build ships with (default: the build's own, lib/connections/builtIn.ts) */
+  builtIn?: BuiltInIds;
 }
 const session = (d: OwnDeps) => {
   if (d.session !== undefined) return d.session;
@@ -133,15 +138,20 @@ const session = (d: OwnDeps) => {
 };
 
 /**
- * Starts a sign-in with the DJ's own app. Web: the browser leaves for the provider. Apps: the system browser opens;
- * the result says whether the DJ pastes a code next (`paste`, Dropbox) or the app comes back by itself (`wait`).
+ * Starts a sign-in with the DJ's own app, or (2026-12, one tap) with the Client ID the build ships with when the DJ
+ * saved none. Web: the browser leaves for the provider. Apps: the system browser opens; the result says whether the
+ * DJ pastes a code next (`paste`, Dropbox) or the app comes back by itself (`wait`). `no_client`: there is no
+ * Client ID to sign in with (the guided setup is shown instead), or the provider cannot do it here: Google's web
+ * clients need a client secret at the token exchange, so a browser never signs in to Google by itself.
  */
 export async function beginOwnLogin(
   provider: OwnProvider,
   d: OwnDeps,
   next = "/settings",
 ): Promise<"left" | "paste" | "wait" | "no_client"> {
-  const clientId = readByo()[provider]?.clientId ?? "";
+  if (!d.app && provider === "google") return "no_client";
+  const own = ownClientId(provider);
+  const clientId = own || builtInClientId(provider, d.builtIn);
   if (!clientId) return "no_client";
   let redirectUri: string | undefined;
   if (!d.app) redirectUri = ownWebRedirect(d.origin ?? location.origin);
@@ -154,7 +164,7 @@ export async function beginOwnLogin(
     state,
     redirectUri,
   });
-  const p: Pending = { provider, verifier, state, clientId, redirectUri, next };
+  const p: Pending = { provider, verifier, state, clientId, redirectUri, next, builtIn: !own || undefined };
   try {
     session(d)?.setItem(PENDING, JSON.stringify(p));
   } catch {}
@@ -210,7 +220,13 @@ export async function finishOwnLogin(
       })) as { access: string; expires: number } | undefined;
       if (!t?.access) return { ok: false, error: "failed" };
       writeByo({
-        [p.provider]: { clientId: p.clientId, connected: true, access: t.access, expires: t.expires },
+        [p.provider]: {
+          clientId: p.clientId,
+          connected: true,
+          access: t.access,
+          expires: t.expires,
+          ...(p.builtIn ? { builtIn: true } : {}),
+        },
       });
     } catch {
       return { ok: false, error: "failed" };
@@ -218,7 +234,9 @@ export async function finishOwnLogin(
   } else {
     const t = await tokenRequest(p.provider, form, d.fetch, now);
     if (!t) return { ok: false, error: "failed" };
-    writeByo({ [p.provider]: { clientId: p.clientId, connected: true, ...t } });
+    writeByo({
+      [p.provider]: { clientId: p.clientId, connected: true, ...t, ...(p.builtIn ? { builtIn: true } : {}) },
+    });
   }
   const next = p.next.startsWith("/") && !p.next.startsWith("//") ? p.next : "/settings";
   return { ok: true, provider: p.provider, next };
@@ -258,7 +276,7 @@ export async function ownAccess(provider: OwnProvider, d: OwnDeps): Promise<stri
         expires: number;
       } | null;
       if (!t?.access) {
-        writeByo({ [provider]: { clientId: own.clientId } });
+        writeByo({ [provider]: signedOut(own) });
         return null;
       }
       writeByo({ [provider]: { ...own, access: t.access, expires: t.expires } });
@@ -271,7 +289,7 @@ export async function ownAccess(provider: OwnProvider, d: OwnDeps): Promise<stri
   const t = await tokenRequest(provider, ownRefreshForm(own.clientId, own.refresh), d.fetch, now);
   if (!t) {
     // the grant is gone (revoked, another app key): signed out, the app key stays
-    writeByo({ [provider]: { clientId: own.clientId } });
+    writeByo({ [provider]: signedOut(own) });
     return null;
   }
   writeByo({ [provider]: { ...own, ...t, refresh: t.refresh ?? own.refresh } });
@@ -285,5 +303,5 @@ export async function ownDisconnect(
 ): Promise<void> {
   const own = readByo()[provider];
   if (d.app) await d.invoke?.("byo_oauth_logout", { provider }).catch(() => {});
-  writeByo({ [provider]: own ? { clientId: own.clientId } : undefined });
+  writeByo({ [provider]: signedOut(own) });
 }
