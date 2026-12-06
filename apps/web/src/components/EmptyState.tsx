@@ -1,8 +1,8 @@
 "use client";
-import { DotLottieReact } from "@lottiefiles/dotlottie-react";
 import { motion, useReducedMotion } from "motion/react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useInViewport } from "@/lib/hooks";
+import { DotLottieReact } from "@/lib/lottie";
 import { rise } from "@/lib/motion";
 import { useSaving } from "@/lib/power";
 

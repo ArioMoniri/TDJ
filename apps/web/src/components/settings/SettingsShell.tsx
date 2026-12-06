@@ -23,6 +23,7 @@ import { SearchField } from "@/components/SearchField";
 import { APP } from "@/lib/app/target";
 import { t } from "@/lib/i18n";
 import {
+  entryLabel,
   hashTarget,
   isSection,
   SECTION_GROUPS,
@@ -349,7 +350,7 @@ export function SettingsShell({
                       <Row
                         key={e.id}
                         tile={<Tile color={meta(e.section).color}>{ICONS[e.section]}</Tile>}
-                        label={t(e.label)}
+                        label={entryLabel(e, t)}
                         sub={e.help ? t(e.help) : undefined}
                         tip={t(meta(e.section).title)}
                         chevron

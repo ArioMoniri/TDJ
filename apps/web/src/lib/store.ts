@@ -130,6 +130,15 @@ function idleLocalStorage<T>(): PersistStorage<T> | undefined {
   };
 }
 
+/** the one load of the DJ's database in flight (bootOverrides) */
+let booting: Promise<void> | null = null;
+/** changes made before the DJ's database answered, in order: boot makes them again on the loaded copy */
+let earlyChanges: {
+  overrides: Array<(o: AppOverrides) => AppOverrides>;
+  memory: Array<(m: AgentMemory) => AgentMemory>;
+} = { overrides: [], memory: [] };
+const replay = <T>(loaded: T, fns: Array<(v: T) => T>): T => fns.reduce((v, fn) => fn(v), loaded);
+
 /**
  * History saves before the user's database answered stay in this browser: the server row (the device's SQLite in the
  * apps) is replaced by what a save sends, and an early list holds only this load's nights. Boot merges and saves.
@@ -223,40 +232,59 @@ export const useStore = create<State>()(
       setBusy: (busy) => set({ busy }),
       setSettings: (x) => set((s) => ({ settings: { ...s.settings, ...x } })),
       setSpotifyToken: (spotifyToken) => set({ spotifyToken }),
-      bootOverrides: async () => {
-        if (get().overridesReady) return;
-        const { overrides, memory, mode, history: serverHistory } = await loadOverrides();
-        const local = await loadHistoryLocal();
-        // 2026-11: a night composed or imported before the database answered is in memory only (its save stayed
-        // local: sent to the server then, the device's list would have been replaced by it alone)
-        const early = get().history;
-        const merged = mergeHistory(early, serverHistory ?? [], local);
-        set({ overrides, memory, history: merged, storageMode: mode, overridesReady: true });
-        // apps: a night kept only in the web view's cache (written before the database answered) joins the device database
-        // (and a night made before it answered joins the user's server row / the device database too)
-        if (
-          mode === "server" &&
-          (APP || early.length > 0) &&
-          merged.some((h) => !(serverHistory ?? []).some((x) => (x as HistorySnapshot)?.id === h.id))
-        )
-          saveHistory(merged, mode, true);
+      bootOverrides: () => {
+        if (get().overridesReady) return Promise.resolve();
+        // one load, however many callers: a second one landing later would replace what the first one set
+        booting ??= (async () => {
+          const { overrides, memory, mode, history: serverHistory } = await loadOverrides();
+          const local = await loadHistoryLocal();
+          // 2026-11: a night composed or imported before the database answered is in memory only (its save stayed
+          // local: sent to the server then, the device's list would have been replaced by it alone)
+          const early = get().history;
+          const merged = mergeHistory(early, serverHistory ?? [], local);
+          // 2026-12: a change made before the database answered (an early tap on a learning switch) is made again
+          // on the loaded copy: the load used to replace it, and its save had already written "empty + the tap"
+          const taps = earlyChanges;
+          earlyChanges = { overrides: [], memory: [] };
+          const o = replay(overrides, taps.overrides);
+          const m = replay(memory, taps.memory);
+          set({ overrides: o, memory: m, history: merged, storageMode: mode, overridesReady: true });
+          if (taps.overrides.length) saveOverrides(o, mode);
+          if (taps.memory.length) saveMemory(m, mode);
+          // apps: a night kept only in the web view's cache (written before the database answered) joins the device
+          // database (and a night made before it answered joins the user's server row / the device database too)
+          if (
+            mode === "server" &&
+            (APP || early.length > 0) &&
+            merged.some((h) => !(serverHistory ?? []).some((x) => (x as HistorySnapshot)?.id === h.id))
+          )
+            saveHistory(merged, mode, true);
+        })().finally(() => {
+          booting = null;
+        });
+        return booting;
       },
       updateOverrides: (fn) => {
         const next = fn(get().overrides);
         set({ overrides: next });
-        saveOverrides(next, get().storageMode);
+        // before the database answered nothing is written (it would replace the stored copy): boot replays it
+        if (!get().overridesReady) earlyChanges.overrides.push(fn);
+        else saveOverrides(next, get().storageMode);
       },
       resetOverrides: async () => {
         set({ overrides: {} });
+        if (!get().overridesReady) earlyChanges.overrides = [() => ({})];
         await clearOverrides(get().storageMode);
       },
       updateMemory: (fn) => {
         const next = fn(get().memory);
         set({ memory: next });
-        saveMemory(next, get().storageMode);
+        if (!get().overridesReady) earlyChanges.memory.push(fn);
+        else saveMemory(next, get().storageMode);
       },
       clearMemory: async () => {
         set({ memory: emptyMemory() });
+        if (!get().overridesReady) earlyChanges.memory = [() => emptyMemory()];
         await clearMemoryStore(get().storageMode);
       },
     }),

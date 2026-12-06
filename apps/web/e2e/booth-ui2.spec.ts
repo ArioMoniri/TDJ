@@ -306,6 +306,48 @@ test.describe("1. one clean column, one gap", () => {
     }
 });
 
+test("2b. the Scrub pill is a 44 px touch target at every width, and the card's head keeps its height", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openBooth(page);
+  for (const w of [1440, 1180, 834, 393, 320]) {
+    await page.setViewportSize({ width: w, height: 900 });
+    await page.waitForTimeout(300);
+    const rail = page.getByTestId("booth-energy-rail");
+    if (!(await rail.isVisible())) await page.getByTestId("booth-deck-more").click();
+    await expect(rail).toBeVisible();
+    const m = await rail.getByTestId("booth-scrub-toggle").evaluate((e) => {
+      e.scrollIntoView({ block: "center" });
+      const r = e.getBoundingClientRect();
+      const b = getComputedStyle(e, "::before");
+      const head = e.closest(".booth-energy-head")!.getBoundingClientRect();
+      // what a tap at the middle of each edge of the 44 px box lands on (the box is a capsule: no corners)
+      const hit = (x: number, y: number) => {
+        const at = document.elementFromPoint(x, y);
+        return !!at && (at === e || e.contains(at));
+      };
+      return {
+        w: r.width,
+        h: r.height,
+        pill: r.height - Number.parseFloat(b.top) - Number.parseFloat(b.bottom),
+        head: head.height,
+        edges: [
+          hit(r.left + r.width / 2, r.top + 2),
+          hit(r.left + r.width / 2, r.bottom - 2),
+          hit(r.left + 2, r.top + r.height / 2),
+          hit(r.right - 2, r.top + r.height / 2),
+        ],
+      };
+    });
+    expect(m.w, `${w}px: width`).toBeGreaterThanOrEqual(44);
+    expect(m.h, `${w}px: height`).toBeGreaterThanOrEqual(44);
+    expect(m.pill, `${w}px: the drawn pill`).toBe(32);
+    expect(m.head, `${w}px: the head's height`).toBe(44);
+    expect(m.edges, `${w}px: taps at the edges`).toEqual([true, true, true, true]);
+  }
+});
+
 test("2. Energy tonight: Scrub is off by default; on, a drag and the arrow keys pick a tanda; Play from tanda N plays it (mid-night: armed, then confirmed)", async ({
   page,
 }) => {
@@ -315,14 +357,16 @@ test("2. Energy tonight: Scrub is off by default; on, a drag and the arrow keys 
   const toggle = rail.getByTestId("booth-scrub-toggle");
   await expect(toggle).toHaveAttribute("aria-pressed", "false");
   await expect(rail.getByTestId("booth-scrub-line")).toHaveCount(0);
-  // (2026-11, the owner: a compact pill beside the title — 32 px drawn, its target 44 px through a 6 px margin)
+  // (2026-11, the owner: a compact pill beside the title. 2026-12, function check: the button measured 32 x 32 —
+  // the button itself is now the 44 px target and the 32 px pill is drawn inside it)
   const box = (await toggle.boundingBox())!;
-  expect(box.height).toBeGreaterThanOrEqual(32);
-  const hit = await toggle.evaluate((e) => {
-    const a = getComputedStyle(e, "::after");
+  expect(box.height).toBeGreaterThanOrEqual(44);
+  expect(box.width).toBeGreaterThanOrEqual(44);
+  const drawn = await toggle.evaluate((e) => {
+    const a = getComputedStyle(e, "::before");
     return e.getBoundingClientRect().height - Number.parseFloat(a.top) - Number.parseFloat(a.bottom);
   });
-  expect(hit).toBeGreaterThanOrEqual(44);
+  expect(drawn).toBe(32);
   // a stray drag on the chart with Scrub off changes nothing
   const svg = rail.getByTestId("booth-energy-svg");
   await svg.scrollIntoViewIfNeeded();

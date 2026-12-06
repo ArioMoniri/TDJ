@@ -84,7 +84,10 @@ test("a DJ who is not the owner sees no Owner section and cannot contribute", as
     },
   });
   expect(r.status()).toBe(401);
-  expect((await page.request.get("/api/owner/contributions")).status()).toBe(401);
+  // asking is not an error (no console error on every Settings load): 200 with "not the owner"
+  const who = await page.request.get("/api/owner/contributions");
+  expect(who.status()).toBe(200);
+  expect(await who.json()).toEqual({ owner: false });
   await page.waitForTimeout(500);
   await expect(page.getByTestId("settings-owner")).toHaveCount(0);
 });

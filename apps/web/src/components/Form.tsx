@@ -114,7 +114,9 @@ export function Row({
       {t.tag}
       {tile}
       <span className="min-w-0 flex-1">
-        <span className="cell-label">{label}</span>
+        <span className="cell-label" data-row-label>
+          {label}
+        </span>
         {sub && <span className="text-footnote cell-sub text-[var(--label-2)]">{sub}</span>}
       </span>
       {value !== undefined && <span className="cell-value text-body">{value}</span>}
@@ -216,7 +218,9 @@ export function PickerRow<K extends string>({
       {t.tag}
       {tile}
       <label htmlFor={id} className="min-w-0 flex-1">
-        <span className="cell-label">{label}</span>
+        <span className="cell-label" data-row-label>
+          {label}
+        </span>
         {sub && <span className="text-footnote cell-sub text-[var(--label-2)]">{sub}</span>}
       </label>
       {trailingDot && (
@@ -281,7 +285,9 @@ export function SwitchRow({
       {t.tag}
       {tile}
       <span className="min-w-0 flex-1">
-        <span className="block">{label}</span>
+        <span className="block" data-row-label>
+          {label}
+        </span>
         {sub && <span className="text-footnote block text-[var(--label-2)]">{sub}</span>}
       </span>
       {children}
@@ -329,7 +335,9 @@ export function StepperRow({
       {t.tag}
       {tile}
       <span className="min-w-0 flex-1">
-        <span className="cell-label">{label}</span>
+        <span className="cell-label" data-row-label>
+          {label}
+        </span>
         {sub && <span className="text-footnote cell-sub text-[var(--label-2)]">{sub}</span>}
       </span>
       {children}
@@ -384,7 +392,9 @@ export function SliderRow({
     <div className="cell flex-col items-stretch gap-1" {...on(t.props)}>
       {t.tag}
       <div className="flex items-center justify-between gap-3">
-        <label htmlFor={sid}>{label}</label>
+        <label htmlFor={sid} data-row-label>
+          {label}
+        </label>
         <span className="flex items-center gap-1">
           {children}
           <span className="cell-value tabular-nums">{display}</span>
@@ -414,6 +424,7 @@ export function ActionRow({
   busy,
   id,
   tip,
+  setting,
 }: {
   label: ReactNode;
   onClick: () => void;
@@ -422,6 +433,8 @@ export function ActionRow({
   busy?: boolean;
   id?: string;
   tip?: string;
+  /** the setting this row is, for Settings' search and deep links (lib/settingsIndex.ts) */
+  setting?: string;
 }) {
   const t = useTip(tip);
   return (
@@ -429,12 +442,19 @@ export function ActionRow({
       type="button"
       {...on(t.props)}
       id={id}
+      data-setting={setting}
       onClick={onClick}
       disabled={disabled || busy}
       className={`cell cell-tap w-full justify-center ${destructive ? "text-[var(--destructive)]" : "text-[var(--tint)]"} disabled:text-[var(--label-3)]`}
     >
       {t.tag}
-      {busy ? <LoaderCircle size={16} className="animate-spin" aria-label={tx("form.working")} /> : label}
+      {busy ? (
+        <LoaderCircle size={16} className="animate-spin" aria-label={tx("form.working")} />
+      ) : (
+        <span data-row-label className="contents">
+          {label}
+        </span>
+      )}
     </button>
   );
 }
@@ -498,7 +518,9 @@ export function SegmentedRow<K extends string>({
       {tile}
       <span className="seg-row-label min-w-0 flex-1">
         {/* the label wraps rather than truncating ("Where the night rises and …", wave 2) */}
-        <span className="block text-pretty">{label}</span>
+        <span className="block text-pretty" data-row-label>
+          {label}
+        </span>
         {sub && <span className="text-footnote block text-[var(--label-2)]">{sub}</span>}
       </span>
       {children}
@@ -595,7 +617,9 @@ export function CheckRow({
       {t.tag}
       {tile}
       <span className="min-w-0 flex-1">
-        <span className="cell-label">{label}</span>
+        <span className="cell-label" data-row-label>
+          {label}
+        </span>
         {sub && <span className="text-footnote cell-sub text-[var(--label-2)]">{sub}</span>}
       </span>
       <span className="grid h-5 w-5 place-items-center">
@@ -683,7 +707,9 @@ export function FieldRow({
       {t.tag}
       {tile}
       <span className="min-w-0 flex-[0_1_45%]">
-        <span className="cell-label">{label}</span>
+        <span className="cell-label" data-row-label>
+          {label}
+        </span>
         {sub && <span className="text-footnote cell-sub text-[var(--label-2)]">{sub}</span>}
       </span>
       {children}
