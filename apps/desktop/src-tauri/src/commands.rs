@@ -291,15 +291,22 @@ pub async fn save_file(app: AppHandle, name: String, bytes: Vec<u8>) -> Res<Opti
     Ok(Some(path.to_string_lossy().into()))
 }
 
+/// What a page gets when it asks an iPhone or iPad for the print dialog: where printing is, not a promise.
+#[cfg_attr(desktop, allow(dead_code))]
+pub const PRINT_ON_MOBILE: &str =
+    "This iPhone or iPad has no print dialog in the app. Use Export → Print / Save as PDF: it opens the share sheet, where Print is.";
+
 #[tauri::command]
 pub fn print_page(window: WebviewWindow) -> Res<()> {
     #[cfg(desktop)]
     return window.print().map_err(|e| e.to_string());
-    // TODO(mac): UIPrintInteractionController in the iPad Swift plugin; until then Export → PDF/share.
+    // iPhone and iPad: the web view has no print dialog. The page never calls this there: Export → Print / Save as
+    // PDF hands the set list to the share sheet as a file, whose actions include Print (apps/web/src/app/print).
+    // TODO(ios): UIPrintInteractionController in the Swift plugin for a one-tap print.
     #[cfg(mobile)]
     {
         let _ = window;
-        Err("Printing from iPhone and iPad arrives with the next build. Use Export → Share.".into())
+        Err(PRINT_ON_MOBILE.into())
     }
 }
 

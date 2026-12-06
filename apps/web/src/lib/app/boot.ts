@@ -29,8 +29,7 @@ if (APP && typeof window !== "undefined") {
   void import("./login").then((m) => m.syncAppSpotify());
   // the Mac app starts local ACP agents (Settings → Models → Keys and agents)
   void import("./ai").then((m) => m.registerDeviceAgents()).catch(() => {});
-  // the animation player's WebAssembly ships in the app (apps/desktop/scripts/build-ui.mjs), not from a CDN
-  void import("@lottiefiles/dotlottie-react").then((m) => m.setWasmUrl("/dotlottie-player.wasm"));
+  // (the animation player's WebAssembly ships in the app and on the web alike: lib/lottie.ts)
 }
 
 const mark = (key: string | undefined) => (key ? KEYCHAIN_KEY : "");

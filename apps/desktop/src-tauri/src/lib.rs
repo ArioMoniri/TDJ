@@ -643,12 +643,8 @@ fn on_menu(app: &AppHandle, id: &str) {
             );
             return;
         }
-        "export.print" => {
-            if let Some(main) = app.get_webview_window(MAIN) {
-                let _ = main.print();
-            }
-            return;
-        }
+        // "export.print" is the page's: it opens the set list (apps/web/src/app/print) and prints that, through
+        // `print_page`. It used to print whatever page was open.
         _ => {}
     }
     if let Some(main) = app.get_webview_window(MAIN) {

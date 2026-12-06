@@ -1,15 +1,15 @@
 "use client";
-import type { DotLottie } from "@lottiefiles/dotlottie-react";
 import { Disc3, LoaderCircle } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { COMPOSE_STEPS, composeStep, expectedComposeMs } from "@/lib/composeProgress";
 import { t } from "@/lib/i18n";
+import type { DotLottie } from "@/lib/lottie";
 import { DUR } from "@/lib/motion";
 
 /* The dotLottie player (its chunk and its WASM) loads the first time the narrative shows, not with the page. */
-const DotLottieReact = dynamic(() => import("@lottiefiles/dotlottie-react").then((m) => m.DotLottieReact), {
+const DotLottieReact = dynamic(() => import("@/lib/lottie").then((m) => m.DotLottieReact), {
   ssr: false,
 });
 

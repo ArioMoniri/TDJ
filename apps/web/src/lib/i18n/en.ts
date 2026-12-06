@@ -2798,6 +2798,27 @@ export const en = {
   "exportSheet.open_in_youtube": "Open in YouTube",
   "exportSheet.open_in_youtube_music": "Open in YouTube Music",
   "exportSheet.other": "Other",
+  "exportSheet.print": "Print / Save as PDF",
+  "exportSheet.print_sub": "The set list on paper: every tanda, its cortina and its time",
+  "print.title": "Set list",
+  "print.share": "Share or print…",
+  "print.share_note":
+    "On iPhone and iPad the set list goes to the share sheet as a file: choose Print there, or save it to Files and print it from there.",
+  "print.saved": "Set list saved as a file. Open it and choose Print.",
+  "print.start_time": "Start time",
+  "print.start_footer":
+    "With a start time the sheet shows clock times; without one, time from the start of the night.",
+  "print.paper_note":
+    "Fits A4 and Letter, black on white. A tanda is never split over two pages. Choose “Save as PDF” in the print dialog for a file.",
+  "print.none": "No night to print",
+  "print.none_sub": "Compose a night or open one from History, then choose Print in Export.",
+  "print.cortina": "Cortina",
+  "print.opening": "Opening",
+  "print.closing": "Closing",
+  "print.break": "Break, {minutes} min",
+  "print.summary": "{hours} h {minutes} min · {tandas} tandas · {songs} songs",
+  "print.span_elapsed": "{start} → {end} from the start",
+  "print.footer": "Printed from T-DJ",
   "exportSheet.paste_the_address_of_a_pipedream":
     "Paste the address of a Pipedream, Make, Zapier or n8n webhook: T-DJ sends it the file, with the format and the set's name. The address stays in this browser only.",
   "exportSheet.paths_under": "Paths under {p1}",
