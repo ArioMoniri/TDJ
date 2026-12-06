@@ -146,7 +146,16 @@ case "$SIGNING" in
   store) node scripts/release/apple-setup.mjs setup --store "$SIGNING_STORE" --team-id "$TEAM_ID" --bundle-id "$BUNDLE_ID" \
            || echo "! apple-setup reported a problem above; continuing with what the store holds"
          node scripts/release/apple-setup.mjs export --store "$SIGNING_STORE" --out "$SIGN" ;;
-  ssm)   [ -n "$(ls -A "$SIGN" 2>/dev/null)" ] || die "no signing material in SSM /tdj/apple and no repository secrets" ;;
+  ssm)   [ -n "$(ls -A "$SIGN" 2>/dev/null)" ] || die "no signing material in SSM /tdj/apple and no repository secrets"
+         # 2026-12: SSM may hold only part of it (the App Store certificate and profiles that apple-setup renewed):
+         # what it does not hold comes from the repository secrets (Developer ID, the Mac installer certificate)
+         for p in APPLE_DISTRIBUTION_CERT MAC_INSTALLER_CERT DEVELOPER_ID_APPLICATION_CERT; do
+           v="${p}_P12"; w="${p}_PASSWORD"
+           if [ ! -f "$SIGN/$p.p12" ] && [ -n "${!v:-}" ]; then
+             printf '%s' "${!v}" | base64 --decode > "$SIGN/$p.p12"; printf '%s' "${!w}" > "$SIGN/$p.password"
+             echo "$p: from the repository secrets (not in SSM)"
+           fi
+         done ;;
   env)   # GitHub environment secrets (APPLE_SETUP.md names), base64
          for p in APPLE_DISTRIBUTION_CERT MAC_INSTALLER_CERT DEVELOPER_ID_APPLICATION_CERT; do
            v="${p}_P12"; w="${p}_PASSWORD"
