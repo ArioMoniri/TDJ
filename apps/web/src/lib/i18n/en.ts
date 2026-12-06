@@ -6380,7 +6380,8 @@ export const en = {
   "devsync.server_url": "Server address",
   "devsync.server_url_bad": "Use an address that starts with https://",
   "devsync.server_save": "Use",
-  "devsync.server_foot": "Run your own copy of this app? Enter its address. Any such server works: it only stores encrypted data.",
+  "devsync.server_foot":
+    "Run your own copy of this app? Enter its address. Any such server works: it only stores encrypted data.",
   "devsync.icloud": "iCloud",
   "devsync.icloud_sub": "Also syncs through your iCloud Drive, even with no server",
   "devsync.icloud_off": "iCloud Drive is off on this device: turn it on in System Settings to use it here.",

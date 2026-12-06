@@ -2200,9 +2200,12 @@ export function Composer() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate">{tx("composer.build_by_hand")}</span>
-                  <span className="text-footnote block [overflow-wrap:anywhere] text-[var(--label-2)]">
-                    {tx("composer.pick_every_tanda_yourself_with_suggestions")}
-                  </span>
+                  {/* (one line that slides when it is cut: a wrapped line here pushes the rows under the phone's
+                      floating Compose, which then hides) */}
+                  <FitText
+                    text={tx("composer.pick_every_tanda_yourself_with_suggestions")}
+                    className="text-footnote block text-[var(--label-2)]"
+                  />
                 </span>
                 <ChevronRight size={16} strokeWidth={2.5} className="cell-chevron" aria-hidden />
               </Link>
@@ -2225,9 +2228,12 @@ export function Composer() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate">{tx("import.entry")}</span>
-                  <span className="text-footnote block [overflow-wrap:anywhere] text-[var(--label-2)]">
-                    {tx("import.entry_sub")}
-                  </span>
+                  {/* (one line that slides when it is cut: a wrapped line here pushes the rows under the phone's
+                      floating Compose, which then hides) */}
+                  <FitText
+                    text={tx("import.entry_sub")}
+                    className="text-footnote block text-[var(--label-2)]"
+                  />
                 </span>
                 <ChevronRight size={16} strokeWidth={2.5} className="cell-chevron" aria-hidden />
               </Link>

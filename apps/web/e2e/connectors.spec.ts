@@ -869,6 +869,8 @@ test("Settings (hosted): the one Spotify row shows the account; its sheet signs 
   await page.getByTestId("guide-open-spotify").click();
   const sheet = page.getByTestId("guide-sheet-spotify");
   await expect(sheet.locator("#guide-status-spotify")).toContainText("Test DJ");
+  // Sign out is behind "More options"
+  await sheet.locator("#guide-advanced-spotify > .fold-head").click();
   await expect(sheet.locator("#guide-signout-spotify")).toBeVisible();
   // signed in: nobody is asked for a seat
   await expect(sheet.getByTestId("guide-seats")).toHaveCount(0);
@@ -2041,6 +2043,7 @@ test("Settings (direct): Google and Dropbox each have one row with the account; 
   await page.getByTestId("guide-open-dropbox").click();
   const dbx = page.getByTestId("guide-sheet-dropbox");
   await expect(dbx.locator("#guide-status-dropbox")).toContainText("Test Dropbox");
+  await dbx.locator("#guide-advanced-dropbox > .fold-head").click();
   await expect(dbx.locator("#guide-signout-dropbox")).toBeVisible();
   await dbx.getByRole("button", { name: "Done" }).click();
   // what the list does not cover: which Google permission is given, one at a time
@@ -2059,7 +2062,7 @@ test("Settings (direct): Google and Dropbox each have one row with the account; 
   ]);
   const q = new URL(grant.url()).searchParams;
   expect(q.get("scope")).toBe("youtube");
-  expect(q.get("next")).toBe("/settings");
+  expect(q.get("next")).toBe("/settings?section=connections");
   await ctx.close();
   // logged out: one button per row, pointing at the server login routes
   const ctx2 = await browser.newContext({ baseURL: APP });
@@ -2071,14 +2074,18 @@ test("Settings (direct): Google and Dropbox each have one row with the account; 
     page2.getByTestId("guide-open-google_drive").click(),
   ]);
   expect(new URL(login.url()).pathname).toBe("/api/google/login");
-  await page2.goto("/settings?section=connections");
-  await expect(page2.getByTestId("guide-open-dropbox")).toHaveText("Connect");
+  await ctx2.close();
+  // (a fresh browser: the mock signs the first one in as soon as it reaches the login route)
+  const ctx3 = await browser.newContext({ baseURL: APP });
+  const page3 = await ctx3.newPage();
+  await page3.goto("/settings?section=connections");
+  await expect(page3.getByTestId("guide-open-dropbox")).toHaveText("Connect");
   const [dlogin] = await Promise.all([
-    page2.waitForRequest((r) => r.url().startsWith(`${APP}/api/dropbox/login`)),
-    page2.getByTestId("guide-open-dropbox").click(),
+    page3.waitForRequest((r) => r.url().startsWith(`${APP}/api/dropbox/login`)),
+    page3.getByTestId("guide-open-dropbox").click(),
   ]);
   expect(new URL(dlogin.url()).pathname).toBe("/api/dropbox/login");
-  await ctx2.close();
+  await ctx3.close();
 });
 
 test("Export sheet (direct): Save to Dropbox uploads the chosen format with the session cookie; Drive without its scope goes to consent", async ({

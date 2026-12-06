@@ -6595,7 +6595,8 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "devsync.server_url": "Sunucu adresi",
   "devsync.server_url_bad": "https:// ile başlayan bir adres kullan",
   "devsync.server_save": "Kullan",
-  "devsync.server_foot": "Bu uygulamanın kendi kopyasını mı çalıştırıyorsun? Adresini yaz. Böyle her sunucu olur: yalnızca şifreli veri saklar.",
+  "devsync.server_foot":
+    "Bu uygulamanın kendi kopyasını mı çalıştırıyorsun? Adresini yaz. Böyle her sunucu olur: yalnızca şifreli veri saklar.",
   "devsync.icloud": "iCloud ile",
   "devsync.icloud_sub": "Sunucu olmasa da iCloud Drive üzerinden de eşitler",
   "devsync.icloud_off": "Bu cihazda iCloud Drive kapalı: burada kullanmak için Sistem Ayarları'ndan aç.",

@@ -16,6 +16,7 @@ export function KeyLink({ url, label, testId }: { url: string; label: string; te
       rel="noreferrer"
       className="cell cell-tap text-[var(--tint)]"
       data-testid={testId}
+      data-key-link=""
       onClick={(e) => {
         if (APP) {
           e.preventDefault();
