@@ -421,8 +421,15 @@ if [ "$GH_RELEASE" = 1 ] && want dmg; then
       [ "$TAG_SHA" = "$HEAD_SHA" ] || die "v$VERSION is already published from ${TAG_SHA:-another commit}; this is $HEAD_SHA (pnpm release:version <next>)"
     fi
   else
+    # GitHub refuses the workflow token (403) when the target commit is no longer the branch tip and workflow files
+    # differ (2026-12, a push landed during the build): fall back to the branch, and say so. Publish only after
+    # checking the branch tip is the commit in the notes.
     gh release create "v$VERSION" -R "$REPO" --draft --target "$HEAD_SHA" --title "T-DJ $VERSION" \
-      --notes-file "$OUT/release-notes.md"
+      --notes-file "$OUT/release-notes.md" \
+      || { echo "! draft at $HEAD_SHA refused; targeting the branch ${GITHUB_REF_NAME:-} instead"
+           [ -n "${GITHUB_REF_NAME:-}" ] || die "could not create the draft release v$VERSION"
+           gh release create "v$VERSION" -R "$REPO" --draft --target "$GITHUB_REF_NAME" --title "T-DJ $VERSION" \
+             --notes-file "$OUT/release-notes.md"; }
   fi
   gh release upload "v$VERSION" -R "$REPO" --clobber "$OUT/T-DJ-macOS.dmg" "$OUT/T-DJ-$VERSION-macOS.dmg" "$OUT/TDJ-macOS.dmg" \
     "$OUT/TDJ-macOS.app.tar.gz" "$OUT/TDJ-macOS.app.tar.gz.sig" "$OUT/latest.json" "$OUT/SHA256SUMS"
