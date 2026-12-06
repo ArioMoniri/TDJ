@@ -29,7 +29,13 @@ cleanup() {
 trap cleanup EXIT
 
 if [ "$store" = 1 ]; then
-  pnpm --filter @tdj/desktop store:creative --no-previews
+  log="$(mktemp)"
+  pnpm --filter @tdj/desktop store:creative --no-previews 2>&1 | tee "$log"
+  # a step that timed out means a screen did not load (an error page would be photographed): stop before composing more
+  if grep -q "skipped (" "$log"; then
+    echo "listing media: a capture step was skipped (see above); the images are not to be committed" >&2
+    exit 1
+  fi
   pnpm --filter @tdj/desktop store:banner
   pnpm --filter @tdj/desktop exec vitest run test/creative.test.ts test/metadata.test.ts
 fi

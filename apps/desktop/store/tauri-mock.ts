@@ -128,6 +128,8 @@ export async function installTauriMock(ctx: BrowserContext, o: MockOptions): Pro
       }
       case "spotify_access":
         return null;
+      case "byo_google_redirect":
+        return "com.example.tdj:/oauth2redirect";
       case "folder_list":
       case "cue_devices":
         return [];
