@@ -352,17 +352,17 @@
     "console": null,
     "steps": [
       {
-        "text": "On your first device, open Sync and turn it on. It shows a sync code.",
+        "text": "On your first device, open Sync, turn it on and choose Link another device. It shows a QR code, a link and the sync code.",
         "links": [],
         "copy": []
       },
       {
-        "text": "On this device, type that code, or scan its QR code with the camera.",
+        "text": "On this device, scan the QR code with the camera or open the link: T-DJ shows the library and asks before it joins.",
         "links": [],
         "copy": []
       },
       {
-        "text": "Paste the code here to join.",
+        "text": "Or paste the code here to join. This device's nights are kept and added to the library.",
         "links": [],
         "copy": []
       }

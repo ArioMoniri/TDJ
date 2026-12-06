@@ -13,6 +13,8 @@ export class SyncHttpError extends Error {
   constructor(
     readonly status: number,
     message: string,
+    /** with a 410: the new code, sealed for this device (handover.ts) */
+    readonly handover?: string,
   ) {
     super(message);
   }
@@ -29,8 +31,12 @@ export function serverTransport(o: {
   const f = o.fetch ?? ((...a: Parameters<typeof fetch>) => globalThis.fetch(...a));
   const headers = { "x-tdj-sync-id": o.id, "x-tdj-device": o.device };
   const fail = async (r: Response) => {
-    const j = (await r.json().catch(() => null)) as { error?: string } | null;
-    return new SyncHttpError(r.status, j?.error || `HTTP ${r.status}`);
+    const j = (await r.json().catch(() => null)) as { error?: string; handover?: unknown } | null;
+    return new SyncHttpError(
+      r.status,
+      j?.error || `HTTP ${r.status}`,
+      typeof j?.handover === "string" ? j.handover : undefined,
+    );
   };
   return {
     name: `server:${o.base || "here"}`,

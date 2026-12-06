@@ -3,8 +3,10 @@ import { clientKey } from "@/lib/server/guard";
 import {
   isDeviceTag,
   isSpaceId,
+  parseHandover,
   parseWrite,
   readSpace,
+  retireSpace,
   SYNC_LIMITS,
   SyncError,
   spaceKey,
@@ -22,7 +24,9 @@ export const dynamic = "force-dynamic";
  *
  * GET    ?since=<version>  → { version, more, records: [{ rid, blob }], devices }
  * PUT    { records: [{ rid, blob }] } → { version }
- * DELETE → the space and its records are gone (Reset sync code)
+ * DELETE [{ handover: { <device tag>: <envelope> } }] → the space and its records are gone (Reset sync code, Remove
+ *        a device). A device still on the old code gets 410, with the envelope left for its tag if there is one:
+ *        the new code, sealed so that only that device can open it (lib/sync/handover.ts)
  */
 const CORS = {
   "access-control-allow-origin": "*",
@@ -61,6 +65,10 @@ const failed = (e: unknown) =>
   e instanceof SyncError
     ? json({ error: e.message }, { status: e.status })
     : json({ error: "The sync server could not do that." }, { status: 500 });
+const failedSync = (e: unknown) =>
+  e instanceof SyncError && e.handover
+    ? json({ error: e.message, handover: e.handover }, { status: e.status })
+    : failed(e);
 
 export async function GET(req: Request) {
   const store = syncStore();
@@ -69,7 +77,7 @@ export async function GET(req: Request) {
   if (ctx instanceof NextResponse) return ctx;
   const since = Math.max(0, Math.floor(Number(new URL(req.url).searchParams.get("since") ?? 0)) || 0);
   try {
-    const r = await readSpace(store, ctx.space, since);
+    const r = await readSpace(store, ctx.space, since, Date.now(), ctx.device);
     // a reading device is "seen" (at most once a minute, so a poll does not write every time)
     if (ctx.device && r.version > 0 && Date.now() - (r.devices[ctx.device] ?? 0) > 60_000)
       await store.touchDevice(ctx.space, ctx.device, Date.now());
@@ -80,7 +88,7 @@ export async function GET(req: Request) {
       devices: r.devices,
     });
   } catch (e) {
-    return failed(e);
+    return failedSync(e);
   }
 }
 
@@ -97,7 +105,7 @@ export async function PUT(req: Request) {
     return json({ version });
   } catch (e) {
     if (e instanceof SyntaxError) return json({ error: "Invalid JSON." }, { status: 400 });
-    return failed(e);
+    return failedSync(e);
   }
 }
 
@@ -106,11 +114,13 @@ export async function DELETE(req: Request) {
   if (!store) return unavailable();
   const ctx = await guard(req, true);
   if (ctx instanceof NextResponse) return ctx;
+  const text = await req.text().catch(() => "");
+  if (text.length > 64_000) return json({ error: "Too much at once." }, { status: 413 });
   try {
-    const m = await store.manifest(ctx.space);
-    if (m) await store.drop(ctx.space, Object.keys(m.recs));
+    await retireSpace(store, ctx.space, text.trim() ? parseHandover(JSON.parse(text)) : undefined);
     return json({ ok: true });
   } catch (e) {
+    if (e instanceof SyntaxError) return json({ error: "Invalid JSON." }, { status: 400 });
     return failed(e);
   }
 }

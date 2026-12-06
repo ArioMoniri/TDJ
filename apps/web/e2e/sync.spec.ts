@@ -65,12 +65,13 @@ test("two devices with one sync code: nights arrive, then a rename and a delete 
   const b = await device(browser);
   await seed(a.page);
 
-  // A: turn sync on; its code is shown with a QR code
+  // A: turn sync on; Link another device shows a QR code, and the code to type behind "Type the code instead"
   await a.page.goto("/settings#settings-sync");
   await a.page.getByTestId("sync-start").click();
+  await expect(a.page.getByTestId("qr-code")).toBeVisible();
+  await a.page.getByTestId("sync-code-disclosure").click();
   const code = (await a.page.getByTestId("sync-code").innerText()).trim();
   expect(code).toMatch(/^tango(-[0-9a-z]{4}){7}$/);
-  await expect(a.page.getByTestId("qr-code")).toBeVisible();
   await a.page.keyboard.press("Escape");
   await expect(a.page.getByTestId("sync-status")).toHaveAttribute("data-status", "ok", { timeout: 30000 });
 
@@ -81,6 +82,11 @@ test("two devices with one sync code: nights arrive, then a rename and a delete 
   await expect(b.page.getByTestId("sync-start")).toBeVisible();
   await b.page.getByTestId("sync-join-input").fill(code.toUpperCase());
   await b.page.getByTestId("sync-join").click();
+  // the library is shown first (its two nights, its one device); B joins when it says so
+  await expect(b.page.getByTestId("sync-preview-library")).toContainText("2 nights · 1 device", {
+    timeout: 30000,
+  });
+  await b.page.getByTestId("sync-join-confirm").click();
   await expect(b.page.getByTestId("sync-status")).toHaveAttribute("data-status", "ok", { timeout: 30000 });
   await expect(b.page.getByTestId("sync-devices")).toContainText("This device");
   await b.page.goto("/history");

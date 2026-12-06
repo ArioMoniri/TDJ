@@ -82,3 +82,72 @@ export function normalizeCode(input: string): string | null {
 export function codeLink(code: string): string {
   return `tdj://sync#${normalizeCode(code) ?? code}`;
 }
+
+/**
+ * The same code as a web address: `https://<a T-DJ site>/settings#sync=<code>` (a phone's camera opens it in the
+ * browser; no app needed). The code is in the fragment, which a browser never sends to a server; it must never be
+ * moved into the path or the query.
+ */
+export function webLink(origin: string, code: string): string {
+  return `${origin.replace(/\/+$/, "")}/settings#sync=${normalizeCode(code) ?? code}`;
+}
+
+/** the code a link's fragment carries (`#sync=…`, alone or among other `&` parts), or null */
+export function codeFromHash(hash: string): string | null {
+  const m = /(?:^#?|&)sync=([^&]+)/.exec(hash);
+  if (!m) return null;
+  try {
+    return normalizeCode(decodeURIComponent(m[1]!));
+  } catch {
+    return null;
+  }
+}
+
+/** only the characters of a code as typed so far: no link, prefix or separators, look-alikes mapped */
+function typedChars(input: string): string {
+  let s = input.trim().toLowerCase();
+  const hash = s.lastIndexOf("#");
+  if (hash >= 0) s = s.slice(hash + 1);
+  s = s.replace(/^sync=/, "").replace(/[\s\-_.]/g, "");
+  if (s.startsWith(CODE_PREFIX)) s = s.slice(CODE_PREFIX.length);
+  // a prefix still being typed ("t", "tan"…) is not part of the code
+  else if (CODE_PREFIX.startsWith(s)) return "";
+  return s.replace(/[il]/g, "1").replace(/o/g, "0");
+}
+
+export type CodeProblem = "empty" | "short" | "long" | "chars" | "typo";
+
+/**
+ * Why what was typed is not a code yet (null: it is one). `short` carries how many characters are still missing, so
+ * the field can say "4 more characters" instead of "wrong".
+ */
+export function codeProblem(input: string): { problem: CodeProblem; missing?: number } | null {
+  if (parseCode(input)) return null;
+  const s = typedChars(input);
+  const total = DATA_CHARS + CHECK_CHARS;
+  if (!s) return { problem: "empty" };
+  if ([...s].some((c) => charValue(c) < 0)) return { problem: "chars" };
+  if (s.length < total) return { problem: "short", missing: total - s.length };
+  if (s.length > total) return { problem: "long" };
+  return { problem: "typo" };
+}
+
+/**
+ * What the field shows while a code is typed or pasted: lower case, `tango-` and groups of four, look-alikes
+ * mapped; a pasted link becomes its code. Text with characters that are in no code is left as typed (the field then
+ * says so): nothing is dropped silently.
+ */
+export function formatTyping(input: string): string {
+  const whole = normalizeCode(input);
+  if (whole) return whole;
+  const s = typedChars(input);
+  if (!s)
+    return input
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z]/g, "")
+      .slice(0, CODE_PREFIX.length);
+  if ([...s].some((c) => charValue(c) < 0)) return input;
+  const groups = s.match(new RegExp(`.{1,${GROUP}}`, "g")) ?? [];
+  return [CODE_PREFIX, ...groups].join("-");
+}

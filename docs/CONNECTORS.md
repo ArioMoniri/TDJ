@@ -515,9 +515,9 @@ device before it leaves; how it works and how to run a sync server of your own: 
 
 **Limits:** No account and no password: a sync code is the only key, and everything is encrypted with it. Keep the code private.
 
-1. On your first device, open Sync and turn it on. It shows a sync code.
-2. On this device, type that code, or scan its QR code with the camera.
-3. Paste the code here to join.
+1. On your first device, open Sync, turn it on and choose Link another device. It shows a QR code, a link and the sync code.
+2. On this device, scan the QR code with the camera or open the link: T-DJ shows the library and asks before it joins.
+3. Or paste the code here to join. This device's nights are kept and added to the library.
 
 If it does not work:
 

@@ -39,8 +39,11 @@ sync code that encrypts your library is made on your device and never leaves you
 developer's default one, or one you choose) and, when you use it, your own iCloud hold only encrypted data that
 neither the developer nor Apple can read, under an id derived from the code that names no one. A sync server sees
 what any web server sees: that an encrypted space exists, how many records it holds and how large they are, when
-they changed, and the IP address of each request. "Leave sync on this device", in the same
-place, stops it; this device keeps its own copy.
+they changed, and the IP address of each request. A device is linked with a QR code or a link that carries the
+code in the part of an address a browser never sends to a server, and it shows the library and asks before it
+joins. "Remove this device" changes the code so that device can no longer read the library (it keeps what it had
+already downloaded); the new code reaches your other devices encrypted so that only each of them can open it.
+"Leave sync on this device", in the same place, stops it; this device keeps its own copy.
 
 ## The website and TDJ servers
 

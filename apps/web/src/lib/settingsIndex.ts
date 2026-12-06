@@ -897,7 +897,15 @@ export const SETTINGS: SettingEntry[] = [
     section: "library",
     label: "devsync.show_code",
     target: [tid("sync-show-code"), "#settings-sync"],
-    syn: "sync code pair devices phones same nights eşitle eşitleme kod cihaz show qr göster",
+    syn: "sync code pair link another device phone tablet computer qr scan camera share same nights eşitle eşitleme kod cihaz bağla bağlantı göster kamera",
+  },
+  {
+    id: "sync-devices",
+    section: "library",
+    label: "devsync.devices",
+    help: "devsync.devices_foot",
+    target: [tid("sync-devices"), "#settings-sync"],
+    syn: "linked devices list remove revoke lost stolen phone rename last synced cihazlar bağlı çıkar kaldır kayıp çalındı ad değiştir",
   },
   {
     id: "sync-icloud",
@@ -918,7 +926,7 @@ export const SETTINGS: SettingEntry[] = [
     section: "library",
     label: "devsync.reset",
     target: ["#sync-reset", "#settings-sync"],
-    syn: "sync code pair devices phones same nights eşitle eşitleme kod cihaz reset new code sıfırla yenile",
+    syn: "sync code pair devices phones same nights eşitle eşitleme kod cihaz reset change rotate new code sıfırla yenile değiştir",
   },
   {
     id: "sync-server",
@@ -1177,7 +1185,13 @@ const HASH_ALIASES: Record<string, string> = {};
 /** anchors of whole groups that no single setting targets */
 const ANCHORS: Record<string, SectionId> = { connectors: "connections" };
 export function hashTarget(hash: string): { id: string; section: SectionId | null } {
-  const raw = decodeURIComponent(hash.replace(/^#/, ""));
+  let raw = hash.replace(/^#/, "");
+  try {
+    raw = decodeURIComponent(raw);
+  } catch {}
+  // a link from another device (`#sync=<code>`, docs/SYNC.md): Settings opens on Sync, which asks before it joins.
+  // The code itself is read by components/SyncSettings.tsx and never becomes part of a selector
+  if (/^sync=/.test(raw)) return { id: "settings-sync", section: "library" };
   const id = HASH_ALIASES[raw] ?? raw;
   if (isSection(id)) return { id: "", section: id };
   const hit = SETTINGS.find((e) => e.target.includes(`#${id}`));
