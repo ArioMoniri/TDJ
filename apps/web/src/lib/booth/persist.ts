@@ -29,6 +29,8 @@ export interface NightRecord {
   planIndex: number;
   state: string;
   startedAt: number;
+  /** the item the night started on (the drift's plan begins there) */
+  startIndex?: number;
   settings: Record<string, unknown>;
   trims: Record<string, number>;
   master: number;

@@ -11,6 +11,7 @@ import {
   type SlotRole,
   withPraise,
 } from "./favourites";
+import { mendNightCortinas } from "./insert";
 import { familyKey, learnedFamilyWeight, learnedSideFactor, mergeLearned } from "./learn";
 import { withEraSettings } from "./profiles";
 import { recue } from "./repair";
@@ -561,7 +562,8 @@ export function suggestNext(draft: Song[][], deps: ComposeDeps, opts: SuggestOpt
 /**
  * A hand-picked night (tandas of song ids, or songs) as a full night: tandas re-timed and kept as the DJ's own
  * (pinned and locked: no fixer edits them, the strict panel reports what they break as the DJ's choice), cortinas
- * planned between them, stats, the booth plan and the score. Unknown ids are dropped, never invented.
+ * planned between them, the opening and closing La Cumparsita the options ask for, stats, the booth plan and the
+ * score. Unknown ids are dropped, never invented. The same draft and options give the same night.
  */
 export function buildManualNight(
   draft: Array<Array<string | Song>>,
@@ -610,7 +612,12 @@ export function buildManualNight(
     tandas: [],
     closing: null,
   } as unknown as Playlist;
-  return renight(shell, cued ?? tandas);
+  // walkthrough 2026-12 (item 4: "Use this night" lost the opening, the closing and the cortinas): the night the
+  // options ask for — its opening and closing La Cumparsita (`rules.cumparsita`) and a cortina in every gap, as a
+  // night that grew from empty gets them (insert.ts mendNightCortinas); the DJ's tandas stay as they are
+  return mendNightCortinas(renight(shell, cued ?? tandas), deps, {
+    cumparsitas: { open: true, close: true },
+  });
 }
 
 /* ---------- 2026-11: "Fill the rest" as a menu (the owner: "fill should be a menu, previewed before it applies") ---------- */

@@ -11,6 +11,7 @@ import { useSongMenuProps } from "@/lib/songMenu";
 import { metaLine, yearSpan, yearText } from "@/lib/year";
 import { Artwork } from "../ui/Artwork";
 import { EraBadge } from "../ui/EraBadge";
+import { Marquee } from "../ui/Marquee";
 import { rhythmWord, TandaTypeBadge } from "../ui/TandaTypeBadge";
 import { eyebrowFor } from "./NowCard";
 
@@ -71,6 +72,20 @@ export function NextCard({
   const nt = nextTandaFirst >= 0 ? plan.items[nextTandaFirst]! : null;
   const ntTanda = nt ? playlist?.tandas[nt.tanda - 1] : null;
   const ntCortina = up.nextTandaCortina >= 0 ? plan.items[up.nextTandaCortina] : null;
+  const ntFamily = ntTanda
+    ? metaLine(
+        ntTanda.singer ? `${ntTanda.orchestra} / ${ntTanda.singer}` : ntTanda.orchestra,
+        yearSpan(ntTanda.yearRange),
+      )
+    : "";
+  const ntCortinaLine = ntCortina
+    ? t("booth.nextCard.then_the_cortina_which", {
+        artist: ntCortina.artist,
+        title: ntCortina.title,
+        p1: " ",
+        p2: cortinaSpan(ntCortina.trimInSec ?? 0, ntCortina.stopSec ?? 0),
+      })
+    : "";
   return (
     <section
       className="booth-card"
@@ -173,24 +188,19 @@ export function NextCard({
           <span className="my-1 flex">
             <TandaTypeBadge rhythm={ntTanda.rhythm} vocal={ntTanda.vocal} singer={ntTanda.singer} />
           </span>
-          {/* 2026-12 (item 25: "Carlos Di Sarli / Roberto …"): the names wrap, the Next card is never cut */}
-          <span className="booth-mid block" data-testid="booth-next-tanda-names">
-            {metaLine(
-              ntTanda.singer ? `${ntTanda.orchestra} / ${ntTanda.singer}` : ntTanda.orchestra,
-              yearSpan(ntTanda.yearRange),
-            )}
+          {/* 2026-12 (the DJ walkthrough, an iPad in portrait): a family or a cortina line wider than the card
+              slides to show the rest (components/ui/Marquee.tsx), it is never just cut */}
+          <span className="booth-mid block min-w-0">
+            <Marquee text={ntFamily} testId="booth-next-family">
+              {ntFamily}
+            </Marquee>
           </span>
           {ntCortina && (
             <span
-              className="text-footnote block text-[var(--label-2)] [overflow-wrap:anywhere]"
+              className="text-footnote block min-w-0 text-[var(--label-2)]"
               data-testid="booth-next-cortina"
             >
-              {t("booth.nextCard.then_the_cortina_which", {
-                artist: ntCortina.artist,
-                title: ntCortina.title,
-                p1: " ",
-                p2: cortinaSpan(ntCortina.trimInSec ?? 0, ntCortina.stopSec ?? 0),
-              })}
+              <Marquee text={ntCortinaLine}>{ntCortinaLine}</Marquee>
             </span>
           )}
         </button>

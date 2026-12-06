@@ -39,6 +39,32 @@ export function swapWhen(i: number, planIndex: number, started: boolean): "ahead
   return i === planIndex ? "playing" : "played";
 }
 
+/**
+ * 2026-12 (the DJ walkthrough: the opening La Cumparsita the rehearsal passed over read "played"): a row is played
+ * when the night went through it — it lies before the playhead and not before the row the night started on.
+ */
+export const rowPlayed = (i: number, planIndex: number, started: boolean, startIndex = 0) =>
+  started && i < planIndex && i >= startIndex;
+
+/**
+ * 2026-12 (the DJ walkthrough): the Booth Swap sheet's first group, "Fits this tanda" — the sides that keep the
+ * tanda's rules (the same orchestra and rhythm, its singer rule, its years; core `swapOptions` judged them), best fit
+ * first. With a search typed, the matches that fit; with none, the engine's suggestions. A side that breaks a rule is
+ * never in it: those stay in the list below, where picking one asks first.
+ */
+export function fitsFirst<T extends { ok: boolean; song: { id: string } }>(
+  suggestions: readonly T[],
+  results: readonly T[],
+  searching: boolean,
+): T[] {
+  const seen = new Set<string>();
+  return (searching ? results : suggestions).filter((x) => {
+    if (!x.ok || seen.has(x.song.id)) return false;
+    seen.add(x.song.id);
+    return true;
+  });
+}
+
 /** the night with `song` in chair `si` of tanda `ti` (the tanda re-timed: energy curve, years, length) */
 export function withSide(p: Playlist, ti: number, si: number, song: Song): Playlist {
   return {

@@ -209,6 +209,8 @@ export interface BoothStore {
   decoding: number | null;
   started: boolean;
   startedWall: number;
+  /** the item the night started on (engine `startIndex`): rows before it never played */
+  startIndex: number;
   resumeOffer: (NightRecord & { reattach?: Reattach }) | null;
   /** 2026-11: the Spotify player's capabilities (see `roomCaps` for the item at the playhead) */
   spotifyCaps: RoomCaps;
@@ -608,6 +610,7 @@ export const useBooth = create<BoothStore>()((set, get) => ({
   decoding: null,
   started: false,
   startedWall: 0,
+  startIndex: 0,
   resumeOffer: null,
   spotifyCaps: ALL_CAPS,
   starting: false,
@@ -1802,6 +1805,7 @@ function onEngineEvent(e: EngineEvent) {
       // a paused item keeps its card (length, gain) while it waits for Resume
       current: eng.current ? { ...eng.current } : eng.pausedAt ? { ...eng.pausedAt.runtime } : null,
       startedWall: eng.startedWall,
+      startIndex: eng.startIndex,
     });
     if (e.to === "stopped" || e.to === "paused") media?.setPlaying(false);
     else if (e.to === "playing" || e.to === "cortina") media?.setPlaying(true);

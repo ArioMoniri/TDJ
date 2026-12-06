@@ -8,6 +8,7 @@ import {
   chairOf,
   cortinaOptions,
   exchange,
+  fitsFirst,
   swapWhen,
   useBoothSwap,
   withCortina,
@@ -476,6 +477,7 @@ export function BoothSwapSheet() {
   const suggestions = kind === "track" ? sides.suggestions : cortinaSuggested;
   const searching = scope === "catalogue" && q.trim().length >= 2;
   const results = kind === "track" ? sides.results : cortinaResults;
+  const fitting = kind === "track" ? fitsFirst(sides.suggestions, sides.results, searching) : [];
   return (
     <Sheet
       open
@@ -629,8 +631,40 @@ export function BoothSwapSheet() {
           </section>
         ) : (
           <>
+            {/* 2026-12 (the DJ walkthrough: the list opened on another orchestra's song, one hurried tap from a
+                rule-breaking side in the tanda on the floor): what fits this tanda comes first — the same orchestra
+                and rhythm, the tanda's singer rule and its years (core swapOptions) — and every other song below */}
+            {kind === "track" && (
+              <section data-testid="booth-swap-fits">
+                <h3 className="text-caption1 px-2 pt-3 pb-1 font-semibold uppercase tracking-wide text-[var(--label-2)]">
+                  {tx("boothSwap.fits")}
+                </h3>
+                <p className="text-footnote px-2 pb-1 text-[var(--label-2)]">
+                  {tx("boothSwap.suggested_footer")}
+                </p>
+                <ol>{fitting.map((x) => sideRow(x, "s"))}</ol>
+                {!fitting.length && (
+                  <p
+                    className="text-subhead px-2 py-4 text-[var(--label-2)]"
+                    data-testid="booth-swap-fits-none"
+                  >
+                    {loading
+                      ? tx("boothSwap.loading")
+                      : searching
+                        ? tx("boothSwap.fits_none_for", { q: q.trim() })
+                        : tx("boothSwap.none")}
+                  </p>
+                )}
+              </section>
+            )}
             {kind === "track" && (
               <section data-testid="booth-swap-results">
+                <h3 className="text-caption1 px-2 pt-3 pb-1 font-semibold uppercase tracking-wide text-[var(--label-2)]">
+                  {tx("boothSwap.all_songs")}
+                </h3>
+                <p className="text-footnote px-2 pb-1 text-[var(--label-2)]">
+                  {tx("boothSwap.all_songs_footer")}
+                </p>
                 <SmartSearchResults
                   s={ss}
                   id="booth-swap-search"
@@ -691,28 +725,22 @@ export function BoothSwapSheet() {
                 )}
               </section>
             )}
-            <section data-testid="booth-swap-suggested">
-              <h3 className="text-caption1 px-2 pt-3 pb-1 font-semibold uppercase tracking-wide text-[var(--label-2)]">
-                {tx("boothSwap.suggested")}
-              </h3>
-              <p className="text-footnote px-2 pb-1 text-[var(--label-2)]">
-                {kind === "cortina"
-                  ? tx("boothSwap.cortina_suggested_footer")
-                  : tx("boothSwap.suggested_footer")}
-              </p>
-              <ol>
-                {kind === "track"
-                  ? (suggestions as SwapSide[]).map((x) => sideRow(x, "s"))
-                  : (suggestions as Cortina[]).map((c) => cortinaRow(c, "s"))}
-              </ol>
-              {!suggestions.length && (
-                <p className="text-subhead px-2 py-4 text-[var(--label-2)]">
-                  {(kind === "track" ? loading && !query : cortinas === null)
-                    ? tx("boothSwap.loading")
-                    : tx("boothSwap.none")}
+            {kind !== "track" && (
+              <section data-testid="booth-swap-suggested">
+                <h3 className="text-caption1 px-2 pt-3 pb-1 font-semibold uppercase tracking-wide text-[var(--label-2)]">
+                  {tx("boothSwap.suggested")}
+                </h3>
+                <p className="text-footnote px-2 pb-1 text-[var(--label-2)]">
+                  {tx("boothSwap.cortina_suggested_footer")}
                 </p>
-              )}
-            </section>
+                <ol>{cortinaSuggested.map((c) => cortinaRow(c, "s"))}</ol>
+                {!cortinaSuggested.length && (
+                  <p className="text-subhead px-2 py-4 text-[var(--label-2)]">
+                    {cortinas === null ? tx("boothSwap.loading") : tx("boothSwap.cortina_none")}
+                  </p>
+                )}
+              </section>
+            )}
           </>
         )}
       </div>

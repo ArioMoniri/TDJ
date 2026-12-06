@@ -354,7 +354,10 @@ function TandaCardImpl({
                   }
                 />
                 <span className="text-caption1 tabular-nums text-[var(--label-2)]" data-testid="tanda-total">
-                  {tx("play.songs_total", { n: t.songs.length, total: totalText(total) })}
+                  {tx(t.songs.length === 1 ? "play.songs_total_one" : "play.songs_total", {
+                    n: t.songs.length,
+                    total: totalText(total),
+                  })}
                 </span>
                 {/* round 21: the DJ's tanda — the rules leave it alone, its exceptions are the DJ's */}
                 {/* 2026-11: the example night's (the featured night's) pinned tandas say what they are, not whose */}

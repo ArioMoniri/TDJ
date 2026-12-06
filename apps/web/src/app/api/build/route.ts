@@ -24,6 +24,7 @@ import { noStore } from "@/lib/server/guard";
 export const dynamic = "force-dynamic";
 
 const RHYTHMS: DanceRhythm[] = ["tango", "vals", "milonga"];
+const CUMPARSITA = ["both", "open", "close", "none"] as const;
 
 /**
  * Round 22 — the hand-built night. Body: { draft: string[][] (the tandas so far, song ids), options?, learned?,
@@ -134,6 +135,21 @@ export async function POST(req: Request) {
       minutes: Math.round((o.hours ?? 4) * 60),
       slots: slots.map((x) => ({ rhythm: x.rhythm, targetEnergy: x.targetEnergy })),
       bigFour: BIG_FOUR,
+    };
+  }
+  // walkthrough 2026-12 (item 4): what "Use this night" adds to the draft (the opening and closing La Cumparsita by
+  // the builder's two switches, the cortina after each tanda), so the builder measures the night Compose will show
+  if (CUMPARSITA.includes(body.frame) && draft.length) {
+    const cum = body.frame as (typeof CUMPARSITA)[number];
+    const night = buildManualNight(draft, deps, {
+      ...options,
+      closeWithCumparsita: cum === "both" || cum === "close",
+      rules: { ...(options.rules ?? {}), cumparsita: cum, openWithCumparsita: undefined },
+    });
+    out.frame = {
+      opening: night.opening ? slimSong(night.opening) : null,
+      closing: night.closing ? slimSong(night.closing) : null,
+      cortinas: night.tandas.map((t) => t.cortina ?? null),
     };
   }
   const q = String(body.query ?? "").trim();

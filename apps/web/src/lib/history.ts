@@ -175,9 +175,27 @@ export const SOURCE_WORDS: Record<HistorySnapshot["source"], string> = {
     return tx("history.from_a_room");
   },
 };
+/**
+ * Walkthrough 2026-12 (item 12: History called a pasted list "Opened from a file"): where an imported night came
+ * from, as the import recorded it on the night (core ImportSource) — null for a night that was not imported, or an
+ * older import that does not say.
+ */
+export function sourceLabel(s: Pick<HistorySnapshot, "source" | "playlist">): string | null {
+  if (s.source !== "import") return null;
+  const service = (s.playlist as Playlist & { imported?: { service?: string } }).imported?.service;
+  return service === "text"
+    ? tx("history.src_text")
+    : service === "file"
+      ? tx("history.src_file")
+      : service === "spotify"
+        ? tx("history.src_spotify")
+        : service === "youtube"
+          ? tx("history.src_youtube")
+          : null;
+}
 /** the current version's label: the edit that made it, else how the entry began */
 export const changeLabel = (s: HistorySnapshot) =>
-  s.change ?? SOURCE_WORDS[s.source] ?? tx("history.composed_2");
+  s.change ?? sourceLabel(s) ?? SOURCE_WORDS[s.source] ?? tx("history.composed_2");
 
 const vid = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 

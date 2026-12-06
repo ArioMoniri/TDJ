@@ -39,7 +39,7 @@ import { downloadBlob } from "@/lib/download";
 import { verdictText } from "@/lib/engineText";
 import { asExampleNight } from "@/lib/exampleNight";
 import { haptic } from "@/lib/haptics";
-import { changeLabel, eraLabel, groupByDay, nightLogSummary, versionsOf } from "@/lib/history";
+import { changeLabel, eraLabel, groupByDay, nightLogSummary, sourceLabel, versionsOf } from "@/lib/history";
 import { useMediaQuery } from "@/lib/hooks";
 import { fmtClock, lazy, plural, t as tx } from "@/lib/i18n";
 import { nightMusicSec } from "@/lib/lengths";
@@ -151,8 +151,16 @@ function Sparkline({ scores }: { scores: number[] }) {
 }
 
 export default function HistoryPage() {
-  const { history, overridesReady, setPlaylist, playlist, currentEntry, restoreEntryVersion, storageMode } =
-    useStore();
+  const {
+    history,
+    overridesReady,
+    setPlaylist,
+    playlist,
+    currentEntry,
+    restoreEntryVersion,
+    storageMode,
+    settings,
+  } = useStore();
   // the apps keep History in the device's own database; the web keeps it in this browser unless a server row syncs it
   const onDevice = APP || storageMode === "browser";
   const router = useRouter();
@@ -232,7 +240,10 @@ export default function HistoryPage() {
   const sub = (s: HistorySnapshot) =>
     tx("history.tandas_2", {
       // 2026-11: the night's music as Compose and the Booth print it (lib/lengths)
-      p1: nightMusicSec(s.playlist) ? lengthText(nightMusicSec(s.playlist)!) : fmtH(s.playlist.options.hours),
+      // (walkthrough 2026-12, item 12: with the DJ's cortina settings, as Compose prints the same night)
+      p1: nightMusicSec(s.playlist, settings)
+        ? lengthText(nightMusicSec(s.playlist, settings)!)
+        : fmtH(s.playlist.options.hours),
       length: s.playlist.tandas.length,
       p2: eraLabel(s.playlist),
       p3: ARC[s.playlist.options.arc] ?? s.playlist.options.arc,
@@ -434,7 +445,7 @@ export default function HistoryPage() {
                             />
                           }
                           label={s.title}
-                          sub={`${sub(s)}${s.change || s.source !== "compose" ? ` · ${changeLabel(s)}` : ""}${s.versions?.length ? ` ${tx("history.versions_2", { p1: s.versions.length + 1 })}` : ""}`}
+                          sub={`${sub(s)}${s.change && sourceLabel(s) ? ` · ${sourceLabel(s)}` : ""}${s.change || s.source !== "compose" ? ` · ${changeLabel(s)}` : ""}${s.versions?.length ? ` ${tx("history.versions_2", { p1: s.versions.length + 1 })}` : ""}`}
                           value={
                             why
                               ? tx("nightDelete.in_booth")

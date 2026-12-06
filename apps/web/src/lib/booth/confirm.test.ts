@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ARM_MS, confirmArmed, disarm, guard, roomCut, setConfirmNeeded, useArm } from "./confirm";
+import { en } from "@/lib/i18n/en";
+import { ARM_MS, confirmArmed, disarm, guard, keyGuard, roomCut, setConfirmNeeded, useArm } from "./confirm";
 
 describe("2026-11: the light confirmation (a mistaken tap never cuts the song)", () => {
   afterEach(() => {
@@ -61,5 +62,17 @@ describe("2026-11: the light confirmation (a mistaken tap never cuts the song)",
     setConfirmNeeded(() => false);
     expect(roomCut("pause", true, pause)).toBe("ran");
     expect(pause).toHaveBeenCalledTimes(2);
+  });
+  it("2026-12: an arm remembers how it was made — a key press reads 'Press again', a tap 'Tap again'", () => {
+    setConfirmNeeded(() => true);
+    roomCut("pause", true, vi.fn(), Date.now(), "key");
+    expect(useArm.getState().armed?.via).toBe("key");
+    disarm();
+    guard("pause", vi.fn());
+    expect(useArm.getState().armed?.via).toBe("tap");
+    disarm();
+    keyGuard("next", vi.fn());
+    expect(useArm.getState().armed?.via).toBe("key");
+    expect(en["booth.confirm.press_again"]).toBe("Press again or hold to confirm");
   });
 });

@@ -11,6 +11,7 @@ import {
   useState,
 } from "react";
 import { useMediaQuery, WIDE_PX } from "@/lib/hooks";
+import { FitText } from "./ui/FitText";
 
 interface ToolbarState {
   title: string;
@@ -185,10 +186,11 @@ export function PageHeader({
               {/* the centred title keeps clear of the trailing buttons on both sides (three icon buttons are 132 px:
                   a fixed 80 px inset let a Turkish title run under them) */}
               <span
-                className="text-headline truncate"
+                className="text-headline flex min-w-0 max-w-full justify-center"
                 style={{ paddingInline: `max(5rem, calc(var(--bar-trail, 0px) + 0.5rem))` }}
               >
-                {title}
+                {/* walkthrough 2026-12 (item 21): a title that does not fit slides, never a silent cut */}
+                <FitText text={title} testId="bar-title" />
               </span>
               <div ref={trail} className="absolute right-2 flex items-center gap-1">
                 {collapsed && trailing}
@@ -212,12 +214,13 @@ export function PageHeader({
         data-tauri-drag-region
       >
         <h1
-          className="text-large-title lg:text-title1 min-w-0 truncate"
+          className="text-large-title lg:text-title1 flex min-w-0"
           data-testid="page-title"
           id={id}
           data-tauri-drag-region
         >
-          {title}
+          {/* walkthrough 2026-12 (item 21: "Import a ni…", "Gece içe a…" on the phone): it fits or it slides */}
+          <FitText text={title} testId="page-title-text" />
         </h1>
         <div className="flex shrink-0 items-center gap-1 pb-0.5 lg:pb-0">
           {trailing}

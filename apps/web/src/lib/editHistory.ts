@@ -26,6 +26,11 @@ export interface Edit {
    * that already played audio), or null; a blocked entry leaves the history and the toast says why.
    */
   blocked?: () => string | null;
+  /**
+   * 2026-12: an edit that is a pair of nights (before, after) carries them, so Compose's history can be kept across
+   * a reload (lib/editHistoryPersist.ts); its `undo` / `redo` still do the work on this page
+   */
+  snap?: { before: unknown; after: unknown };
 }
 /** what an undo did: the entry, and `why` when it could not be undone (Edit.blocked) */
 export type UndoResult = Edit & { why?: string };
@@ -85,8 +90,23 @@ export function recordSnapshot<T>(
     label,
     undo: () => apply(before),
     redo: () => apply(after),
+    ...(isNight(before) && isNight(after) ? { snap: { before, after } } : {}),
     ...(scope ? { scope } : {}),
   });
+}
+
+/** a night, or no night (a cleared set): what `Edit.snap` may hold */
+const isNight = (x: unknown) =>
+  x === null || (!!x && typeof x === "object" && Array.isArray((x as { tandas?: unknown }).tandas));
+
+/**
+ * 2026-12: edits kept from before a reload (lib/editHistoryPersist.ts) join the history under whatever was made
+ * since the page opened: the oldest first, with ids of their own, without telling the listeners (nothing happened).
+ */
+export function restoreEdits(entries: Array<Omit<Edit, "id" | "scope">>, scope: string) {
+  if (!entries.length) return;
+  const old: Edit[] = entries.map((e) => ({ ...e, id: ++seq, scope, at: 0 }));
+  useEditHistory.setState((s) => ({ past: [...old, ...s.past].slice(-HISTORY_LIMIT) }));
 }
 
 const lastIndex = <T>(xs: T[], ok: (x: T) => boolean) => {

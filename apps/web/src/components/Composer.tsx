@@ -28,7 +28,6 @@ import {
   Lock,
   MessageSquareText,
   Pin,
-  PinOff,
   Play,
   Redo2,
   Repeat2,
@@ -57,8 +56,9 @@ import {
 } from "@/lib/changes";
 import { rememberComposeMs } from "@/lib/composeProgress";
 import { djMessages } from "@/lib/djMessage";
-import { recordSnapshot, redoEdit, undoEdit } from "@/lib/editHistory";
+import { clearEdits, recordEdit, recordSnapshot, redoEdit, undoEdit } from "@/lib/editHistory";
 import { verdictText } from "@/lib/engineText";
+import { freshFromExample } from "@/lib/exampleNight";
 import { FEATURED, type FeaturedId, featuredMeta, loadFeatured } from "@/lib/featured";
 import { FEEDBACK_CHIPS } from "@/lib/feedback";
 import { haptic } from "@/lib/haptics";
@@ -71,7 +71,7 @@ import { rateTap, ratingOf, undoRate } from "@/lib/likes";
 import { describePreferences } from "@/lib/memory";
 import { DUR, EASE, rise, STAGGER } from "@/lib/motion";
 import { playInBooth } from "@/lib/nightActions";
-import { nightEraLabel, nightSub, nightTitle } from "@/lib/nightName";
+import { lengthText, nightEraLabel, nightSub, nightTitle } from "@/lib/nightName";
 import { startReview } from "@/lib/nightReview";
 import { creditName } from "@/lib/orchestraName";
 import { nightItems, PlayListContext } from "@/lib/playback";
@@ -301,7 +301,10 @@ function fmtDuration(sec: number) {
   const total = Math.floor(wholeSec(sec) / 60);
   const h = Math.floor(total / 60);
   const m = total % 60;
-  return tx("composer.h_min", { h, p1: String(m).padStart(2, "0") });
+  // walkthrough 2026-12 (item 6: an imported night read "0 h 44 min"): under an hour, the minutes alone
+  if (!h) return lengthText(sec);
+  // 2026-12 (the DJ walkthrough: "2 h 03 min" here, "2 h 3 min" in the night name): one format
+  return tx("composer.h_min", { h, p1: String(m) });
 }
 
 /** Pin glyph: keeps a control through era changes. */
@@ -323,7 +326,8 @@ function PinButton({ on, label, onToggle }: { on: boolean; label: string; onTogg
           onToggle();
         }}
       >
-        {on ? <Pin size={15} strokeWidth={2} fill="currentColor" /> : <PinOff size={15} strokeWidth={2} />}
+        {/* 2026-12 (the DJ walkthrough: a pin with a slash read as "pinning is off limits"): the idle pin is an outline */}
+        {on ? <Pin size={15} strokeWidth={2} fill="currentColor" /> : <Pin size={15} strokeWidth={2} />}
       </button>
     </Tip>
   );
@@ -1335,8 +1339,16 @@ export function Composer() {
     setBusy(true);
     setAi(null);
     setError(null);
-    const o = requestOptions(opts ?? useStore.getState().options, extraExplicit);
     const live = useStore.getState().playlist;
+    // 2026-12 (the DJ walkthrough): Compose with a changed setup while the example night is open starts a new night
+    // (lib/exampleNight.ts freshFromExample) — the example's hand-picked tandas and its own choices do not travel.
+    // The same setup, the same seed, a chip or "Tell the DJ" is a recompose of this night and keeps its locks.
+    const fresh =
+      source === "compose" && seed === undefined && !opts
+        ? freshFromExample(live, useStore.getState().options)
+        : null;
+    if (fresh) useStore.setState({ options: fresh });
+    const o = requestOptions(opts ?? useStore.getState().options, extraExplicit);
     const first = !live;
     // wave 2: a compose can be cancelled (the progress panel's Cancel); its time teaches the next estimate
     abortRef.current?.abort();
@@ -1355,7 +1367,7 @@ export function Composer() {
         body: JSON.stringify({
           ...o,
           seed: seed ?? Math.floor(Math.random() * 1e9),
-          locked: live?.tandas.filter((t) => t.locked) ?? [],
+          locked: fresh ? [] : (live?.tandas.filter((t) => t.locked) ?? []),
           overrides: overridesForRequest(overrides),
           autoImprove: useStore.getState().settings.autoImprove !== false,
           // 2026-11: Settings → Cortinas → "Start cortinas at the chorus"
@@ -1374,6 +1386,11 @@ export function Composer() {
         return;
       }
       remember(live);
+      if (fresh) {
+        // the edits of the example are not this night's
+        clearEdits("/");
+        toast(tx("composer.fresh_from_example"));
+      }
       const morph = !!opts && !!live && p.tandas.length === live.tandas.length;
       if (!morph) REVEAL.set(p, `${p.options.seed}-${p.id}`);
       setPlaylist(p);
@@ -1642,10 +1659,43 @@ export function Composer() {
         ? `${chipLabel}: ${changes.join(" · ")}`
         : tx("composer.nothing_to_change_in_the_settings", { chipLabel });
       setNote(line);
-      toast(line);
+      // 2026-12 (the DJ walkthrough: one tap on a chip replaced the night, by accident, with no way back): the toast
+      // offers Undo at once and no question is asked. While the night composes Undo cancels it and puts the setup
+      // back; afterwards it is one entry of the undo history (⌘Z walks the same): the night and its setup return.
+      const before = useStore.getState().playlist;
+      const beforeOptions = useStore.getState().options;
+      let entry = -1;
+      let backed = false;
+      const back = () => {
+        if (entry >= 0) {
+          void undoEdit({ id: entry });
+          return;
+        }
+        backed = true;
+        abortRef.current?.abort();
+        useStore.setState({ options: beforeOptions });
+      };
+      toast(line, back);
       const changed = changedKeys(prev, next);
       replaceOptions(next, changed);
       await run(undefined, next, changed, "refine", chipLabel);
+      const after = useStore.getState().playlist;
+      if (backed || !before || !after || after === before) return;
+      const afterOptions = useStore.getState().options;
+      const put = (p: Playlist, o: typeof beforeOptions, label: string) => {
+        useStore.setState({ options: o });
+        setPlaylist(p);
+        recordNightEdit(p, label, "refine");
+        setChangeSummary(null);
+        setChangedSet(new Set());
+      };
+      entry = recordEdit({
+        label: chipLabel,
+        undo: () => put(before, beforeOptions, tx("ruleCheck.undone")),
+        redo: () => put(after, afterOptions, chipLabel),
+        snap: { before, after },
+      });
+      toast(tx("composer.chip_recomposed", { chipLabel }), back);
     } finally {
       setPendingChip(null);
       setBusy(false);

@@ -347,6 +347,46 @@ describe("BoothEngine scheduler (round7-booth.md §6.3, §12.1)", () => {
   });
 });
 
+describe("2026-12 (the DJ walkthrough): the drift's plan begins where the night started", () => {
+  let ctx: FakeCtx;
+  beforeEach(() => {
+    ctx = new FakeCtx();
+  });
+  it("a night started on the second item is on plan, not ahead by the first one", async () => {
+    const plan = build(set());
+    const e = engineFor(ctx, plan);
+    expect(e.select(1)).toBe(true);
+    await e.start();
+    await e.play();
+    expect(e.startIndex).toBe(1);
+    ctx.advance(20);
+    expect(Math.abs(e.drift())).toBeLessThan(0.1);
+    // (the old measure: the wall clock against the item's place in the whole plan, 172.5 s "ahead")
+    expect(plan.items[1]!.startSec).toBeGreaterThan(170);
+    // the start item survives a reload (the night's record)
+    expect(e.snapshot().startIndex).toBe(1);
+  });
+  it("a rehearsal counts its 30 s clips: after one clip and its gap the night is still on plan", async () => {
+    const plan = build(set());
+    const e = new BoothEngine(ctx, {
+      adapters: [fakeAdapter()],
+      onEvent: () => {},
+      now: () => 1_000_000 + ctx.currentTime * 1000,
+      rehearsalSec: 30,
+    });
+    e.load(
+      plan,
+      plan.items.map(() => null),
+      plan.items.map(() => "file"),
+    );
+    await e.start();
+    await e.play();
+    // on the real night's clock the second item starts at 172.5 s; the rehearsal reaches it after 32.5 s
+    expect(e.plannedBefore(1)).toBeCloseTo(32.5, 6);
+    expect(e.plannedBefore(0)).toBe(0);
+  });
+});
+
 describe("normalisation (§5.2)", () => {
   const S = { loudnessTargetLUFS: -16, cortinaLevelDb: -4 };
   it("measured −12 LUFS with target −16 → base 10^(−4/20)", () => {

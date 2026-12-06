@@ -1,7 +1,8 @@
 import { approveEdit, checkEdit, type Playlist, recordExceptions, templateIdOf } from "@tdj/core";
 import { afterEach, describe, expect, it } from "vitest";
 import { setLocale } from "./i18n";
-import { approvedKeys, factText, nightExceptionsOf, ruleText, violationTitle } from "./ruleCheck";
+import { en } from "./i18n/en";
+import { approvedKeys, factText, nightExceptionsOf, ruleOffer, ruleText, violationTitle } from "./ruleCheck";
 
 const side = (id: string, singer: string | null, year = 1941) => ({
   id,
@@ -58,5 +59,21 @@ describe("the rule check's words", () => {
     expect(approvedKeys(null, mine, "another").size).toBe(0);
     expect(nightExceptionsOf(mine, "night-7")).toHaveLength(1);
     expect(nightExceptionsOf(mine, undefined)).toHaveLength(0);
+  });
+});
+
+describe("2026-12 (the DJ walkthrough): the rule sheet says what its buttons do", () => {
+  it("offers no dead 'Use suggestion' when no suggestion keeps the rule", () => {
+    expect(ruleOffer(0, false)).toBe(false);
+    expect(ruleOffer(0, true)).toBe(true);
+    expect(ruleOffer(2, false)).toBe(true);
+  });
+  it("'Do it as I said' says that it locks the tanda, on the button and in the toast", () => {
+    for (const k of [
+      "ruleCheck.this_night_only",
+      "ruleCheck.done_as_said",
+      "ruleCheck.applied_as_said",
+    ] as const)
+      expect(en[k]).toMatch(/lock/i);
   });
 });

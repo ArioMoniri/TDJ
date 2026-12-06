@@ -1,7 +1,16 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { asExampleNight, EXAMPLE_PIN, isExamplePin, needsExample, speaksOfOwner } from "./exampleNight";
+import {
+  asExampleNight,
+  EXAMPLE_PIN,
+  freshFromExample,
+  isExampleNight,
+  isExamplePin,
+  needsExample,
+  setupChanged,
+  speaksOfOwner,
+} from "./exampleNight";
 import type { Playlist } from "./types";
 
 /**
@@ -72,5 +81,46 @@ describe("the example night (the owner's night, as everyone sees it)", () => {
       tandas: [{ ...shipped.tandas[1]!, pinned: { by: "dj" as const, reason: "my favourite" } }],
     };
     expect(isExamplePin(own.tandas[0]!)).toBe(false);
+  });
+});
+
+describe("2026-12 (the DJ walkthrough): a new night composed over the example starts fresh", () => {
+  // the form right after the example opened: its options, every one marked as set (store.replaceOptions)
+  const opened = { ...ex.options, touched: Object.keys(ex.options), pinned: [] };
+
+  it("the example is recognised; a night of the DJ's own is not", () => {
+    expect(isExampleNight(ex)).toBe(true);
+    const own = { ...ex, tandas: ex.tandas.map(({ pinned: _p, ...t }) => t), closingPinned: undefined };
+    expect(isExampleNight(own as Playlist)).toBe(false);
+    expect(freshFromExample(own as Playlist, { ...opened, hours: 2 })).toBeNull();
+  });
+
+  it("the same setup is a recompose of the same night: nothing is dropped, its locks stay", () => {
+    expect(setupChanged(ex.options, opened)).toEqual([]);
+    expect(freshFromExample(ex, opened)).toBeNull();
+    // a new seed or name is not a change of setup
+    expect(freshFromExample(ex, { ...opened, seed: 99, name: "x" })).toBeNull();
+  });
+
+  it("a changed setup starts a new night without the owner's families, cortina cultures, name or seed", () => {
+    expect(ex.options.cortinaCultures).toEqual(["turkish"]);
+    expect(ex.options.preferFamilies?.length).toBeGreaterThan(0);
+    const o = freshFromExample(ex, { ...opened, hours: 2, arcShape: "single" } as typeof opened)!;
+    expect(o).not.toBeNull();
+    expect(o.hours).toBe(2);
+    for (const k of ["preferFamilies", "cortinaCultures", "cortinaTrend", "name", "seed"]) {
+      expect(k in o, k).toBe(false);
+      expect(o.touched, k).not.toContain(k);
+    }
+    // what the form shows and the DJ left as it was stays theirs to send (the era, the rules)
+    expect(o.eras).toEqual(ex.options.eras);
+    expect(o.touched).toContain("eras");
+  });
+
+  it("a culture the DJ chose again in the setup is kept", () => {
+    const o = freshFromExample(ex, { ...opened, cortinaCultures: ["italian"] } as typeof opened)!;
+    expect(o.cortinaCultures).toEqual(["italian"]);
+    expect(o.touched).toContain("cortinaCultures");
+    expect("preferFamilies" in o).toBe(false);
   });
 });

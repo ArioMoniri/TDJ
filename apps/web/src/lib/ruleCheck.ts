@@ -70,6 +70,8 @@ export function ruleText(
 export const factText = (f: EditFact) => ruleText(f, f.text);
 export const violationTitle = (v: RuleViolation) => ruleText(v.message, v.text);
 export const suggestionText = (s: EditSuggestion) => ruleText(s.message, s.text);
+/** 2026-12 (the DJ walkthrough): the sheet offers "Use suggestion" only while there is one, or one may still come */
+export const ruleOffer = (suggestions: number, loading: boolean) => suggestions > 0 || loading;
 
 /** the DJ's one-night exceptions of this night (their memory) */
 export const nightExceptionsOf = (
@@ -192,6 +194,8 @@ async function gateEditOnce(o: GateOptions): Promise<GateResult> {
         useStore.getState().updateMemory((m) => ({ ...m, learned: learnedBefore }));
       },
       redo: () => o.apply(p, o.label),
+      // (the pair of nights: Compose's history survives a reload, lib/editHistoryPersist.ts)
+      snap: { before: o.before, after: p },
     });
   };
   const undo = (what: string) => () => {
