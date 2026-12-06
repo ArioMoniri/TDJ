@@ -228,7 +228,7 @@ test("history: every compose stores a snapshot; rename, compare and reopen work;
   await expect(detail.locator("article[id^=tanda-]").first()).toBeVisible();
   await detail.getByRole("button", { name: "Set actions" }).click();
   await page.getByRole("menuitem", { name: "Rename…" }).click();
-  await page.locator("#history-rename").fill("Saturday test night");
+  await page.getByTestId("rename-night-field").fill("Saturday test night");
   await page.getByRole("dialog", { name: "Rename" }).getByRole("button", { name: "Save" }).click();
   await expect(detail.getByRole("heading", { name: "Saturday test night" })).toBeVisible();
   await page.keyboard.press("Escape");

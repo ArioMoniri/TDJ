@@ -422,15 +422,17 @@ test("the Booth follows Appearance: light by day with AA contrast everywhere; Al
   expect(b.out, b.out.join("\n")).toEqual([]);
   await shot(page, "booth-light-playing");
   // Settings → Appearance: Dark makes the Booth dark too (as every page)
-  await page.goto("/settings");
+  // (Settings is in categories: the theme is in Appearance, the Booth's own switch in Booth & Playback)
+  await page.goto("/settings?section=appearance");
   await page.getByRole("radio", { name: "Dark" }).first().click();
   await page.waitForTimeout(800);
   await page.goto("/booth");
   await ready(page);
   expect(await theme()).toEqual({ theme: "dark", dark: true });
-  await page.goto("/settings");
+  await page.goto("/settings?section=appearance");
   await page.getByRole("radio", { name: "Light" }).first().click();
   await page.waitForTimeout(800);
+  await page.goto("/settings?section=booth");
   // "Always dark in the Booth": off by default; on, the Booth alone is dark
   const sw = page.getByRole("switch", { name: "Always dark in the Booth" });
   await expect(sw).toHaveAttribute("aria-checked", "false");

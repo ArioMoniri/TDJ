@@ -217,6 +217,14 @@ export const SETTINGS: SettingEntry[] = [
     syn: "confirm double tap hold safety accidental skip onay iki kez dokun güvenlik",
   },
   {
+    id: "booth-dark",
+    section: "booth",
+    label: "settings.booth.always_dark",
+    help: "settings.booth.always_dark_tip",
+    target: [ds("booth-dark")],
+    syn: "booth dark light always appearance kabin koyu açık hep görünüm",
+  },
+  {
     id: "gaps",
     section: "booth",
     label: "settings.gaps.short",

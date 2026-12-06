@@ -20,6 +20,7 @@ import { type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRe
 import { Group, Row, Tile } from "@/components/Form";
 import { PageHeader } from "@/components/PageHeader";
 import { SearchField } from "@/components/SearchField";
+import { useTip } from "@/components/ui/Tip";
 import { APP } from "@/lib/app/target";
 import { t } from "@/lib/i18n";
 import {
@@ -48,6 +49,44 @@ const ICONS: Record<SectionId, ReactNode> = {
   battery: <BatteryCharging size={16} strokeWidth={2} />,
   about: <Info size={16} strokeWidth={2} />,
 };
+
+/**
+ * One category in the list. Its one-line blurb is its help tag (hover, keyboard focus) and its accessible description,
+ * as every other control's: the row's own words are only the category's name.
+ */
+function NavRow({
+  id,
+  current,
+  onOpen,
+}: {
+  id: SectionId;
+  current: boolean;
+  onOpen: (id: SectionId) => void;
+}) {
+  const tip = useTip<HTMLAnchorElement>(t(SECTION_META[id].blurb));
+  return (
+    <>
+      <a
+        {...tip.props}
+        href={`/settings?section=${id}`}
+        className="cell cell-tap settings-nav-row"
+        data-leading="tile"
+        data-testid={`settings-cat-${id}`}
+        aria-current={current ? "page" : undefined}
+        onClick={(e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+          e.preventDefault();
+          onOpen(id);
+        }}
+      >
+        <Tile color={SECTION_META[id].color}>{ICONS[id]}</Tile>
+        <span className="cell-label min-w-0 flex-1">{t(SECTION_META[id].title)}</span>
+        <ChevronRight size={16} strokeWidth={2.5} className="cell-chevron settings-nav-chevron" aria-hidden />
+      </a>
+      {tip.tag}
+    </>
+  );
+}
 
 /** the content width from which the categories sit beside the pane (an iPad in portrait, any Mac window) */
 const SPLIT_PX = 640;
@@ -295,28 +334,7 @@ export function SettingsShell({
               {SECTION_GROUPS.map((g) => (
                 <div key={g[0]} className="group-inset settings-nav-group">
                   {g.map((id) => (
-                    <a
-                      key={id}
-                      href={`/settings?section=${id}`}
-                      className="cell cell-tap settings-nav-row"
-                      data-leading="tile"
-                      data-testid={`settings-cat-${id}`}
-                      aria-current={(split ? current : section) === id ? "page" : undefined}
-                      onClick={(e) => {
-                        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-                        e.preventDefault();
-                        open(id);
-                      }}
-                    >
-                      <Tile color={meta(id).color}>{ICONS[id]}</Tile>
-                      <span className="cell-label min-w-0 flex-1">{t(meta(id).title)}</span>
-                      <ChevronRight
-                        size={16}
-                        strokeWidth={2.5}
-                        className="cell-chevron settings-nav-chevron"
-                        aria-hidden
-                      />
-                    </a>
+                    <NavRow key={id} id={id} current={(split ? current : section) === id} onOpen={open} />
                   ))}
                 </div>
               ))}

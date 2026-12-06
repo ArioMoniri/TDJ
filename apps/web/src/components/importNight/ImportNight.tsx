@@ -96,7 +96,20 @@ export function ImportNightButton({
   );
 }
 
+/**
+ * The sheet, once per page. Until it is first asked for it renders nothing at all (Compose mounts it on every return
+ * to the page: e2e/wave2-compose "no frame over 200 ms"); once opened it stays, so it can close with its motion.
+ */
 export function ImportNightSheet() {
+  const asked = useImportNight((s) => !!s.target);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    if (asked) setSeen(true);
+  }, [asked]);
+  return asked || seen ? <ImportNightSheetBody /> : null;
+}
+
+function ImportNightSheetBody() {
   const target = useImportNight((s) => s.target);
   const router = useRouter();
   const path = usePathname() || "/";

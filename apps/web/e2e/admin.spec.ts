@@ -415,6 +415,8 @@ test("People: seats and the organiser contact are saved for the owner; /api/admi
     seats: { spotify: { used: 0, max: 5 }, google: { used: 0, max: 100 }, dropbox: { used: 0, max: 50 } },
     ai: { shared: false, dailyLimit: 20 },
     setupNeeded: false,
+    // (Connectors: whether the deployment has a YouTube key of its own; a boolean, never the key)
+    keys: { youtube: false },
   });
   // six Spotify seats are refused, two are saved; a line without @ is refused
   const six = await request.put(`${APP}/api/admin/config`, {
@@ -448,7 +450,10 @@ test("People: seats and the organiser contact are saved for the owner; /api/admi
     dropbox: { used: 0, max: 50 },
   });
   expect(pj.ownerContact).toBe(OWNER);
-  const raw = JSON.stringify(pj);
+  // (Connectors: `keys` says whether the deployment has a YouTube key of its own: one boolean, nothing of the key;
+  // the rest of the answer is searched for anything that looks like one)
+  expect(pj.keys).toEqual({ youtube: false });
+  const raw = JSON.stringify({ ...pj, keys: undefined });
   for (const e of SEATS) expect(raw).not.toContain(e);
   expect(raw).not.toContain(SP.id);
   expect(raw).not.toMatch(/9f3a|hint|secret|key/i);

@@ -72,11 +72,15 @@ export function FitText({
     const i = inner.current;
     if (!b || !i) return;
     const measure = () => setOver(Math.max(0, Math.ceil(i.scrollWidth - b.clientWidth)));
-    measure();
+    // the first measure comes with the observer's first report, after the browser has laid the page out: measured
+    // here, in the effect, every label on a page that just mounted (a tanda's type on each card of the night) made
+    // the browser lay the whole page out inside that one task (e2e/wave2-compose: "no frame over 200 ms")
     const ro = typeof ResizeObserver === "function" ? new ResizeObserver(measure) : null;
     ro?.observe(b);
     ro?.observe(i);
-    void document.fonts?.ready.then(measure);
+    if (!ro) measure();
+    // (fonts still on their way change the words' width without changing either box: measured again when they land)
+    if (document.fonts && document.fonts.status !== "loaded") void document.fonts.ready.then(measure);
     return () => ro?.disconnect();
   }, [text, short]);
   // Battery saver: still, like Reduce Motion (lib/power.ts)

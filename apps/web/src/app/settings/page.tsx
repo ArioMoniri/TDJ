@@ -436,6 +436,7 @@ export default function Settings({ searchParams }: { searchParams: Promise<Searc
           {/* 2026-11: the Booth follows Appearance; always dark there only when the DJ turns this on */}
           <SwitchRow
             label={tx("settings.booth.always_dark")}
+            setting="booth-dark"
             tip={tx("settings.booth.always_dark_tip")}
             checked={settings.boothDark === true}
             onChange={(v) => setSettings({ boothDark: v })}
