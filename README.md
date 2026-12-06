@@ -223,7 +223,8 @@ Store apps also sync through iCloud Drive when it is on, even with no server, an
 JSON) moves everything when you have neither. A self-hosted copy is its own sync server. How it works:
 [docs/SYNC.md](docs/SYNC.md).
 
-More screens: [Booth on iPad](media/readme/booth.webp) · [Build by hand](media/readme/build.webp) ·
+More screens: [Connections](media/readme/connections.webp) · [the printed set list](media/readme/print.webp) ·
+[Booth on iPad](media/readme/booth.webp) · [Build by hand](media/readme/build.webp) ·
 [search](media/readme/search.webp) · [keys](media/readme/keys.webp) · [Guide](media/readme/guide.webp) ·
 [Compose](media/readme/compose-light.webp) · [dark Compose](media/readme/compose-dark.webp)
 

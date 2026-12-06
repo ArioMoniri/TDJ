@@ -22,7 +22,8 @@ done
 
 server=""
 cleanup() {
-  if [ -n "$server" ]; then kill "$server" 2>/dev/null || true; fi
+  # the server runs in its own process group (pnpm → next → next-server): the whole group goes
+  if [ -n "$server" ]; then kill -- "-$server" 2>/dev/null || kill "$server" 2>/dev/null || true; fi
   rm -rf apps/desktop/store/out apps/desktop/ui/dist apps/.tdj-app-ui apps/web/.next apps/video/public/raw
   rm -f apps/desktop/fastlane/store-creative.html
 }
@@ -42,7 +43,7 @@ fi
 
 if [ "$readme" = 1 ]; then
   pnpm --filter @tdj/web build
-  pnpm --filter @tdj/web exec next start -p "$PORT" >/dev/null 2>&1 &
+  setsid pnpm --filter @tdj/web exec next start -p "$PORT" >/dev/null 2>&1 &
   server=$!
   for _ in $(seq 1 60); do
     if curl -sf -o /dev/null "http://localhost:$PORT/"; then break; fi
