@@ -52,3 +52,4 @@ UPDATER_KEY_PASSWORD
 
 # the animation player's WebAssembly, copied from the installed package before dev and build (apps/web/scripts/lottie-wasm.mjs)
 apps/web/public/dotlottie-player.wasm
+apps/.tdj-app-ui/
