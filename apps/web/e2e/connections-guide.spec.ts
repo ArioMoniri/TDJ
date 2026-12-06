@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { smallTargets } from "./hit";
 
 /**
  * 2026-12 — Settings → Connections as a short list with one guided setup per service (components/Connections.tsx,
@@ -263,7 +264,8 @@ for (const [size, use] of SIZES) {
         await expect(link).toHaveAttribute("href", new RegExp(host.replace(/\./g, "\\.")));
         expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(43.5);
       }
-      await fits(page, "#connections-legacy");
+      // (a switch is drawn 31 px high inside a 44 px row that takes the tap: the hit area is what is measured)
+      expect(await smallTargets(page, { scope: "#connections-legacy" })).toEqual([]);
     });
 
     test("item 27: Spotify through the site: the seats, the site owner's address and a request to copy", async ({

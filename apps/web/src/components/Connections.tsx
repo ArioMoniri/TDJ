@@ -445,7 +445,10 @@ export function Connections() {
     const press = () => {
       setOpen(s);
       // one tap where one tap is enough; the sheet shows what happens next (and Dropbox's code field in the apps)
-      if (action === "guide.btn.connect") void signIn(s, plan);
+      // (not when every Spotify seat of the site is taken: the sheet then shows whom to ask and the way without a
+      // seat, and its own button still signs in)
+      const full = s === "spotify" && plan.via === "server" && !!facts.seats && facts.seats.used >= facts.seats.max;
+      if (action === "guide.btn.connect" && !full) void signIn(s, plan);
     };
     return (
       <div

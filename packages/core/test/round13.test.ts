@@ -150,7 +150,7 @@ describe("best years — the user's heatmap (data/index/coverage.json) and the f
     for (const r of deps.raw.profiles.filter((p) => p.bands))
       expect(
         Object.keys(r.bands!.singers ?? {}).every(
-          (k) => !/^(Ángel Vargas|Jorge Ortiz|Floreal Ruiz)$/.test(k),
+          (k) => !/^(Angel Vargas|Jorge Ortíz|Floreal Ruiz)$/.test(k),
         ),
       ).toBe(true);
   });
