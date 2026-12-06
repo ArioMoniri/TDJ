@@ -203,8 +203,9 @@ export function HitRow({
         <span className="flex-none">{art}</span>
       )}
       <span className={`min-w-0 flex-1 ${dim ? "opacity-60" : ""}`}>
-        <span className="text-subhead block truncate font-semibold">{title}</span>
-        <span className="text-footnote block truncate text-[var(--label-2)]">
+        {/* 2026-12 (item 24: "Ahora No Me …", "T1 · 2 · Ángel D'A…"): the title and its line wrap in the sheet */}
+        <span className="text-subhead block font-semibold [overflow-wrap:anywhere]">{title}</span>
+        <span className="text-footnote block text-[var(--label-2)] [overflow-wrap:anywhere]">
           {where !== undefined && (
             <span className="font-semibold text-[var(--tint)] sm:hidden">
               {where}

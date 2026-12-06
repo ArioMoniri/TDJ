@@ -3031,3 +3031,14 @@ html[data-booth]:has([data-testid="booth-empty"]) {
 .booth-empty-choices {
   padding-inline: 16px;
 }
+
+/* 2026-12 (the DJ walkthrough, item 20: "Start · …" on a phone, in a bar with room to spare): before the night the
+   phone bar holds Start and ••• only, so Start takes the room its whole label needs ("Start · 30 s clips",
+   "Başlat · 30 sn'lik klipler") instead of the width measured for Pause / Play */
+@media (max-width: 599.98px) {
+  .booth .booth-strip.booth-strip[data-started="false"] .booth-primary {
+    flex: 1 1 auto;
+    width: auto;
+    max-width: 280px;
+  }
+}

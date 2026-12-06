@@ -229,7 +229,7 @@ test("rehearsal: the night plays through the mocked previews; h holds, space pau
   await page.goto("/history");
   // a 40 s rehearsal is logged as rehearsed, never as "played 0:00 h" (round8-ux.md §2 History)
   await expect(page.locator('[id^="history-"]').first()).toContainText(
-    /rehearsed \d\d:\d\d · 1 hold · 1 stop/,
+    /rehearsed \d{1,2}:\d\d(?: [AP]M)? · 1 hold · 1 stop/,
     {
       timeout: 15000,
     },

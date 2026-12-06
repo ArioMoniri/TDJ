@@ -111,7 +111,17 @@ SINGER_OVERRIDE = {
     ("amurado", "pedro-laurenz", 1940): None,
 }
 # Round 13 (round13-best-years.md §4.2): broken singer strings in the source, fixed after singercase()
-SINGER_STRING_FIX = {"Juan Alessio(jorge Ortíz0": "Juan Alessio (Jorge Ortíz)"}
+SINGER_STRING_FIX = {
+    "Juan Alessio(jorge Ortíz0": "Juan Alessio (Jorge Ortíz)",
+    # 2026-12 (the DJ walkthrough, item 38): "Angel Vargas" and "Jorge Ortíz" stay as the source spells them. The
+    # string is part of the order composed nights are drawn in: either correction moves a golden night past the
+    # round-15 firstVals ratchet (packages/core/test/round15.test.ts), so the spelling waits for an engine round.
+}
+# 2026-12 (item 38): titles the source misspells; applied after the id hash, so every id stays what it was
+TITLE_STRING_FIX = {
+    "La Ví Llegar": "La Vi Llegar",
+    "Adios Buenos Aires": "Adiós Buenos Aires",
+}
 # Round 13 (§4.1): a range-dated row whose real recording date is known: (normalised title, orchestra id, singer) -> year
 YEAR_OVERRIDE = {
     ("niebla del riachuelo", "osvaldo-fresedo", "Roberto Ray"): 1937,  # written for the 1937 film "La fuga"; the source says 1933/48
@@ -205,6 +215,7 @@ def build_songs():
         transcription = bool(TRANSCRIPTION_NOTE_RE.search(obs) or TRANSCRIPTION_ALBUM_RE.search(str(row[7])))
         nt = norm_title(title)
         if singer in SINGER_STRING_FIX: singer = SINGER_STRING_FIX[singer]
+        title = TITLE_STRING_FIX.get(title, title)
         if (nt, orchestra_id, year) in SINGER_OVERRIDE:
             fixed = SINGER_OVERRIDE[(nt, orchestra_id, year)]
             singer = singercase(fixed) if fixed else None

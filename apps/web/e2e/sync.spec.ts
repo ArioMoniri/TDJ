@@ -91,7 +91,7 @@ test("two devices with one sync code: nights arrive, then a rename and a delete 
   await a.page.getByTestId("history-row").filter({ hasText: "Night A" }).locator("button").first().click();
   const detail = a.page.getByTestId("history-detail");
   await expect(detail).toBeVisible();
-  await detail.getByRole("button", { name: "Set actions" }).click();
+  await detail.getByRole("button", { name: "Night actions" }).click();
   await a.page.getByRole("menuitem", { name: "Rename…" }).click();
   await a.page.getByTestId("rename-night-field").fill("Sábado en Sunderland");
   await a.page.getByRole("dialog", { name: "Rename" }).getByRole("button", { name: "Save" }).click();

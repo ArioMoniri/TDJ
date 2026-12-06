@@ -81,6 +81,8 @@ async function rows(page: Page): Promise<Found[]> {
         const pane = c.closest<HTMLElement>("[data-settings-section]");
         if (!pane) return;
         if (skip.some((s) => c.matches(s))) return;
+        // a link out to the page where a key is made (components/ui/KeyLink.tsx) is not a setting
+        if (c.matches("[data-key-link]")) return;
         const control = c.querySelector(
           '[role="switch"], [role="radiogroup"], [role="group"] button, select, input, .key-chip',
         );

@@ -1,4 +1,5 @@
 "use client";
+import { FitText } from "@/components/ui/FitText";
 import { t } from "@/lib/i18n";
 import "./compose-db.css";
 import { Pause, Play } from "lucide-react";
@@ -120,10 +121,18 @@ export const SongRow = memo(function SongRow({
   const text = (
     <>
       <span className="min-w-0 flex-1">
-        <span className="block truncate">{song.title}</span>
-        <span className="text-footnote block truncate text-[var(--label-2)]">
-          {sub ?? metaLine(song.orchestra, song.singer ?? t("common.instrumental"), yearText(eff.year))}
-        </span>
+        <FitText text={song.title} />
+        {typeof sub === "string" || sub == null ? (
+          <FitText
+            text={
+              (sub as string | null | undefined) ??
+              metaLine(song.orchestra, song.singer ?? t("common.instrumental"), yearText(eff.year))
+            }
+            className="text-footnote text-[var(--label-2)]"
+          />
+        ) : (
+          <span className="text-footnote block text-[var(--label-2)] [overflow-wrap:anywhere]">{sub}</span>
+        )}
         <span className="mt-0.5 flex flex-wrap items-center gap-1">
           <EraBadge song={eff} />
           {bpm && <span className="data-chip">{bpm}</span>}

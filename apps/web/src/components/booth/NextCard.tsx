@@ -1,6 +1,7 @@
 "use client";
 import { Headphones, Play, Repeat2 } from "lucide-react";
 import { useRef } from "react";
+import { FitText } from "@/components/ui/FitText";
 import { cortinaSpan, upNext } from "@/lib/booth/nightView";
 import { boothMenuSpec } from "@/lib/booth/songMenu";
 import { useBooth } from "@/lib/booth/store";
@@ -126,9 +127,10 @@ export function NextCard({
               >
                 {item.title}
               </span>
-              <span className="text-footnote block truncate text-[var(--label-2)]">
-                {metaLine(item.artist, yearText(item.year))}
-              </span>
+              <FitText
+                text={metaLine(item.artist, yearText(item.year))}
+                className="text-footnote text-[var(--label-2)]"
+              />
             </span>
             <EraBadge entity={entities[next]} />
             <PlayIcon hearing={hearing === next} />

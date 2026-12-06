@@ -1512,12 +1512,12 @@ select.field {
   letter-spacing: 0.02em;
   color: var(--label-2);
 }
+/* (2026-12: the summary of a closed fold wraps under its header, it is never cut) */
 .fold-summary {
   min-width: 0;
   flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
   text-align: right;
   font-size: var(--text-footnote);
   color: var(--label-3);
@@ -2812,11 +2812,26 @@ html.theming *::after {
   min-height: 44px;
   cursor: pointer;
 }
-/* a narrow column drops the orchestra sub-line before it would shorten the title */
-@container booth-set (max-width: 320px) {
-  .booth-row-sub {
+/* 2026-12 (the DJ walkthrough, item 8: at 1000 px the set list read "La Cu…", "Agua …" with no orchestra line):
+   the orchestra line wraps instead of being cut, and in a narrow column the title wraps too (it no longer needs a
+   hover to be read) and the row number gives its room to it */
+.booth-row-sub {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@container booth-set (max-width: 360px) {
+  .booth-row-title .marquee,
+  .booth-row-title .marquee-inner {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .booth-row-n {
     display: none;
   }
+}
+/* a track row's title (TrackRow): it keeps a readable minimum before the trailing chips shrink it */
+.row-title {
+  min-width: 5rem;
 }
 .booth-row-n {
   width: 24px;
@@ -3270,12 +3285,15 @@ html.theming *::after {
     display: none;
   }
   /* the chosen category: the sidebar's own selection fill (Sidebar.tsx), legible in light and dark */
-  .settings-nav-row[aria-current="page"] {
+  .settings-nav-row[aria-current="page"],
+  .settings-nav-row[aria-current="true"] {
     background: var(--fill-3);
     font-weight: 600;
   }
   .settings-nav-row[aria-current="page"]::before,
-  .settings-nav-row[aria-current="page"] + .settings-nav-row::before {
+  .settings-nav-row[aria-current="page"] + .settings-nav-row::before,
+  .settings-nav-row[aria-current="true"]::before,
+  .settings-nav-row[aria-current="true"] + .settings-nav-row::before {
     opacity: 0;
   }
   .settings-pane-head {
@@ -3543,13 +3561,16 @@ html.i18n-pending body {
   }
 }
 
-/* A trailing value gives way before the label does: it truncates, the label wraps onto a second line */
+/* A trailing value gives way before the label does, and neither is cut: both wrap.
+   2026-12 (the DJ walkthrough, item 22: "4 h · ≈21 tandas" shown as "4 h · ≈…", 131 px of text in 72 px): a value
+   that is too long for its share of the row takes a second line, right-aligned, instead of ending in "…" */
 .cell-value {
   min-width: 0;
   flex-shrink: 1;
   max-width: 55%;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 .cell-label,
 .cell-sub {
@@ -3829,6 +3850,47 @@ html[data-capture] [role="tooltip"] {
 html:has([data-testid="now-view"]) .app-toast {
   top: calc(var(--chrome-top) + 4.25rem);
   bottom: auto;
+}
+
+/* ---------- 2026-12 (the DJ walkthrough, item 34): a finger gets 44 px on every control ----------
+   A control that is drawn smaller (a 28 px tab, a 34 px chip, a 36 px icon button, a 40 px toolbar button) keeps its
+   drawn size; a transparent ::after grows what a tap, a click or a pen reaches to 44 px either way. The e2e sweep
+   (e2e/touch-targets.spec.ts, e2e/hit.ts) measures this area on every main page at phone, iPad and desktop widths. */
+@layer components {
+  .hit-44 {
+    position: relative;
+  }
+}
+.hit-44::after {
+  content: "";
+  position: absolute;
+  top: min(0px, calc((100% - 44px) / 2));
+  bottom: min(0px, calc((100% - 44px) / 2));
+  left: min(0px, calc((100% - 44px) / 2));
+  right: min(0px, calc((100% - 44px) / 2));
+}
+/* a segmented control's tabs (28 px high, side by side) and the filter chips (34 px with a mouse): taller only */
+.seg,
+.search-chip,
+.chip-filter {
+  position: relative;
+}
+.seg::after,
+.search-chip::after,
+.chip-filter::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: min(0px, calc((100% - 44px) / 2));
+  bottom: min(0px, calc((100% - 44px) / 2));
+}
+/* a search field keeps its 36 px look with a mouse; the input inside answers on 44 px */
+@media (hover: hover) {
+  .search-field input {
+    min-height: 44px;
+    margin-block: -4px;
+  }
 }
 
 /* 2026-12 — the printed set list (app/print, lib/printNight.ts). On screen the sheet is shown on a sheet of paper

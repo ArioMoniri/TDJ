@@ -155,7 +155,10 @@ test("Praise this tanda ★ in the Booth → the DJ's memory holds it → Databa
   await expect(mine).not.toContainText("The order:");
   await expect(mine).not.toContainText("The connections:");
   const featured = page.getByTestId("featured-praise");
-  await expect(featured).toContainText("The 14th Troilo tanda was amazing", { timeout: 30000 });
+  // 2026-12 (the DJ walkthrough, item 32): the featured night's praise is named as such, without the words of the
+  // person who wrote it (a new DJ never wrote them)
+  await expect(featured).toContainText("Praised on the featured night", { timeout: 30000 });
+  await expect(featured).not.toContainText("was amazing");
   await expect(featured.getByTestId("praise-feedback").first()).toHaveText(FEEDBACK);
   await expect(featured).not.toContainText("The connections:");
 

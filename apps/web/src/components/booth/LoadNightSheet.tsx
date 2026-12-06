@@ -393,7 +393,9 @@ function Row({
       {icon && <span className="flex-none text-[var(--tint)]">{icon}</span>}
       <span className="min-w-0 flex-1">
         <span className="block truncate">{title}</span>
-        {sub && <span className="text-footnote block truncate text-[var(--label-2)]">{sub}</span>}
+        {sub && (
+          <span className="text-footnote block [overflow-wrap:anywhere] text-[var(--label-2)]">{sub}</span>
+        )}
       </span>
       <ChevronRight size={16} className="flex-none text-[var(--label-3)]" aria-hidden />
     </button>

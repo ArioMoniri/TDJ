@@ -720,7 +720,7 @@ export function SongsTab() {
                     </button>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate">{s.title}</span>
-                      <span className="text-footnote block truncate text-[var(--label-2)]">
+                      <span className="text-footnote block [overflow-wrap:anywhere] text-[var(--label-2)]">
                         {metaLine(s.orchestra, singerDisplay(s.singer), labelOf(s.rhythm), yearText(s.year))}
                       </span>
                     </span>

@@ -41,7 +41,7 @@ import { asExampleNight } from "@/lib/exampleNight";
 import { haptic } from "@/lib/haptics";
 import { changeLabel, eraLabel, groupByDay, nightLogSummary, sourceLabel, versionsOf } from "@/lib/history";
 import { useMediaQuery } from "@/lib/hooks";
-import { fmtTime, lazy, t as tx } from "@/lib/i18n";
+import { fmtClock, lazy, plural, t as tx } from "@/lib/i18n";
 import { nightMusicSec } from "@/lib/lengths";
 import { reduced as reducedV, rise } from "@/lib/motion";
 import { askRename, canRename, playInBooth, renameNight, reopenNight } from "@/lib/nightActions";
@@ -75,7 +75,7 @@ const ARC: Record<string, string> = {
 const noop = () => {};
 const NO_PLAYLISTS: never[] = [];
 const fmtH = (h: number) => `${h} h`.replace(".5 h", "½ h");
-const time = (iso: string) => fmtTime(iso, { hour: "2-digit", minute: "2-digit" });
+const time = (iso: string) => fmtClock(iso);
 const MONTH = lazy(() => [
   tx("history.jan"),
   tx("history.feb"),
@@ -271,10 +271,7 @@ export default function HistoryPage() {
         title={tx("history.history")}
         subtitle={
           history.length
-            ? tx("history.kept_last_50", {
-                length: history.length,
-                p1: history.length === 1 ? tx("history.set") : tx("history.sets"),
-              })
+            ? plural("history.kept", history.length)
             : tx("history.every_set_you_compose_lands_here")
         }
         trailing={
@@ -720,7 +717,9 @@ function Compare({ a, b }: { a: HistorySnapshot; b: HistorySnapshot }) {
         <div className="cell grid grid-cols-2 gap-3 py-3">
           {[a, b].map((s) => (
             <span key={s.id} className="min-w-0">
-              <span className="text-footnote block truncate text-[var(--label-2)]">{s.title}</span>
+              <span className="text-footnote block [overflow-wrap:anywhere] text-[var(--label-2)]">
+                {s.title}
+              </span>
               <span className="text-title1 tabular-nums text-[var(--tint)]">{s.score}</span>
               <span className="text-footnote block text-[var(--label-2)]">
                 {tx("history.tandas_4", {

@@ -2,6 +2,7 @@
 import { missingFields, songData } from "@tdj/core";
 import { DatabaseZap, Disc, Image, KeyRound, Library, Radio } from "lucide-react";
 import { type ReactNode, useState } from "react";
+import { KeyLink } from "@/components/ui/KeyLink";
 import { djDataOf } from "@/lib/artwork";
 import { enabledSources, fillMissing } from "@/lib/fill/client";
 import { SOURCES, type SourceId, type SourceInfo } from "@/lib/fill/sources";
@@ -188,6 +189,11 @@ export function DataSources() {
                     placeholder={tx("dataSources.paste_it_here")}
                   />
                 </FieldRow>
+                <KeyLink
+                  url="https://www.discogs.com/settings/developers"
+                  label={tx("dataSources.open_discogs_tokens")}
+                  testId="discogs-token-link"
+                />
               </Group>
             )}
             {open.needs === "spotify" && !connected && (

@@ -2,7 +2,7 @@
 import { del, delMany, get, getMany, keys, setMany } from "idb-keyval";
 import { APP } from "@/lib/app/target";
 import { coverSeedOf } from "@/lib/cover/seed";
-import { fmtDate, lazy, plural, t as tx } from "@/lib/i18n";
+import { fmtClock, fmtDate, lazy, plural, t as tx } from "@/lib/i18n";
 import { nightMusicSec } from "./lengths";
 import { hoursText, lengthText, nightEraLabel, nightTitle } from "./nightName";
 import type { StorageMode } from "./overrides";
@@ -452,9 +452,7 @@ export const PLAYED_MIN_SEC = 600;
 
 export function nightLogSummary(n: NightLog): string {
   const started = new Date(n.startedAt);
-  const clock = Number.isNaN(started.getTime())
-    ? ""
-    : ` ${pad(started.getHours())}:${pad(started.getMinutes())}`;
+  const clock = Number.isNaN(started.getTime()) ? "" : ` ${fmtClock(started)}`;
   const parts: string[] = [];
   if (n.rehearsal || n.playedSec < PLAYED_MIN_SEC) parts.push(`rehearsed${clock}`);
   else {

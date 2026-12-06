@@ -3,6 +3,7 @@ import {
   applyRepoOverrides,
   type LearnedPreferences,
   type LearnedRule,
+  type NightException,
   nightExceptions,
   type RepoLearnedOverrides,
   singerOfKey,
@@ -18,7 +19,7 @@ import {
   setFeaturedOn,
   weighFeatured,
 } from "@/lib/featuredLearned";
-import { t } from "@/lib/i18n";
+import { fmtList, type MsgKey, t } from "@/lib/i18n";
 import { useStore } from "@/lib/store";
 import type { Meta } from "@/lib/types";
 import { ActionRow, Group, Row, SwitchRow } from "../Form";
@@ -26,6 +27,14 @@ import { RuleRow } from "./LearnedRules";
 import { PraiseRows } from "./PraiseRows";
 
 const SIDES_SHOWN = 30;
+
+/** what an approved tanda mixes, in the DJ's language ("Kept as it is: it mixes singers and years") */
+export function exceptionText(x: NightException): string {
+  const what = (x.mixed ?? []).map((m) => t(`featuredLearned.mixed.${m}` as MsgKey));
+  return what.length
+    ? t("featuredLearned.exception_mixes", { what: fmtList(what) })
+    : t("featuredLearned.exception_kept");
+}
 
 /**
  * "Learned from your edits to the featured night": the repo-level store (data/knowledge/dj_preferences.json) every
@@ -136,6 +145,7 @@ export function FeaturedLearned() {
           praise={praise}
           onForget={(id) => edit((x) => forgetFeatured(x, `praise:${id}`))}
           testId="featured-praise"
+          featured
         />
       )}
       {on && nightLines.length > 0 && (
@@ -153,10 +163,11 @@ export function FeaturedLearned() {
           data-testid="featured-exceptions"
         >
           {exceptions.map((x) => (
+            // 2026-12: said in the DJ's language from what the tanda mixes, never the store's own English note
             <Row
               key={x.tandaId ?? x.name ?? x.reason}
-              label={x.reason}
-              sub={`${t("featuredLearned.exception_only")} · ${x.name ?? ""}`}
+              label={<span lang="es">{x.name ?? x.titles.join(", ")}</span>}
+              sub={`${t("featuredLearned.exception_only")} · ${exceptionText(x)}`}
             />
           ))}
         </Group>

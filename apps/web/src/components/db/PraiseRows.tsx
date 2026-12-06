@@ -4,6 +4,7 @@ import { Trash2 } from "lucide-react";
 import { t } from "@/lib/i18n";
 import { Group } from "../Form";
 import { SwipeRow } from "../SwipeRow";
+import { FitText } from "../ui/FitText";
 import { Tip } from "../ui/Tip";
 
 /**
@@ -15,16 +16,26 @@ export function PraiseRows({
   praise,
   onForget,
   testId,
+  featured = false,
 }: {
   praise: TandaPraise[];
   onForget: (id: string) => void;
   testId: string;
+  /**
+   * 2026-12: the featured night's own praise (the repo store), not this DJ's: its own header, and its words are
+   * said in the DJ's language ("Praised on the featured night"), never the note someone else wrote
+   */
+  featured?: boolean;
 }) {
   if (!praise.length) return null;
   return (
-    <Group header={t("praise.header")} footer={t("praise.footer")} data-testid={testId}>
+    <Group
+      header={t(featured ? "praise.featured_header" : "praise.header")}
+      footer={t(featured ? "praise.featured_footer" : "praise.footer")}
+      data-testid={testId}
+    >
       {praise.map((p) => {
-        const label = p.note ? `${p.reason} · ${p.note}` : p.reason;
+        const label = featured ? t("praise.featured_reason") : p.note ? `${p.reason} · ${p.note}` : p.reason;
         return (
           <SwipeRow
             key={p.id}
@@ -35,10 +46,12 @@ export function PraiseRows({
             <div className="cell" data-testid="praise-row" data-praise={p.id}>
               <span className="min-w-0 flex-1 overflow-hidden py-1">
                 <span className="line-clamp-3 block min-w-0 break-words" data-testid="praise-reason">
-                  “{label}”
+                  {featured ? label : `“${label}”`}
                 </span>
                 {p.name && (
-                  <span className="text-footnote block truncate text-[var(--label-2)]">{p.name}</span>
+                  <span className="text-footnote block text-[var(--label-2)]" lang="es">
+                    <FitText text={p.name} />
+                  </span>
                 )}
                 <span className="text-footnote block text-[var(--label-2)]" data-testid="praise-feedback">
                   {t("praise.feedback")}

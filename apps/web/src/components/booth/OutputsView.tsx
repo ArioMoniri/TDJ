@@ -491,7 +491,7 @@ export function BeforeTheNight({ roomKind }: { roomKind: OutputKind | null }) {
               <>
                 {" "}
                 <a
-                  className="text-[var(--tint-text)] underline"
+                  className="hit-44 inline-block text-[var(--tint-text)] underline"
                   href={c.help.href}
                   target="_blank"
                   rel="noreferrer"

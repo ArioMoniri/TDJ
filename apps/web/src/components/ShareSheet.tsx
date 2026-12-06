@@ -240,7 +240,7 @@ export function ShareSheet({
           </Tile>
           <span className="min-w-0 flex-1">
             <span className="block truncate">{tx("shareSheet.edit_together_in_a_room")}</span>
-            <span className="text-footnote block truncate text-[var(--label-2)]">
+            <span className="text-footnote block [overflow-wrap:anywhere] text-[var(--label-2)]">
               {tx("shareSheet.share_a_code_every_dj_sees")}
             </span>
           </span>
@@ -257,7 +257,7 @@ export function ShareSheet({
           </Tile>
           <span className="min-w-0 flex-1">
             <span className="block truncate">{tx("shareSheet.open_a_night_file_or_link")}</span>
-            <span className="text-footnote block truncate text-[var(--label-2)]">
+            <span className="text-footnote block [overflow-wrap:anywhere] text-[var(--label-2)]">
               {tx("shareSheet.from_another_dj_or_another_device")}
             </span>
           </span>

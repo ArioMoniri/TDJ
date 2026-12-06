@@ -8,6 +8,7 @@ import { rowPlayed, swapWhen, useBoothSwap } from "@/lib/booth/swap";
 import { byTanda, findTonight, tandaQuery } from "@/lib/booth/tonightSearch";
 import { favouriteIds } from "@/lib/favourites";
 import { t as tx } from "@/lib/i18n";
+import { tNames } from "@/lib/i18n/names";
 import { useStore } from "@/lib/store";
 import { toast } from "@/lib/toast";
 import { yearText } from "@/lib/year";
@@ -95,12 +96,13 @@ export function BoothSongSearch({ onGoTo }: { onGoTo?: (planIndex: number) => vo
     if (tanda === 0) return tx("boothSongSearch.opening");
     if (tanda < 0) return tx("boothSongSearch.closing");
     const t = playlist.tandas[tanda - 1];
+    // names keep their Spanish capitals in the upper-cased head (no Turkish dotted İ)
     return t
-      ? tx("boothSongSearch.tanda_head", {
-          tanda,
-          rhythm: t.rhythm,
-          orchestra: t.singer ? `${t.orchestra} / ${t.singer}` : t.orchestra,
-        })
+      ? tNames(
+          "boothSongSearch.tanda_head",
+          { tanda, rhythm: t.rhythm, orchestra: t.singer ? `${t.orchestra} / ${t.singer}` : t.orchestra },
+          ["orchestra"],
+        )
       : tx("boothSongSearch.tanda_short", { tanda });
   };
   const asking = ask !== null ? plan?.items[ask] : undefined;
@@ -176,7 +178,7 @@ export function BoothSongSearch({ onGoTo }: { onGoTo?: (planIndex: number) => vo
                   data-testid="booth-tonight-group"
                   data-tanda={g.tanda}
                 >
-                  <h3 className="text-caption1 truncate px-2 pt-3 pb-1 font-semibold uppercase tracking-wide text-[var(--label-2)]">
+                  <h3 className="text-caption1 px-2 pt-3 pb-1 font-semibold uppercase tracking-wide text-[var(--label-2)] [overflow-wrap:anywhere]">
                     {groupTitle(g.tanda)}
                   </h3>
                   <ol>

@@ -297,7 +297,7 @@ export function ResolveSheet({
               )}
               <span className="min-w-0 flex-1">
                 <span className="block truncate">{c.title}</span>
-                <span className="text-footnote block truncate text-[var(--label-2)]">
+                <span className="text-footnote block [overflow-wrap:anywhere] text-[var(--label-2)]">
                   {c.artist}
                   {c.album ? ` · ${c.album}` : ""}
                   {c.year ? ` · ${c.year}` : ""}
@@ -356,7 +356,7 @@ export function ResolveSheet({
             </span>
             <span className="min-w-0 flex-1">
               <span className="block truncate">{t("resolveSheet.youtube")}</span>
-              <span className="text-footnote block truncate text-[var(--label-2)]">
+              <span className="text-footnote block [overflow-wrap:anywhere] text-[var(--label-2)]">
                 {t("resolveSheet.youtube_match")}
               </span>
             </span>

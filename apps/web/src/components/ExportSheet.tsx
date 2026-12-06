@@ -602,14 +602,14 @@ export function ExportSheet({
     } else {
       // bring-your-own Client ID: only when the deployment has no hosted login (a hosted token never refreshes here)
       if (spotify === null || !settings.spotifyClientId) return;
-      if (!tok) return beginAuth(settings.spotifyClientId);
+      if (!tok) return void (await beginAuth(settings.spotifyClientId));
       if (tok.expires < Date.now() + 60_000 && tok.refresh) {
         try {
           tok = await refresh(settings.spotifyClientId, tok.refresh);
           setSpotifyToken(tok);
         } catch {
           setSpotifyToken(null);
-          return beginAuth(settings.spotifyClientId);
+          return void (await beginAuth(settings.spotifyClientId));
         }
       }
     }

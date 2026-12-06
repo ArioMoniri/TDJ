@@ -226,7 +226,7 @@ test("history: every compose stores a snapshot; rename, compare and reopen work;
   const detail = page.getByTestId("history-detail");
   await expect(detail).toBeVisible();
   await expect(detail.locator("article[id^=tanda-]").first()).toBeVisible();
-  await detail.getByRole("button", { name: "Set actions" }).click();
+  await detail.getByRole("button", { name: "Night actions" }).click();
   await page.getByRole("menuitem", { name: "Rename…" }).click();
   await page.getByTestId("rename-night-field").fill("Saturday test night");
   await page.getByRole("dialog", { name: "Rename" }).getByRole("button", { name: "Save" }).click();
@@ -244,7 +244,7 @@ test("history: every compose stores a snapshot; rename, compare and reopen work;
   await expect(page.locator('[id^="history-"]')).toHaveCount(2, { timeout: 30000 });
   await expect(page.getByTestId("score-trend")).toBeVisible();
   await page.locator('[id^="history-"]').first().click();
-  await page.getByTestId("history-detail").getByRole("button", { name: "Set actions" }).click();
+  await page.getByTestId("history-detail").getByRole("button", { name: "Night actions" }).click();
   await page.getByRole("menuitem", { name: "Compare…" }).click();
   await page
     .getByTestId("history-pick")

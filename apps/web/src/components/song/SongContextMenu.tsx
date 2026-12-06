@@ -229,7 +229,7 @@ function SheetHead({ song }: { song: Song }) {
         <p className="text-headline truncate" lang="es">
           {song.title}
         </p>
-        <p className="text-footnote truncate text-[var(--label-2)]" lang="es">
+        <p className="text-footnote text-[var(--label-2)] [overflow-wrap:anywhere]" lang="es">
           {metaLine(
             song.orchestra,
             singerDisplay(song.singer) ?? t("song.instrumental"),

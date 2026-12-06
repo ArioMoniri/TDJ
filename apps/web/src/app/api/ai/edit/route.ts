@@ -50,7 +50,7 @@ export async function POST(req: Request) {
   if (!resolved.ok)
     return respond(
       editByWords(playlist, deps, instruction),
-      resolved.status === 429 ? "today's allowance on the organiser's key is used up" : "no model connected",
+      resolved.status === 429 ? "today's allowance on the site owner's key is used up" : "no model connected",
     );
   try {
     const nameOf = (id: string) => deps.catalog.byOrchestra.get(id)?.[0]?.orchestra ?? id;

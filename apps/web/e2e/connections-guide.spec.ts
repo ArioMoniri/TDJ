@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { smallTargets } from "./hit";
 
 /**
  * 2026-12 — Settings → Connections as a short list with one guided setup per service (components/Connections.tsx,
@@ -180,6 +181,136 @@ for (const [size, use] of SIZES) {
       await page.keyboard.press("Escape");
       await expect(page.getByTestId("guide-row-youtube")).toHaveAttribute("data-state", "connected");
       await expect(page.getByTestId("guide-open-youtube")).toHaveText("Manage");
+    });
+
+    // ---- 2026-12, the DJ walkthrough of 2026-12-05 (docs/reviews/2026-12-05-dj-walkthrough.md) ----
+
+    test("item 10: a malformed Spotify Client ID is never saved and never sent to Spotify", async ({
+      page,
+    }) => {
+      const left: string[] = [];
+      page.on("request", (r) => {
+        if (/accounts\.spotify\.com/.test(r.url())) left.push(r.url());
+      });
+      await page.route(/accounts\.spotify\.com/, (r) => r.fulfill({ status: 200, body: "spotify" }));
+      await open(page);
+      // an older version kept whatever was typed: it is dropped when the page reads its settings
+      await page.evaluate(() => {
+        const raw = JSON.parse(localStorage.getItem("tdj-v1") ?? '{"state":{},"version":0}');
+        raw.state = {
+          ...(raw.state ?? {}),
+          settings: { ...(raw.state?.settings ?? {}), spotifyClientId: "not-a-client-id" },
+        };
+        localStorage.setItem("tdj-v1", JSON.stringify(raw));
+      });
+      await page.reload();
+      await expect(page.getByTestId("connections")).toBeVisible();
+      await expect(page.locator('[data-testid^="guide-row-"][data-state="checking"]')).toHaveCount(0, {
+        timeout: 30_000,
+      });
+      await page.getByTestId("guide-open-spotify").click();
+      const body = page.getByTestId("guide-body-spotify");
+      await expect(body).toHaveAttribute("data-guide", "spotify_own");
+      // typed again: refused by its shape, with the reason, and not kept
+      await page.getByTestId("guide-field-spotify_own").fill("not-a-client-id");
+      await page.getByTestId("guide-field-spotify_own-save").click();
+      await expect(page.getByTestId("guide-field-spotify_own-error")).toBeVisible();
+      const signin = body.getByTestId("guide-signin-spotify");
+      if ((await signin.count()) > 0 && (await signin.isEnabled())) await signin.click();
+      await page.waitForTimeout(600);
+      expect(left, "nothing left for Spotify").toEqual([]);
+      await expect(page).toHaveURL(/\/settings/);
+      await expect
+        .poll(() =>
+          page.evaluate(
+            () => JSON.parse(localStorage.getItem("tdj-v1") ?? "{}")?.state?.settings?.spotifyClientId ?? "",
+          ),
+        )
+        .toBe("");
+    });
+
+    test("item 27: one row per service; the folded panel holds only what the list does not; every key field links to where the key is made", async ({
+      page,
+    }) => {
+      await open(page);
+      // each service once on the whole page
+      for (const id of ["connector-spotify", "connector-dropbox", "connector-google", "connector-deezer"])
+        await expect(page.locator(`#${id}`)).toHaveCount(1);
+      await page.locator("#connections-legacy > .fold-head").click();
+      const legacy = page.locator("#connections-legacy");
+      await expect(legacy.locator("#connector-webhook")).toBeVisible();
+      // (no row for a service the list above has: this site's owner setup and the automation address only)
+      expect(
+        await page.locator('#connections-legacy [id^="connector-"]').evaluateAll((els) =>
+          els
+            .map((e) => e.id)
+            .filter((id) => !/-url$/.test(id))
+            .sort(),
+        ),
+      ).toEqual(["connector-owner-setup", "connector-webhook"]);
+      // one name for the person who runs the site; no developer file named or linked
+      await expect(page.getByTestId("settings-pane-connections")).not.toContainText(
+        /organiser|the owner\b|person who runs|DEPLOY\.md|CONNECTORS\.md|docs\//,
+      );
+      // the lyrics keys: each field has the link to the page where that key is made
+      for (const [src, host] of [
+        ["musixmatch", "developer.musixmatch.com"],
+        ["genius", "genius.com/api-clients"],
+      ] as const) {
+        const sw = legacy.locator("#lyrics-sources").getByRole("switch", { name: new RegExp(src, "i") });
+        await sw.click();
+        await expect(page.getByTestId(`lyrics-key-${src}`)).toBeVisible();
+        const link = page.getByTestId(`lyrics-key-link-${src}`);
+        await expect(link).toHaveAttribute("href", new RegExp(host.replace(/\./g, "\\.")));
+        expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(43.5);
+      }
+      // (a switch is drawn 31 px high inside a 44 px row that takes the tap: the hit area is what is measured)
+      expect(await smallTargets(page, { scope: "#connections-legacy" })).toEqual([]);
+    });
+
+    test("item 27: Spotify through the site: the seats, the site owner's address and a request to copy", async ({
+      page,
+      context,
+    }) => {
+      await context.grantPermissions(["clipboard-read", "clipboard-write"]).catch(() => {});
+      // a site whose owner turned Spotify on and left a contact; this DJ is not signed in
+      await page.route("**/api/spotify/me", (r) => r.fulfill({ json: { hosted: true, user: null } }));
+      for (const p of ["google", "dropbox"])
+        await page.route(`**/api/${p}/me`, (r) => r.fulfill({ json: { hosted: false, user: null } }));
+      await page.route("**/api/admin/public", (r) =>
+        r.fulfill({
+          json: {
+            setupNeeded: false,
+            providers: { spotify: true, google: false, dropbox: false },
+            ownerContact: "host@milonga.test",
+            seats: {
+              spotify: { used: 5, max: 5 },
+              google: { used: 0, max: 100 },
+              dropbox: { used: 0, max: 50 },
+            },
+            ai: { shared: false, dailyLimit: 20 },
+            keys: { youtube: false },
+          },
+        }),
+      );
+      // the sign-in itself stays on this page for the test
+      await page.route("**/api/spotify/login**", (r) => r.fulfill({ status: 204, body: "" }));
+      await page.goto("/settings?section=connections");
+      await expect(page.locator('[data-testid^="guide-row-"][data-state="checking"]')).toHaveCount(0, {
+        timeout: 30_000,
+      });
+      await page.getByTestId("guide-open-spotify").click();
+      const seats = page.getByTestId("guide-seats");
+      await expect(seats).toBeVisible();
+      await expect(seats.locator("#guide-seats-count")).toContainText("5 of 5");
+      await expect(seats.locator("#guide-seats-owner")).toContainText("host@milonga.test");
+      await expect(seats).toContainText("site owner");
+      await seats.locator("#guide-seats-copy").click();
+      await expect(seats.locator("#guide-seats-copy")).toContainText("Copied");
+      // the way that needs no seat is one tap away, in the same sheet (one step list for your own app)
+      await seats.locator("#guide-seats-own").click();
+      await expect(page.getByTestId("guide-body-spotify")).toHaveAttribute("data-guide", "spotify_own");
+      await fits(page, '[data-testid="guide-sheet-spotify"]');
     });
 
     test("Spotify with my own app: the values to paste, with Copy; more behind one disclosure", async ({

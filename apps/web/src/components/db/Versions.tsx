@@ -47,7 +47,7 @@ export function VersionsRow({ song }: { song: Song }) {
         {t.tag}
         <span className="min-w-0 flex-1">
           <span className="block truncate">{tx("db.versions.versions")}</span>
-          <span className="text-footnote block truncate text-[var(--label-2)]">
+          <span className="text-footnote block [overflow-wrap:anywhere] text-[var(--label-2)]">
             {tx("db.versions.every_recording_of_by_any_orchestra", { title: song.title })}
           </span>
         </span>

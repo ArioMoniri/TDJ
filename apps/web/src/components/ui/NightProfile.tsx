@@ -94,7 +94,7 @@ export const NightProfile = memo(function NightProfile({
       <div className="flex items-baseline justify-between gap-2">
         <h3 className="text-subhead font-semibold">{tx("nightProfile.song_by_song")}</h3>
         <span
-          className="text-footnote truncate text-[var(--label-2)]"
+          className="text-footnote text-[var(--label-2)] [overflow-wrap:anywhere]"
           aria-live="polite"
           data-testid="night-profile-caption"
         >

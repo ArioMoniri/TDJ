@@ -145,7 +145,7 @@ export function PrelistenSheet() {
               <Laptop size={18} strokeWidth={2} className="text-[var(--label-2)]" aria-hidden />
               <span className="min-w-0 flex-1">
                 <span className="block text-[var(--tint)]">{t("prelisten.speaker_anyway")}</span>
-                <span className="text-footnote block truncate text-[var(--label-2)]">
+                <span className="text-footnote block [overflow-wrap:anywhere] text-[var(--label-2)]">
                   {t("prelisten.speaker_not_room", { name: speaker.label })}
                 </span>
               </span>

@@ -85,7 +85,7 @@ import {
   hostedLogout,
   useConnectors,
 } from "@/lib/spotify";
-import { BUNDLE_ID, isSpotifyClientId } from "@/lib/spotifyOwnApp";
+import { BUNDLE_ID, isSpotifyClientId, validSpotifyClientId } from "@/lib/spotifyOwnApp";
 import { useStore } from "@/lib/store";
 import { useSync } from "@/lib/sync/client";
 import { parseCode } from "@/lib/sync/code";
@@ -153,6 +153,19 @@ const DOCS: Record<ServiceId, string> = {
   lrclib: "deezer-musicbrainz-lrclib",
   apple_music: "apple-music-musickit",
 };
+/**
+ * The anchors of the rows: `/settings#connector-spotify` and the Settings search land on the one row a service has
+ * (the ids the panel this list replaced gave its rows).
+ */
+const ANCHOR: Partial<Record<ServiceId, string>> = {
+  spotify: "connector-spotify",
+  google_drive: "connector-google",
+  dropbox: "connector-dropbox",
+  deezer: "connector-deezer",
+  musicbrainz: "connector-musicbrainz",
+};
+/** `window.dispatchEvent(new CustomEvent(OPEN_GUIDE, { detail: { service, guide } }))` opens a service's sheet */
+export const OPEN_GUIDE = "tdj:open-guide";
 const TONE: Record<RowState, string> = {
   connected: "var(--system-green)",
   needs_setup: "#ff9500",
@@ -219,6 +232,9 @@ interface Facts {
   managed: ManagedState;
   /** who is signed in, where the service says */
   who: Partial<Record<ServiceId, string>>;
+  /** the site's Spotify seats and how to reach the site owner (GET /api/admin/public) */
+  seats: { used: number; max: number } | null;
+  ownerContact: string;
   serverSession: { dropbox: boolean; google: boolean };
 }
 
@@ -238,6 +254,22 @@ export function Connections() {
     bundle: "",
   });
   const [youtubeOnServer, setYoutubeOnServer] = useState(false);
+  const [pub, setPub] = useState<{ seats: { used: number; max: number } | null; ownerContact: string }>({
+    seats: null,
+    ownerContact: "",
+  });
+  /** a guide another screen asks for by name ("Use my own Spotify app" in the not-listed sheet) */
+  const [startWith, setStartWith] = useState<GuideId | null>(null);
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      const d = (e as CustomEvent<{ service?: ServiceId; guide?: GuideId }>).detail;
+      if (!d?.service) return;
+      setStartWith(d.guide ?? null);
+      setOpen(d.service);
+    };
+    window.addEventListener(OPEN_GUIDE, onOpen);
+    return () => window.removeEventListener(OPEN_GUIDE, onOpen);
+  }, []);
   const [aiShared, setAiShared] = useState(false);
   const [managed, setManaged] = useState<ManagedState>(MANAGED_OFF);
   // a sign-in finishes in another tab or the system browser: asked again when T-DJ is in front again
@@ -257,21 +289,37 @@ export function Connections() {
     void useSync.getState().init();
     void fetch("/api/admin/public", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
-      .then((j: { keys?: { youtube?: boolean } } | null) => setYoutubeOnServer(!!j?.keys?.youtube))
+      .then(
+        (
+          j: {
+            keys?: { youtube?: boolean };
+            seats?: { spotify?: { used: number; max: number } };
+            ownerContact?: string;
+          } | null,
+        ) => {
+          setYoutubeOnServer(!!j?.keys?.youtube);
+          setPub({ seats: j?.seats?.spotify ?? null, ownerContact: j?.ownerContact ?? "" });
+        },
+      )
       .catch(() => {});
     void fetch("/api/ai/review", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((j: { shared?: boolean } | null) => setAiShared(!!j?.shared))
       .catch(() => {});
     if (APP) {
-      void nativeInfo().then((i) =>
-        setNative((n) => ({
-          ...n,
-          linked: !!i.linkedServer,
-          builtIn: !!i.spotifyClientId,
-          own: i.ownSpotifyClientId ?? "",
-        })),
-      );
+      void nativeInfo().then(async (i) => {
+        // an older build kept the DJ's own Client ID in the page's settings: it moves to the Keychain once
+        const legacy = useStore.getState().settings.spotifyClientId?.trim() ?? "";
+        let own = i.ownSpotifyClientId ?? "";
+        if (!own && legacy && isSpotifyClientId(legacy)) {
+          try {
+            await saveOwnSpotifyClientId(legacy);
+            useStore.getState().setSettings({ spotifyClientId: "" });
+            own = legacy;
+          } catch {}
+        }
+        setNative((n) => ({ ...n, linked: !!i.linkedServer, builtIn: !!i.spotifyClientId, own }));
+      });
       // the build's own bundle ID, as the native side knows it (a build without the public variable)
       void invoke<string>("byo_google_redirect")
         // (a native side without the command answers nothing: no bundle ID then, not a crashed page)
@@ -282,7 +330,9 @@ export function Connections() {
 
   // what counts as "the server's" here: a browser always talks to its deployment; an app only once linked
   const hasServer = !APP || native.linked;
-  const ownSpotify = APP ? native.own : (settings.spotifyClientId ?? "").trim();
+  // (a malformed ID is no ID: it is never used to sign in)
+  const ownSpotifyRaw = APP ? native.own : (settings.spotifyClientId ?? "").trim();
+  const ownSpotify = validSpotifyClientId(ownSpotifyRaw) ? ownSpotifyRaw : "";
   const aiProvider: KeyProvider = settings.ai.provider === "acp" ? "anthropic" : settings.ai.provider;
   const facts: Facts = {
     plan: {
@@ -329,6 +379,8 @@ export function Connections() {
       dropbox: dropbox?.user?.name,
     },
     serverSession: { dropbox: hasServer && !!dropbox?.hosted, google: hasServer && !!google?.hosted },
+    seats: pub.seats,
+    ownerContact: pub.ownerContact,
   };
   const deps: OwnDeps = {
     app: APP,
@@ -348,8 +400,7 @@ export function Connections() {
         return "wait";
       }
       if (plan.via === "own") {
-        if (!ownSpotify) return "none";
-        await beginAuth(ownSpotify);
+        if (!ownSpotify || !(await beginAuth(ownSpotify))) return "none";
       } else location.assign(hostedLoginUrl(back));
       return "left";
     }
@@ -395,10 +446,21 @@ export function Connections() {
     const press = () => {
       setOpen(s);
       // one tap where one tap is enough; the sheet shows what happens next (and Dropbox's code field in the apps)
-      if (action === "guide.btn.connect") void signIn(s, plan);
+      // (not when every Spotify seat of the site is taken: the sheet then shows whom to ask and the way without a
+      // seat, and its own button still signs in)
+      const full =
+        s === "spotify" && plan.via === "server" && !!facts.seats && facts.seats.used >= facts.seats.max;
+      if (action === "guide.btn.connect" && !full) void signIn(s, plan);
     };
     return (
-      <div key={s} className="cell" data-leading="tile" data-testid={`guide-row-${s}`} data-state={state}>
+      <div
+        key={s}
+        className="cell"
+        data-leading="tile"
+        id={ANCHOR[s]}
+        data-testid={`guide-row-${s}`}
+        data-state={state}
+      >
         <Tile color={COLOR[s]}>{ICON[s]}</Tile>
         <span className="min-w-0 flex-1">
           <span className="cell-label">{label(s)}</span>
@@ -433,7 +495,10 @@ export function Connections() {
         <Sheet
           key={s}
           open={open === s}
-          onClose={() => setOpen(null)}
+          onClose={() => {
+            setOpen(null);
+            setStartWith(null);
+          }}
           title={label(s)}
           trailing={t("connections.done")}
           testId={`guide-sheet-${s}`}
@@ -445,6 +510,7 @@ export function Connections() {
               facts={facts}
               deps={deps}
               ownSpotify={ownSpotify}
+              startWith={startWith}
               signIn={signIn}
               signOut={signOut}
               onOwnSpotify={(v) => setNative((n) => ({ ...n, own: v }))}
@@ -465,6 +531,7 @@ function GuideSheet({
   facts,
   deps,
   ownSpotify,
+  startWith,
   signIn,
   signOut,
   onOwnSpotify,
@@ -474,6 +541,7 @@ function GuideSheet({
   facts: Facts;
   deps: OwnDeps;
   ownSpotify: string;
+  startWith: GuideId | null;
   signIn: (s: ServiceId, plan: Plan) => Promise<"left" | "paste" | "wait" | "none">;
   signOut: (s: ServiceId) => Promise<void>;
   onOwnSpotify: (v: string) => void;
@@ -481,7 +549,9 @@ function GuideSheet({
 }) {
   const plan = planFor(service, facts.plan);
   /** the guide on screen: the plan's, or the other one the DJ chose under More options */
-  const [chosen, setChosen] = useState<GuideId | null>(null);
+  const [chosen, setChosen] = useState<GuideId | null>(
+    startWith && (startWith === plan.primary || plan.advanced.includes(startWith)) ? startWith : null,
+  );
   const shown = chosen ?? plan.primary;
   const g = shown ? guide(shown) : null;
   const via: Plan["via"] = chosen && chosen !== plan.primary ? "own" : plan.via;
@@ -680,6 +750,14 @@ function GuideSheet({
         </Group>
       )}
 
+      {service === "spotify" && shown === "spotify" && via === "server" && !facts.connected.spotify && (
+        <Seats
+          facts={facts}
+          canOwn={plan.advanced.includes("spotify_own")}
+          onOwn={() => setChosen("spotify_own")}
+        />
+      )}
+
       {test && (
         <TestConnection
           test={test}
@@ -762,6 +840,55 @@ function GuideSheet({
         </Group>
       </FoldGroup>
     </div>
+  );
+}
+
+/**
+ * 2026-12 (the DJ walkthrough, item 27: "0 of 5 seats, with no way to ask for a seat and no name or address of the
+ * person to ask") — Spotify through the site's own sign-in: how many of its seats are taken, who the site owner is
+ * when they left a contact, a ready request to copy and send them, and the way that needs no seat.
+ */
+function Seats({ facts, canOwn, onOwn }: { facts: Facts; canOwn: boolean; onOwn: () => void }) {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(
+        t("connectors.hi_i_would_like_to_use", { origin: location.origin }),
+      );
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+      toast(t("connectors.request_copied_paste_it_to_the"));
+    } catch {
+      toast(t("connectors.copy_failed_select_the_text_and"));
+    }
+  };
+  return (
+    <Group
+      header={t("guide.seats.header")}
+      footer={t(facts.ownerContact ? "guide.seats.footer" : "guide.seats.footer_no_contact")}
+      data-testid="guide-seats"
+    >
+      {facts.seats && (
+        <Row
+          label={t("connectors.seats_handed_out")}
+          value={t("connectors.of", { used: facts.seats.used, max: facts.seats.max })}
+          id="guide-seats-count"
+        />
+      )}
+      {facts.ownerContact && (
+        <Row
+          label={t("connectors.organiser")}
+          value={<span className="select-all">{facts.ownerContact}</span>}
+          id="guide-seats-owner"
+        />
+      )}
+      <ActionRow
+        label={copied ? t("connectors.copied") : t("connectors.copy_my_request")}
+        onClick={() => void copy()}
+        id="guide-seats-copy"
+      />
+      {canOwn && <Row label={t("guide.spotify_own.title")} chevron onClick={onOwn} id="guide-seats-own" />}
+    </Group>
   );
 }
 
@@ -890,7 +1017,7 @@ function PasteField({
   const invalid = (v: string): boolean => {
     switch (kind) {
       case "spotify_client_id":
-        return !isSpotifyClientId(v) || v.length < 16;
+        return !validSpotifyClientId(v);
       case "youtube_key":
         return !validYoutubeKey(v);
       case "dropbox_app_key":

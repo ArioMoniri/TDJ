@@ -316,7 +316,7 @@ test("settings: the DJ's own preferences first, accounts after Library & Data, s
   await page.goto("/settings?section=connections");
   // 2026-12: the server's own accounts are folded under the guided list
   await page.locator("#connections-legacy > .fold-head").click();
-  await expect(page.locator("#connector-deezer")).toContainText("Built in");
+  await expect(page.locator("#connector-deezer")).toHaveAttribute("data-state", "connected");
   await expect(page.locator("#connector-webhook")).toContainText("Off");
   await expect(page.locator("#connector-webhook")).not.toContainText("Not set");
   await page.goto("/settings?section=ai");
@@ -362,7 +362,7 @@ test("history: nights are named by the event, the sub-line reads plainly, the em
   await expect(row).not.toContainText(/\d{4}-\d{2}-\d{2}/);
   await row.click();
   const detail = page.getByTestId("history-detail");
-  await expect(detail).toContainText(/Composed \d+ \w{3}, \d\d:\d\d/);
+  await expect(detail).toContainText(/Composed \d+ \w{3}, \d{1,2}:\d\d/);
   await expect(detail).not.toContainText(/Seed \d+/);
 });
 

@@ -61,7 +61,8 @@ function NavRow({
   onOpen,
 }: {
   id: SectionId;
-  current: boolean;
+  /** "page": the pane on screen; "true": the category of the search result in focus (walkthrough item 30) */
+  current: "page" | "true" | undefined;
   onOpen: (id: SectionId) => void;
 }) {
   const tip = useTip<HTMLAnchorElement>(t(SECTION_META[id].blurb));
@@ -73,7 +74,7 @@ function NavRow({
         className="cell cell-tap settings-nav-row"
         data-leading="tile"
         data-testid={`settings-cat-${id}`}
-        aria-current={current ? "page" : undefined}
+        aria-current={current}
         onClick={(e) => {
           if (e.metaKey || e.ctrlKey || e.shiftKey) return;
           e.preventDefault();
@@ -222,7 +223,11 @@ export function SettingsShell({
     setQuery("");
     if (h?.id) reveal([`#${CSS.escape(h.id)}`], s);
     // a service's sign-in coming back: its message is with the server's accounts, which are folded
-    else if (u.searchParams.has("error") || u.searchParams.has("connected")) reveal(["#connectors"], s);
+    else if (u.searchParams.has("error") || u.searchParams.has("connected")) {
+      // (2026-12: each service has one row, in the guided list; the message is a toast)
+      const which = (u.searchParams.get("connected") ?? "").replace(/[^a-z_-]/g, "");
+      reveal(which ? [`#connector-${which}`, "#connections"] : ["#connections"], s);
+    }
   }, [reveal]);
 
   useIso(() => {
@@ -297,6 +302,12 @@ export function SettingsShell({
   }, []);
 
   const view = searching ? "results" : section ? "pane" : "root";
+  /**
+   * 2026-12 (the DJ walkthrough, item 30: "General stays highlighted while the results come from another category")
+   * — the category lit in the list: the pane on screen, or, while the results are on screen, the category of the
+   * result the arrow keys are on (none when nothing was found).
+   */
+  const lit: SectionId | null = searching ? (flat[active]?.section ?? null) : split ? current : section;
   const meta = (s: SectionId) => SECTION_META[s];
 
   return (
@@ -340,7 +351,12 @@ export function SettingsShell({
               {SECTION_GROUPS.map((g) => (
                 <div key={g[0]} className="group-inset settings-nav-group">
                   {g.map((id) => (
-                    <NavRow key={id} id={id} current={(split ? current : section) === id} onOpen={open} />
+                    <NavRow
+                      key={id}
+                      id={id}
+                      current={lit === id ? (searching ? "true" : "page") : undefined}
+                      onOpen={open}
+                    />
                   ))}
                 </div>
               ))}

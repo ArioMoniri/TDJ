@@ -384,14 +384,14 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "appConnections.address": "Adres",
   "appConnections.connections": "Bağlantılar",
   "appConnections.link": "Bağla",
-  "appConnections.link_a_tdj_server": "Bir TDJ sunucusu bağla",
+  "appConnections.link_a_tdj_server": "Bir T-DJ sunucusu bağla",
   "appConnections.linked_to": "{host} sunucusuna bağlı",
   "appConnections.not_linked": "Bağlı değil",
   "appConnections.t_dj_works_fully_on_this":
-    "T-DJ bu cihazda eksiksiz çalışır: gece oluşturma, katalog, veritabanınız ve geçmişiniz. Kendi TDJ sunucunuzu yalnızca oda paylaşmak ya da bu cihazla eşitlemek için bağlayın.",
+    "T-DJ bu cihazda eksiksiz çalışır: gece oluşturma, katalog, veritabanınız ve geçmişiniz. Kendi T-DJ sunucunuzu yalnızca oda paylaşmak ya da bu cihazla eşitlemek için bağlayın.",
   "appConnections.tdj_server": "TDJ sunucusu",
   "appConnections.that_server_did_not_answer": "Bu sunucu yanıt vermedi.",
-  "appConnections.this_device_no_longer_talks_to": "Bu cihaz artık bir TDJ sunucusuyla konuşmuyor",
+  "appConnections.this_device_no_longer_talks_to": "Bu cihaz artık bir T-DJ sunucusuyla konuşmuyor",
   "appConnections.unlink_this_server": "Bu sunucunun bağlantısını kaldır",
   "appConnections.your_database_changes_are_also_saved":
     "Veritabanı değişiklikleriniz {host} üzerinde de kaydedilir; Google, Dropbox ve odalar onun üzerinden çalışır. Gece oluşturma, çalma ve geçmişiniz her durumda bu cihazda kalır.",
@@ -1854,83 +1854,50 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "composer.year_spread": "Yıl aralığı",
   "composer.your_own_order_of_rhythms_t": "Kendi ritim sıranız: tango için T, vals için V, milonga için M",
   "connectors.account": "Hesap",
-  "connectors.accounts_and_services": "Hesaplar ve servisler",
-  "connectors.add_this_exact_redirect_uri_to":
-    "Bu yönlendirme adresini developer.spotify.com'daki uygulamanıza aynen ekleyin, ardından Client ID'sini yapıştırın.",
-  "connectors.advanced": "Gelişmiş",
   "connectors.allow_google_drive": "Google Drive'a izin ver",
   "connectors.allow_youtube": "YouTube'a izin ver",
   "connectors.also_used": "Ayrıca kullanılanlar",
   "connectors.available": "Kullanılabilir",
   "connectors.bring_your_own_automation": "Kendi otomasyonunuzu getirin",
-  "connectors.built_in": "Yerleşik",
-  "connectors.check_again": "Yeniden kontrol et",
   "connectors.checking": "Kontrol ediliyor…",
-  "connectors.client_id": "Client ID",
-  "connectors.connect": "{label} bağla",
-  "connectors.connect_dropbox": "Dropbox'ı bağla",
-  "connectors.connect_spotify": "Spotify'ı bağla",
   "connectors.connect_with_google": "Google ile bağlan",
-  "connectors.connect_with_my_own_app": "Kendi uygulamamla bağlan",
-  "connectors.connect_with_your_own_spotify_app":
-    "Kendi Spotify uygulamanızla bağlanın: Client ID'sini Gelişmiş bölümüne yapıştırın. Bağlıyken Dinle tam olarak o kayıtları çalar, Aktar çalma listeleri oluşturur.",
   "connectors.connected_as": "{name} olarak bağlı",
-  "connectors.connected_min": "Bağlı · {minutesLeft} dk",
   "connectors.connected_to_dropbox": "Dropbox'a bağlandı",
   "connectors.connected_with_google": "Google ile bağlandı",
   "connectors.connected_you_can_close_the_other": "Bağlandı. Diğer sekmeyi kapatabilirsiniz.",
   "connectors.copied": "Kopyalandı",
-  "connectors.copy": "Kopyala",
   "connectors.copy_failed_select_the_text_and": "Kopyalanamadı; metni seçip elle kopyalayın",
   "connectors.copy_my_request": "İsteğimi kopyala",
   "connectors.could_not_finish_the_login": "{who} girişi tamamlanamadı.",
-  "connectors.creates_a_youtube_playlist_in_your":
-    "Hesabınızda bir YouTube çalma listesi oluşturur (YouTube Music'te de görünür). Eşleştirme, tüm T-DJ kullanıcılarının paylaştığı günlük bir arama kotası kullanır; bu yüzden bazı 78 devirlik kayıtlar dışarıda kalabilir, sonuç bunları listeler.",
-  "connectors.deezer": "Deezer",
   "connectors.deezer_and_musicbrainz_need_no_account":
     "Deezer ve MusicBrainz hesap istemez: 30 sn'lik önizlemeleri, kapakları ve kayıt tarihlerini sağlarlar.",
-  "connectors.deezer_s_public_search_gives_t":
-    "Deezer'ın herkese açık araması T-DJ'e çal düğmeleri ve tarayıcıdaki analiz için 30 sn'lik önizlemeler, kapaklar ve süreler sağlar. Deezer'a hiçbir şey yazılmaz, hesap gerekmez. Deezer'a aktarım sunulmuyor: yeni geliştirici uygulamaları Haziran 2025'ten beri kapalı.",
   "connectors.did_not_grant_access": "{who} erişim izni vermedi.",
   "connectors.disconnect": "Bağlantıyı kes",
-  "connectors.disconnected_from_dropbox": "Dropbox bağlantısı kesildi",
   "connectors.disconnected_from_google": "Google bağlantısı kesildi",
   "connectors.done": "Bitti",
   "connectors.drive_files_youtube_playlists": "Drive dosyaları · YouTube çalma listeleri",
   "connectors.dropbox": "Dropbox",
-  "connectors.dropbox_would_receive_your_export_files":
-    "Dropbox, aktarım dosyalarınızı Apps/TDJ klasöründe alırdı.",
   "connectors.each_permission_is_asked_once_on":
     "Her izin bir kez, Google'ın kendi sayfasında ve yalnızca adı geçen şey için istenir. YouTube eşleştirmesi, tüm T-DJ kullanıcılarının paylaştığı günlük bir arama kotası kullanır; bazı 78 devirlik kayıtlar dışarıda kalabilir, aktarım paneli bunları listeler.",
-  "connectors.export_files": "Dosyaları aktar",
   "connectors.export_files_in_a_tdj_folder": "Aktarım dosyaları bir TDJ klasöründe",
-  "connectors.export_files_to_your_drive": "Dosyaları Drive'ınıza aktarın",
-  "connectors.export_files_to_your_dropbox": "Dosyaları Dropbox'ınıza aktarın",
   "connectors.export_send_to_a_csv_for": "Aktar → Gönder: TuneMyMusic ya da Soundiiz için bir CSV",
   "connectors.export_send_to_youtube": "Aktar → Gönder → YouTube",
-  "connectors.export_webhook_for_pipedream_make_zapier": "Aktar → Pipedream, Make, Zapier, n8n için webhook",
+  "connectors.export_webhook_for_pipedream_make_zapier":
+    "Aktar, dosyayı sana ait bir adrese (webhook) gönderir: Pipedream, Make, Zapier, n8n",
   "connectors.files_to_dropbox_or_drive": "Dropbox'a ya da Drive'a dosyalar",
-  "connectors.finish_in_the_new_tab_then": "Yeni sekmede bitirin, sonra buraya dönün",
   "connectors.for_djs_who_run_their_own":
     "Kendi otomasyonunu kullanan DJ'ler için. Anahtarlar ve adresler bu tarayıcıda kalır.",
-  "connectors.for_djs_who_run_their_own_2":
-    "Kendi otomasyonunu kullanan DJ'ler için. Anahtarlar ve adresler bu tarayıcıda kalır. Pipedream satırları yukarıdaki doğrudan girişlere bir alternatiftir: bağlantıyı Pipedream tutar ve her isteği o iletir.",
   "connectors.google": "Google",
   "connectors.google_drive": "Google Drive",
-  "connectors.google_would_save_export_files_to":
-    "Google, aktarım dosyalarını Drive'ınıza kaydeder ve YouTube çalma listeleri oluştururdu.",
   "connectors.hi_i_would_like_to_use":
     "Merhaba! T-DJ'i ({origin}) Spotify hesabımla kullanmak istiyorum. Spotify panelinde uygulamanın User Management listesine Spotify e-postamı ekleyebilir misiniz? Spotify e-postam: ______. Teşekkürler!",
-  "connectors.hide": "Gizle",
   "connectors.hide_other_ways": "Diğer yolları gizle",
-  "connectors.how_to_turn_it_on": "Nasıl açılır",
-  "connectors.keyless": "Anahtarsız",
   // 2026-11: Settings → Connections (components/Connections.tsx, docs/CONNECTORS.md)
   "connections.header": "Servisler ve kendi anahtarların",
   "connections.footer":
-    "Her servis neyi açtığını ve neye ihtiyaç duyduğunu söyler. Buraya eklediğin anahtar bu cihazda kalır ve yalnızca o servise gider, hiçbir TDJ sunucusuna gitmez.",
+    "Her servis neyi açtığını ve neye ihtiyaç duyduğunu söyler. Buraya eklediğin anahtar bu cihazda kalır ve yalnızca o servise gider, hiçbir T-DJ sunucusuna gitmez.",
   "connections.footer_app":
-    "Her servis neyi açtığını ve neye ihtiyaç duyduğunu söyler. Buraya eklediğin anahtar Anahtar Zinciri'nde saklanır ve yalnızca o servise gider, hiçbir TDJ sunucusuna gitmez.",
+    "Her servis neyi açtığını ve neye ihtiyaç duyduğunu söyler. Buraya eklediğin anahtar Anahtar Zinciri'nde saklanır ve yalnızca o servise gider, hiçbir T-DJ sunucusuna gitmez.",
   "connections.status": "Durum",
   "connections.what": "Neyi açar",
   "connections.limits": "Sınırlar",
@@ -1989,12 +1956,12 @@ export const tr: Partial<Record<MsgKey, string>> = {
     "Kendi Google istemcinle giriş yapıldı: dosyalar bu uygulamadan doğrudan Drive'ına gider.",
   "connections.msg.drive_own_signin": "Google istemci kimliğin kaydedildi. Bitirmek için giriş yap.",
   "connections.msg.drive_none_app":
-    "Kapalı: bir TDJ sunucusu bağla ya da aşağıda kendi Google istemci kimliğini kullan (iOS istemcisi, gizli anahtar gerekmez).",
+    "Kapalı: bir T-DJ sunucusu bağla ya da aşağıda kendi Google istemci kimliğini kullan (iOS istemcisi, gizli anahtar gerekmez).",
   "connections.msg.drive_none_web":
     "Kapalı: bu sitede Google girişi yok. Web'de Google, site sahibinin anahtarlarını ister; Mac ya da iPad için T-DJ uygulamasında kendininkini kullanabilirsin.",
-  "connections.spotify.sub": "Çalma listeleri, Dinle'de tam parçalar",
+  "connections.spotify.sub": "Çalma listeleri ve dinlerken tam parçalar",
   "connections.spotify.unlocks":
-    "Gecelerini Spotify çalma listesi olarak oluşturur, Dinle'de ve canlı görünümde tam parçaları çalar, şarkıları ISRC ile birebir eşleştirir.",
+    "Gecelerini Spotify çalma listesi olarak oluşturur, bir tandayı dinlerken ve Kabin'de tam parçaları çalar, her şarkının tam olarak o kaydını bulur.",
   "connections.spotify.limits":
     "Geliştirme modundaki bir Spotify uygulaması, her biri e-postayla eklenen 5 kişiyi kabul eder. Daha fazlası için Spotify'ın genişletilmiş kotası gerekir; bunu yalnızca aylık 250.000 kullanıcısı olan kuruluşlar alabilir.",
   "connections.spotify.where":
@@ -2007,9 +1974,9 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "connections.spotify.step4": "İstemci kimliğini Spotify → Gelişmiş'e kopyala. Gizli anahtar gerekmez.",
   "connections.youtube.sub": "Video bul, YouTube çalma listeleri",
   "connections.youtube.unlocks":
-    "Bir parçanın videosunu YouTube'da arar (Şimdi çalıyor → Video) ve Google girişiyle gecenin YouTube çalma listesini oluşturur.",
+    "Bir şarkının videosunu YouTube'da arar (Şimdi çalıyor → Video) ve Google girişiyle gecenin YouTube çalma listesini oluşturur.",
   "connections.youtube.limits":
-    "Bir anahtarın günde 10.000 birimi var ve her arama 100 birim: anahtar başına günde yaklaşık 100 arama. Çalma listeleri için Google girişi gerekir.",
+    "YouTube anahtar başına günde yaklaşık 100 aramaya izin verir. Çalma listeleri için Google girişi gerekir.",
   "connections.youtube.step1":
     "Google Cloud konsolunda bir proje oluştur ve YouTube Data API v3'ü etkinleştir.",
   "connections.youtube.step2": "Kimlik bilgileri → Kimlik bilgisi oluştur → API anahtarı.",
@@ -2034,9 +2001,9 @@ export const tr: Partial<Record<MsgKey, string>> = {
     "Dropbox Uygulama Konsolu'nda bir uygulama oluştur: kapsamlı erişim, uygulama klasörü.",
   "connections.dropbox.step2": "İzinler: files.content.write ve sharing.write'ı işaretle, sonra gönder.",
   "connections.dropbox.step3":
-    "Ayarlar → OAuth 2: açık istemcilere (PKCE) izin ver ve aşağıdaki yönlendirme adresini ekle.",
+    "Ayarlar → OAuth 2: “Allow public clients (Implicit Grant & PKCE)” seçeneğini Allow yap ve aşağıdaki yönlendirme adresini ekle.",
   "connections.dropbox.step3_app":
-    "Ayarlar → OAuth 2: açık istemcilere (PKCE) izin ver. Yönlendirme adresi gerekmez: Dropbox buraya yapıştıracağın bir kod gösterir.",
+    "Ayarlar → OAuth 2: “Allow public clients (Implicit Grant & PKCE)” seçeneğini Allow yap. Yönlendirme adresi gerekmez: Dropbox buraya yapıştıracağın bir kod gösterir.",
   "connections.dropbox.step4":
     "Uygulama anahtarını (asla gizli anahtarı değil) buraya kopyala, kaydet ve giriş yap.",
   "connections.dropbox.app_key": "Uygulama anahtarı",
@@ -2084,7 +2051,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "connections.msg.managed_connected":
     "Bu sitenin tek dokunuşla girişiyle (Pipedream) bağlandı: kendi geliştirici uygulaman olmadan çalışır.",
   "connections.msg.managed_spotify":
-    "Bu sitenin tek dokunuşla girişiyle (Pipedream) bağlandı: çalma listeleri çalışır. Dinle'de tam parçalar için yine Spotify girişi gerekir.",
+    "Bu sitenin tek dokunuşla girişiyle (Pipedream) bağlandı: çalma listeleri çalışır. Dinlerken tam parçalar için yine Spotify girişi gerekir.",
   "connections.msg.managed_available":
     "Bu site tek dokunuşla bağlantı sunuyor: aşağıdan kendi hesabınla giriş yap, geliştirici uygulaması gerekmez.",
   "connections.managed.header": "Tek dokunuşla",
@@ -2099,109 +2066,47 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "now.video_quota":
     "YouTube'un bugünkü aramaları bitti. Yarın yeniden dene ya da YouTube'da arayıp bağlantıyı yapıştır.",
   "now.video_key_bad": "YouTube anahtarını reddetti. Ayarlar → Bağlantılar → YouTube'dan kontrol et.",
-  "connectors.log_in": "Giriş yap",
-  "connectors.log_in_with_spotify": "Spotify ile giriş yap",
-  "connectors.log_in_with_spotify_to_create":
-    "Çalma listeleri oluşturmak ve Dinle'de tam parçaları çalmak için Spotify ile giriş yapın; yapıştıracak bir şey yok. Site sahibi açtıysa Google (Drive dosyaları ve YouTube çalma listeleri) ve Dropbox tek dokunuşla bağlanır.",
-  "connectors.log_in_with_spotify_to_create_2":
-    "Çalma listeleri oluşturmak ve Dinle'de tam parçaları çalmak için Spotify ile giriş yapın. Google Drive, YouTube ve Dropbox, Bağlantılar altında bağladığınız kendi TDJ sunucunuz üzerinden çalışır.",
-  "connectors.log_in_with_your_spotify_account":
-    "Spotify hesabınızla giriş yapın; yapıştıracak bir şey yok. Bağlıyken Dinle tam olarak o kayıtları çalar, Aktar kitaplığınızda çalma listeleri oluşturur (varsayılan olarak gizli). Bu uygulamaya 5 Spotify hesabı girebilir; organizatör bunları Spotify panelinde e-postayla ekler.{seatsNote}{contactNote} Listede değil misiniz? Aktar → Gönder → aktarım servisiyle Spotify, her Spotify hesabıyla çalışır. Giriş bu tarayıcıda mühürlü bir çerezde tutulur; Spotify altı ay sonra yeniden sorar.",
-  "connectors.log_in_with_your_spotify_account_2":
-    "Spotify hesabınızla giriş yapın; yapıştıracak bir şey yok. Bağlıyken Dinle tam olarak o kayıtları çalar, Aktar kitaplığınızda çalma listeleri oluşturur (varsayılan olarak gizli). Giriş bu cihazda Anahtar Zinciri'nizde tutulur.",
-  "connectors.log_out": "Çıkış yap",
-  "connectors.logged_in_as": "{name} olarak giriş yapıldı",
   "connectors.logged_in_with_spotify": "Spotify ile giriş yapıldı",
-  "connectors.logged_out_of_spotify": "Spotify'dan çıkış yapıldı",
-  "connectors.musicbrainz": "MusicBrainz",
-  "connectors.musicbrainz_recordings_give_the_first_release":
-    "MusicBrainz kayıtları, 'Servislerde bul'un bir katalog kaydı için önerdiği ilk yayın yılını verir (dijital yeniden basım tarihleri asla kayıt yılı olarak kullanılmaz). T-DJ MusicBrainz'e sizin yerinize sorar; orada hesap gerekmez.",
-  "connectors.needs_attention": " · ilgilenilmesi gerekiyor",
   "connectors.not_connected": "Bağlı değil",
   "connectors.not_enabled": "Açık değil",
-  "connectors.not_logged_in": "Giriş yapılmadı",
-  "connectors.not_turned_on_for_this_site": "Bu site için açılmadı",
   "connectors.not_yet": "Henüz değil",
   "connectors.of": "{used}/{max}",
-  "connectors.of_seats_are_handed_out": "{max} yerden {used} tanesi dağıtıldı.",
   "connectors.off": "Kapalı",
-  "connectors.offline": "Çevrimdışı",
-  "connectors.one_button_asks_for_your_permission":
-    "{blurb} Tek düğme: {label} yeni bir sekmede izninizi ister ve bağlantıyı Pipedream tutar; T-DJ şifrenizi ya da jetonlarınızı asla görmez.",
   "connectors.one_google_account_for_two_things":
-    "İki iş için tek Google hesabı: aktarım dosyaları Drive'ınızdaki bir TDJ klasörüne gider (T-DJ yalnızca kendi oluşturduğu dosyaları görür), çalma listeleri YouTube'a gider (YouTube Music'te de görünür). Google her izni ilk kullanışınızda ister. Giriş bu tarayıcıda mühürlü bir çerezde tutulur; myaccount.google.com → Güvenlik → Üçüncü taraf erişimi onu kaldırır.",
+    "İki iş için tek Google hesabı: aktarım dosyaları Drive'ınızdaki TDJ adlı bir klasöre gider (T-DJ yalnızca kendi oluşturduğu dosyaları görür), çalma listeleri YouTube'a gider (YouTube Music'te de görünür). Google her izni ilk kullanışınızda ister. Giriş bu tarayıcıda şifreli bir çerezde tutulur; myaccount.google.com → Güvenlik → Üçüncü taraf erişimi onu kaldırır.",
   "connectors.open": "Aç",
   "connectors.open_compose": "Gece oluştur'u aç",
-  "connectors.optional": "İsteğe bağlı",
-  "connectors.organiser": "Organizatör",
-  "connectors.organiser_2": "Organizatör: {ownerContact}.",
+  "connectors.organiser": "Site sahibi",
   "connectors.other_ways": "Diğer yollar",
-  "connectors.owner_setup": "Site sahibi kurulumu",
+  "connectors.owner_setup": "Site sahibi için kurulum",
   "connectors.paste_a_pipedream_make_zapier_or":
     "Bir Pipedream, Make, Zapier ya da n8n adresi yapıştırın. T-DJ aktarılan dosyayı oraya gönderir (eklediği başlıklar Rehber'de listelenir). Adres bu tarayıcıda kalır.",
   "connectors.permissions": "İzinler",
-  "connectors.pipedream_connect_is_on_here_instead":
-    " Burada bunun yerine Pipedream Connect açık; aşağıda Gelişmiş'e bakın.",
-  "connectors.playlists": "Çalma listeleri",
-  "connectors.playlists_full_tracks_in_listen": "Çalma listeleri · Dinle'de tam parçalar",
-  "connectors.playlists_listen": "Çalma listeleri · Dinle",
   "connectors.playlists_youtube_music_sees_them_too": "Çalma listeleri · YouTube Music'te de görünür",
-  "connectors.previews_metadata": "Önizlemeler · Üst veriler",
-  "connectors.reachable": "Erişilebilir",
-  "connectors.reconnect": "Yeniden bağlan",
-  "connectors.reconnect_2": "{label} yeniden bağla",
-  "connectors.recording_dates_and_singers": "Kayıt tarihleri ve şarkıcılar",
-  "connectors.recording_dates_singers": "Kayıt tarihleri · Şarkıcılar",
-  "connectors.redirect_uri": "Yönlendirme adresi",
   "connectors.rekordbox_traktor_m3u8_csv": "Rekordbox, Traktor, M3U8, CSV…",
   "connectors.remove_webhook": "Webhook'u kaldır",
-  "connectors.request_copied_paste_it_to_the": "İstek kopyalandı; organizatöre yapıştırın",
-  "connectors.required": "Gerekli",
+  "connectors.request_copied_paste_it_to_the": "İstek kopyalandı; site sahibine yapıştırın",
   "connectors.save": "Kaydet",
-  "connectors.saves_the_chosen_export_file_into":
-    "Seçilen aktarım dosyasını Google Drive'ınıza kaydeder. T-DJ yalnızca kendi oluşturduğu dosyaları görür.",
-  "connectors.saves_the_chosen_export_file_rekordbox":
-    "Seçilen aktarım dosyasını (Rekordbox XML, Traktor NML, M3U8, CSV…) Dropbox'ınızda Apps/TDJ/<set adı>/ klasörüne kaydeder ve size bir paylaşım bağlantısı verir. T-DJ yalnızca o klasörü görür. Giriş bu tarayıcıda mühürlü bir çerezde tutulur; dropbox.com → Ayarlar → Bağlı uygulamalar onu kaldırır.",
-  "connectors.saves_the_chosen_export_file_rekordbox_2":
-    "Seçilen aktarım dosyasını (Rekordbox XML, Traktor NML, M3U8, CSV…) Dropbox'ınızdaki TDJ uygulama klasörüne kaydeder.",
   "connectors.seats_handed_out": "Dağıtılan yerler",
   "connectors.set": "Ayarlandı",
-  "connectors.set_up": "Kur",
-  "connectors.show": "Göster",
   "connectors.spotify": "Spotify",
   "connectors.spotify_did_not_let_you_in": "Spotify girişinize izin vermedi",
   "connectors.spotify_limits_a_small_app_like":
-    "Spotify bunun gibi küçük bir uygulamayı listedeki 5 hesapla sınırlar; organizatör bunları Spotify panelinde e-postayla seçer. Hesabınızda ya da bu uygulamada bir sorun yok.",
-  "connectors.spotify_set_up_your_own_developer":
-    "Spotify: kendi geliştirici uygulamanızı Spotify › Gelişmiş altında kurun. Site sahibi açtığında Google ve Dropbox tek dokunuşla bağlanır.",
-  "connectors.spotify_through_pipedream_the_same_5":
-    "Pipedream üzerinden Spotify: Pipedream'in Spotify uygulaması için de uygulama başına 5 dinleyici kuralı geçerlidir.",
+    "Spotify bunun gibi küçük bir uygulamayı listedeki 5 hesapla sınırlar; site sahibi bunları Spotify panelinde e-postayla seçer. Hesabınızda ya da bu uygulamada bir sorun yok.",
   "connectors.spotify_via_a_transfer_service": "Aktarım servisiyle Spotify",
   "connectors.status": "Durum",
-  "connectors.step_by_step_for_the_site": "Site sahibi için adım adım",
   "connectors.the_connection_was_not_completed": "Bağlantı tamamlanmadı.",
   "connectors.the_login_expired_try_again": "Girişin süresi doldu; yeniden deneyin.",
-  "connectors.the_person_who_runs_this_t":
-    "{what} Bu T-DJ sitesini yöneten kişi bunu henüz açmadı: {service} giriş bilgilerini Site sahibi kurulumu'na yapıştırması gerekiyor.{p1}",
   "connectors.the_transfer_service_matches_every_track":
-    "Aktarım servisi her parçayı kendi Spotify girişinizle eşleştirir; bu yüzden yer gerekmez. Organizatör açtığında YouTube, Dropbox ve Google Drive bu sitedeki herkese yer açar.",
+    "Aktarım servisi her parçayı kendi Spotify girişinizle eşleştirir; bu yüzden yer gerekmez. Site sahibi açtığında YouTube, Dropbox ve Google Drive bu sitedeki herkese yer açar.",
   "connectors.the_webhook_must_be_an_https": "Webhook bir https:// adresi olmalı",
   "connectors.this_app_can_let_in_5":
-    "Bu uygulamaya 5 Spotify hesabı girebilir. Organizatörden Spotify e-postanızı eklemesini isteyin ya da setinizi Spotify'a başka bir yoldan gönderin.",
-  "connectors.to_sign_in_with_your_own":
-    "Kendi Spotify geliştirici uygulamanızla giriş yapmak için bu yönlendirme adresini developer.spotify.com'da uygulamaya ekleyin ve Client ID'sini buraya yapıştırın.",
+    "Bu uygulamaya 5 Spotify hesabı girebilir. Site sahibinden Spotify e-postanızı eklemesini isteyin ya da setinizi Spotify'a başka bir yoldan gönderin.",
   "connectors.turn_on_one_tap_logins_for": "Bu site için tek dokunuşla girişleri açın",
-  "connectors.use_your_own_spotify_app_instead": "Bunun yerine kendi Spotify uygulamanızı kullanın",
-  "connectors.used_for": "Kullanıldığı yer",
-  "connectors.used_for_previews_and_metadata": "Önizlemeler ve üst veriler için kullanılır",
-  "connectors.via_pipedream": "Pipedream üzerinden {label}",
-  "connectors.via_pipedream_2": "Pipedream üzerinden {p1}",
   "connectors.webhook_removed": "Webhook kaldırıldı",
   "connectors.webhook_saved_in_this_browser": "Webhook bu tarayıcıya kaydedildi",
   "connectors.webhook_url": "Webhook adresi",
   "connectors.why": "Neden",
-  "connectors.with_a_client_id_here_connect":
-    "Burada bir Client ID varken Spotify'ı bağla, barındırılan giriş yerine bu tarayıcıda kendi geliştirici uygulamanızı (PKCE) kullanır. Sitenin 5 dinleyici yeri dolduğunda işe yarar.",
   "connectors.your_automation": "Otomasyonunuz",
   "connectors.your_own_app": "Kendi uygulamanız",
   "connectors.your_own_spotify_app": "Kendi Spotify uygulamanız",
@@ -2235,8 +2140,6 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "request.tip": "Dansçının istediği orkestranın bu gece nerede çalabileceğini bulun",
   "request.title": "Dansçı isteği",
   "spotify_own.title": "Kendi Spotify uygulamamı kullan",
-  "spotify_own.why":
-    "Spotify, geliştirme modundaki bir uygulamayla yalnızca listedeki 5 hesabın giriş yapmasına izin verir. Ücretsiz kendi Spotify uygulamanızla giriş yaparsınız; kopyalanacak gizli bir şey yoktur.",
   "spotify_own.step_create":
     "developer.spotify.com/dashboard adresini açın ve Create app'i seçin (ad ve açıklama serbest).",
   "spotify_own.step_redirect": "Redirect URIs bölümüne tam olarak şunu ekleyin: {uris}",
@@ -2246,16 +2149,6 @@ export const tr: Partial<Record<MsgKey, string>> = {
     "Uygulamanın Settings → User Management bölümüne adınızı ve Spotify hesabınızın e-postasını ekleyin.",
   "spotify_own.step_copy":
     "Basic Information'daki Client ID'yi kopyalayıp aşağıya yapıştırın. İstemci sırrı gerekmez: onu hiçbir yere yapıştırmayın.",
-  "spotify_own.server_redirect":
-    "Kendi TDJ sunucunuzu mu çalıştırıyorsunuz? Onun girişi için ayrıca {uri} gerekir.",
-  "spotify_own.open_dashboard": "Spotify panelini aç",
-  "spotify_own.kept_on_device":
-    "Yalnızca bu cihazda saklanır. Boş bırakılırsa T-DJ'nin uygulaması kullanılır.",
-  "spotify_own.not_a_client_id": "Bu bir Spotify Client ID'sine benzemiyor (32 harf ve rakam).",
-  "spotify_own.saved": "Spotify uygulamanız kaydedildi. Kullanmak için Spotify ile giriş yapın.",
-  "spotify_own.using_own": "Kendi uygulamanız",
-  "spotify_own.using_built_in": "T-DJ'nin uygulaması",
-  "spotify_own.signs_in_with": "Giriş yapan uygulama",
   "spotify_own.not_listed_own":
     "Ya da kendi Spotify uygulamanızı kullanın: developer.spotify.com'da birkaç dakika, ücretsiz; listede yalnızca sizin olmanız yeterli.",
   "connectors.youtube": "YouTube",
@@ -3119,12 +3012,12 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "exportSheet.webhook_answered": "Webhook {status} yanıtını verdi",
   "exportSheet.webhook_url": "Webhook adresi",
   "exportSheet.works_with_any_spotify_account_and":
-    "Her Spotify hesabıyla çalışır ve organizatörden hiçbir şey gerektirmez: servis her satırı kendi Spotify girişinizle eşleştirir. İkisi de bu boyda bir çalma listesi için ücretsiz plan sunar.",
+    "Her Spotify hesabıyla çalışır ve site sahibinden hiçbir şey gerektirmez: servis her satırı kendi Spotify girişinizle eşleştirir. İkisi de bu boyda bir çalma listesi için ücretsiz plan sunar.",
   "exportSheet.your_dj_app_finds_the_songs":
     "{p1}Müzik klasörünü şurada ayarladığınızda DJ uygulamanız şarkıları bulur:{p2}",
   "exportSheet.youtube": "YouTube",
   "exportSheet.youtube_matching_shares_a_daily_budget":
-    "YouTube eşleştirmesi günlük kotayı tüm TDJ kullanıcılarıyla paylaşır; bu yüzden bazı kayıtlar dışarıda kalabilir. ",
+    "YouTube eşleştirmesi günlük kotayı tüm T-DJ kullanıcılarıyla paylaşır; bu yüzden bazı kayıtlar dışarıda kalabilir. ",
   "exportSheet.youtube_playlist_created": "YouTube çalma listesi oluşturuldu",
   "exportSheet.youtube_playlist_created_part_left_out":
     "YouTube çalma listesi oluşturuldu, bir kısmı dışarıda kaldı",
@@ -3141,10 +3034,10 @@ export const tr: Partial<Record<MsgKey, string>> = {
     "Kendi gecenizi oluşturmadan önce okuyup çalmak için bir DJ'in kurduğu geceyi açın",
   "featuredLearned.big_four": "Büyük dörtlü gecenin çeyreklerine yayılır",
   "featuredLearned.closing_cumparsita": "{orchestra} ile La Cumparsita kapanışı",
-  "featuredLearned.cortinas": "{cultures} kortinalar ({count} seçildi)",
+  "featuredLearned.cortinas": "{cultures} kortinaları ({count} seçildi)",
   "featuredLearned.exception_only": "Yalnızca bu gece için istisna",
   "featuredLearned.exceptions_footer":
-    "Bu tandaları öne çıkan gecede oldukları gibi onayladınız. Şablon değiller ve diğer gecelere hiçbir şey öğretmezler: oluşturulan tandalar tek tür, tek şarkıcı ve yakın yıllarda kalır.",
+    "Bu tandalar öne çıkan gecede oldukları gibi bırakıldı. Şablon değiller ve diğer gecelere hiçbir şey öğretmezler: oluşturulan tandalar tek tür, tek şarkıcı ve yakın yıllarda kalır.",
   "featuredLearned.exceptions_header": "Yalnızca bu gece için istisnalar",
   "featuredLearned.footer":
     "Öne çıkan gecede sabitlediğiniz, değiştirdiğiniz ya da taşıdığınız her tanda, açılışı ve kapanışı. Gece oluşturma bunları bu gecenin ayarlarının altında izler. Ağırlığını değiştirin, silin ya da kapatın: değişiklikleriniz hafızanızda tutulur, öne çıkan gece olduğu gibi kalır.",
@@ -3349,7 +3242,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "history.adjusted": "Ayarlandı",
   "history.apr": "Nis",
   "history.aug": "Ağu",
-  "history.average_over_the_last": "Son {length} sette ortalama {avg}",
+  "history.average_over_the_last": "Son {length} gecede ortalama {avg}",
   "history.back_to": "“{label}” sürümüne dönüldü",
   "history.back_to_in_compose": "Gece oluştur'da “{label}” sürümüne dönüldü",
   "history.birthday_vals": "{birthdayVals} doğum günü valsi",
@@ -3372,7 +3265,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "history.done": "Bitti",
   "history.every_change_to_this_night_is":
     "Bu gecedeki her değişiklik, en yenisi önce olmak üzere burada saklanır. Geri yükle birini geri getirir; yerini aldığı sürüm listede kalır.",
-  "history.every_set_you_compose_lands_here": "Oluşturduğunuz her set buraya gelir.",
+  "history.every_set_you_compose_lands_here": "Oluşturduğunuz her gece buraya gelir.",
   "history.feb": "Şub",
   "history.friday": "Cuma",
   "history.from_a_room": "Bir odadan",
@@ -3383,7 +3276,6 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "history.jan": "Oca",
   "history.jul": "Tem",
   "history.jun": "Haz",
-  "history.kept_last_50": "{length} set saklandı · son 50",
   "history.loading": "Yükleniyor…",
   "history.mar": "Mar",
   "history.marathon": "Maraton",
@@ -3404,12 +3296,12 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "history.percent_per_factor_the_delta_is":
     "Etken başına yüzde; fark yalnızca 5 puan ya da daha fazla değiştiğinde renklenir.",
   "history.pick_the_second_set_scores_side":
-    "İkinci seti seçin: puanlar yan yana, etken etken, ardından her birinin kullandığı orkestralar.",
+    "İkinci geceyi seçin: puanlar yan yana, etken etken, ardından her birinin kullandığı orkestralar.",
   "history.play_the_night": "Kabinde çal",
   "history.played_unfinished": "çalındı (bitmedi)",
   "history.re_export": "Yeniden aktar…",
   "history.removes_every_kept_set_from_this":
-    "Saklanan tüm setleri bu tarayıcıdan siler (ve bu site sizin için bir kopya saklıyorsa onu da).",
+    "Saklanan tüm geceleri bu tarayıcıdan siler (ve bu site sizin için bir kopya saklıyorsa onu da).",
   "history.rename": "Yeniden adlandır",
   "history.rename_2": "Yeniden adlandır…",
   "history.reopen_in_compose": "Gece oluştur'da yeniden aç",
@@ -3424,14 +3316,12 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "history.score": "{p1} · puan {score}",
   "history.score_2": "puan {score}",
   "history.score_factors": "Puan etkenleri",
-  "history.score_trend_over_the_last_sets": "Son {length} setteki puan eğilimi",
+  "history.score_trend_over_the_last_sets": "Son {length} gecenin puan eğilimi",
   "history.seed_copied": "Tohum kopyalandı",
   "history.sep": "Eyl",
-  "history.set": "set",
-  "history.set_actions": "Set işlemleri",
-  "history.sets": "set",
+  "history.set_actions": "Gece işlemleri",
   "history.sets_you_compose_land_here_with":
-    "Oluşturduğunuz setler puanları, seçenekleri ve tandalarıyla buraya gelir. Eğilim ikinci setten sonra başlar.",
+    "Oluşturduğunuz geceler puanları, seçenekleri ve tandalarıyla buraya gelir. Eğilim ikinci geceden sonra başlar.",
   "history.single_peak": "Tek zirve",
   "history.sunday": "Pazar",
   "history.tandas": "Tandalar",
@@ -3464,7 +3354,6 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "library.pause": "{title} duraklat",
   "library.play": "{title} çal",
   "library.recordings_orchestras_singers": "{songs} kayıt · {orchestras} orkestra · {singers} şarkıcı",
-  "library.results": "{length} sonuç",
   "library.search_recordings": "{songs} kayıtta ara",
   "library.search_the_library": "Kütüphanede ara",
   "library.sorted_by_how_many_recordings_the": "Katalogdaki kayıt sayısına göre sıralı.",
@@ -3516,7 +3405,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "login.could_not_finish_connecting": "Bağlantı tamamlanamadı.",
   "login.could_not_open_the_browser_for": "Spotify için tarayıcı açılamadı.",
   "login.link_your_tdj_server_under_settings":
-    "Bunu kullanmak için TDJ sunucunuzu Ayarlar → Bağlantılar altında bağlayın.",
+    "Bunu kullanmak için T-DJ sunucunuzu Ayarlar → Bağlantılar altında bağlayın.",
   "login.spotify_did_not_finish_the_sign": "Spotify girişi tamamlamadı.",
   "login.spotify_did_not_grant_access": "Spotify erişim izni vermedi.",
   "login.this_sign_in_was_not_started": "Bu giriş burada başlatılmadı. Ayarlar'dan yeniden deneyin.",
@@ -3546,9 +3435,9 @@ export const tr: Partial<Record<MsgKey, string>> = {
     "Burada kurallara uyan bir şey yok; bunun yerine arayın ya da ritmi değiştirin.",
   "manualBuilder.nothing_yet": "Henüz bir şey yok",
   "manualBuilder.of": "· {length}/{p1}",
-  "manualBuilder.or_let_tdj_compose_the_whole": "Ya da bütün geceyi Gece oluştur'da TDJ oluştursun.",
+  "manualBuilder.or_let_tdj_compose_the_whole": "Ya da bütün geceyi Gece oluştur'da T-DJ oluştursun.",
   "manualBuilder.pick_songs_or_whole_tandas_tdj":
-    "Şarkılar ya da tam tandalar seçin; TDJ sırada neyin geleceğini önerir",
+    "Şarkılar ya da tam tandalar seçin; T-DJ sırada neyin geleceğini önerir",
   "manualBuilder.ranked_by_the_night_s_rules":
     "Gecenin kurallarına göre sıralanır: ritim döngüsü, eğriye ve son tandalara göre enerji, orkestra ve şarkıcı aralıkları, büyük dörtler, son tandanın yılları ve daha önce seçtikleriniz.",
   "manualBuilder.remove": "{title} kaldır",
@@ -3561,7 +3450,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
     "{length}. tandaya uyan kayıtlar ona katılır; diğerleri yeni bir tanda başlatır.",
   "manualBuilder.start_a_new_tanda_with_it": "Onunla yeni bir tanda başlat",
   "manualBuilder.start_with_a_suggestion_or_search":
-    "Bir öneriyle başlayın ya da bir şarkı arayın: TDJ tandanın orkestrasını ve yıllarını bir arada tutar ve sırada neyin uyduğunu söyler.",
+    "Bir öneriyle başlayın ya da bir şarkı arayın: T-DJ tandanın orkestrasını ve yıllarını bir arada tutar ve sırada neyin uyduğunu söyler.",
   "manualBuilder.suggestions": "Öneriler",
   "manualBuilder.suggestions_are_off_pick_freely_the":
     "Öneriler kapalı: serbestçe seçin; kullandığınızda gece yine puanlanır.",
@@ -3889,7 +3778,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "overrides.not_a_t_dj_database_file": "T-DJ veritabanı dosyası değil",
   "owner.title": "Sahip",
   "owner.footer_unlocked":
-    "Bu kurulumun sahibi olarak oturum açtın. Katalog değişikliklerin (yıllar, şarkıcılar, ritim, BPM, eklenen şarkılar ve kortinalar, eşleşmeler, kapak görselleri) depodaki ortak kataloğa da gider ve birkaç saatte bir birleştirilir. Diğer DJ'lerin değişiklikleri asla gitmez.",
+    "Site sahibi olarak oturum açtın. Katalog değişikliklerin (yıllar, şarkıcılar, ritim, BPM, eklenen şarkılar ve kortinalar, eşleşmeler, kapak görselleri) depodaki ortak kataloğa da gider ve birkaç saatte bir birleştirilir. Diğer DJ'lerin değişiklikleri asla gitmez.",
   "owner.footer_locked":
     "Sahip oturumun sona erdi. Sahip kurulumunun kilidini yeniden açana kadar değişiklikler bu cihazda bekler.",
   "owner.footer_unavailable": "Sunucuya ulaşılamadı. Değişiklikler bu cihazda bekler.",
@@ -4108,7 +3997,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "roomsNav.rooms": "Odalar",
   "routes.invalid_json": "Geçersiz JSON",
   "routes.link_your_tdj_server_under_settings":
-    "Bunu kullanmak için TDJ sunucunuzu Ayarlar → Bağlantılar altında bağlayın.",
+    "Bunu kullanmak için T-DJ sunucunuzu Ayarlar → Bağlantılar altında bağlayın.",
   "routes.method_not_allowed": "İzin verilmeyen yöntem",
   "routes.not_found": "Bulunamadı",
   "routes.not_logged_in_with_spotify": "Spotify ile giriş yapılmadı",
@@ -4181,7 +4070,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "settings.composing": "Oluşturma",
   "settings.connected_answered": 'Bağlandı. {p1} "{text}" yanıtını verdi.',
   "settings.connected_through_the_organiser_s_key":
-    'Organizatörün anahtarıyla bağlandı; model "{text}" yanıtını verdi.',
+    'Site sahibinin anahtarıyla bağlandı; model "{text}" yanıtını verdi.',
   "settings.cortina_play_length": "Kortina çalma süresi",
   "settings.could_not_reach_the_server": "Sunucuya ulaşılamadı.",
   "settings.dark": "Koyu",
@@ -4292,7 +4181,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "settings.the_key_was_rejected_by_check":
     "Anahtar {name} tarafından reddedildi ({p1}). Kontrol edip yeniden deneyin.",
   "settings.the_organiser_s_key_writes_your":
-    "Organizatörün anahtarı değerlendirmelerinizi yazar ve “DJ'e söyle”yi kesin değişikliklere dönüştürür; DJ başına günde en fazla {p1} istek. Sınırsız kullanım için “Kendi anahtarımı kullan” altına kendi anahtarınızı ekleyin; bu tarayıcıda kalır.",
+    "Site sahibinin anahtarı değerlendirmelerinizi yazar ve “DJ'e söyle”yi kesin değişikliklere dönüştürür; DJ başına günde en fazla {p1} istek. Sınırsız kullanım için “Kendi anahtarımı kullan” altına kendi anahtarınızı ekleyin; bu tarayıcıda kalır.",
   "settings.theme": "Tema",
   "settings.this_browser": "Bu tarayıcı",
   "settings.this_device": "Bu cihaz",
@@ -4305,7 +4194,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
     "Kendi süreniz yerine Gece oluştur'da ayarladığınız kortina süresini kullanın",
   "settings.using": "{name} kullanılıyor",
   "settings.using_the_organiser_s_key_of":
-    "Organizatörün anahtarı kullanılıyor · bugün {limit} istekten {used}",
+    "Site sahibinin anahtarı kullanılıyor · bugün {limit} istekten {used}",
   "settings.what_t_dj_learned_from_your": "T-DJ'in düzenlemelerinizden öğrendikleri",
   "settings.where_a_cortina_stops_t_dj":
     "Bir kortinanın durduğu yer: T-DJ oynatıcısı onu orada kısar, VLC çalma listeleri orada durdurur, Rekordbox o saniyede bir cue alır. {p1}",
@@ -5561,7 +5450,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "editKeys.unlocked": "{p1}. tandanın kilidi açıldı",
   "editKeys.skip_toggled": "{p1}. tanda bu gece atlandı ya da çalındı",
   "editKeys.lock_all": "Bütün tandalar kilitlendi ya da açıldı",
-  "editKeys.build_edit": "Elle kurduğunuz gece değişti",
+  "editKeys.build_edit": "Kendin oluştur'daki değişikliğiniz",
   "booth.sheets.undo_key": "Gecedeki son değişikliği geri al",
   "booth.sheets.redo_key": "Geri alınanı yinele",
   "booth.sheets.swap_key": "Odaktaki şarkıyı ya da tandayı değiştir",
@@ -5885,7 +5774,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "song.lyrics_pasted_synced": "Eşzamanlı sözlerin eklendi",
   "song.lyrics_preview": "Önizle",
   "song.lyrics_sources_footer":
-    "Musixmatch ve Genius kendi anahtarınla Ayarlar → Bağlantılar → Sözler'den katılır.",
+    "Musixmatch ve Genius kendi anahtarınla Ayarlar → Bağlantılar → Şarkı sözü anahtarları'ndan katılır.",
   "song.lyrics_sources_header": "Sözler",
   "song.lyrics_sources_settings_footer":
     "Anahtarlar bu tarayıcıda kalır ve yalnızca her aramayla gider; T-DJ onları asla saklamaz. Bulunan sözler kayıt başına bu cihazda tutulur.",
@@ -5893,7 +5782,6 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "song.lyrics_src_genius_sub":
     "Resmî API: künye ve şarkı sayfasına bağlantı (sözler asla). Senin anahtarın.",
   "song.lyrics_src_key": "anahtarını kontrol et",
-  "song.lyrics_src_lrclib_sub": "Açık söz veritabanı, varsa eşzamanlı. Her zaman açık.",
   "song.lyrics_src_musixmatch_sub":
     "Senin anahtarınla resmî API; ücretsiz katmanı her metnin bir kısmını verir.",
   "song.lyrics_src_none": "hiçbir şey",
@@ -5990,7 +5878,6 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "song.lyrics_loading": "Sözler aranıyor…",
   "song.lyrics_none": "LRCLIB'de bu kaydın sözleri henüz yok.",
   "song.lyrics_offset": "Söz kayması {s} sn",
-  "song.lyrics_sync_hint": "Kabin'de çalarken satır şarkıyı izler.",
   "song.lyrics_unreachable": "LRCLIB'e ulaşılamadı.",
   "song.mark_needs_playing": "İşaretlemek için şarkıyı çal (ya da dosyasını ön dinle).",
   "song.mark_now": "Şimdi işaretle",
@@ -6680,7 +6567,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "devsync.show_code_sub": "Diğer cihazların için kod ve QR kodu",
   "devsync.code_title": "Eşitleme kodu",
   "devsync.code_foot":
-    "iPhone ya da iPad'de QR kodunu kamerayla okut. Başka bir cihazda Ayarlar → Eşitleme → Kodla katıl'ı açıp kodu yaz. Bu koda sahip herkes gecelerini okuyabilir ve değiştirebilir: yalnızca kendi cihazlarınla paylaş.",
+    "iPhone ya da iPad'de QR kodunu kamerayla okut. Başka bir cihazda Ayarlar → Kütüphane ve veri → Eşitleme → Kodla katıl'ı açıp kodu yaz. Bu koda sahip herkes gecelerini okuyabilir ve değiştirebilir: yalnızca kendi cihazlarınla paylaş.",
   "devsync.copy": "Kopyala",
   "devsync.copied": "Kopyalandı",
   "devsync.qr_label": "Eşitleme kodunun QR kodu",
@@ -6709,7 +6596,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "devsync.server_url_bad": "https:// ile başlayan bir adres kullan",
   "devsync.server_save": "Kullan",
   "devsync.server_foot":
-    "Kendi T-DJ'ni mi çalıştırıyorsun? Adresini yaz (docs/SELF_DEPLOY.md). Her T-DJ sunucusu olur: yalnızca şifreli veri saklar.",
+    "Bu uygulamanın kendi kopyasını mı çalıştırıyorsun? Adresini yaz. Böyle her sunucu olur: yalnızca şifreli veri saklar.",
   "devsync.icloud": "iCloud ile",
   "devsync.icloud_sub": "Sunucu olmasa da iCloud Drive üzerinden de eşitler",
   "devsync.icloud_off": "Bu cihazda iCloud Drive kapalı: burada kullanmak için Sistem Ayarları'ndan aç.",
@@ -6788,9 +6675,9 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "tandaCard.example_unpin_first": "elle seçilmiş tanda: önce sabitlemeyi kaldır",
   // 2026-11: Import a night, its review and Night rules (components/importNight)
   "importNight.entry": "Bir gece içe aktar",
-  "importNight.title_compose": "Gece oluştur'a bir gece aktar",
-  "importNight.title_booth": "Kabin'e bir gece aktar",
-  "importNight.title_history": "Geçmiş'e bir gece aktar",
+  "importNight.title_compose": "Gece oluştur'a çalma listesi aktar",
+  "importNight.title_booth": "Kabin'e çalma listesi aktar",
+  "importNight.title_history": "Geçmiş'e çalma listesi aktar",
   "importNight.from_services": "Çalma listelerin",
   "importNight.from_services_foot":
     "Çalma listelerinden birini seç: şarkıları katalogda bulunur, tandalara ve kortinalara ayrılır.",
@@ -6911,8 +6798,8 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "guide.btn_label": "{label}: {action}",
   "guide.more": "Diğer servisler",
   "guide.more_summary": "Deezer, MusicBrainz, LRCLIB: kurulum gerekmez",
-  "guide.legacy": "Sunucu hesapları ve gelişmiş",
-  "guide.legacy_summary": "Bu sunucunun girişleri, otomasyon, şarkı sözü anahtarları",
+  "guide.legacy": "Bu site ve gelişmiş",
+  "guide.legacy_summary": "Google izinleri, otomasyon, şarkı sözü anahtarları",
   "guide.service.ai": "Yapay zekâ yardımcısı",
   "guide.service.sync": "Cihazlar arası eşitleme",
   "guide.sub.spotify": "Çalma listeleri ve tam parçalar",
@@ -6955,7 +6842,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "guide.one_tap": "Bu sunucu üzerinden bağlan (tek dokunuş)",
   "guide.one_tap_sub":
     "İsteğe bağlı. Bu sunucunun Pipedream girişi: oluşturacak bir şey yok, girişi üçüncü bir taraf saklar.",
-  "guide.owner_docs": "Bu sunucuyu çalıştıran kişi için",
+  "guide.owner_docs": "Site sahibi için",
   "guide.owner_docs_sub": "Tam rehber: her adım, adres ve sınır",
   "guide.sync_on": "Eşitleme bu cihazda açık",
   "guide.joined": "Bu cihaz eşitleme koduna katıldı",
@@ -6974,13 +6861,13 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "guide.keyless.note": "Kurulacak bir şey yok: hesap da anahtar da gerekmez.",
   "guide.apple_music.note": "Apple Music henüz T-DJ'de yok. Şimdilik kurulacak bir şey yok.",
   "guide.google_drive.web_none":
-    "Tarayıcıda Google Drive, yalnızca bu sunucunun sahibinin açabileceği bir giriş ister. Mac, iPhone ve iPad uygulamaları Drive'a kendileri bağlanır.",
+    "Tarayıcıda Google Drive, yalnızca site sahibinin açabileceği bir giriş ister. Mac, iPhone ve iPad uygulamaları Drive'a kendileri bağlanır.",
 
   "guide.test.ok.spotify": "Spotify yanıt veriyor: {name} olarak giriş yapıldı.",
   "guide.test.ok.youtube": "YouTube yanıt veriyor: anahtar çalışıyor.",
   "guide.test.ok.youtube_server": "YouTube bu sunucu üzerinden yanıt veriyor.",
   "guide.test.ok.ai": "{name} yanıt verdi. Anahtar çalışıyor.",
-  "guide.test.ok.ai_shared": "Organizatörün anahtarı yanıt verdi.",
+  "guide.test.ok.ai_shared": "Site sahibinin anahtarı yanıt verdi.",
   "guide.test.ok.dropbox": "Dropbox yanıt veriyor: {name} olarak giriş yapıldı.",
   "guide.test.ok.google_drive": "Google Drive yanıt veriyor: {name} olarak giriş yapıldı.",
   "guide.test.ok.sync": "Eşitleme sunucusu yanıt veriyor.",
@@ -7002,13 +6889,15 @@ export const tr: Partial<Record<MsgKey, string>> = {
     "Bu anahtar bir kuruluşa ait: kuruluş kimliğini yapay zekâ ayarlarına ekle.",
   "guide.test.fail.scope":
     "{label}, T-DJ'in ihtiyacı olan izni vermedi. Yeniden giriş yap ve istenenlerin hepsine izin ver.",
-  "guide.test.fail.no_server": "Eşitleme sunucusu ayarlı değil. Eşitleme → Sunucu bölümünden birini seç.",
+  "guide.test.fail.no_server":
+    "Eşitleme sunucusu ayarlı değil. Ayarlar → Kütüphane ve veri → Eşitleme → Eşitleme sunucusu bölümünden birini seç.",
   "guide.test.fail.offline": "{label} hizmetine ulaşılamadı. İnternet bağlantını kontrol et.",
   "guide.test.fail.down": "{label} şu anda yanıt vermiyor ({status}). Daha sonra yeniden dene.",
   "guide.test.fail.unknown": "{label} {status} yanıtını verdi. Yeniden dene ya da yeniden giriş yap.",
 
   "guide.spotify.title": "Spotify ile giriş yap",
-  "guide.spotify.gives": "Gecelerinin çalma listeleri Spotify'ında, tam parçalar Dinle'de ve Kabin'de.",
+  "guide.spotify.gives":
+    "Gecelerinin çalma listeleri Spotify'ında; bir tandayı dinlerken ve Kabin'de tam parçalar.",
   "guide.spotify.who": "Spotify ile çalan ya da dışa aktaran her DJ.",
   "guide.spotify.limits":
     "Spotify küçük bir uygulamanın listedeki 5 kişiyi giriş yaptırmasına izin verir. Spotify seni reddederse kendi Spotify uygulamanı kullan (Diğer seçenekler). Tam parçalar için Spotify Premium gerekir.",
@@ -7043,7 +6932,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "guide.youtube_key.gives": "Çalan şarkı için “Video bul”, bu cihazdan doğrudan YouTube'a.",
   "guide.youtube_key.who": "Google girişi olmadan video isteyen bir DJ. Ücretsiz.",
   "guide.youtube_key.limits":
-    "Anahtar başına günde yaklaşık 100 arama (10.000 birim; bir arama 100 birim). Anahtar çalma listesi oluşturamaz.",
+    "YouTube anahtar başına günde yaklaşık 100 aramaya izin verir. Anahtar çalma listesi oluşturamaz.",
   "guide.youtube_key.s1": "Bir Google Cloud projesi oluştur ya da var olanı seç.",
   "guide.youtube_key.s1_link": "Proje oluştur",
   "guide.youtube_key.s2": "YouTube Data API v3 sayfasında Enable'a bas.",
@@ -7155,5 +7044,33 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "guide.sync.field": "Eşitleme kodu",
   "guide.sync.t1": "Kod reddediliyor: son gruba bak; yazım hatasını iki denetim karakteri yakalar.",
   "guide.sync.t2":
-    "Hiçbir şey gelmiyor: iki cihaz da aynı eşitleme sunucusunu kullanmalı (Eşitleme → Sunucu).",
+    "Hiçbir şey gelmiyor: iki cihaz da aynı eşitleme sunucusunu kullanmalı (Ayarlar → Kütüphane ve veri → Eşitleme → Eşitleme sunucusu).",
+  "featuredLearned.exception_mixes": "{what} karışık olsa da olduğu gibi bırakıldı",
+  "featuredLearned.exception_kept": "olduğu gibi bırakıldı",
+  "featuredLearned.mixed.mode": "enstrümantal ile sözlü",
+  "featuredLearned.mixed.singer": "şarkıcılar",
+  "featuredLearned.mixed.years": "birbirinden uzak yıllar",
+  "praise.featured_header": "Öne çıkan gecede övülenler",
+  "praise.featured_footer":
+    "Öne çıkan gecede övülen tandalar; bunları siz övmediniz. Her biri kayıtları için bir Pist dolu ♥ sayılır. Birini silerseniz sizin için sayılmaz olur.",
+  "praise.featured_reason": "Öne çıkan gecede övüldü",
+  "history.kept.one": "{count} gece saklandı · son 50",
+  "history.kept.other": "{count} gece saklandı · son 50",
+  "library.results_n.one": "{count} sonuç",
+  "library.results_n.other": "{count} sonuç",
+  "connectors.this_site": "Bu site",
+  "connectors.google_permissions": "Google izinleri",
+  "connectors.allowed": "İzin verildi",
+  "guide.seats.header": "Bu sitedeki yerler",
+  "guide.seats.footer":
+    "Spotify bu sitenin sınırlı sayıda kişiyi içeri almasına izin verir. İsteği site sahibine gönder: Spotify e-postanı eklediğinde yukarıdaki düğme seni içeri alır. Kendi Spotify uygulaman için yer gerekmez.",
+  "guide.seats.footer_no_contact":
+    "Spotify bu sitenin sınırlı sayıda kişiyi içeri almasına izin verir. Site sahibi buraya bir adres bırakmadı: isteği sana bu sitenin adresini veren kişiye gönder. Kendi Spotify uygulaman için yer gerekmez.",
+  "song.lyrics_keys_header": "Şarkı sözü anahtarları",
+  "song.lyrics_key_get": "{source} anahtarı al",
+  "dataSources.open_discogs_tokens": "Jeton oluşturmak için Discogs'u aç",
+  "devsync.server_guide": "Kendi sunucunu nasıl kurarsın",
+  "rooms.from_playlist": "Ya da bir çalma listesinden başla",
+  "connectors.deezer": "Deezer",
+  "connectors.musicbrainz": "MusicBrainz",
 };

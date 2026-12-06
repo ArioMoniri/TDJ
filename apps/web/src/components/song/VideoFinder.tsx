@@ -128,7 +128,9 @@ export function NowVideo({
                   )}
                   <span className="min-w-0 flex-1">
                     <span className="block truncate">{v.title}</span>
-                    <span className="text-footnote block truncate text-[var(--label-2)]">{v.channel}</span>
+                    <span className="text-footnote block [overflow-wrap:anywhere] text-[var(--label-2)]">
+                      {v.channel}
+                    </span>
                   </span>
                   <button
                     type="button"

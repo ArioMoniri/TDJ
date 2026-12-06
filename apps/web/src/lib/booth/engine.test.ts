@@ -622,7 +622,7 @@ describe("state machine (§6.2)", () => {
     expect(log.itemsPlayed).toBe(4);
     expect(log.holds).toBe(0);
     // a 16 s run is logged as rehearsed, never as "played 0:00 h" (round8-ux.md §2 History)
-    expect(nightLogSummary(log)).toMatch(/^rehearsed \d\d:\d\d$/);
+    expect(nightLogSummary(log)).toMatch(/^rehearsed \d{1,2}:\d\d(?: [AP]M)?$/);
   });
 
   it("master and mute use a 20 ms time constant; the test tone is −20 dBFS for 0.5 s", async () => {

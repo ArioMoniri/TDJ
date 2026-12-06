@@ -136,6 +136,36 @@ export const fmtDate = (d: Date | string | number, o?: Intl.DateTimeFormatOption
   new Date(d).toLocaleDateString(INTL[current], o);
 export const fmtTime = (d: Date | string | number, o?: Intl.DateTimeFormatOptions) =>
   new Date(d).toLocaleTimeString(INTL[current], o);
+/**
+ * 2026-12 (the DJ walkthrough, item 39: "composed 09:55 PM" in History beside a 24-hour clock in the Booth) — the one
+ * way a time of day is written: hours and minutes in the device's own 12- or 24-hour habit ("21:55" / "9:55 PM"),
+ * whatever the app's language. The Booth's clock and end time, History, Rooms and Memory all print through this.
+ */
+let deviceCycle: "h12" | "h23" | null = null;
+const clocks = new Map<string, Intl.DateTimeFormat>();
+export function fmtClock(d: Date | string | number): string {
+  if (!deviceCycle) {
+    let twelve = false;
+    try {
+      twelve = !!new Intl.DateTimeFormat(undefined, { hour: "numeric" }).resolvedOptions().hour12;
+    } catch {}
+    deviceCycle = twelve ? "h12" : "h23";
+  }
+  const key = `${current}|${deviceCycle}`;
+  let f = clocks.get(key);
+  if (!f) {
+    // (English with a 12-hour device writes "9:55 PM", as that device does; en-GB would write "9:55 pm")
+    const tag = current === "en" && deviceCycle === "h12" ? "en-US" : (INTL[current] ?? "en-GB");
+    f = new Intl.DateTimeFormat(tag, {
+      hour: deviceCycle === "h12" ? "numeric" : "2-digit",
+      minute: "2-digit",
+      hourCycle: deviceCycle,
+    });
+    clocks.set(key, f);
+  }
+  const date = new Date(d);
+  return Number.isNaN(date.getTime()) ? "" : f.format(date);
+}
 /** "A, B and C" / "A, B ve C" */
 export const fmtList = (xs: string[], type: "conjunction" | "disjunction" = "conjunction") =>
   xs.length <= 1

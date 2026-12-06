@@ -2,7 +2,7 @@
 import { addNote } from "@tdj/core";
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
-import { fmtDate, fmtTime, t } from "@/lib/i18n";
+import { fmtClock, fmtDate, t } from "@/lib/i18n";
 import { describePreferences } from "@/lib/memory";
 import { useStore } from "@/lib/store";
 import type { AgentMemory } from "@/lib/types";
@@ -53,11 +53,7 @@ function MyNightExceptions() {
 
 const when = (iso: string) => {
   const d = new Date(iso);
-  return Number.isNaN(d.getTime())
-    ? ""
-    : fmtDate(d, { month: "short", day: "numeric" }) +
-        " " +
-        fmtTime(d, { hour: "2-digit", minute: "2-digit" });
+  return Number.isNaN(d.getTime()) ? "" : fmtDate(d, { month: "short", day: "numeric" }) + " " + fmtClock(d);
 };
 const PREF_LABEL: Record<string, string> = {
   get floorMood() {

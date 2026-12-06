@@ -45,6 +45,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { FitText } from "@/components/ui/FitText";
 import { allowOrchestraAgain, avoidOrchestraAt } from "@/lib/avoid";
 import {
   type AutoImproved,
@@ -901,9 +902,10 @@ const SetupForm = memo(function SetupForm({
         aria-hidden={!dock || undefined}
         inert={!dock || undefined}
       >
-        <span className="text-footnote min-w-0 flex-1 truncate text-[var(--label-2)]">
-          {tx("composer.h_tandas", { p1: nightEraLabel({ options }), hours, tandasEst })}
-        </span>
+        <FitText
+          text={tx("composer.h_tandas", { p1: nightEraLabel({ options }), hours, tandasEst })}
+          className="text-footnote min-w-0 flex-1 text-[var(--label-2)]"
+        />
         <Tip text={tx("composer.compose_the_night_with_these_settings")}>
           <button
             type="button"
@@ -1920,7 +1922,7 @@ export function Composer() {
         type="button"
         onClick={() => run()}
         disabled={busy}
-        className={`btn ${hasPlaylist ? "btn-ghost" : "btn-primary"} min-h-[44px] lg:min-h-[40px] lg:px-4 lg:text-subhead`}
+        className={`btn hit-44 ${hasPlaylist ? "btn-ghost" : "btn-primary"} min-h-[44px] lg:min-h-[40px] lg:px-4 lg:text-subhead`}
         animate={errorNudge}
         transition={{ duration: 0.28, ease: EASE.inOut }}
         data-testid={hasPlaylist ? "toolbar-regenerate" : "toolbar-compose"}
@@ -1959,7 +1961,7 @@ export function Composer() {
       <button
         type="button"
         onClick={openExport}
-        className="btn btn-primary min-h-[44px] lg:min-h-[40px] lg:px-4 lg:text-subhead"
+        className="btn btn-primary hit-44 min-h-[44px] lg:min-h-[40px] lg:px-4 lg:text-subhead"
         data-testid="toolbar-export"
       >
         <Share size={18} strokeWidth={2} aria-hidden /> {tx("composer.export")}
@@ -2173,8 +2175,12 @@ export function Composer() {
                   <Star size={16} strokeWidth={2} fill="currentColor" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate">{FEATURED[0].title}</span>
-                  <span className="text-footnote block truncate text-[var(--label-2)]">
+                  {/* 2026-12 (item 23: "…double peak, Turkish cortin…"): the summary wraps, nothing is cut */}
+                  <span className="block [overflow-wrap:anywhere]">{FEATURED[0].title}</span>
+                  <span
+                    className="text-footnote block whitespace-normal text-[var(--label-2)] [overflow-wrap:anywhere]"
+                    data-testid="featured-card-sub"
+                  >
                     {FEATURED[0].sub}
                   </span>
                 </span>
@@ -2194,9 +2200,12 @@ export function Composer() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate">{tx("composer.build_by_hand")}</span>
-                  <span className="text-footnote block truncate text-[var(--label-2)]">
-                    {tx("composer.pick_every_tanda_yourself_with_suggestions")}
-                  </span>
+                  {/* (one line that slides when it is cut: a wrapped line here pushes the rows under the phone's
+                      floating Compose, which then hides) */}
+                  <FitText
+                    text={tx("composer.pick_every_tanda_yourself_with_suggestions")}
+                    className="text-footnote block text-[var(--label-2)]"
+                  />
                 </span>
                 <ChevronRight size={16} strokeWidth={2.5} className="cell-chevron" aria-hidden />
               </Link>
@@ -2219,9 +2228,12 @@ export function Composer() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate">{tx("import.entry")}</span>
-                  <span className="text-footnote block truncate text-[var(--label-2)]">
-                    {tx("import.entry_sub")}
-                  </span>
+                  {/* (one line that slides when it is cut: a wrapped line here pushes the rows under the phone's
+                      floating Compose, which then hides) */}
+                  <FitText
+                    text={tx("import.entry_sub")}
+                    className="text-footnote block text-[var(--label-2)]"
+                  />
                 </span>
                 <ChevronRight size={16} strokeWidth={2.5} className="cell-chevron" aria-hidden />
               </Link>
@@ -2844,7 +2856,7 @@ export function Composer() {
                   <span className="min-w-0 flex-1">
                     <span className="block truncate">{f.label.replace(/\s*\(.*\)\s*$/, "")}</span>
                     {/\(.*\)/.test(f.label) && (
-                      <span className="text-footnote block truncate text-[var(--label-2)]">
+                      <span className="text-footnote block [overflow-wrap:anywhere] text-[var(--label-2)]">
                         {f.label.match(/\((.*)\)/)?.[1]}
                       </span>
                     )}

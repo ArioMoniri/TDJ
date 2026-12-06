@@ -136,7 +136,7 @@ test("delete nights from the sidebar and from History, each with an Undo; the ni
   await page.getByTestId("history-row").filter({ hasText: "Night B" }).locator("button").first().click();
   const detail = page.getByTestId("history-detail");
   await expect(detail).toBeVisible();
-  await detail.getByRole("button", { name: "Set actions" }).click();
+  await detail.getByRole("button", { name: "Night actions" }).click();
   await page.getByRole("menuitem", { name: "Play in the Booth" }).click();
   await expect(page).toHaveURL(/\/booth/);
   await expect

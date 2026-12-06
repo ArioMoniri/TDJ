@@ -5,6 +5,7 @@ import { ActionRow, FieldRow, Group, Row, SegmentedRow, SwitchRow, Tile } from "
 import { QrCode } from "@/components/QrCode";
 import { Sheet } from "@/components/Sheet";
 import { APP } from "@/lib/app/target";
+import { DOCS_URL } from "@/lib/connections/catalog";
 import { downloadBlob } from "@/lib/download";
 import { fmtDate } from "@/lib/i18n";
 import { useT } from "@/lib/i18n/useT";
@@ -19,6 +20,9 @@ import { toast } from "@/lib/toast";
  * category of a categorized Settings. Turn on / join with a code, the code and its QR code, status, devices, the
  * sync server, iCloud (the Apple apps), Leave, Reset, and the library file for anyone without either.
  */
+/** the guide for running a T-DJ of your own (the UI links to it; it never prints a file path) */
+const SELF_DEPLOY_GUIDE = DOCS_URL.replace(/CONNECTORS\.md$/, "SELF_DEPLOY.md");
+
 export function SyncSettings() {
   const t = useT();
   const s = useSync();
@@ -258,7 +262,23 @@ export function SyncSettings() {
         </Group>
       )}
 
-      <Group header={t("devsync.server")} footer={t("devsync.server_foot")}>
+      <Group
+        header={t("devsync.server")}
+        footer={
+          <>
+            {t("devsync.server_foot")}{" "}
+            <a
+              href={SELF_DEPLOY_GUIDE}
+              target="_blank"
+              rel="noreferrer"
+              className="text-[var(--tint)] underline"
+              data-testid="sync-server-guide"
+            >
+              {t("devsync.server_guide")}
+            </a>
+          </>
+        }
+      >
         <SegmentedRow
           label={t("devsync.server")}
           sub={serverMode === "default" ? defaultServer || t("devsync.server_none") : undefined}

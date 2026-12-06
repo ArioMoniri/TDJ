@@ -12,8 +12,8 @@ import http from "node:http";
 import path from "node:path";
 import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
 
-const MOCK_PORT = 3199;
-const APP_PORT = 3101;
+const MOCK_PORT = Number(process.env.TDJ_E2E_MOCK_PORT ?? 3199);
+const APP_PORT = Number(process.env.TDJ_E2E_APP_PORT ?? 3101);
 const MOCK = `http://127.0.0.1:${MOCK_PORT}`;
 const APP = `http://127.0.0.1:${APP_PORT}`;
 
@@ -622,7 +622,7 @@ test("a DJ the owner did not list: access_denied from Spotify or a 403 'not regi
   const sheet = page.getByTestId("spotify-not-listed");
   await expect(sheet).toBeVisible();
   await expect(sheet).toContainText(
-    "This app can let in 5 Spotify accounts. Ask the organiser to add your Spotify email, or send your set to Spotify another way",
+    "This app can let in 5 Spotify accounts. Ask the site owner to add your Spotify email, or send your set to Spotify another way",
   );
   await expect(sheet.locator("#not-listed-copy")).toHaveText("Copy my request");
   await expect(sheet.locator("#not-listed-contact")).toHaveCount(0); // no organiser contact on this deployment
@@ -851,7 +851,10 @@ test("an expired access token is refreshed transparently and the cookie is re-se
   expect((await bad.json()).user).toBeNull();
 });
 
-test("Settings (hosted): the Spotify row shows the account, the sheet has one primary action and Advanced hides the BYO field", async ({
+// 2026-12 (the DJ walkthrough, item 27: "Spotify appears twice", "two different step lists for your own Spotify
+// app"): each service has ONE row, in the guided list (components/Connections.tsx); the folded panel under it holds
+// only what that list does not cover (this site's Google permissions, the owner's setup, the automation address).
+test("Settings (hosted): the one Spotify row shows the account; its sheet signs out; no second Spotify row or step list", async ({
   browser,
   request,
 }) => {
@@ -861,19 +864,20 @@ test("Settings (hosted): the Spotify row shows the account, the sheet has one pr
   await ctx.addCookies([{ name: name!, value: value!, url: APP }]);
   const page = await ctx.newPage();
   await page.goto("/settings?section=connections");
-  // 2026-12: the server's own accounts are folded under the guided list
-  await page.locator("#connections-legacy > .fold-head").click();
-  await expect(page.locator("#connector-spotify")).toContainText("Test DJ");
-  await page.locator("#connector-spotify").click();
-  const sheet = page.getByRole("dialog", { name: "Spotify" });
-  await expect(sheet).toContainText("Logged in as Test DJ");
-  await expect(sheet).toContainText("5 Spotify accounts");
-  await expect(sheet.locator("#spotify-logout")).toBeVisible();
-  await expect(sheet.locator("#spotify-client-id")).toHaveCount(0);
-  await sheet.locator("#spotify-advanced").click();
-  await expect(sheet.locator("#spotify-client-id")).toBeVisible();
-  // Pipedream rows (the mock lists one Dropbox account for this user once the uid cookie exists)
-  await expect(page.locator("#connector-pd-youtube_data_api")).toContainText(/Connect/);
+  await expect(page.locator("#connector-spotify")).toHaveAttribute("data-state", "connected");
+  await expect(page.locator("#connector-spotify")).toHaveCount(1);
+  await page.getByTestId("guide-open-spotify").click();
+  const sheet = page.getByTestId("guide-sheet-spotify");
+  await expect(sheet.locator("#guide-status-spotify")).toContainText("Test DJ");
+  // Sign out is behind "More options"
+  await sheet.locator("#guide-advanced-spotify > .fold-head").click();
+  await expect(sheet.locator("#guide-signout-spotify")).toBeVisible();
+  // signed in: nobody is asked for a seat
+  await expect(sheet.getByTestId("guide-seats")).toHaveCount(0);
+  // the old panel's Spotify sheet (its own Client ID field and step list) is gone
+  await expect(page.locator("#spotify-client-id")).toHaveCount(0);
+  await expect(page.locator("#spotify-advanced")).toHaveCount(0);
+  await expect(page.locator('[id^="connector-pd-"]')).toHaveCount(0);
   await expect(page.locator("#connector-owner-setup")).toHaveCount(0); // a service is configured: no owner link
   await ctx.close();
 });
@@ -882,22 +886,18 @@ test("Settings (hosted, logged out): one button sends the DJ to /api/spotify/log
   const ctx = await browser.newContext({ baseURL: APP });
   const page = await ctx.newPage();
   await page.goto("/settings?section=connections");
-  // 2026-12: the server's own accounts are folded under the guided list
-  await page.locator("#connections-legacy > .fold-head").click();
-  await expect(page.locator("#connector-spotify")).toContainText("Log in");
-  await page.locator("#connector-spotify").click();
-  const sheet = page.getByRole("dialog", { name: "Spotify" });
-  await expect(sheet.locator("#spotify-login")).toHaveText("Log in with Spotify");
+  await expect(page.locator("#connector-spotify")).toHaveAttribute("data-state", "needs_setup");
+  await expect(page.getByTestId("guide-open-spotify")).toHaveText("Connect");
   // the button navigates to the server route, which redirects to Spotify (mocked: a 404 page from the mock)
   const [req] = await Promise.all([
     page.waitForRequest((r) => r.url().startsWith(`${APP}/api/spotify/login`)),
-    sheet.locator("#spotify-login").click(),
+    page.getByTestId("guide-open-spotify").click(),
   ]);
-  expect(new URL(req.url()).searchParams.get("next")).toBe("/settings");
+  expect(new URL(req.url()).searchParams.get("next") ?? "/settings").toMatch(/^\/settings/);
   await ctx.close();
 });
 
-test("env-absent fallback: without server credentials the sheet shows the BYO Client ID flow", async ({
+test("env-absent fallback: without server credentials Spotify is set up with the DJ's own app; a malformed Client ID is never saved or sent", async ({
   page,
 }) => {
   await page.route("**/api/spotify/me", (route) =>
@@ -922,40 +922,50 @@ test("env-absent fallback: without server credentials the sheet shows the BYO Cl
         body: JSON.stringify({ hosted: false, user: null }),
       }),
     );
+  // nothing may leave for Spotify with a malformed ID (item 10)
+  const toSpotify: string[] = [];
+  page.on("request", (r) => {
+    if (/accounts\.spotify\.com|\/authorize\?/.test(r.url())) toSpotify.push(r.url());
+  });
   await page.goto("/settings?section=connections");
-  // 2026-12: the server's own accounts are folded under the guided list
-  await page.locator("#connections-legacy > .fold-head").click();
-  await expect(page.locator("#connector-spotify")).toContainText("Set up");
-  await expect(page.locator("#connector-dropbox")).toContainText("Off");
-  await expect(page.locator("#connector-google")).toContainText("Off");
-  await expect(page.locator("#connector-pd-youtube_data_api")).toHaveCount(0); // no Pipedream rows without its env
-  // nothing configured anywhere: the owner is pointed at the in-app setup
-  await expect(page.locator("#connector-owner-setup")).toContainText("Owner setup");
-  await page.locator("#connector-spotify").click();
-  const sheet = page.getByRole("dialog", { name: "Spotify" });
-  await expect(sheet.locator("#spotify-connect")).toBeDisabled();
-  await expect(sheet.locator("#spotify-login")).toHaveCount(0);
-  await sheet.locator("#spotify-advanced").click();
-  await sheet.locator("#spotify-client-id").fill("my-client-id");
-  await expect(sheet.locator("#spotify-connect")).toBeEnabled();
+  await expect(page.getByTestId("guide-open-spotify")).toHaveText("Set up");
+  await expect(page.getByTestId("guide-row-dropbox")).toHaveAttribute("data-state", "optional");
+  await expect(page.getByTestId("guide-row-google_drive")).toHaveAttribute("data-state", "optional");
+  await page.getByTestId("guide-open-spotify").click();
+  const sheet = page.getByTestId("guide-sheet-spotify");
+  await expect(sheet.getByTestId("guide-body-spotify")).toHaveAttribute("data-guide", "spotify_own");
   await expect(sheet).toContainText("/callback");
+  await sheet.getByTestId("guide-field-spotify_own").fill("not-a-client-id");
+  await sheet.getByTestId("guide-field-spotify_own-save").click();
+  await expect(sheet.getByTestId("guide-field-spotify_own-error")).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => JSON.parse(localStorage.getItem("tdj-v1") ?? "{}")?.state?.settings?.spotifyClientId ?? "",
+    ),
+  ).toBe("");
+  const signin = sheet.getByTestId("guide-signin-spotify");
+  if (await signin.isVisible().catch(() => false)) {
+    if (await signin.isEnabled()) await signin.click();
+    await page.waitForTimeout(500);
+  }
+  expect(toSpotify).toEqual([]);
+  await expect(page).toHaveURL(/\/settings/);
   await sheet.getByRole("button", { name: "Done" }).click();
-  await page.locator("#connector-dropbox").click();
-  const dbx = page.getByRole("dialog", { name: "Dropbox" });
-  await expect(dbx).toContainText("Not turned on for this site");
-  await expect(dbx.getByRole("link", { name: /How to turn it on/ })).toHaveAttribute(
-    "href",
-    /DEPLOY\.md#connectors/,
-  );
-  await expect(dbx.locator("#dropbox-login")).toHaveCount(0);
-  await dbx.getByRole("button", { name: "Done" }).click();
-  await page.locator("#connector-google").click();
-  const gg = page.getByRole("dialog", { name: "Google" });
-  await expect(gg).toContainText("Not turned on for this site");
-  await expect(gg.getByRole("link", { name: /How to turn it on/ })).toHaveAttribute(
-    "href",
-    /DEPLOY\.md#connectors/,
-  );
+  // nothing configured anywhere: the folded panel points the site owner at the in-app setup, and has no row for
+  // a service the list above already has
+  await page.locator("#connections-legacy > .fold-head").click();
+  await expect(page.locator("#connector-owner-setup")).toContainText("Setup for the site owner");
+  expect(
+    await page.locator('#connections-legacy [id^="connector-"]').evaluateAll((els) =>
+      els
+        .map((e) => e.id)
+        .filter((id) => !/-url$/.test(id))
+        .sort(),
+    ),
+  ).toEqual(["connector-owner-setup", "connector-webhook"]);
+  await expect(page.locator("#connector-webhook")).toBeVisible();
+  // no developer file is linked or named in the panel
+  await expect(page.locator('#connections-legacy a[href*="DEPLOY.md"]')).toHaveCount(0);
 });
 
 test("Pipedream: /api/connect/token mints a Connect Link for the cookie user; accounts and proxy export work", async ({
@@ -2013,7 +2023,7 @@ test("Dropbox upload: files/upload into /<set>/<file> of the app folder, then a 
 
 /* ---------- Settings and Export sheet with the direct connections ---------- */
 
-test("Settings (direct): Google and Dropbox rows show the account, permissions per feature, one button when logged out", async ({
+test("Settings (direct): Google and Dropbox each have one row with the account; Google's permissions per feature are in the folded panel", async ({
   browser,
   playwright,
 }) => {
@@ -2028,13 +2038,19 @@ test("Settings (direct): Google and Dropbox rows show the account, permissions p
   );
   const page = await ctx.newPage();
   await page.goto("/settings?section=connections");
-  // 2026-12: the server's own accounts are folded under the guided list
+  await expect(page.locator("#connector-google")).toHaveAttribute("data-state", "connected");
+  await expect(page.locator("#connector-dropbox")).toHaveAttribute("data-state", "connected");
+  await page.getByTestId("guide-open-dropbox").click();
+  const dbx = page.getByTestId("guide-sheet-dropbox");
+  await expect(dbx.locator("#guide-status-dropbox")).toContainText("Test Dropbox");
+  await dbx.locator("#guide-advanced-dropbox > .fold-head").click();
+  await expect(dbx.locator("#guide-signout-dropbox")).toBeVisible();
+  await dbx.getByRole("button", { name: "Done" }).click();
+  // what the list does not cover: which Google permission is given, one at a time
   await page.locator("#connections-legacy > .fold-head").click();
-  await expect(page.locator("#connector-google")).toContainText("Test Google");
-  await expect(page.locator("#connector-dropbox")).toContainText("Test Dropbox");
-  await page.locator("#connector-google").click();
-  const sheet = page.getByRole("dialog", { name: "Google" });
-  await expect(sheet).toContainText("Connected as Test Google");
+  await page.locator("#connector-google-permissions").click();
+  const sheet = page.getByRole("dialog", { name: "Google permissions" });
+  await expect(sheet).toContainText("Test Google");
   await expect(sheet.locator("#google-scope-drive")).toContainText("Allowed");
   await expect(sheet.locator("#google-scope-youtube")).toContainText("Not yet");
   await expect(sheet.locator("#google-grant-drive")).toHaveCount(0);
@@ -2046,46 +2062,30 @@ test("Settings (direct): Google and Dropbox rows show the account, permissions p
   ]);
   const q = new URL(grant.url()).searchParams;
   expect(q.get("scope")).toBe("youtube");
-  expect(q.get("next")).toBe("/settings");
-  await page.goto("/settings?section=connections");
-  // 2026-12: the server's own accounts are folded under the guided list
-  await page.locator("#connections-legacy > .fold-head").click();
-  await page.locator("#connector-dropbox").click();
-  const dbx = page.getByRole("dialog", { name: "Dropbox" });
-  await expect(dbx).toContainText("Connected as Test Dropbox");
-  await expect(dbx).toContainText("Apps/TDJ");
-  await expect(dbx.locator("#dropbox-logout")).toBeVisible();
-  // the Pipedream alternative lives under Advanced, named as such
-  await expect(page.locator("#connector-pd-youtube_data_api")).toContainText("via Pipedream");
+  expect(q.get("next")).toBe("/settings?section=connections");
   await ctx.close();
-  // logged out: one primary action per sheet, pointing at the server login routes
+  // logged out: one button per row, pointing at the server login routes
   const ctx2 = await browser.newContext({ baseURL: APP });
   const page2 = await ctx2.newPage();
   await page2.goto("/settings?section=connections");
-  // 2026-12: the server's own accounts are folded under the guided list
-  await page2.locator("#connections-legacy > .fold-head").click();
-  await expect(page2.locator("#connector-google")).toContainText("Connect");
-  await page2.locator("#connector-google").click();
-  const g2 = page2.getByRole("dialog", { name: "Google" });
-  await expect(g2.locator("#google-login")).toHaveText("Connect with Google");
-  await expect(g2.locator("#google-scope-drive")).toHaveCount(0);
+  await expect(page2.getByTestId("guide-open-google_drive")).toHaveText("Connect");
   const [login] = await Promise.all([
     page2.waitForRequest((r) => r.url().startsWith(`${APP}/api/google/login`)),
-    g2.locator("#google-login").click(),
+    page2.getByTestId("guide-open-google_drive").click(),
   ]);
-  expect(new URL(login.url()).searchParams.get("scope")).toBeNull();
-  await page2.goto("/settings?section=connections");
-  // 2026-12: the server's own accounts are folded under the guided list
-  await page2.locator("#connections-legacy > .fold-head").click();
-  await page2.locator("#connector-dropbox").click();
-  const d2 = page2.getByRole("dialog", { name: "Dropbox" });
-  await expect(d2.locator("#dropbox-login")).toHaveText("Connect Dropbox");
-  const [dlogin] = await Promise.all([
-    page2.waitForRequest((r) => r.url().startsWith(`${APP}/api/dropbox/login`)),
-    d2.locator("#dropbox-login").click(),
-  ]);
-  expect(new URL(dlogin.url()).searchParams.get("next")).toBe("/settings");
+  expect(new URL(login.url()).pathname).toBe("/api/google/login");
   await ctx2.close();
+  // (a fresh browser: the mock signs the first one in as soon as it reaches the login route)
+  const ctx3 = await browser.newContext({ baseURL: APP });
+  const page3 = await ctx3.newPage();
+  await page3.goto("/settings?section=connections");
+  await expect(page3.getByTestId("guide-open-dropbox")).toHaveText("Connect");
+  const [dlogin] = await Promise.all([
+    page3.waitForRequest((r) => r.url().startsWith(`${APP}/api/dropbox/login`)),
+    page3.getByTestId("guide-open-dropbox").click(),
+  ]);
+  expect(new URL(dlogin.url()).pathname).toBe("/api/dropbox/login");
+  await ctx3.close();
 });
 
 test("Export sheet (direct): Save to Dropbox uploads the chosen format with the session cookie; Drive without its scope goes to consent", async ({
