@@ -164,9 +164,12 @@ async function main() {
     );
 
     // Settings: standalone, no server linked; a model key goes to the Keychain mock, never to the page's storage
-    await page.goto(`${ORIGIN}/settings`, { waitUntil: "load" });
+    // Settings is a list of categories: a hash opens the category that holds the row (lib/settingsIndex hashTarget)
+    await page.goto(`${ORIGIN}/settings#app-connections`, { waitUntil: "load" });
     await page.locator("#app-connections").waitFor({ timeout: 30_000 });
     assert.match(await page.locator("#app-server-status").innerText(), /Not linked/);
+    await page.goto(`${ORIGIN}/settings#ai-key`, { waitUntil: "load" });
+    await page.locator("#ai-key").waitFor({ timeout: 30_000 });
     await page.locator("#ai-key").fill("sk-ant-test-key");
     await page.waitForTimeout(1200);
     assert.equal(mock.secrets.get("ai.anthropic"), "sk-ant-test-key");
