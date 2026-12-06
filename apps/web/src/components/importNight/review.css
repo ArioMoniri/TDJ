@@ -54,6 +54,18 @@
     display: none;
   }
 }
+/* a head row too narrow for the chips and this button (an iPad in portrait): the chips keep their one row with their
+   device names whole, and Night rules is in the Booth's "•••" menu. (A phone's row scrolls sideways: it stays.) */
+@media (min-width: 600px) {
+  .booth-head-row {
+    container: booth-head / inline-size;
+  }
+}
+@container booth-head (max-width: 759.98px) {
+  .booth-head-row .booth-rules-btn {
+    display: none;
+  }
+}
 @media (max-width: 599.98px) {
   .review-finding {
     flex-wrap: wrap;

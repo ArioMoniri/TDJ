@@ -1805,6 +1805,11 @@ export function Composer() {
       return r.bottom < 0 || r.top > window.innerHeight;
     };
     if (!off() || !("onscrollend" in window)) return;
+    // (only a scroll that ended on the card's side of where it began stopped short of it: one that ended back where it
+    // started, or behind, was taken elsewhere — a scrollbar, a script, the chart scrolled back into view — and stays)
+    const from = window.scrollY;
+    const below = el.getBoundingClientRect().top > 0;
+    const towards = () => (below ? window.scrollY > from : window.scrollY < from);
     const stop = () => {
       window.removeEventListener("scrollend", settle);
       for (const ev of ["wheel", "touchstart", "keydown"] as const) window.removeEventListener(ev, stop);
@@ -1812,7 +1817,7 @@ export function Composer() {
     };
     const settle = () => {
       stop();
-      if (off()) el.scrollIntoView({ block: "center" });
+      if (off() && towards()) el.scrollIntoView({ block: "center" });
     };
     window.addEventListener("scrollend", settle);
     for (const ev of ["wheel", "touchstart", "keydown"] as const)

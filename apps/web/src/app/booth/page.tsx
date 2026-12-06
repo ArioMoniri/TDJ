@@ -37,7 +37,11 @@ import { hasTransition, TransitionSheet } from "@/components/booth/TransitionShe
 import { EmptyState } from "@/components/EmptyState";
 import { ActionRow, Group } from "@/components/Form";
 import { ImportNightButton, ImportNightSheet, openImportNight } from "@/components/importNight/ImportNight";
-import { BoothNightRulesButton, ReviewBanner } from "@/components/importNight/ReviewPanel";
+import {
+  BoothNightRulesButton,
+  openBoothNightRules,
+  ReviewBanner,
+} from "@/components/importNight/ReviewPanel";
 import { type MenuItem, MenuList } from "@/components/Menu";
 import { PageHeader } from "@/components/PageHeader";
 import { usePowerMenuItem } from "@/components/PowerSaver";
@@ -587,6 +591,8 @@ function Booth() {
       testId: "booth-menu-import-night",
       onClick: () => openImportNight("booth"),
     },
+    // (the head row's Night rules button steps aside where the chips need the row: it is always here)
+    { label: t("composer.night_rules"), testId: "booth-menu-night-rules", onClick: openBoothNightRules },
     { label: t("booth.set_up_source_output_night"), onClick: () => setOnboarding(true) },
     // (a phone's transport has Previous / Next now; Next at gap and Mix live here)
     started && phone && { label: t("booth.connect.skip_next_menu"), onClick: () => b.next() },

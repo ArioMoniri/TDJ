@@ -2181,6 +2181,16 @@ html[data-booth] .sheet-material {
   overflow-wrap: anywhere;
   line-height: 1.3;
 }
+/* the mode's words are a FitText (TandaTypeBadge: a cut singer slides elsewhere); in this header they wrap instead,
+   so nothing is cut and nothing needs to slide */
+.booth-tanda-head .booth-tanda-meta .tanda-type-mode .marquee,
+.booth-tanda-head .booth-tanda-meta .tanda-type-mode .marquee-inner {
+  display: inline;
+  max-width: none;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+}
 .booth-tanda-head > .booth-tanda-acts {
   grid-column: 1;
   grid-row: 3;
