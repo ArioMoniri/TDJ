@@ -224,7 +224,7 @@ export const en = {
   "appConnections.not_linked": "Not linked",
   "appConnections.t_dj_works_fully_on_this":
     "T-DJ works fully on this device: composing, the catalogue, your database and history. Link your own T-DJ server only to share rooms or keep it in sync with this device.",
-  "appConnections.tdj_server": "T-DJ server",
+  "appConnections.tdj_server": "TDJ server",
   "appConnections.that_server_did_not_answer": "That server did not answer.",
   "appConnections.this_device_no_longer_talks_to": "This device no longer talks to a T-DJ server",
   "appConnections.unlink_this_server": "Unlink this server",

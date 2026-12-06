@@ -120,7 +120,10 @@ export function ControlsPanel({
     const panel = box.current;
     if (!el || !panel || !open) return;
     const read = () => setMore(el.scrollHeight - el.clientHeight - el.scrollTop > 4);
+    // 2026-12: the fit starts at the row now at the body's top (it started at the first row): after "More" or a
+    // scroll the body is as tall as the whole rows in view, so a second row taller than the first is whole too
     const fitRows = () => {
+      const st = el.scrollTop;
       el.style.maxHeight = "";
       const cs = getComputedStyle(panel);
       const cap = Number.parseFloat(cs.maxHeight);
@@ -139,24 +142,37 @@ export function ControlsPanel({
       // the lowest row end that fits, where no group runs across it
       let best = 0;
       for (const g of groups) {
-        const end = g.offsetTop + g.offsetHeight;
+        if (g.offsetTop < st - 1) continue;
+        const end = g.offsetTop + g.offsetHeight - st;
         if (end + padB > avail) continue;
-        if (groups.some((o) => o.offsetTop < end - 1 && o.offsetTop + o.offsetHeight > end + 1)) continue;
+        if (groups.some((o) => o.offsetTop - st < end - 1 && o.offsetTop + o.offsetHeight - st > end + 1))
+          continue;
         best = Math.max(best, end);
       }
       // (not when it would leave most of the panel's room unused: the fold then cuts, the body scrolls as before)
-      if (best > 0 && best >= avail * 0.6) el.style.maxHeight = `${Math.ceil(best + padB)}px`;
+      // 2026-12: from 0.4 of the room (it was 0.6) — the columns keep 320 px now (booth.css), and on an iPad in
+      // landscape the first row of groups is ~0.6 of what is left: a pixel either way and the fold cut the second row
+      if (best > 0 && best >= avail * 0.4) el.style.maxHeight = `${Math.ceil(best + padB)}px`;
+      if (el.scrollTop !== st) el.scrollTop = st;
       read();
     };
     fitRows();
-    el.addEventListener("scroll", read, { passive: true });
+    // (once a scroll has come to rest, never per frame)
+    let settle = 0;
+    const onScroll = () => {
+      read();
+      window.clearTimeout(settle);
+      settle = window.setTimeout(fitRows, 160);
+    };
+    el.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", fitRows);
     const ro = typeof ResizeObserver === "function" ? new ResizeObserver(fitRows) : null;
     for (const g of el.children) ro?.observe(g);
     // (the cap follows the page: the Now card's height the deck keeps, booth.css; the page says when it changes)
     window.addEventListener("tdj:booth-now-h", fitRows);
     return () => {
-      el.removeEventListener("scroll", read);
+      el.removeEventListener("scroll", onScroll);
+      window.clearTimeout(settle);
       window.removeEventListener("resize", fitRows);
       ro?.disconnect();
       window.removeEventListener("tdj:booth-now-h", fitRows);

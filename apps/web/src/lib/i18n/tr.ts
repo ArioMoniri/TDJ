@@ -389,7 +389,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "appConnections.not_linked": "Bağlı değil",
   "appConnections.t_dj_works_fully_on_this":
     "T-DJ bu cihazda eksiksiz çalışır: gece oluşturma, katalog, veritabanınız ve geçmişiniz. Kendi T-DJ sunucunuzu yalnızca oda paylaşmak ya da bu cihazla eşitlemek için bağlayın.",
-  "appConnections.tdj_server": "T-DJ sunucusu",
+  "appConnections.tdj_server": "TDJ sunucusu",
   "appConnections.that_server_did_not_answer": "Bu sunucu yanıt vermedi.",
   "appConnections.this_device_no_longer_talks_to": "Bu cihaz artık bir T-DJ sunucusuyla konuşmuyor",
   "appConnections.unlink_this_server": "Bu sunucunun bağlantısını kaldır",

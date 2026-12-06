@@ -3069,19 +3069,17 @@ html[data-booth]:has([data-testid="booth-empty"]) {
    some parts … more like apple music and apple native apps"). Layout, spacing and type only; no motion here.
    ===================================================================================================================== */
 
-/* the set list's rows: the orchestra line wraps since the walkthrough (item 8), but the rows were held at 52 px — in a
-   column of 361–520 px (iPad landscape, a 1440 desktop) a three-line orchestra line ran out of its row, the title
-   over the row above ("La Cumparsita" under the opening's note) and the last line under the next row. A row is as
-   tall as its words (never under 52 px), the orchestra line is two lines at most: nothing leaves its row. */
-.booth .booth-set .booth-row {
-  height: auto;
-}
+/* the set list's rows: the orchestra line wraps since the walkthrough (item 8), but the rows are one height (52 px) —
+   in a column of 361–520 px (iPad landscape, a 1440 desktop) a three-line orchestra line ran out of its row, the
+   title over the row above ("La Cumparsita" under the opening's note) and the last line under the next row. There
+   the orchestra line is one line, as the title is (the tanda's header above the rows names the orchestra and the
+   singer in full, the row's sheet says the rest); a column of 360 px or less still wraps both and grows its rows. */
 @container booth-set (min-width: 360.02px) {
   .booth .booth-set .booth-row-sub {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
+    white-space: nowrap;
     overflow: hidden;
+    text-overflow: ellipsis;
+    overflow-wrap: normal;
   }
 }
 
