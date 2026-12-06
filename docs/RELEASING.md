@@ -227,8 +227,15 @@ an original synthesised bed, `store/creative/audio.ts`), re-encodes them to Appl
 them with ffprobe, writes the review page, and deletes the raw captures. Memory: one Chromium at a time, one static
 server (`PORT`, default 3986), Remotion at concurrency 1. Parts: `--sets=iphone69,mac --previews=iphone
 --no-previews --no-headers --locales=tr --skip-capture --keep-raw`. Words, shots and sizes:
-`apps/desktop/store/creative/spec.ts`; design notes: [design/store-assets.md](design/store-assets.md). Tests:
-`apps/desktop/test/creative.test.ts` (sizes, limits, safe areas, file names, the rendered files).
+`apps/desktop/store/creative/spec.ts`; the look: `store/creative/print.ts` and
+[store/ART_DIRECTION.md](store/ART_DIRECTION.md) (history: [design/store-assets.md](design/store-assets.md)). The
+run fails when a headline or deck is clipped, covered by a device or too small, and writes what it measured to
+`fastlane/store-creative.json`. Tests: `apps/desktop/test/creative.test.ts` (sizes, no alpha, safe areas, text
+not clipped, every panel different, file names, the rendered files).
+
+**Publishing 1.1.0** (taking back the approved 1.0.0, renaming it, new listing, submission; which fields the API
+sets and which need the browser): [store/PUBLISH_CHECKLIST.md](store/PUBLISH_CHECKLIST.md). The **Submit for App
+Review** workflow has `replace_approved`, `assets` and `dry_run` inputs for it.
 
 | Folder (`apps/desktop/fastlane/`) | What | Uploaded by |
 |---|---|---|
@@ -244,7 +251,7 @@ server (`PORT`, default 3986), Remotion at concurrency 1. Parts: `--sets=iphone6
 
 ### App Asset Library: iPhone Duo and Header and Search Results (API, checked 2026-11-17)
 
-Apple's sizes read again on 2026-12-05 (App Store Connect Help → Reference → Creative assets specifications):
+Apple's sizes read again on 2026-12-05 and 2026-12-06 (App Store Connect Help → Reference → Creative assets specifications):
 header 21:9 3840×1646 PNG, art safe area 1646×661 at (1097, 493); universal 16:9 5244×2950 PNG, safe area 1402×962
 at (1921, 660), good for the header and for search results; search results on its own 3:2, 1920×1280 to 3840×2560;
 no transparency. The help page lists creative assets for iOS and iPadOS apps (iOS 27 and iPadOS 27 or later).

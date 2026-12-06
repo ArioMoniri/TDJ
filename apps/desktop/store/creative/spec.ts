@@ -1,6 +1,6 @@
 /**
  * Store creative v2: every App Store image and video T-DJ uploads, from one command (`pnpm store:creative`).
- * What is made, at which exact pixel sizes, with which words. Design notes: docs/design/store-assets.md.
+ * What is made, at which exact pixel sizes, with which words. Design notes: docs/store/ART_DIRECTION.md (history: docs/design/store-assets.md).
  *
  *   capture devices  the bundled app UI at a device's own CSS size (capture.ts)
  *   screenshot sets  8 panels per display, one continuous panorama per set (compose.ts)
@@ -194,6 +194,9 @@ export interface Shot {
   full?: boolean;
   /** two DJs in one room: the capture runs a linked TDJ server in memory (rooms.ts) */
   room?: "host" | "guest";
+  /** details a panel's call-outs point at: name → selector; the capture writes each one's rectangle (CSS px) into
+   * <shot>.json beside the picture, so a call-out follows its detail when the UI moves and goes when it is gone */
+  anchors?: Record<string, string>;
 }
 
 const T = (id: string) => `[data-testid="${id}"]`;
@@ -271,8 +274,15 @@ export const SHOTS: Shot[] = [
     path: "/?featured=golden-double-peak",
     steps: [...featured, { scroll: "#result", block: "start" }, { scrollBy: -40 }, { wait: 3000 }],
     full: true,
+    anchors: { score: T("score-value"), arc: T("energy-path") },
   },
-  { id: "booth", path: "/?featured=golden-double-peak", dark: true, steps: playing },
+  {
+    id: "booth",
+    path: "/?featured=golden-double-peak",
+    dark: true,
+    steps: playing,
+    anchors: { ttc: T("booth-ttc") },
+  },
   {
     id: "transition",
     path: "/?featured=golden-double-peak",
@@ -283,6 +293,7 @@ export const SHOTS: Shot[] = [
       phone: [...booth, ...phoneSetList, ...transitionSheet],
       duoOuter: [...booth, ...phoneSetList, ...transitionSheet],
     },
+    anchors: { audition: `${T("booth-transition-sheet")} ${T("booth-tr-audition")}` },
   },
   {
     id: "build",
@@ -388,61 +399,120 @@ export const SHOTS: Shot[] = [
 
 /* ------------------------------------------------------------------ panels */
 
-/** A headline: two lines (`\n`), one bold word (`*word*`), ≤ 30 characters without the marks. */
+/** Words in both languages. A headline's accent words are starred (`*second opinion.*`); `\n` forces a line. */
 export type Headline = Record<Locale, string>;
 
 export interface Panel {
   id: string;
   shot: string;
-  /** a second device that crosses into the next panel (Agenda-style overlap) */
-  bridge?: string;
+  /** the screen's own name, on the folio line */
+  kicker: Headline;
+  /** the claim, in the display face: short, specific, the way a DJ would say it */
   headline: Headline;
+  /** one sentence of fact under it, in the label face */
+  deck: Headline;
 }
 
-// The deck (the app-store-screenshots skill's arc): the hero, what sets the app apart (the Booth, transitions you can
-// hear), one feature a panel, the closer. One idea a headline, two short lines, one word lit; a period ends it.
-// Every screen is one the app shows on its own device with no account and no server (Rooms needs a linked server, so
-// it is in the description and the app previews, not here).
+// The deck (docs/store/ART_DIRECTION.md → Copy): the first three panels sell the app on their own, because they are
+// what search results show: the night drafted in one tap, played from the Booth, every transition heard first. Then
+// one feature a panel, and a closer that says what the app does not do. The Turkish is written, not translated: it
+// uses the app's own Turkish names (Kabin, Pist, Gece oluştur) and addresses the DJ as "siz", as the app does.
+// Every screen is one the app shows on its own device with no account and no server.
 export const PANELS: Panel[] = [
   {
     id: "01_compose",
     shot: "compose",
-    headline: { "en-US": "A whole *milonga*,\nin one tap.", tr: "Tek dokunuşla\nbir *milonga*." },
+    kicker: { "en-US": "Compose", tr: "Gece oluştur" },
+    headline: {
+      "en-US": "Tonight's *milonga,* drafted in one tap.",
+      tr: "Bu gecenin *milongası* tek dokunuşla hazır.",
+    },
+    deck: {
+      "en-US": "Tandas, cortinas and an energy arc, from 19,000 recordings inside the app.",
+      tr: "Tandalar, kortinalar ve enerji eğrisi; uygulamanın içindeki 19.000 kayıttan.",
+    },
   },
   {
     id: "02_booth",
     shot: "booth",
-    headline: { "en-US": "Play the night\nfrom the *Booth*.", tr: "Geceyi\n*Kabin*'den çalın." },
+    kicker: { "en-US": "The Booth", tr: "Kabin" },
+    headline: { "en-US": "Then play it from *the Booth.*", tr: "Sonra *Kabin'den* çalın." },
+    deck: {
+      "en-US": "The gap between two songs follows the real silence at the end of the recording.",
+      tr: "İki şarkı arasındaki boşluk, kaydın sonundaki gerçek sessizliğe göre ölçülür.",
+    },
   },
   {
     id: "03_transition",
     shot: "transition",
-    headline: { "en-US": "*Transitions*\nyou can hear.", tr: "Duyabildiğiniz\n*geçişler*." },
+    kicker: { "en-US": "Transitions", tr: "Geçişler" },
+    headline: {
+      "en-US": "Hear every transition *before the floor does.*",
+      tr: "Her geçişi *pistten önce* siz duyun.",
+    },
+    deck: {
+      "en-US": "A fade, a blend or a clean gap, set by hand and auditioned on the spot.",
+      tr: "Fade, blend ya da temiz bir boşluk: elle ayarlayın, yerinde dinleyin.",
+    },
   },
   {
     id: "04_import",
     shot: "review",
-    headline: { "en-US": "Import a night,\nget a *review*.", tr: "Geceyi aktarın,\n*öneriler* alın." },
+    kicker: { "en-US": "Import a night", tr: "Bir gece içe aktar" },
+    headline: {
+      "en-US": "Paste a set list. Get a *second opinion.*",
+      tr: "Set listenizi yapıştırın, *ikinci bir göz* baksın.",
+    },
+    deck: {
+      "en-US": "A milonga inside a tango tanda, a missing cortina: found, each with a fix.",
+      tr: "Tango tandasına karışmış bir milonga, unutulmuş bir kortina: bulur, düzeltmesini önerir.",
+    },
   },
   {
     id: "05_dna",
     shot: "dna",
-    headline: { "en-US": "Each song's *DNA*,\nyear by year.", tr: "Her şarkının *DNA*'sı,\nyıl yıl." },
+    kicker: { "en-US": "Song DNA", tr: "Şarkı DNA'sı" },
+    headline: { "en-US": "Which Malena? *All of them.*", tr: "Hangi Malena? *Hepsi.*" },
+    deck: {
+      "en-US": "Every recording of a song, orchestra by orchestra, year by year.",
+      tr: "Bir şarkının bütün kayıtları; orkestra orkestra, yıl yıl.",
+    },
   },
   {
     id: "06_build",
     shot: "build",
-    headline: { "en-US": "Build by hand,\nrule by *rule*.", tr: "Elle kurun,\n*liste* yanınızda." },
+    kicker: { "en-US": "Build by hand", tr: "Kendin oluştur" },
+    headline: {
+      "en-US": "Build it by hand. *The checklist* keeps count.",
+      tr: "Geceyi elle kurun. Hesabı *liste* tutar.",
+    },
+    deck: {
+      "en-US": "Length, the big four, the arc, the TTVTTM cycle and the cortinas.",
+      tr: "Süre, dört büyük orkestra, enerji eğrisi, TTVTTM döngüsü ve kortinalar.",
+    },
   },
   {
     id: "07_floor",
     shot: "floor",
-    headline: { "en-US": "A *Floor* screen\nfor dancers.", tr: "Dansçılar için\n*Pist* ekranı." },
+    kicker: { "en-US": "Floor screen", tr: "Pist ekranı" },
+    headline: { "en-US": "Tell the floor *what's playing.*", tr: "Pist *ne çaldığını* bilsin." },
+    deck: {
+      "en-US": "A screen for the dancers: the orchestra, the song's place in the tanda, what comes next.",
+      tr: "Dansçılar için bir ekran: orkestra, şarkının tandadaki sırası, sırada ne olduğu.",
+    },
   },
   {
     id: "08_settings",
     shot: "settings",
-    headline: { "en-US": "Every *setting*,\none search.", tr: "Her *ayar*,\ntek aramada." },
+    kicker: { "en-US": "Private by design", tr: "Gizlilik" },
+    headline: {
+      "en-US": "No account. No tracking. *Just your night.*",
+      tr: "Hesap yok, takip yok. *Gece sizin.*",
+    },
+    deck: {
+      "en-US": "Everything runs on your device, on iPhone, iPad and Mac.",
+      tr: "Her şey cihazınızda çalışır: iPhone, iPad ve Mac.",
+    },
   },
 ];
 
@@ -450,7 +520,7 @@ export const PANELS: Panel[] = [
 export const plain = (h: string) => h.replace(/\*/g, "");
 export const lines = (h: string) => h.split("\n");
 
-/** Words the store copy never uses (docs/design/store-assets.md → Copy rules). */
+/** Words the store copy never uses (docs/store/ART_DIRECTION.md (history: docs/design/store-assets.md) → Copy rules). */
 export const HYPE =
   /\b(seamless(ly)?|elevate|unleash|powerful|effortless(ly)?|revolutionary|ultimate|magic(al)?|AI-powered|best)\b|!/i;
 
@@ -487,8 +557,8 @@ export const HEADERS: HeaderSpec[] = [
 ];
 
 export const HEADER_COPY: Record<Locale, string> = {
-  "en-US": "A *milonga*,\nthe way a tango DJ builds it.",
-  tr: "Bir tango DJ'inin\nkurduğu gibi bir *milonga*.",
+  "en-US": "A *milonga,* built\nthe way a DJ builds it.",
+  tr: "Bir DJ'in kurduğu\ngibi bir *milonga.*",
 };
 
 /* ------------------------------------------------------------------ app previews */

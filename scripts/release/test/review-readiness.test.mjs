@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readiness } from "../review-readiness.mjs";
 
-function fake({ encryption = null } = {}) {
+function fake({ encryption = null, extra = {} } = {}) {
   const calls = [];
   return {
     calls,
@@ -18,7 +18,12 @@ function fake({ encryption = null } = {}) {
         return {
           data: {
             id: "d1",
-            attributes: { violenceRealistic: "NONE", gambling: null, socialMediaAgeRestricted: null },
+            attributes: {
+              violenceRealistic: "NONE",
+              gambling: null,
+              socialMediaAgeRestricted: null,
+              ...extra,
+            },
           },
         };
       if (p.includes("/appStoreVersions"))
@@ -66,4 +71,41 @@ test("leaves an answered build alone", async () => {
   const c = fake({ encryption: false });
   await readiness({ client: c, appId: "1", build: "462004", platforms: ["IOS"], log: () => {} });
   assert.equal(c.calls.filter((x) => x[0] === "PATCH" && x[1].startsWith("/v1/builds/")).length, 0);
+});
+
+test("answers the newer yes/no age-rating questions No, leaves the optional ones and answers already given", async () => {
+  const c = fake({
+    encryption: false,
+    extra: {
+      datingAndRelationships: null,
+      sharedLocation: true,
+      kidsAgeBand: null,
+      gracRatingClassificationNumber: null,
+      developerAgeRatingInfoUrl: null,
+    },
+  });
+  const r = await readiness({ client: c, appId: "1", build: "462004", platforms: ["IOS"], log: () => {} });
+  const patch = c.calls.find((x) => x[0] === "PATCH" && x[1] === "/v1/ageRatingDeclarations/d1");
+  assert.deepEqual(patch[2].data.attributes, {
+    socialMediaAgeRestricted: false,
+    datingAndRelationships: false,
+  });
+  assert.deepEqual(r.ageRating, ["gambling"]);
+});
+
+test("dry run changes nothing", async () => {
+  const c = fake({ extra: { datingAndRelationships: null } });
+  const lines = [];
+  await readiness({
+    client: c,
+    appId: "1",
+    build: "462004",
+    platforms: ["IOS"],
+    dryRun: true,
+    log: (l) => lines.push(l),
+  });
+  assert.equal(c.calls.filter((x) => x[0] === "PATCH").length, 0);
+  assert.ok(
+    lines.some((l) => l.startsWith("[dry run] age rating: socialMediaAgeRestricted, datingAndRelationships")),
+  );
 });

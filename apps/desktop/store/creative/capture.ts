@@ -5,7 +5,7 @@
  * One browser, one static server (PORT, default 3986), one context at a time (two for the Rooms shots).
  * Flags: --captures=phone,mac  --shots=booth,rooms  --locales=tr
  */
-import { mkdirSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { type Browser, type BrowserContext, chromium, type Page } from "playwright";
 import { run } from "../capture";
@@ -122,8 +122,36 @@ async function open(page: Page, path: string) {
   await page.waitForLoadState("networkidle").catch(() => {});
 }
 
-async function shoot(page: Page, file: string, full = false) {
+/**
+ * Where a shot's named details are on the screen (CSS px, the part inside the viewport), for the panels' call-outs
+ * (print.ts → calloutHtml). A detail that is not on the screen is left out, and its call-out with it.
+ */
+export async function measureAnchors(page: Page, anchors: Record<string, string>) {
+  const out: Record<string, { x: number; y: number; w: number; h: number }> = {};
+  for (const [name, selector] of Object.entries(anchors)) {
+    const box = await page
+      .locator(selector)
+      .first()
+      .boundingBox({ timeout: 1500 })
+      .catch(() => null);
+    const vp = page.viewportSize();
+    if (!box || !vp || box.width < 2 || box.height < 2) continue;
+    const x = Math.max(0, box.x);
+    const y = Math.max(0, box.y);
+    const w = Math.min(vp.width, box.x + box.width) - x;
+    const h = Math.min(vp.height, box.y + box.height) - y;
+    if (w < 2 || h < 2) continue;
+    out[name] = { x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h) };
+  }
+  return out;
+}
+
+async function shoot(page: Page, file: string, full = false, anchors?: Record<string, string>) {
   await page.screenshot({ path: file, animations: "disabled" });
+  writeFileSync(
+    file.replace(/\.png$/, ".json"),
+    JSON.stringify(anchors ? await measureAnchors(page, anchors) : {}),
+  );
   // the previews pan down long pages on portrait screens only (a landscape frame already shows enough of it)
   const vp0 = page.viewportSize()!;
   if (full && vp0.height > vp0.width) {
@@ -223,7 +251,7 @@ export async function capture(o: { captures: CaptureId[]; shots?: string[]; loca
             try {
               await open(page, shot.path);
               await run(page, shot.stepsFor?.[id] ?? shot.steps ?? [], `${id} ${locale} ${shot.id}`);
-              await shoot(page, `${dir}/${shot.id}.png`, shot.full);
+              await shoot(page, `${dir}/${shot.id}.png`, shot.full, shot.anchors);
               console.log(`captured ${id} ${locale} ${shot.id}`);
               break;
             } catch (e) {

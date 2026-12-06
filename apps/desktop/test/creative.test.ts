@@ -1,29 +1,44 @@
 /**
- * Store creative v4 (store/creative): the sizes and limits Apple sets, the black stage's layout (the whole device in
- * view, the words above it, each capture on its screen), what a store picture may show, all checked before anything
- * is rendered; and the rendered files when they are there (`pnpm store:creative` writes them into fastlane/).
+ * Store creative v5, "Edición" (store/creative, docs/store/ART_DIRECTION.md): the sizes and limits Apple sets, the
+ * print job's rules (three bundled OFL faces, eight different compositions per format, devices drawn to their true
+ * proportions with each capture exactly on its screen, the words kept clear of them), what a store picture may show,
+ * all checked before anything is rendered; and the rendered files with what the page measured while drawing them
+ * (`pnpm store:creative` writes both into fastlane/).
  */
+import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
-import { stillRect } from "../../video/src/three/handheld";
-import { laptopBounds } from "../../video/src/three/laptop";
 import { info, jpegSize } from "../scripts/png.mjs";
-import { headlineHtml } from "../store/creative/art";
 import { tangoBed, wav } from "../store/creative/audio";
 import { HIDE_CSS, isCoverRequest, LYRICS_CSS } from "../store/creative/capture";
-import { headerHtml, headerLayout, rawPath, stripHtml } from "../store/creative/compose";
+import {
+  headerHtml,
+  MANIFEST,
+  type Manifest,
+  MIN_HEAD,
+  type PanelMeasure,
+  panelProblems,
+  rawPath,
+  stripHtml,
+} from "../store/creative/compose";
 import { macPreviewFits, previewHandheld, previewProblems, previewText } from "../store/creative/preview";
 import {
-  appRect,
-  handheldFit,
-  headlineSize,
-  LEADING,
-  oneLine,
-  PLACE,
-  stageGrid,
-} from "../store/creative/showcase";
+  deviceBox,
+  FACE,
+  FONT_FILES,
+  familyOf,
+  GEOM,
+  GRID,
+  headerDevices,
+  INK,
+  LAYOUTS,
+  markHtml,
+  place,
+  screenPoint,
+} from "../store/creative/print";
+import { PLACE } from "../store/creative/showcase";
 import {
   CAPTURE,
   HEADER_COPY,
@@ -31,7 +46,6 @@ import {
   HYPE,
   headerFile,
   LOCALES,
-  lines,
   PANELS,
   PREVIEW_CHAPTERS,
   PREVIEW_FPS,
@@ -155,19 +169,31 @@ describe("store creative: Apple's sizes", () => {
 });
 
 describe("store creative: words", () => {
-  it("eight panels, every headline two lines, ≤ 30 characters, exactly one bold word, no hype", () => {
+  const chars = (t: string) => [...plain(t).replace(/\n/g, " ")].length;
+  it("eight panels: a short headline with its accent, a kicker and one sentence under it, no hype, no dashes", () => {
     expect(PANELS).toHaveLength(8);
     for (const p of PANELS)
       for (const l of LOCALES) {
         const h = p.headline[l];
-        expect(lines(h), `${p.id} ${l}`).toHaveLength(2);
-        expect([...plain(h).replace("\n", " ")].length, `${p.id} ${l}`).toBeLessThanOrEqual(30);
-        expect(h.match(/\*[^*]+\*/g), `${p.id} ${l}`).toHaveLength(1);
-        expect(plain(h), `${p.id} ${l}`).not.toMatch(HYPE);
-        expect(plain(h)).not.toMatch(/—/);
+        const at = `${p.id} ${l}`;
+        expect(chars(h), at).toBeLessThanOrEqual(50);
+        expect(chars(h), at).toBeGreaterThanOrEqual(8);
+        // the accent ink: one run of words, never the whole headline
+        expect(h.match(/\*[^*]+\*/g), at).toHaveLength(1);
+        expect(chars(h.match(/\*([^*]+)\*/)![1]!), at).toBeLessThan(chars(h));
+        expect(chars(p.kicker[l]), at).toBeLessThanOrEqual(24);
+        expect(chars(p.deck[l]), at).toBeLessThanOrEqual(120);
+        expect(p.deck[l], at).toMatch(/[.?!]$/);
+        for (const t of [h, p.kicker[l], p.deck[l]]) {
+          expect(plain(t), at).not.toMatch(HYPE);
+          expect(t, at).not.toMatch(/[—–]/);
+        }
       }
+    // the locales are written, not copied
+    for (const p of PANELS) expect(p.headline.tr).not.toBe(p.headline["en-US"]);
     for (const l of LOCALES) {
       expect(HEADER_COPY[l].match(/\*[^*]+\*/g)).toHaveLength(1);
+      expect(HEADER_COPY[l].split("\n")).toHaveLength(2);
       for (const c of PREVIEW_CHAPTERS) {
         expect([...plain(c.words[l])].length, c.shot).toBeLessThanOrEqual(32);
         expect(plain(c.words[l])).not.toMatch(HYPE);
@@ -175,155 +201,185 @@ describe("store creative: words", () => {
     }
   });
 
-  it("every panel and chapter names a shot the capture takes", () => {
-    const ids = new Set(SHOTS.map((s) => s.id));
-    for (const p of PANELS) {
-      expect(ids.has(p.shot), p.shot).toBe(true);
-      if (p.bridge) expect(ids.has(p.bridge), p.bridge).toBe(true);
-    }
-    for (const c of PREVIEW_CHAPTERS) expect(ids.has(c.shot), c.shot).toBe(true);
+  it("the first three panels sell the app alone: build the night, play it, hear the transitions", () => {
+    expect(PANELS.slice(0, 3).map((p) => p.shot)).toEqual(["compose", "booth", "transition"]);
   });
 
-  it("headline HTML is escaped, the starred word bold", () => {
-    expect(headlineHtml("a *b*\n<img>")).toBe(
-      '<span class="ln">a <b>b</b></span><span class="ln">&#60;img&#62;</span>',
-    );
+  it("every panel and chapter names a shot the capture takes; call-outs name anchors the capture measures", () => {
+    const shots = new Map(SHOTS.map((s) => [s.id, s]));
+    for (const p of PANELS) expect(shots.has(p.shot), p.shot).toBe(true);
+    for (const c of PREVIEW_CHAPTERS) expect(shots.has(c.shot), c.shot).toBe(true);
+    for (const fam of ["portrait", "page", "wide"] as const)
+      LAYOUTS[fam].forEach((L, i) => {
+        for (const c of L.callouts ?? [])
+          expect(shots.get(PANELS[i]!.shot)!.anchors, `${fam} ${i + 1} ${c.anchor}`).toHaveProperty(c.anchor);
+      });
+  });
+
+  it("headline HTML is escaped, the starred words in the accent ink", () => {
+    expect(markHtml("a *b*\n<img>")).toBe("a <em>b</em><br>&#60;img&#62;");
   });
 });
 
-describe("store creative: drawing (Apple's black stage)", () => {
-  const STILLS = { laptop: { light: "/tmp/light.png", dark: "/tmp/dark.png" }, handheld: "/tmp/hand.png" };
+describe("store creative: the print job", () => {
+  const HERE = new URL("../store/creative/", import.meta.url).pathname;
 
-  it("every set: the whole device in the panel, under the words, filling it", () => {
-    for (const id of SET_IDS) {
-      const set = SETS[id];
-      const { width: W, height: H } = set.out;
-      const g = stageGrid(set.frame, W, H);
-      const textBottom = g.top + g.lines * LEADING * g.size;
-      const fit = handheldFit(id);
-      // the device's outline (keys and hinge included) in px
-      const o = fit
-        ? {
-            left: fit.outer.x,
-            right: fit.outer.x + fit.outer.w,
-            top: fit.outer.y,
-            bottom: fit.outer.y + fit.outer.h,
-          }
-        : laptopBounds(W, H, PLACE.storeMac);
-      expect(o.left, `${id} left`).toBeGreaterThan(W * 0.02);
-      expect(o.right, `${id} right`).toBeLessThan(W * 0.98);
-      expect(o.bottom, `${id} bottom (breathing room)`).toBeLessThan(H * 0.98);
-      expect(o.top, `${id} clear of the headline`).toBeGreaterThan(textBottom + H * 0.01);
-      // fill: the device takes the room left under the words
-      const fillW = (o.right - o.left) / W;
-      const fillH = (o.bottom - o.top) / (H - textBottom);
-      expect(Math.max(fillW, fillH), `${id} fill`).toBeGreaterThan(0.8);
-      if (!fit) {
-        // Mac: the screen still ≥ 58 % of the panel's width, so the app reads at App Store size
-        expect(appRect(W, H, PLACE.storeMac).w / W, id).toBeGreaterThanOrEqual(0.58);
-        // some of the deck shows below the screen, and its front edge is in the picture
-        const r = appRect(W, H, PLACE.storeMac);
-        expect(o.bottom - (r.y + r.h), id).toBeGreaterThan(H * 0.03);
-      } else {
-        // handhelds: the screen is most of the panel's width (portrait) or height (the open foldable)
-        const s = fit.screen;
-        expect(W > H ? s.h / H : s.w / W, id).toBeGreaterThan(W > H ? 0.6 : 0.68);
-      }
-    }
+  it("three faces, bundled, each with its OFL licence beside it; nothing fetched", () => {
+    const fonts = readdirSync(join(HERE, "fonts"));
+    for (const f of ["abril-fatface", "archivo", "chivo-mono"])
+      for (const sub of ["latin-", "latin-ext-"])
+        expect(
+          fonts.some((n) => n.startsWith(`${f}-${sub}`) && n.endsWith(".woff2")),
+          `${f} ${sub}`,
+        ).toBe(true);
+    for (const lic of ["OFL-AbrilFatface.txt", "OFL-Archivo.txt", "OFL-ChivoMono.txt"])
+      expect(readFileSync(join(HERE, "fonts", lic), "utf8"), lic).toMatch(
+        /SIL OPEN FONT LICENSE Version 1\.1/i,
+      );
+    expect(new Set(FONT_FILES.map((f) => f.family))).toEqual(
+      new Set(["TDJ Fatface", "TDJ Archivo", "TDJ Mono"]),
+    );
+    // the stacks go into style="" and SVG attributes as they are
+    for (const stack of Object.values(FACE)) expect(stack).not.toMatch(/["']/);
+    const html = stripHtml("iphone69", "tr");
+    expect(html).not.toMatch(/https?:\/\/(?!www\.w3\.org)/);
+    expect(html).toContain("data:font/woff2;base64,");
+    expect(html).not.toContain("Fraunces");
   });
 
-  it("each capture sits exactly on its device's screen rectangle, with the screen's corner radius", () => {
+  it("two inks and one paper: the palette is the brand rose, ink and a warm paper", () => {
+    expect(INK.paper.toUpperCase()).toBe("#E9DECA");
+    expect(INK.ink.toUpperCase()).toBe("#0B0A10");
+    expect(INK.rose.toUpperCase()).toBe("#C9426A");
+  });
+
+  it("devices are drawn to their true proportions: the screen has the capture's aspect, the radii are the device's", () => {
     for (const id of SET_IDS) {
       const set = SETS[id];
-      const html = stripHtml(id, "tr", STILLS);
-      const { width: W, height: H } = set.out;
-      expect(html.match(/<section class="stage"/g), id).toHaveLength(PANELS.length);
-      const fit = handheldFit(id);
-      if (!fit) {
-        const r = appRect(W, H, PLACE.storeMac);
-        expect(html, id).toContain(
-          `class="cap" src="${pathToFileURL(rawPath("mac", "tr", "compose")).href}"`,
-        );
-        expect(html, id).toContain(`left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px`);
-        expect(html).toContain("file:///tmp/dark.png");
-        continue;
-      }
-      const s = fit.screen;
-      const n = html.split(
-        `class="scr" style="left:${s.x}px;top:${s.y}px;width:${s.w}px;height:${s.h}px;border-radius:${s.r}px"`,
-      ).length;
-      expect(n - 1, id).toBe(PANELS.length);
-      // the screen's aspect is the capture's: nothing cropped or stretched
       const c = CAPTURE[set.capture];
-      expect(s.w / s.h, id).toBeCloseTo(c.width / c.height, 6);
-      // the device picture is centred on the screen
-      const sr = stillRect(fit);
-      expect(sr.x + sr.w / 2).toBeCloseTo(s.x + s.w / 2, 6);
-      expect(sr.y + sr.h / 2).toBeCloseTo(s.y + s.h / 2, 6);
+      const g = GEOM[set.frame];
+      expect(g.sw / g.sh, id).toBeCloseTo(c.width / c.height, 2);
+      const box = deviceBox(set.frame);
+      expect(box.screen.x + box.screen.w, id).toBeLessThanOrEqual(box.w);
+      expect(box.screen.y + box.screen.h, id).toBeLessThanOrEqual(box.h);
     }
+    // 6.9" iPhone: 440 × 956 pt, display corner radius 62 pt; 13" iPad: 1032 × 1376 pt, 18 pt
+    expect([GEOM.phone.sw, GEOM.phone.sh, GEOM.phone.r]).toEqual([440, 956, 62]);
+    expect([GEOM.tablet.sw, GEOM.tablet.sh, GEOM.tablet.r]).toEqual([1032, 1376, 18]);
+    // the outer corner is concentric with the display's
+    expect(GEOM.phone.r + GEOM.phone.bezel + GEOM.phone.band).toBe(76);
   });
 
-  it("the words: the product line and one plain headline in the display face, inside the panel's safe margins", () => {
+  it("a point of the capture lands on the same point of the drawn screen, rotation included", () => {
+    const p = place("phone", 1320, 2868, { cx: 0.5, top: 0.3, h: 0.6 });
+    const c = screenPoint(p, 220, 478);
+    expect(c.x).toBeCloseTo(p.cx, 6);
+    expect(c.y).toBeCloseTo(p.cy, 6);
+    const q = place("phone", 1320, 2868, { cx: 0.5, top: 0.3, h: 0.6, rot: 90 });
+    const top = screenPoint(q, 220, 0);
+    expect(top.x).toBeGreaterThan(q.cx);
+    expect(top.y).toBeCloseTo(q.cy, 6);
+  });
+
+  it("every format has eight compositions and no two are the same; neighbours never share a ground and a device position", () => {
+    for (const fam of ["portrait", "page", "wide"] as const) {
+      const L = LAYOUTS[fam];
+      expect(L, fam).toHaveLength(PANELS.length);
+      const sig = L.map((l) => JSON.stringify([l.ground, l.split ?? 0, l.text, l.dev]));
+      expect(new Set(sig).size, fam).toBe(L.length);
+      for (let i = 1; i < L.length; i++) {
+        const [a, b] = [L[i - 1]!, L[i]!];
+        const same =
+          a.ground === b.ground && !a.split && !b.split && a.dev.cx === b.dev.cx && a.dev.top === b.dev.top;
+        expect(same, `${fam} ${i}|${i + 1}`).toBe(false);
+      }
+      // the swipe changes ground at least five times
+      expect(
+        L.filter((l, i) => i && (l.ground !== L[i - 1]!.ground || l.split)).length,
+        fam,
+      ).toBeGreaterThanOrEqual(5);
+      // a restrained tilt: a printed page, not a carousel of effects
+      for (const l of L) expect(Math.abs(l.dev.rot ?? 0), fam).toBeLessThanOrEqual(8);
+      expect(GRID[fam].margin, fam).toBeGreaterThanOrEqual(0.04);
+    }
+    expect(familyOf(1320, 2868)).toBe("portrait");
+    expect(familyOf(2064, 2752)).toBe("page");
+    expect(familyOf(1398, 2034)).toBe("page");
+    expect(familyOf(2880, 1800)).toBe("wide");
+    expect(familyOf(2853, 2007)).toBe("wide");
+  });
+
+  it("each sheet: eight panels, each with its own capture exactly on the device's screen", () => {
     for (const id of SET_IDS) {
       const set = SETS[id];
-      const { width: W, height: H } = set.out;
-      const g = stageGrid(set.frame, W, H);
-      expect(g.kickerTop, id).toBeGreaterThan(H * 0.03);
-      expect(g.top, id).toBeGreaterThan(g.kickerTop + g.kickerSize);
-      // the headline box keeps 5 % of the width free each side; every line fits it at the set's size
-      expect(g.width, id).toBeLessThanOrEqual(W * 0.9);
-      for (const l of LOCALES) {
-        const size = headlineSize(
-          g,
-          PANELS.map((p) => p.headline[l]),
+      const html = stripHtml(id, "tr");
+      expect(html.match(/<section class="panel"/g), id).toHaveLength(PANELS.length);
+      for (const p of PANELS)
+        expect(html, `${id} ${p.id}`).toContain(
+          `<img src="${pathToFileURL(rawPath(set.capture, "tr", p.shot)).href}"`,
         );
-        expect(size).toBeLessThanOrEqual(g.size);
-        for (const p of PANELS)
-          for (const line of g.lines === 1 ? [oneLine(p.headline[l])] : lines(plain(p.headline[l])))
-            expect([...line].length * 0.56 * size, `${id} ${l} ${line}`).toBeLessThanOrEqual(g.width);
-      }
-      const html = stripHtml(id, "en-US", STILLS);
-      expect(html).toContain('<p class="kicker"');
-      expect(html).not.toContain("Fraunces");
-      expect(html).not.toContain("<b>");
+      // the screen box has the capture's aspect: nothing cropped or stretched
+      const c = CAPTURE[set.capture];
+      const scr = [
+        ...html.matchAll(
+          /class="scr" style="left:[-\d.]+px;top:[-\d.]+px;width:([\d.]+)px;height:([\d.]+)px/g,
+        ),
+      ];
+      expect(scr.length, id).toBeGreaterThanOrEqual(PANELS.length);
+      for (const m of scr) expect(Number(m[1]) / Number(m[2]), id).toBeCloseTo(c.width / c.height, 2);
+      // one headline per panel, fitted in the page; the product name on every panel
+      expect(html.match(/<h1 /g), id).toHaveLength(PANELS.length);
+      expect(html).toContain("T-DJ");
     }
-    expect(oneLine("Two DJs,\none *room*")).toBe("Two DJs, one room");
   });
 
-  it("the header keeps the words and the lockup in Apple's safe area, devices outside it", () => {
+  it("the check that guards the words: clipped, covered, too small or colliding text fails the run", () => {
+    const [W, H] = [1320, 2868];
+    const ok: PanelMeasure = {
+      id: "01_compose",
+      size: 150,
+      lines: 3,
+      head: { x: 100, y: 300, w: 1000, h: 450 },
+      deck: { x: 100, y: 800, w: 900, h: 120 },
+      overflow: false,
+      covered: 0,
+      tags: [{ x: 200, y: 1500, w: 300, h: 80 }],
+    };
+    expect(panelProblems(ok, W, H)).toEqual([]);
+    expect(panelProblems({ ...ok, overflow: true }, W, H)).toHaveLength(1);
+    expect(panelProblems({ ...ok, covered: 2 }, W, H)).toHaveLength(1);
+    expect(panelProblems({ ...ok, size: Math.floor(MIN_HEAD.portrait * W) - 1 }, W, H)).toHaveLength(1);
+    expect(panelProblems({ ...ok, head: { ...ok.head, w: 1300 } }, W, H)).toHaveLength(1);
+    expect(panelProblems({ ...ok, deck: { ...ok.deck, y: 700 } }, W, H)).toHaveLength(1);
+    expect(panelProblems({ ...ok, tags: [{ x: 1200, y: 10, w: 300, h: 80 }] }, W, H)).toHaveLength(1);
+  });
+
+  it("the header keeps the lockup and the words in Apple's safe area, every device outside it", () => {
     for (const h of HEADERS) {
-      const html = headerHtml(h, "tr", { laptop: "/tmp/l.png", tablet: "/tmp/t.png", phone: "/tmp/p.png" });
+      const html = headerHtml(h, "tr");
       expect(html).toContain(
         `left:${h.safe.x}px;top:${h.safe.y}px;width:${h.safe.width}px;height:${h.safe.height}px`,
       );
-      const devs = [
-        ...html.matchAll(
-          /class="dev" src="[^"]+" style="position:absolute;left:([-\d.]+)px;top:([-\d.]+)px;width:([\d.]+)px;height:([\d.]+)px/g,
-        ),
-      ];
-      expect(devs).toHaveLength(3);
-      for (const m of devs) {
-        const l = Number(m[1]);
-        const r = l + Number(m[3]);
-        const inside = r > h.safe.x + 4 && l < h.safe.x + h.safe.width - 4;
-        expect(inside, `${h.id}: device at ${l}–${r}`).toBe(false);
-        expect(l).toBeGreaterThanOrEqual(-1);
-        expect(r).toBeLessThanOrEqual(h.width + 1);
+      // the lockup reads T-DJ, hyphen included
+      expect(html).toContain('id="hyphen"');
+      const devs = headerDevices(h);
+      expect(devs.map((d) => d.frame).sort()).toEqual(["laptop", "phone", "tablet"]);
+      for (const d of devs) {
+        const p = place(d.frame, h.width, h.height, d.d);
+        // the rotated box's horizontal reach
+        const a = (Math.abs(p.rot) * Math.PI) / 180;
+        const half = (p.w * Math.cos(a) + p.h * Math.sin(a)) / 2;
+        const [l, r] = [p.cx - half, p.cx + half];
+        // a corner may enter the safe area; the middle of it, where the words are, stays free (the run itself
+        // checks that no device lies on a word, and the manifest test below reads what it measured)
+        const [fl, fr] = [h.safe.x + h.safe.width * 0.2, h.safe.x + h.safe.width * 0.8];
+        expect(r < fl || l > fr, `${h.id}: ${d.frame} at ${Math.round(l)}–${Math.round(r)}`).toBe(true);
       }
-      // the devices themselves, whole: the handhelds' outlines and the laptop inside the picture
-      const L = headerLayout(h);
-      for (const f of [L.tablet, L.phone]) {
-        expect(f.outer.x + f.outer.w, h.id).toBeLessThan(h.width);
-        expect(f.outer.y + f.outer.h, h.id).toBeLessThan(h.height);
-        expect(f.outer.y, h.id).toBeGreaterThan(0);
-      }
-      const b = laptopBounds(L.laptop.canvas.w, L.laptop.canvas.h, L.laptop.place);
-      expect(b.left).toBeGreaterThan(0);
-      expect(b.right).toBeLessThan(h.safe.x);
-      expect(b.bottom).toBeLessThan(h.height);
     }
   });
+});
 
+describe("store creative: app previews", () => {
   it("app previews: the device whole under the words, its screen readable", () => {
     expect(macPreviewFits()).toBe(true);
     expect(PLACE.previewMac.w).toBeGreaterThanOrEqual(0.5);
@@ -352,25 +408,60 @@ describe("store creative: drawing (Apple's black stage)", () => {
 
 describe("store creative: the rendered files (when there)", () => {
   const present = (rel: string) => existsSync(join(FASTLANE, rel));
-  it("screenshots: exact size, opaque JPEG", () => {
+  const manifest: Manifest | null = present(MANIFEST)
+    ? (JSON.parse(readFileSync(join(FASTLANE, MANIFEST), "utf8")) as Manifest)
+    : null;
+  // a v5 run is told by what it alone writes
+  const v5 = (id: string, l: string) => !!manifest?.sets[`${id}/${l}`];
+
+  it("screenshots: exact size, opaque JPEG (no alpha channel)", () => {
     for (const id of SET_IDS)
       for (const l of LOCALES)
         for (const p of PANELS) {
           const rel = shotFile(id, l, p.id);
-          if (!present(rel) || !present(shotFile(id, l, "05_dna"))) continue;
+          if (!present(rel)) continue;
           const got = jpegSize(readFileSync(join(FASTLANE, rel)));
           expect({ width: got.width, height: got.height }, rel).toEqual(SETS[id].out);
           expect(got.components, rel).toBe(3);
         }
   });
 
+  it("every panel of a set is a different picture", () => {
+    for (const id of SET_IDS)
+      for (const l of LOCALES) {
+        const files = PANELS.map((p) => shotFile(id, l, p.id)).filter(present);
+        const hashes = files.map((f) =>
+          createHash("sha1")
+            .update(readFileSync(join(FASTLANE, f)))
+            .digest("hex"),
+        );
+        expect(new Set(hashes).size, `${id} ${l}`).toBe(files.length);
+      }
+  });
+
+  it("what the page measured: every headline and deck inside its panel, clear of the devices, large enough to read", () => {
+    if (!manifest) return;
+    for (const id of SET_IDS)
+      for (const l of LOCALES) {
+        if (!v5(id, l)) continue;
+        const m = manifest.sets[`${id}/${l}`]!;
+        expect([m.width, m.height], `${id} ${l}`).toEqual([SETS[id].out.width, SETS[id].out.height]);
+        expect(
+          m.panels.map((p) => p.id),
+          `${id} ${l}`,
+        ).toEqual(PANELS.map((p) => p.id));
+        for (const p of m.panels) {
+          expect(panelProblems(p, m.width, m.height), `${id} ${l} ${p.id}`).toEqual([]);
+          expect(p.lines, `${id} ${l} ${p.id}`).toBeLessThanOrEqual(5);
+        }
+      }
+  });
+
   it("no image in a deliver folder that this pipeline does not make (a stale set would go up beside the new one)", () => {
+    if (!manifest) return;
     const made = new Set<string>();
     for (const id of SET_IDS)
       for (const l of LOCALES) for (const p of PANELS) made.add(shotFile(id, l, p.id));
-    // 01_compose is a v1 name too: a v2 run is told by a panel only v2 has
-    const v2 = SET_IDS.some((id) => present(shotFile(id, "en-US", "05_dna")));
-    if (!v2) return;
     for (const dir of new Set(SET_IDS.map((s) => SETS[s].dir)))
       for (const l of LOCALES) {
         const d = join(FASTLANE, dir, l);
@@ -379,13 +470,23 @@ describe("store creative: the rendered files (when there)", () => {
       }
   });
 
-  it("header images: exact size, no alpha", () => {
+  it("header images: exact size, no alpha, the lockup and every line of the words inside Apple's safe area", () => {
     for (const h of HEADERS)
       for (const l of LOCALES) {
         const rel = headerFile(h, l);
         if (!present(rel)) continue;
         const buf = readFileSync(join(FASTLANE, rel));
         expect(info(buf), rel).toMatchObject({ width: h.width, height: h.height, alpha: false });
+        const m = manifest?.headers[`${h.id}/${l}`];
+        if (!m) continue;
+        // the lockup, two lines, the small line
+        expect(m.boxes.length, rel).toBeGreaterThanOrEqual(4);
+        for (const b of m.boxes) {
+          expect(b.x, rel).toBeGreaterThanOrEqual(h.safe.x);
+          expect(b.x + b.w, rel).toBeLessThanOrEqual(h.safe.x + h.safe.width);
+          expect(b.y, rel).toBeGreaterThanOrEqual(h.safe.y);
+          expect(b.y + b.h, rel).toBeLessThanOrEqual(h.safe.y + h.safe.height);
+        }
       }
   });
 });

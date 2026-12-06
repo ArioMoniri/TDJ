@@ -44,6 +44,31 @@ export async function status({ client, appId, log = console.log }) {
       );
     }
   }
+  // what the publish checklist (docs/store/PUBLISH_CHECKLIST.md) asks the owner to look at, read instead of guessed
+  const price = await tryGet(client, `/v1/apps/${appId}/appPriceSchedule?include=baseTerritory,manualPrices`);
+  const avail = await tryGet(
+    client,
+    `/v1/apps/${appId}/appAvailabilityV2?include=territoryAvailabilities&limit[territoryAvailabilities]=50`,
+  );
+  const territories = (avail.included ?? []).filter((t) => t.attributes?.available).length;
+  log(
+    `pricing: ${price.error ? "no price schedule yet" : `base territory ${price.data?.relationships?.baseTerritory?.data?.id ?? "?"}, ${price.data?.relationships?.manualPrices?.data?.length ?? 0} manual price(s)`} · availability: ${avail.error ? "not set" : `new territories ${avail.data?.attributes?.availableInNewTerritories ? "on" : "off"}, ${territories}${territories === 50 ? "+" : ""} available`}`,
+  );
+  const acc = await tryGet(
+    client,
+    `/v1/apps/${appId}/accessibilityDeclarations?fields[accessibilityDeclarations]=deviceFamily,state&limit=20`,
+  );
+  log(
+    `accessibility labels: ${acc.error || !acc.data?.length ? "none declared (optional)" : acc.data.map((d) => `${d.attributes?.deviceFamily} ${d.attributes?.state}`).join(", ")}`,
+  );
+  const subs = await tryGet(
+    client,
+    `/v1/reviewSubmissions?filter[app]=${appId}&fields[reviewSubmissions]=state,platform,submittedDate&limit=10`,
+  );
+  for (const s of subs.data ?? [])
+    log(
+      `review submission ${s.id}: ${s.attributes?.platform} ${s.attributes?.state} · submitted ${s.attributes?.submittedDate?.slice(0, 16) ?? "—"}`,
+    );
   const versions = (await tryGet(client, `/v1/apps/${appId}/appStoreVersions?limit=10`))?.data ?? [];
   for (const v of versions) {
     const a = v.attributes ?? {};

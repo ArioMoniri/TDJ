@@ -6,7 +6,10 @@ name: Store assets
 # with the API key: metadata, screenshots and app previews, iOS then Mac) runs only when the upload input is set.
 # After deliver, apps/desktop/scripts/asset-library.mjs puts what deliver cannot place (the iPhone Duo sets and the
 # product page Header and Search Results images) into the App Asset Library with the same key (API 4.5.1+;
-# docs/RELEASING.md → Store creative → App Asset Library).
+# docs/RELEASING.md → Store creative → App Asset Library). Header facts (Apple, read again 2026-12-06): 21:9
+# 3840x1646 PNG and universal 16:9 5244x2950 PNG, no alpha, for iOS and iPadOS apps (iOS 27 / iPadOS 27 or later);
+# the Mac run places nothing when Apple's catalogue has no Mac slot. Called by submit-review.yml (`assets`) for the
+# 1.1.0 listing: docs/store/PUBLISH_CHECKLIST.md.
 on:
   pull_request:
     paths:
