@@ -697,9 +697,9 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "booth.nightBar.birthday_vals": "Doğum günü valsi",
   "booth.nightBar.break": "Ara…",
   "booth.nightBar.break_chip": "Ara · {time}",
-  "booth.nightBar.ends": ", {p1} biter",
+  "booth.nightBar.ends": ", şimdi başlarsanız {p1} biter",
   "booth.nightBar.ends_2": "{p1} biter",
-  "booth.nightBar.every_song_in_full": "Her şarkı tam olarak: {p1}",
+  "booth.nightBar.every_song_in_full": "Her şarkı tam olarak, aralarla: {p1}",
   "booth.nightBar.la_cumparsita_follows_this_tanda": "Bu tandadan sonra La Cumparsita",
   "booth.nightBar.la_cumparsita_now": "Şimdi La Cumparsita mı?",
   "booth.nightBar.la_cumparsita_now_2": "Şimdi La Cumparsita…",
@@ -716,7 +716,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "booth.nightBar.rest_then_la_cumparsita": "Ara, ardından La Cumparsita",
   "booth.nightBar.the_night": "Gece",
   "booth.nightBar.the_night_with_every_song_played":
-    "Her şarkı tam çalındığında gece (prova her birinin 30 sn'sini çalar)",
+    "Gecenin gerçekte çalacağı hâli: müzik ve şarkı aralarındaki boşluklar (prova her şarkının 30 sn'sini çalar). Gerçek bitiş saati bu süreden hesaplanır.",
   "booth.nightBar.the_rehearsal_has_no_30_s":
     " Provada bu La Cumparsita'nın 30 sn'lik klibi yok: atlanıyor ve prova bitiyor (gece tam olarak çalar).",
   "booth.nightBar.the_song_playing_fades_out_and":
@@ -726,7 +726,8 @@ export const tr: Partial<Record<MsgKey, string>> = {
     "Son dört tanda içindeki vals ve milonga tandaları bu gece atlanıyor: gece tangolarla bitiyor",
   "booth.nightBar.this_tanda_plays_to_its_end":
     "Bu tanda sonuna kadar çalar, ardından geceyi La Cumparsita kapatır; aradaki tandalar atlanır",
-  "booth.nightBar.when_the_night_ends_at_this": "Bu hızla gecenin biteceği saat",
+  "booth.nightBar.when_the_night_ends_at_this":
+    "Kalan kısmın bu hızla biteceği saat (provada: her şarkının 30 sn'si)",
   "booth.nightView.ahead_of": "önünde",
   "booth.nightView.and": "{p1} ve {p2}",
   "booth.nightView.cortina_after_tanda_fades_and_stop":
@@ -3180,7 +3181,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "feedbackBar.tanda_stays": "tanda kalır",
   "feedbackBar.tandas_stay": "tanda kalır",
   "feedbackBar.tap_a_chip_to_recompose_or":
-    "Yeniden oluşturmak için bir çipe dokunun ya da korumak istediğiniz tandaları kilitleyin.",
+    "Bir çip tüm geceyi yeniden oluşturur; Geri al eski hâline döndürür. Ya da DJ'e kendi sözlerinizle söyleyin.",
   "feedbackBar.tell_the_dj": "DJ'e söyle",
   "feedbackBar.tell_the_dj_warmer_start_more": "DJ'e söyle: daha sıcak açılış, daha çok vals, Canaro olmasın",
   "feedbackBar.they_are": "kalır",
@@ -4475,14 +4476,14 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "swapSheet.not_swapped": "Değiştirilmedi.",
   "swapSheet.not_swapped_2": "Değiştirilmedi: {reason}.",
   "swapSheet.nothing_matches": "“{q}” ile eşleşen bir şey yok",
-  "swapSheet.now_in_this_chair": "Şu an bu yerde",
+  "swapSheet.now_in_this_chair": "Şu an bu yerdeki şarkı",
   "swapSheet.pick_the_best_fit_for_me": "Benim için en uygununu seç",
   "swapSheet.regenerate_and_the_automatic_fixes_leave":
     "Yeniden oluştur ve otomatik düzeltmeler bu tandaya dokunmaz; içindeki olağan dışı her şey gösterilir, asla değiştirilmez",
   "swapSheet.same_orchestra_and_singer_the_same":
     "Aynı orkestra ve şarkıcı, aynı ses ve vokal tarzı, tandanın yılları, temposu ve seviyesi; gecede olmayan, doğrulanmış bir Spotify kaydı.",
   "swapSheet.search": "Ara",
-  "swapSheet.search_below_to_see_why": "Nedenini görmek için aşağıda arayın",
+  "swapSheet.search_below_to_see_why": "Nedenini görmek için yukarıda arayın",
   "swapSheet.search_the_catalogue": "Katalogda ara",
   "swapSheet.song_swapped": "Şarkı değiştirildi",
   "swapSheet.swap": "Değiştir",
@@ -4678,10 +4679,10 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "ruleCheck.accepted_rules": "Kabul edilen: {rules}",
   "ruleCheck.ai_breaks":
     "İstendiği gibi yapılırsa bir tanda kuralı bozuluyor: {line}. Sayfada seçin: bir öneri ya da dediğiniz gibi.",
-  "ruleCheck.applied_as_said": "Dediğiniz gibi yapıldı: {line}. Yalnızca bu gece.",
+  "ruleCheck.applied_as_said": "Dediğiniz gibi yapıldı: {line}. Tanda kilitlendi, yalnızca bu gece.",
   "ruleCheck.cancel": "Vazgeç",
   "ruleCheck.do_it_as_i_said": "Dediğim gibi yap",
-  "ruleCheck.done_as_said": "Dediğiniz gibi yapıldı. Yalnızca bu gece.",
+  "ruleCheck.done_as_said": "Dediğiniz gibi yapıldı. Tanda kilitlendi, yalnızca bu gece.",
   "ruleCheck.exception_removed": "İstisna kaldırıldı: kurallar bu tandayı yeniden değerlendirir",
   "ruleCheck.fact.also_instrumental": "{title} enstrümantal olarak da var{when}; tandanın geri kalanı {rest}",
   "ruleCheck.fact.also_with": "{title}, {voice} ile de var{when}; tandanın geri kalanı {rest}",
@@ -4760,7 +4761,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "ruleCheck.suggest.version_instrumental": "{title}, enstrümantal{when}: bu tandaya uyan kayıt",
   "ruleCheck.suggestion_used": "Öneri kullanıldı",
   "ruleCheck.suggestions": "Öneriler",
-  "ruleCheck.this_night_only": "Yalnızca bu gece",
+  "ruleCheck.this_night_only": "Tandayı ayarladığınız gibi kilitler. Yalnızca bu gece",
   "ruleCheck.title_hard": "Tanda kuralı bozuluyor",
   "ruleCheck.title_soft": "Gecenin akışı değişiyor",
   "ruleCheck.undone": "Değişiklik geri alındı",
@@ -4852,12 +4853,12 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "boothSwap.cortina_placeholder": "Kortina başlığı ya da sanatçı ara",
   "boothSwap.suggested": "Önerilenler",
   "boothSwap.suggested_footer":
-    "Bu yere uyan kayıtlar: aynı orkestra ve şarkıcı, dönem ve enerji. ♥ dansçı favorileri önce.",
+    "Aynı orkestra ve ritim, tandanın şarkıcısı ve yılları; enerjisi en yakın olan önce. ♥ dansçıların sevdikleri en başta.",
   "boothSwap.cortina_suggested_footer": "Bu gecenin listesinde olmayan kortinalar, aynı tür ve enerji önce.",
   "boothSwap.results": "Sonuçlar",
   "boothSwap.nothing": "“{q}” ile eşleşen yok.",
   "boothSwap.loading": "Aranıyor…",
-  "boothSwap.none": "Bu yere başka uyan yok. Yukarıda katalogda arayın.",
+  "boothSwap.none": "Bu tandaya uyan başka şarkı yok. Aşağıda tüm şarkılarda arayın.",
   "boothSwap.tonight_note": "Bu gecenin bir şarkısını seçmek iki yeri takas eder.",
   "boothSwap.preview": "{title} kulaklıkta ön dinle",
   "boothSwap.stop_preview": "Ön dinlemeyi durdur",
@@ -5003,6 +5004,19 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "booth.confirm.hold_hint":
     "Gece boyunca: onaylamak için iki kez dokunun ya da basılı tutun. Klavye: iki kez basın ya da Enter; Esc iptal eder.",
   "booth.confirm.tap_again": "Onaylamak için tekrar dokunun ya da basılı tutun",
+  "composer.chip_recomposed": "{chipLabel}: gece yeniden oluşturuldu.",
+  "composer.fresh_from_example":
+    "Ayarlarınızdan yeni bir gece. Örnek gecenin elle seçilmiş tandaları alınmadı.",
+  "boothSwap.cortina_none": "Önerilecek başka kortina yok. Yukarıdan arayın.",
+  "aiEditBar.unlocked_ask_again": "{tanda}. tandanın kilidi açıldı. İsteğinizi yeniden gönderin.",
+  "aiEditBar.unlock_tanda": "{tanda}. tandanın kilidini aç",
+  "aiEditBar.locked_not_changed": "{tanda}. tanda kilitli, bu yüzden değiştirilmedi.",
+  "boothSongSearch.not_played": "çalınmadı",
+  "boothSwap.all_songs_footer": "Tüm katalog. Bu tandanın bir kuralını bozan şarkı önce sorar.",
+  "boothSwap.all_songs": "Tüm şarkılar",
+  "boothSwap.fits_none_for": "Bu tandaya uyanlar arasında “{q}” ile eşleşen yok.",
+  "boothSwap.fits": "Bu tandaya uyanlar",
+  "booth.confirm.press_again": "Onaylamak için tekrar basın ya da basılı tutun",
   "booth.controlStrip.mix_menu": "Miks: geçişler, kısmalar ve seviyeler",
   "booth.controls.close": "Kontroller panelini kapat",
   "djMessage.pinned_kept": "Sabitlediğiniz tanda yaptığınız gibi kalıyor; kurallar ona göre ayarlanıyor.",

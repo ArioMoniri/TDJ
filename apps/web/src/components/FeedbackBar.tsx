@@ -65,7 +65,11 @@ export function FeedbackBar({
           <Tip key={k} text={t("feedbackBar.compose_again_with_locked_tandas_stay", { p1: feedbackWord(k) })}>
             <motion.button
               type="button"
-              className={`chip ${pending === k ? "chip-on" : ""}`}
+              // 2026-12 (the DJ walkthrough: a chip recomposes the whole night and was 32 px high, hit by
+              // accident): a 44 px target with a mouse too
+              className={`chip min-h-11 ${pending === k ? "chip-on" : ""}`}
+              data-testid="adjust-chip"
+              data-chip={k}
               disabled={busy}
               whileTap={{ scale: 0.96 }}
               onClick={() => onFeedback(k)}

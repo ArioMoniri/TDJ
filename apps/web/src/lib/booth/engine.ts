@@ -319,6 +319,12 @@ export class BoothEngine {
   anchors: Array<{ planIndex: number; at: string }> = [];
   /** wall clock when the night started (ms) */
   startedWall = 0;
+  /**
+   * 2026-12 (the DJ walkthrough: "3:38 ahead of plan" seconds after Start): the item the night started on. The plan
+   * the drift is measured against begins there — a night that starts on the first tango (Rehearsal passes over an
+   * opening with no clip; the DJ may start on any row) is on plan, not "ahead" by everything before it.
+   */
+  startIndex = 0;
   masterDb = 0;
   muted = false;
   cortinaFader = 1;
@@ -879,13 +885,15 @@ export class BoothEngine {
   async start(): Promise<void> {
     if (!this.plan) throw new Error("No plan loaded");
     await this.ctx.resume().catch(() => {});
-    if (!this.startedWall) this.startedWall = this.wall();
+    const first = !this.startedWall;
+    if (first) this.startedWall = this.wall();
     if (this.state !== "idle" && this.state !== "stopped") return;
     if (!this.passes(this.planIndex) || this.item()?.kind === "break") {
       const n = this.nextPlayable(this.planIndex);
       if (n === null) return this.finish();
       this.planIndex = n;
     }
+    if (first) this.startIndex = this.planIndex;
     this.transition("armed", "start");
     try {
       await this.prepare(this.planIndex);
@@ -1560,7 +1568,21 @@ export class BoothEngine {
     const it = this.item();
     if (!it) return 0;
     const elapsed = (this.wall() - this.startedWall) / 1000;
-    return elapsed - (it.startSec + this.position());
+    return elapsed - (this.plannedBefore(this.planIndex) + this.position());
+  }
+  /**
+   * The seconds the plan gives to everything from where the night started up to item `i`, on the clock the night
+   * runs on: its lengths as they play (a 30 s clip in Rehearsal or from a preview), its gaps and blends, without what
+   * is skipped tonight. Before the start item it is negative (Previous went back past it).
+   */
+  plannedBefore(i: number): number {
+    if (!this.plan) return 0;
+    const o = {
+      skipped: this.bypassed.size ? new Set([...this.skipped, ...this.bypassed]) : this.skipped,
+      capFor: (k: number) => this.capFor(k),
+    };
+    const from = Math.max(0, Math.min(this.plan.items.length - 1, this.startIndex));
+    return remainingFrom(this.plan, from, 0, o).remainingSec - remainingFrom(this.plan, i, 0, o).remainingSec;
   }
   /** 30 fps meter: RMS (300 ms integration) and a 1.5 s peak hold, dBFS. */
   meter(): { rms: number; peak: number } {
@@ -1590,6 +1612,7 @@ export class BoothEngine {
       planIndex: this.planIndex,
       state: this.state,
       startedAt: this.startedWall,
+      startIndex: this.startIndex,
       settings: { ...this.settings },
       trims: { ...this.trims },
       master: this.masterDb,
@@ -1605,12 +1628,14 @@ export class BoothEngine {
     anchors?: Array<{ planIndex: number; at: string }>;
     trims?: Record<string, number>;
     startedAt?: number;
+    startIndex?: number;
   }) {
     this.planIndex = Math.max(0, Math.min((this.plan?.items.length ?? 1) - 1, r.planIndex));
     this.log = r.log ? [...r.log] : [];
     this.anchors = r.anchors ? [...r.anchors] : [];
     this.trims = r.trims ? { ...r.trims } : {};
     this.startedWall = r.startedAt ?? 0;
+    this.startIndex = r.startIndex ?? 0;
   }
 
   dispose(): void {

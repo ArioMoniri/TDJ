@@ -57,7 +57,8 @@ export interface EditChange {
 export interface EditOutcome {
   playlist: Playlist;
   applied: EditChange[];
-  rejected: Array<{ op: NightEditOp; reason: string }>;
+  /** `locked`: the edit was refused only because this tanda (1-based) is locked — the DJ may unlock it */
+  rejected: Array<{ op: NightEditOp; reason: string; locked?: number }>;
 }
 
 /* ---------- parsing ---------- */
@@ -434,7 +435,7 @@ const singerMatches = (singer: string | null | undefined, want: string) =>
 /* ---------- applying ---------- */
 
 const TONE_STEP = 3;
-type Applied = { playlist: Playlist; change: EditChange } | { reason: string };
+type Applied = { playlist: Playlist; change: EditChange } | { reason: string; locked?: number };
 
 /** the tanda-coherence faults (coherence.ts tandaProblems) `nt` has that `t`, the tanda it replaces, did not */
 const gainsTandaFault = (nt: Tanda, t: Tanda, p: Playlist) => {
@@ -528,6 +529,9 @@ function applyOne(p: Playlist, op: NightEditOp, i: number, deps: ComposeDeps, se
     };
   }
   if (t.pinned && op.op !== "move") return { reason: `you kept tanda ${n} as is; unpin it first` };
+  // 2026-12 (the DJ walkthrough: "Swap the last song of tanda 2" changed a locked tanda): a lock holds against every
+  // edit of the tanda's music — a swap, a retune, a replacement. The answer says so and names the way on (unlock).
+  if (t.locked && op.op !== "move") return { reason: `tanda ${n} is locked; unlock it first`, locked: n };
   if (op.op === "swap") {
     const k = op.position - 1;
     const old = t.songs[k];
@@ -773,7 +777,7 @@ export function applyNightEdits(
     const r =
       op.op === "move" ? applyMove(cur, i, op.to - 1) : applyOne(cur, op, i, deps, seed + applied.length);
     if ("reason" in r) {
-      rejected.push({ op, reason: r.reason });
+      rejected.push({ op, reason: r.reason, ...("locked" in r && r.locked ? { locked: r.locked } : {}) });
       continue;
     }
     if (op.op === "move") {

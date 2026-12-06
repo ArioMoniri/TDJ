@@ -116,8 +116,12 @@ test.describe("1440 × 900", () => {
     await expect(page.locator('[data-testid="booth-banners"] [data-key="missing"]')).toHaveCount(0);
     await expect(page.locator('[data-testid="booth-banners"] [data-key="audio"]')).toHaveCount(0);
 
-    // Pause: one tap; the output fades to silence in under a second and the item waits where it was
+    // Pause (2026-12: it asks like Space and Next — the first tap arms, the second pauses); the output fades to
+    // silence in under a second and the item waits where it was
     const before = await planIndex(page);
+    await page.getByTestId("booth-pause").click();
+    await expect(page.getByTestId("booth-pause")).toHaveAttribute("data-armed", "true");
+    await expect(page.getByTestId("booth")).toHaveAttribute("data-state", "playing");
     await page.getByTestId("booth-pause").click();
     await expect(page.getByTestId("booth")).toHaveAttribute("data-state", "paused");
     await expect.poll(() => rms(page, 100), { timeout: 2500 }).toBeLessThan(SILENT);
@@ -333,7 +337,9 @@ test.describe("phone 390 × 844", () => {
     expect(m.small).toBe(0);
     expect(m.right).toBeLessThanOrEqual(390);
     expect(m.overflow).toBe(0);
-    // Pause with one tap on a phone
+    // Pause on a phone (2026-12): the first tap arms, the second pauses
+    await page.getByTestId("booth-pause").tap();
+    await expect(page.getByTestId("booth-pause")).toHaveAttribute("data-armed", "true");
     await page.getByTestId("booth-pause").tap();
     await expect(page.getByTestId("booth")).toHaveAttribute("data-state", "paused");
     await page.getByTestId("booth-play").tap();

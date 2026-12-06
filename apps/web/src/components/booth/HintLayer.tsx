@@ -19,6 +19,7 @@ export function HintLayer() {
       (ev.target as Element | null)?.closest?.<HTMLElement>("[data-hint]") ?? null;
     // the element the hint explains: once it leaves the page (a dismissed banner), so does the hint
     let anchor: HTMLElement | null = null;
+    let anchorHint: string | undefined;
     let watch: ReturnType<typeof setInterval> | null = null;
     const show = (el: HTMLElement, touch = false) => {
       const raw = el.dataset.hint;
@@ -30,9 +31,12 @@ export function HintLayer() {
       // never over an open panel's controls (the Controls panel over the transport)
       if (below ? coversShield(el, r.bottom, r.bottom + 72) : coversShield(el, r.top - 72, r.top)) return;
       anchor = el;
+      anchorHint = raw;
       if (!watch)
         watch = setInterval(() => {
-          if (anchor && !anchor.isConnected) hide();
+          // 2026-12 (the DJ walkthrough: "Play (space)" stayed over the bar after Start): the hint also goes when
+          // its element now explains something else (React keeps the node: Play becomes Pause in place)
+          if (anchor && (!anchor.isConnected || anchor.dataset.hint !== anchorHint)) hide();
         }, 250);
       setHint({ text, x: r.left + r.width / 2, y: below ? r.bottom + 8 : r.top - 8, below });
     };

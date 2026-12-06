@@ -7,7 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { confirmNeeded, disarm, guard, HOLD_MS, useArmed } from "@/lib/booth/confirm";
+import { confirmNeeded, disarm, guard, HOLD_MS, useArmed, useArmVia } from "@/lib/booth/confirm";
 import { haptic } from "@/lib/haptics";
 import { t } from "@/lib/i18n";
 
@@ -75,13 +75,16 @@ export function useHoldConfirm(key: string, run: () => void) {
           return;
         }
         // a click without a pointer press (the keyboard: Enter / Space) arms, a second one confirms
-        guard(key, () => runRef.current());
+        guard(key, () => runRef.current(), Date.now(), "key");
       },
     },
   };
 }
 
-/** The words an armed control shows (one hint everywhere): "Tap again or hold to confirm". */
+/**
+ * The words an armed control shows (one hint everywhere): "Tap again or hold to confirm"; armed from the keyboard
+ * (2026-12, the DJ walkthrough: Space said "Tap again") "Press again or hold to confirm".
+ */
 export function ConfirmHint({
   className = "booth-tbtn-nudge",
   testId,
@@ -89,9 +92,10 @@ export function ConfirmHint({
   className?: string;
   testId?: string;
 }) {
+  const via = useArmVia();
   return (
-    <span className={className} role="status" data-testid={testId}>
-      {t("booth.confirm.tap_again")}
+    <span className={className} role="status" data-testid={testId} data-via={via}>
+      {t(via === "key" ? "booth.confirm.press_again" : "booth.confirm.tap_again")}
     </span>
   );
 }

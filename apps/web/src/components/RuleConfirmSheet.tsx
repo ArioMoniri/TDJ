@@ -3,7 +3,7 @@ import { Check, LoaderCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { haptic } from "@/lib/haptics";
 import { t } from "@/lib/i18n";
-import { answer, factText, suggestionText, useRuleAsk, violationTitle } from "@/lib/ruleCheck";
+import { answer, factText, ruleOffer, suggestionText, useRuleAsk, violationTitle } from "@/lib/ruleCheck";
 import type { Song } from "@/lib/types";
 import { Group } from "./Form";
 import { Sheet } from "./Sheet";
@@ -28,6 +28,7 @@ export function RuleConfirmSheet() {
   const hard = ask?.mode !== "soft";
   const sug = ask?.suggestions ?? [];
   const chosen = sug[Math.min(picked, Math.max(0, sug.length - 1))];
+  const offer = ruleOffer(sug.length, !!ask?.loading);
   return (
     <Sheet
       open={open}
@@ -38,19 +39,23 @@ export function RuleConfirmSheet() {
       footer={
         ask && (
           <div className="grid gap-2 px-4 pt-2 pb-3">
-            <button
-              type="button"
-              className="btn btn-primary min-h-11 w-full"
-              disabled={!chosen}
-              data-testid="rule-use-suggestion"
-              onClick={() => {
-                if (!chosen) return;
-                haptic(8);
-                answer({ kind: "suggestion", playlist: chosen.playlist });
-              }}
-            >
-              {t("ruleCheck.use_suggestion")}
-            </button>
+            {/* 2026-12 (the DJ walkthrough: a dead "Use suggestion" under "No suggestion keeps this rule"): the
+                button is there while suggestions load or exist, and not when there is none to use */}
+            {offer ? (
+              <button
+                type="button"
+                className="btn btn-primary min-h-11 w-full"
+                disabled={!chosen}
+                data-testid="rule-use-suggestion"
+                onClick={() => {
+                  if (!chosen) return;
+                  haptic(8);
+                  answer({ kind: "suggestion", playlist: chosen.playlist });
+                }}
+              >
+                {t("ruleCheck.use_suggestion")}
+              </button>
+            ) : null}
             {hard ? (
               <button
                 type="button"
@@ -98,7 +103,7 @@ export function RuleConfirmSheet() {
           </Group>
           <Group
             header={t("ruleCheck.suggestions")}
-            footer={hard ? t("ruleCheck.footer_hard") : t("ruleCheck.footer_soft")}
+            footer={offer ? (hard ? t("ruleCheck.footer_hard") : t("ruleCheck.footer_soft")) : undefined}
             data-testid="rule-suggestions"
           >
             {ask.loading && !sug.length ? (

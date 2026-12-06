@@ -14,6 +14,7 @@ import { useEffect, useState } from "react";
 import { aiFetch, hasOwnModel } from "@/lib/ai/client";
 import { EDIT_EXAMPLES } from "@/lib/ai/examples";
 import { installAiRelay } from "@/lib/ai/relayFetch";
+import { recordSnapshot, undoEdit } from "@/lib/editHistory";
 import { feedbackWord } from "@/lib/feedback";
 import { t } from "@/lib/i18n";
 import { installLearnWatch, skipNextLearn } from "@/lib/learnWatch";
@@ -29,7 +30,8 @@ import { Tip } from "./ui/Tip";
 export interface AiEditResponse {
   playlist?: Playlist;
   applied?: EditChange[];
-  rejected?: Array<{ op: NightEditOp; reason: string; suggest?: string }>;
+  /** `locked`: refused because this tanda (1-based) is locked; the bar offers to unlock it */
+  rejected?: Array<{ op: NightEditOp; reason: string; suggest?: string; locked?: number }>;
   /** wave 2: a whole-night request is one of the Adjust chips ("more vals please") */
   chip?: Feedback;
   notUnderstood?: string[];
@@ -221,6 +223,23 @@ export function AiEditBar({
       setBusy(false);
     }
   };
+  /**
+   * 2026-12: a refused edit of a locked tanda offers the way on — unlock it (one entry of the undo history, as the
+   * card's own lock button makes), then ask again; the request stays in the field.
+   */
+  const unlock = (n: number) => {
+    const p = useStore.getState().playlist;
+    if (!p?.tandas[n - 1]?.locked) return;
+    const next = {
+      ...p,
+      tandas: p.tandas.map((x, k) => (k === n - 1 ? { ...x, locked: undefined } : x)),
+    };
+    skipNextLearn();
+    useStore.getState().setPlaylist(next);
+    recordSnapshot(t("editKeys.unlocked", { p1: n }), p, next, useStore.getState().setPlaylist);
+    if (result && !text) setText(result.instruction);
+    toast(t("aiEditBar.unlocked_ask_again", { tanda: n }), () => void undoEdit());
+  };
   const undo = () => {
     if (!result) return;
     onUndo(result.prev);
@@ -362,7 +381,22 @@ export function AiEditBar({
                   className="text-footnote text-[var(--label-2)]"
                   data-testid="ai-edit-refused"
                 >
-                  {t("aiEditBar.not_done_tanda", { tanda: x.op.tanda, reason: x.reason })}
+                  {x.locked
+                    ? t("aiEditBar.locked_not_changed", { tanda: x.locked })
+                    : t("aiEditBar.not_done_tanda", { tanda: x.op.tanda, reason: x.reason })}
+                  {x.locked && playlist.tandas[x.locked - 1]?.locked && (
+                    <>
+                      {" "}
+                      <button
+                        type="button"
+                        className="btn-plain min-h-11 px-1 font-semibold"
+                        onClick={() => unlock(x.locked!)}
+                        data-testid="ai-edit-unlock"
+                      >
+                        {t("aiEditBar.unlock_tanda", { tanda: x.locked })}
+                      </button>
+                    </>
+                  )}
                   {x.suggest && (
                     <>
                       {" "}

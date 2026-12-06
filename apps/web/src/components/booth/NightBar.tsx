@@ -68,7 +68,8 @@ export function NightBar({ onBreak }: { onBreak: () => void }) {
     : tandas;
   const end = (started && startedWall ? startedWall : now) + remaining * 1000;
   const full =
-    rehearsal && !started ? remainingFrom(plan, planIndex, 0, { skipped: new Set(bypassed) }) : null;
+    // 2026-12: the whole night from its first item, so this is exactly the chip before it (music + gaps)
+    rehearsal && !started ? remainingFrom(plan, 0, 0, { skipped: new Set(bypassed) }) : null;
   const live = state === "playing" || state === "cortina";
   const hasClosing = !!playlist?.closing;
   const closingNoClip = rehearsal && sources[plan.items.length - 1] === "missing";

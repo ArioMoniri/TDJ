@@ -1,4 +1,4 @@
-import type { Playlist, Song, Tanda } from "./types";
+import type { AppOptions, Playlist, Song, Tanda } from "./types";
 
 /**
  * 2026-11 (the owner: "have the night we created as the example night in the app, but it should not have texts like
@@ -70,4 +70,55 @@ export function needsExample(p: Playlist): boolean {
     speaksOfOwner(p.opening?.notes) ||
     (!!p.closingPinned && p.closingPinned.reason !== EXAMPLE_PIN)
   );
+}
+
+/** the night on screen is the example night (its hand-picked tandas, or its closing, carry the example's mark) */
+export const isExampleNight = (p: Pick<Playlist, "tandas" | "closingPinned">) =>
+  p.tandas.some(isExamplePin) || p.closingPinned?.reason === EXAMPLE_PIN;
+
+/** option keys that are not the night's setup (bookkeeping, the seed, the name, what the device learned) */
+const NOT_SETUP = new Set([
+  "seed",
+  "name",
+  "explicit",
+  "pinned",
+  "touched",
+  "recent",
+  "learned",
+  "favourites",
+  "locale",
+  "overrides",
+]);
+/**
+ * the example's own choices (the owner's families, cortina cultures and trend, its name and seed): a new night takes
+ * one only when the DJ set it again in the setup
+ */
+const OWNER_KEYS = ["preferFamilies", "cortinaCultures", "cortinaTrend", "name", "seed"] as const;
+
+/** the setup keys whose value differs between the night as composed and the form now (deep, by JSON) */
+export function setupChanged(applied: object, now: object): string[] {
+  const a = applied as Record<string, unknown>;
+  const b = now as Record<string, unknown>;
+  return [...new Set([...Object.keys(a), ...Object.keys(b)])].filter(
+    (k) => !NOT_SETUP.has(k) && JSON.stringify(a[k]) !== JSON.stringify(b[k]),
+  );
+}
+
+/**
+ * 2026-12 (the DJ walkthrough: "2 h, Single peak, Matched cortinas" composed over the example gave the example's
+ * hand-picked tandas and its Turkish cortinas, cut to 2 h). Composing with a CHANGED setup while the example night is
+ * on screen starts a new night: none of the example's locked tandas travel, and the example's own choices (the
+ * owner's families, cortina cultures, name, seed — one-night exceptions, never rules) leave the options unless the
+ * DJ set them again. Returns those options, or null when the night is not the example or the setup is unchanged — a
+ * recompose of the same night, which keeps its locks as before. Pure (vitest).
+ */
+export function freshFromExample(live: Playlist | null | undefined, o: AppOptions): AppOptions | null {
+  if (!live || !isExampleNight(live)) return null;
+  const changed = setupChanged(live.options, o);
+  if (!changed.length) return null;
+  const drop = new Set<string>(OWNER_KEYS.filter((k) => !changed.includes(k)));
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(o)) if (!drop.has(k)) out[k] = v;
+  out.touched = (o.touched ?? []).filter((k) => !drop.has(k));
+  return out as AppOptions;
 }

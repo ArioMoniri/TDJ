@@ -47,7 +47,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { usePowerMenuItem } from "@/components/PowerSaver";
 import { Sheet } from "@/components/Sheet";
 import { BoothSongSearch } from "@/components/ui/BoothSongSearch";
-import { arm, confirmArmed, confirmNeeded, disarm, guard, roomCut } from "@/lib/booth/confirm";
+import { arm, confirmArmed, confirmNeeded, disarm, keyGuard, roomCut } from "@/lib/booth/confirm";
 import { useBoothLoad } from "@/lib/booth/loadNight";
 import { startRoomHearts } from "@/lib/booth/roomHearts";
 import { boothContextState, boothEngine, useBooth } from "@/lib/booth/store";
@@ -406,7 +406,7 @@ function Booth() {
         setSong(i);
         return;
       }
-      const r = guard(`play-now:${i}`, () => {
+      const r = keyGuard(`play-now:${i}`, () => {
         setSong(null);
         void useBooth.getState().playNow(i);
       });
@@ -478,7 +478,7 @@ function Booth() {
           toast(t("booth.keys.plays_next", { title: it.title }));
         } else if (!b.started) {
           if (b.select(i)) void b.start();
-        } else guard(`play-now:${i}`, () => void useBooth.getState().playNow(i));
+        } else keyGuard(`play-now:${i}`, () => void useBooth.getState().playNow(i));
         return;
       }
       const slider = (document.activeElement as HTMLElement | null)?.getAttribute("role") === "slider";
@@ -488,8 +488,12 @@ function Booth() {
         // QA 2026-11: mid-night Space cuts the room only on a second press (the Pause button shows it armed);
         // resuming never waits. With a break queued Space ends the break (round 8, B8): the room keeps playing, so it
         // never asks
-        roomCut("pause", (b.state === "playing" || b.state === "cortina") && b.breakUntil === null, () =>
-          useBooth.getState().togglePause(),
+        roomCut(
+          "pause",
+          (b.state === "playing" || b.state === "cortina") && b.breakUntil === null,
+          () => useBooth.getState().togglePause(),
+          Date.now(),
+          "key",
         );
       } else if (id === "booth.next" || id === "booth.prev") {
         // 2026-11: ← one back, → one ahead now (a focused seek bar or slider keeps its own arrows)
@@ -497,12 +501,13 @@ function Booth() {
         e.preventDefault();
         if (e.repeat) return;
         // mid-night the first press arms (the transport button shows it), the second (or Enter) runs
-        if (id === "booth.next") guard("next", () => void useBooth.getState().nextNow());
-        else guard("prev", () => void useBooth.getState().previous());
+        if (id === "booth.next") keyGuard("next", () => void useBooth.getState().nextNow());
+        else keyGuard("prev", () => void useBooth.getState().previous());
       } else if (id === "booth.skipNext") {
         if (!e.repeat) b.next();
-      } else if (id === "booth.fade") guard("fade", () => useBooth.getState().fadeOutNow());
-      else if (id === "booth.crossfade") guard("crossfade", () => void useBooth.getState().crossfadeNext());
+      } else if (id === "booth.fade") keyGuard("fade", () => useBooth.getState().fadeOutNow());
+      else if (id === "booth.crossfade")
+        keyGuard("crossfade", () => void useBooth.getState().crossfadeNext());
       else if (id === "booth.hold") {
         if (b.state === "playing" || b.state === "cortina") b.toggleHold();
       } else if (id === "booth.talk") b.setDucked(!b.ducked);
@@ -518,7 +523,7 @@ function Booth() {
       else if (id === "booth.birthday") b.birthdayVals();
       else if (id === "booth.mute") {
         // QA 2026-11: m mutes the room on a second press mid-night (Mute shows it armed); unmuting never waits
-        if (!e.repeat) roomCut("mute", !b.muted, () => useBooth.getState().toggleMute());
+        if (!e.repeat) roomCut("mute", !b.muted, () => useBooth.getState().toggleMute(), Date.now(), "key");
       } else if (id === "booth.keys") setKeys(true);
     };
     window.addEventListener("keydown", down);

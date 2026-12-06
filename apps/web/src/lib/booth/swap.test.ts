@@ -1,7 +1,16 @@
 import type { Cortina, Playlist, Song, Tanda } from "@tdj/core";
 import { describe, expect, it } from "vitest";
 import type { BoothRow } from "./plan";
-import { chairOf, cortinaOptions, exchange, swapWhen, withCortina, withSide } from "./swap";
+import {
+  chairOf,
+  cortinaOptions,
+  exchange,
+  fitsFirst,
+  rowPlayed,
+  swapWhen,
+  withCortina,
+  withSide,
+} from "./swap";
 
 const song = (id: string, o: Partial<Song> = {}): Song =>
   ({ id, title: id, orchestra: "O", orchestraId: "o", singer: null, year: 1940, energy: 50, ...o }) as Song;
@@ -27,6 +36,23 @@ describe("the Booth's one-tap swap (2026-11)", () => {
     expect(swapWhen(3, 3, true)).toBe("playing");
     expect(swapWhen(2, 3, true)).toBe("played");
     expect(swapWhen(0, 3, false)).toBe("ahead");
+  });
+  it("2026-12: 'Fits this tanda' holds only sides that keep the tanda's rules, a rule-breaking one never", () => {
+    const side = (id: string, ok: boolean) => ({ ok, song: { id } });
+    const suggestions = [side("ds-1", true), side("ds-2", true)];
+    const results = [side("ds-2", true), side("darienzo", false), side("ds-3", true), side("ds-2", true)];
+    // no search: the engine's suggestions (all valid); a search: its valid matches, each once, in their order
+    expect(fitsFirst(suggestions, results, false).map((x) => x.song.id)).toEqual(["ds-1", "ds-2"]);
+    expect(fitsFirst(suggestions, results, true).map((x) => x.song.id)).toEqual(["ds-2", "ds-3"]);
+    expect(fitsFirst([side("x", false)], [], false)).toEqual([]);
+  });
+  it("2026-12: a row the night never reached is not played (the opening a rehearsal passed over)", () => {
+    // the night started on row 1 and plays row 3: rows 1–2 played, row 0 did not
+    expect(rowPlayed(0, 3, true, 1)).toBe(false);
+    expect(rowPlayed(1, 3, true, 1)).toBe(true);
+    expect(rowPlayed(2, 3, true, 1)).toBe(true);
+    expect(rowPlayed(3, 3, true, 1)).toBe(false);
+    expect(rowPlayed(0, 3, false, 0)).toBe(false);
   });
   it("replaces one side (the tanda re-timed) and one cortina, leaving the rest as it was", () => {
     const p = withSide(night, 0, 2, song("z", { energy: 80, year: 1944 }));

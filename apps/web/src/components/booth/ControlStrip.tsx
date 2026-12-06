@@ -96,6 +96,14 @@ export function ControlStrip({
   const wide = useMediaQuery("(min-width: 600px)", true);
   // QA 2026-11: Space armed mid-night (lib/booth/confirm.ts roomCut): the Pause button shows it, as Next does
   const pauseArmed = useArmed("pause");
+  // The press that pauses ends on the Play button that takes Pause's place (the second tap's click, or the release of
+  // a hold): that click must not start the room again. Play forgets it at its own next press or key.
+  const pausePress = useRef(false);
+  const pauseHold = useHoldConfirm("pause", () => {
+    haptic(8);
+    pausePress.current = true;
+    useBooth.getState().pause();
+  });
   const sourceMode = useBooth((s) => s.sourceMode);
   const stripRef = useRef<HTMLDivElement>(null);
   // the page's bottom padding follows the strip (round 18): the space it takes from the viewport's foot (its height,
@@ -222,19 +230,20 @@ export function ControlStrip({
       <span className="booth-start-label">{tx("booth.controlStrip.end_break")}</span>
     </button>
   ) : live ? (
+    // 2026-12 (the DJ walkthrough: one click on Pause silenced the room while Space asked): Pause asks like Next and
+    // like Space — the first tap arms it, a second tap or a hold pauses (Settings → Booth → Confirm actions)
     <button
       type="button"
       className="btn btn-ghost booth-primary confirm-host"
       data-tone="pause"
       data-armed={pauseArmed || undefined}
+      data-holding={pauseHold.holding || undefined}
       style={primaryStyle}
-      onClick={() => {
-        haptic(8);
-        disarm();
-        act.pause();
-      }}
+      {...pauseHold.handlers}
+      onContextMenu={(e) => e.preventDefault()}
       data-testid="booth-pause"
       aria-label={tx("booth.controlStrip.pause")}
+      aria-description={tx("booth.confirm.hold_hint")}
       data-hint={
         caps.fade
           ? tx("booth.controlStrip.pause_now_with_a_s_fade", {
@@ -245,18 +254,24 @@ export function ControlStrip({
     >
       <Pause size={18} fill="currentColor" strokeWidth={0} aria-hidden />
       <span className="booth-start-label">{tx("booth.controlStrip.pause")}</span>
-      {pauseArmed && (
-        <>
-          <ConfirmRing />
-          <ConfirmHint testId="booth-pause-nudge" />
-        </>
-      )}
+      {(pauseArmed || pauseHold.holding) && <ConfirmRing />}
+      {pauseArmed && !pauseHold.holding && <ConfirmHint testId="booth-pause-nudge" />}
     </button>
   ) : (
     <button
       type="button"
       className="btn btn-primary booth-primary"
+      onPointerDown={() => {
+        pausePress.current = false;
+      }}
+      onKeyDown={() => {
+        pausePress.current = false;
+      }}
       onClick={() => {
+        if (pausePress.current) {
+          pausePress.current = false;
+          return;
+        }
         haptic(8);
         void act.play();
       }}
