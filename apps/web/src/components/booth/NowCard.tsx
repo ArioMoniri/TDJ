@@ -125,6 +125,7 @@ export function NowCard({
           disabled={!onPlay || item.kind === "break"}
           aria-label={t("booth.setColumn.play", { title: item.title })}
           data-testid="booth-now-art"
+          data-now-source
         >
           <Artwork entity={entity} orchestra={orchestra} size={96} />
         </button>

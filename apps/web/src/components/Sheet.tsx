@@ -6,7 +6,7 @@ import { createPortal } from "react-dom";
 import { haptic } from "@/lib/haptics";
 import { useMediaQuery } from "@/lib/hooks";
 import { lower, t as tx } from "@/lib/i18n";
-import { DUR, EASE, SPRING } from "@/lib/motion";
+import { crossFade, panelPop, scrim, sheetSlide } from "@/lib/motion";
 import { lockScroll } from "@/lib/scrollLock";
 import { useSheets } from "@/lib/sheets";
 
@@ -162,25 +162,11 @@ export function Sheet({
     };
   }, [open, detentKey, initialFocus, titleId]);
 
-  const panelMotion = useMemo(() => {
-    if (reduced)
-      return {
-        initial: { opacity: 0 },
-        animate: { opacity: 1, transition: { duration: DUR.base } },
-        exit: { opacity: 0, transition: { duration: DUR.fast } },
-      };
-    return isPhone
-      ? {
-          initial: { y: "100%" },
-          animate: { y: 0, transition: SPRING.sheet },
-          exit: { y: "100%", transition: { duration: DUR.base, ease: EASE.in } },
-        }
-      : {
-          initial: { opacity: 0, scale: 0.96, y: 12 },
-          animate: { opacity: 1, scale: 1, y: 0, transition: { duration: DUR.base, ease: EASE.out } },
-          exit: { opacity: 0, scale: 0.98, transition: { duration: DUR.fast, ease: EASE.in } },
-        };
-  }, [isPhone, reduced]);
+  // lib/motion.ts: up from the edge on the spring (phone), a panel that pops (wider), a cross-fade when calm
+  const panelMotion = useMemo(
+    () => (reduced ? crossFade : isPhone ? sheetSlide : panelPop),
+    [isPhone, reduced],
+  );
 
   const canMedium = detents.includes("medium") && detents.includes("large");
   const trailingNode =
@@ -206,9 +192,7 @@ export function Sheet({
           <motion.button
             type="button"
             className="absolute inset-0 cursor-default bg-black/40"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1, transition: { duration: DUR.base } }}
-            exit={{ opacity: 0, transition: { duration: DUR.fast } }}
+            {...scrim}
             onClick={onClose}
             aria-label={tx("sheet.close_2", { title: lower(title) })}
             tabIndex={-1}

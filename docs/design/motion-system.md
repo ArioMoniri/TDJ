@@ -40,18 +40,26 @@ Round-1 rules still hold: glass is the control layer only (header pill, mobile t
 
 ### 2.1 Durations
 
-One tango beat ≈ 500 ms. Tokens are subdivisions.
+One small set (2026-12, the Apple-native pass: 150 / 250 / 350 / 500 ms; before it 125 / 250 / 375 / 500). The values
+live in `globals.css`, their roles, the spring curve, the press states and the calm modes in `app/motion.css`, and
+`lib/motion.ts` carries the same numbers and the shared presets for motion/react (`sheetSlide`, `panelPop`, `scrim`,
+`menuPop`, `crossFade`, `calm()`).
 
-| Token | ms | Use |
-| --- | --- | --- |
-| `--dur-xs` | 125 | Press feedback, hover colour, switch knob, icon weight swap, opacity of a chip state |
-| `--dur-s` | 250 | Segmented thumb, tab pill, toast in, skeleton → content cross-fade, theme cross-fade |
-| `--dur-m` | 375 | Page transition, sheet, row insert/remove, badge count-up |
-| `--dur-l` | 500 | Empty state in, Spotify callback hand-off, reset confirm |
+| Token | Role alias | ms | Use |
+| --- | --- | --- | --- |
+| `--dur-xs` | `--motion-quick` | 150 | A control answering the hand: press, hover colour, switch knob, chip state; anything leaving (menu, sheet, toast out) |
+| `--dur-s` | `--motion-pop` | 250 | Something small arriving: menu, popover, segmented thumb, tab pill, page cross-fade, theme cross-fade |
+| `--dur-m` | `--motion-nav` | 350 | Something large travelling: sheet, Now playing, toast in, row insert/remove, badge count-up |
+| `--dur-l` | `--motion-slow` | 500 | Emphasis, once: empty state in, Spotify callback hand-off, reset confirm |
 | `--dur-loop` | 1200 | Listen bars period |
 | `--dur-breathe` | 3000 | Crate idle period; vinyl pulse ring |
 
-Exit durations are always one step shorter than entry (page out 250, in 375; toast out 125, in 250).
+Exit durations are always one step shorter than entry (sheet in 350, out 250; menu in 250, out 150).
+
+Only `transform` and `opacity` travel. Everything is interruptible (springs and CSS curves retarget from where they
+are). Under Reduce Motion and while Battery saver is on, the four duration tokens are 0 and motion/react keeps
+opacity only: nothing travels (`e2e/motion-calm.spec.ts` sweeps the main surfaces for any moving transition or
+animation longer than 0.01 s).
 
 ### 2.2 Easings
 
@@ -62,6 +70,8 @@ Exit durations are always one step shorter than entry (page out 250, in 375; toa
 | `--ease-in` | `cubic-bezier(0.7, 0, 0.84, 0)` | Leaving elements only. |
 | `--ease-breathe` | `cubic-bezier(0.45, 0, 0.55, 1)` | Loops (sine in-out). Never for interactions. |
 | `--ease-linear` | `linear` | Rotation, progress bars, bar fills. |
+| `--ease-spring` | `linear(…)`, a sampled spring (damping ratio 0.82, ~1 % overshoot); `--ease-ios` where `linear()` is missing | Anything that travels in CSS: Now playing rising, a press releasing. |
+| `--ease-ios` | `cubic-bezier(0.32, 0.72, 0, 1)` | UIKit's sheet curve: the way out of a sheet, a menu, Now playing. |
 
 Springs (motion/react), used only on glass controls:
 
@@ -69,7 +79,16 @@ Springs (motion/react), used only on glass controls:
 | --- | --- | --- |
 | `spring.thumb` | `{ type: "spring", stiffness: 520, damping: 42, mass: 0.8 }` | Segmented thumb, tab pill `layoutId`. Settles in ~260 ms, overshoot < 2 px. |
 | `spring.knob` | `{ type: "spring", stiffness: 700, damping: 40 }` | Switch knob. |
-| `spring.sheet` | `{ type: "spring", stiffness: 380, damping: 38, mass: 1 }` | Export sheet, undo toast rise. |
+| `spring.sheet` | `{ type: "spring", stiffness: 380, damping: 38, mass: 1 }` | Sheets (up from the bottom edge on a phone, a popping panel on a wider window), the mini player and the toast rising. |
+| `spring.pop` | `{ type: "spring", stiffness: 560, damping: 38, mass: 0.8 }` | A menu or popover growing from its anchor (`transform-origin` at the trigger's corner). |
+
+Now playing (2026-12): the view fades up 48 px (`--now-rise`) on `--ease-spring` in `--motion-nav`, and its cover
+travels from the cover it was opened from (`[data-now-source]`: the mini player's, the Booth card's) with the same
+time and curve (`lib/nowMorph.ts`), so the two read as one element; closing plays it back in `--motion-pop`.
+
+Press states: rows tint (`.cell-tap`, `.side-row`), text buttons dim, and round controls, tab items and covers that act
+as buttons also give a little (`--press-scale` 0.96, `--press-scale-s` 0.92), released on the spring. Content cards
+never scale.
 
 ### 2.3 Stagger
 

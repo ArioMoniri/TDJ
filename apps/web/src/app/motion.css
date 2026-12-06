@@ -1,0 +1,155 @@
+/* biome-ignore-all lint/complexity/noImportantStyles: the calm modes (Reduce Motion, Battery saver) override every motion set elsewhere */
+/* 2026-12 — the motion system's one home (docs/design/motion-system.md §2; lib/motion.ts carries the same numbers
+   for motion/react). Loaded after globals.css. Only motion lives here: tokens, press states, the Now playing
+   expansion and the calm modes. Layout, colour and type stay in their own files.
+
+   The set (the durations themselves are the --dur-* tokens in globals.css):
+     --motion-quick  150 ms  a control answering the hand: press, hover, toggle, a menu or sheet leaving
+     --motion-pop    250 ms  something small arriving: menu, popover, tooltip, tab pill, page cross-fade
+     --motion-nav    350 ms  something large travelling: sheet, Now playing, toast, sidebar
+     --motion-slow   500 ms  emphasis, once
+   Curves: --ease-settle for anything that only fades or tints, --ease-spring (a settled spring, ~1 % overshoot)
+   for anything that travels, --ease-ios (UIKit's sheet curve) where a spring cannot be expressed or for the way out.
+   Only transform and opacity travel. */
+:root {
+  --motion-quick: var(--dur-xs);
+  --motion-pop: var(--dur-s);
+  --motion-nav: var(--dur-m);
+  --motion-slow: var(--dur-l);
+  --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-spring: var(--ease-ios);
+  /* press: a row tints (.cell-tap), a button dims, a round control and a picture also give a little */
+  --press-scale: 0.96;
+  --press-scale-s: 0.92;
+  /* how far Now playing rises as it fades in (lib/nowMorph.ts reads it) */
+  --now-rise: 48px;
+  /* Tailwind's own transition utilities (`transition-transform`, `transition-opacity` …) follow the tokens, so a
+     bare utility is never a 150 ms ease-in-out of its own and goes still with the calm modes */
+  --default-transition-duration: var(--dur-xs);
+  --default-transition-timing-function: var(--ease-settle);
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    /* damping ratio 0.82, sampled over the whole duration: interruptible like any CSS curve */
+    --ease-spring: linear(
+      0,
+      0.055,
+      0.179,
+      0.329,
+      0.478,
+      0.612,
+      0.724,
+      0.813,
+      0.88,
+      0.929,
+      0.963,
+      0.985,
+      0.999,
+      1.007,
+      1.01,
+      1.011,
+      1.01,
+      1.009,
+      1.007,
+      1.006,
+      1.004,
+      1.003,
+      1.002,
+      1.001,
+      1
+    );
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+   Calm modes. Reduce Motion zeroes the --dur-* tokens in globals.css; Battery saver (<html class="power-saver">,
+   lib/power.ts) does the same here, so every token-driven transition is instant in both and motion/react is told
+   the same by components/Motion.tsx. What stays: busy spinners, the hold-to-confirm rings and the cue / room
+   signals (they are information, not decoration). */
+:root.power-saver {
+  --dur-xs: 0ms;
+  --dur-s: 0ms;
+  --dur-m: 0ms;
+  --dur-l: 0ms;
+  --dur-instant: 0ms;
+  --stagger: 0ms;
+}
+/* the few motions that keep their own clock (they are matched to a script: the sidebar's slide to Sidebar.tsx, the
+   floating player's glide to its drag) are off while saving, as they already are under Reduce Motion */
+:root.power-saver [data-testid="sidebar"],
+:root.power-saver .dock,
+:root.power-saver .dock-ring-fill {
+  transition: none !important;
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+   Press states. Rows keep their fill flash (.cell-tap, .menu-item), text buttons their dim (.btn, .btn-plain). Round
+   controls, tab items and pictures that act as buttons also give under the finger, as Apple Music's do: transform
+   only, released on the spring. Never on a content card. */
+.icon-btn,
+.tab-item,
+.booth-mini-cover,
+.booth-art-tap,
+.pressable {
+  transition:
+    transform var(--motion-pop) var(--ease-spring),
+    opacity var(--motion-quick) var(--ease-settle),
+    color var(--motion-quick) var(--ease-settle);
+}
+.icon-btn:active:not(:disabled),
+.pressable-s:active:not(:disabled) {
+  transform: scale(var(--press-scale-s));
+  transition-duration: var(--motion-quick);
+}
+.tab-item:active,
+.booth-mini-cover:active,
+.booth-art-tap:active:not(:disabled),
+.pressable:active:not(:disabled) {
+  transform: scale(var(--press-scale));
+  transition-duration: var(--motion-quick);
+}
+.side-row:active {
+  background: var(--fill-4);
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+   Now playing. The mini player grows into it: the view fades up from just below its place while its cover travels
+   from the mini player's cover (lib/nowMorph.ts measures the two and drives the cover with the same duration and
+   curve). Closing plays it back, shorter, and the view takes no taps on its way out. */
+.now-view {
+  animation: now-view-in var(--motion-nav) var(--ease-spring) backwards;
+}
+.now-view[data-closing] {
+  pointer-events: none;
+  animation: now-view-out var(--motion-pop) var(--ease-ios) forwards;
+}
+@keyframes now-view-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--now-rise));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes now-view-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(var(--now-rise));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .now-view,
+  .now-view[data-closing] {
+    animation: none;
+  }
+}
+:root.power-saver .now-view,
+:root.power-saver .now-view[data-closing] {
+  animation: none;
+}
