@@ -10,6 +10,8 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
+import { GEOM as VIDEO_GEOM } from "../../video/src/edicion/geometry";
+import { INK as VIDEO_INK } from "../../video/src/edicion/ink";
 import { info, jpegSize } from "../scripts/png.mjs";
 import { tangoBed, wav } from "../store/creative/audio";
 import { HIDE_CSS, isCoverRequest, LYRICS_CSS } from "../store/creative/capture";
@@ -23,7 +25,7 @@ import {
   rawPath,
   stripHtml,
 } from "../store/creative/compose";
-import { macPreviewFits, previewHandheld, previewProblems, previewText } from "../store/creative/preview";
+import { chapterFrames, previewDevice, previewLayout, previewProblems } from "../store/creative/preview";
 import {
   deviceBox,
   FACE,
@@ -38,6 +40,7 @@ import {
   place,
   screenPoint,
 } from "../store/creative/print";
+import { TAKES } from "../store/creative/record";
 import { PLACE } from "../store/creative/showcase";
 import {
   CAPTURE,
@@ -47,8 +50,12 @@ import {
   headerFile,
   LOCALES,
   PANELS,
+  PREVIEW_CHAPTER_MIN,
   PREVIEW_CHAPTERS,
   PREVIEW_FPS,
+  PREVIEW_INTRO_FRAMES,
+  PREVIEW_OUTRO_FRAMES,
+  PREVIEW_SECONDS,
   PREVIEWS,
   plain,
   previewFile,
@@ -117,9 +124,17 @@ describe("store creative: Apple's sizes", () => {
       ["ipad", 1200, 1600],
       ["mac", 1920, 1080],
     ]);
-    const seconds = PREVIEW_CHAPTERS.reduce((n, c) => n + c.seconds, 0) + (30 + 54) / PREVIEW_FPS;
-    expect(seconds).toBeGreaterThanOrEqual(15);
-    expect(seconds).toBeLessThanOrEqual(30);
+    // a chapter runs as long as its take, between the least and its own most: both ends are inside Apple's 15–30 s
+    const cards = (PREVIEW_INTRO_FRAMES + PREVIEW_OUTRO_FRAMES) / PREVIEW_FPS;
+    const most = PREVIEW_CHAPTERS.reduce((n, c) => n + c.seconds, 0) + cards;
+    const least = PREVIEW_CHAPTERS.length * PREVIEW_CHAPTER_MIN + cards;
+    expect(least).toBeGreaterThanOrEqual(PREVIEW_SECONDS.min);
+    expect(most).toBeLessThanOrEqual(PREVIEW_SECONDS.max);
+    for (const c of PREVIEW_CHAPTERS) {
+      expect(c.seconds, c.shot).toBeGreaterThanOrEqual(PREVIEW_CHAPTER_MIN);
+      expect(chapterFrames(500, c.seconds)).toBe(PREVIEW_CHAPTER_MIN * PREVIEW_FPS);
+      expect(chapterFrames(60_000, c.seconds)).toBe(Math.round(c.seconds * PREVIEW_FPS));
+    }
     expect(PREVIEW_FPS).toBeLessThanOrEqual(30);
     expect(previewFile(PREVIEWS[0]!, "tr")).toBe("app_previews/tr/IPHONE_67_tdj.mp4");
     expect(previewFile(PREVIEWS[1]!, "en-US")).toBe("app_previews/en-US/IPAD_PRO_3GEN_129_tdj.mp4");
@@ -381,16 +396,30 @@ describe("store creative: the print job", () => {
 
 describe("store creative: app previews", () => {
   it("app previews: the device whole under the words, its screen readable", () => {
-    expect(macPreviewFits()).toBe(true);
-    expect(PLACE.previewMac.w).toBeGreaterThanOrEqual(0.5);
-    for (const spec of PREVIEWS.filter((p) => p.id !== "mac")) {
-      const fit = previewHandheld(spec);
-      const t = previewText(spec);
-      expect(fit.outer.y, spec.id).toBeGreaterThan(t.bottom);
-      expect(fit.outer.y + fit.outer.h, spec.id).toBeLessThan(spec.height);
-      expect(fit.outer.x, spec.id).toBeGreaterThan(0);
-      expect(fit.screen.w / spec.width, spec.id).toBeGreaterThan(0.6);
+    for (const spec of PREVIEWS) {
+      const L = previewLayout(spec);
+      expect(L.outer.y, spec.id).toBeGreaterThan(spec.id === "mac" ? 0 : L.text.y + L.text.h);
+      expect(L.outer.y + L.outer.h, spec.id).toBeLessThanOrEqual(spec.height);
+      expect(L.outer.x, spec.id).toBeGreaterThanOrEqual(0);
+      expect(L.outer.x + L.outer.w, spec.id).toBeLessThanOrEqual(spec.width);
+      // beside the words on the Mac's wide page, under them on the others
+      if (spec.id === "mac") expect(L.outer.x, spec.id).toBeGreaterThan(L.text.x + L.text.w);
+      expect(L.screen.w / spec.width, spec.id).toBeGreaterThan(spec.id === "mac" ? 0.5 : 0.6);
     }
+  });
+
+  it("app previews are the app in use: every chapter has a take, filmed on the device of its screenshots", () => {
+    const takes = new Set(TAKES.map((t) => t.id));
+    for (const c of PREVIEW_CHAPTERS) expect(takes.has(c.shot), c.shot).toBe(true);
+    for (const t of TAKES) expect(!!t.dark, t.id).toBe(!!SHOTS.find((s) => s.id === t.id)?.dark);
+    expect(previewDevice("phone")).toEqual({ frame: "phone", sw: 440, sh: 956, status: 62 });
+    expect(previewDevice("mac").frame).toBe("laptop");
+  });
+
+  it("the videos print with the store creative's inks and draw its devices", () => {
+    for (const k of Object.keys(INK) as Array<keyof typeof INK>)
+      if (k in VIDEO_INK) expect(VIDEO_INK[k as keyof typeof VIDEO_INK], k).toBe(INK[k]);
+    for (const f of ["phone", "tablet", "laptop"] as const) expect(GEOM[f], f).toMatchObject(VIDEO_GEOM[f]);
   });
 
   it("the bed is an original synth: stereo, the right length, never clipping", () => {

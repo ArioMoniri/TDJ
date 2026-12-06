@@ -1,26 +1,32 @@
 /**
- * Store creative v2, step 3: the app previews. For each device and locale: copy the captures the video reads into
- * apps/video/public/store-creative/, render the StorePreview composition with Remotion (concurrency 1), re-encode to
- * Apple's delivery spec with ffmpeg (H.264 High ≤ 4.0, 30 fps, ~11 Mbps, stereo AAC 256 kbps 48 kHz), take the
- * poster frame, and check the result with ffprobe. Output: <out>/app_previews/<locale>/<TYPE>_tdj.mp4 and
- * <out>/app_previews_posters/<locale>/<TYPE>_tdj.jpg.
+ * Store creative, step 3: the app previews. For each device and locale: film the chapters' takes of the bundled app
+ * UI in use (record.ts → apps/video/public/raw/store-*.{mp4,json}), render the StorePreview composition with
+ * Remotion (the recordings on the flat device of the screenshots, under one headline a chapter; nothing generated,
+ * nothing behind the device but paper or ink), re-encode to Apple's delivery spec with ffmpeg (H.264 High ≤ 4.0,
+ * 30 fps, ~11 Mbps, stereo AAC 256 kbps 48 kHz), take the poster frame, and check the result with ffprobe.
+ * Output: <out>/app_previews/<locale>/<TYPE>_tdj.mp4 and <out>/app_previews_posters/<locale>/<TYPE>_tdj.jpg.
  */
 import { spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
-import { createRequire } from "node:module";
-import { basename, dirname, join } from "node:path";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { fitHandheld, type HandheldKind, stillRect } from "../../../video/src/three/handheld";
-import { laptopBounds } from "../../../video/src/three/laptop";
+import { type Frame, GEOM } from "../../../video/src/edicion/geometry";
+import { pageLayout } from "../../../video/src/edicion/layout";
+import { outLength, type Track } from "../../../video/src/edicion/track";
+import { PREVIEW_PUSH } from "../../../video/src/preview-timing";
 import { tangoBed, wav } from "./audio";
-import { rawPath } from "./compose";
-import { appRect, PLACE, renderHandheld, renderShowcase, type Tone } from "./showcase";
+import { REC, recName, record } from "./record";
 import {
   CAPTURE,
+  type CaptureId,
   type Locale,
+  PANELS,
   POSTER_SECONDS,
+  PREVIEW_CHAPTER_MIN,
   PREVIEW_CHAPTERS,
   PREVIEW_FPS,
+  PREVIEW_INTRO_FRAMES,
+  PREVIEW_OUTRO_FRAMES,
   PREVIEW_SECONDS,
   PREVIEWS,
   type PreviewSpec,
@@ -31,10 +37,6 @@ import {
 
 const VIDEO = fileURLToPath(new URL("../../../video/", import.meta.url));
 const PUB = join(VIDEO, "public/store-creative/");
-const REPO = fileURLToPath(new URL("../../../../", import.meta.url));
-
-export const INTRO_FRAMES = 30;
-export const OUTRO_FRAMES = 54;
 
 export interface Probe {
   width: number;
@@ -101,82 +103,38 @@ export function previewProblems(p: Probe, spec: Pick<PreviewSpec, "width" | "hei
   return out;
 }
 
-function fontFiles() {
-  const req = createRequire(join(VIDEO, "../web/package.json"));
-  const f = (pkg: string, file: string) => join(dirname(req.resolve(`${pkg}/package.json`)), "files", file);
+/** the flat device a preview's recordings play on: the frame, its screen in points, the status bar's height */
+export function previewDevice(capture: CaptureId): { frame: Frame; sw: number; sh: number; status: number } {
+  const c = CAPTURE[capture];
+  const frame: Frame = capture === "mac" ? "laptop" : capture === "tablet" ? "tablet" : "phone";
+  return { frame, sw: c.width, sh: c.height, status: c.safe.top };
+}
+
+/** where a preview's device and words go, px (the page the composition draws: edicion/layout.ts) */
+export function previewLayout(spec: PreviewSpec) {
+  const d = previewDevice(spec.capture);
+  const L = pageLayout(spec.width, spec.height, d);
+  const outer = { x: L.dev.x, y: L.dev.y, w: L.box.w * L.dev.k, h: L.box.h * L.dev.k };
+  const e = GEOM[d.frame];
   return {
-    "fraunces-400.woff2": f("@fontsource/fraunces", "fraunces-latin-400-normal.woff2"),
-    "fraunces-ext-400.woff2": f("@fontsource/fraunces", "fraunces-latin-ext-400-normal.woff2"),
-    "fraunces-800.woff2": f("@fontsource/fraunces", "fraunces-latin-800-normal.woff2"),
-    "fraunces-ext-800.woff2": f("@fontsource/fraunces", "fraunces-latin-ext-800-normal.woff2"),
-    "inter-700.woff2": f("@fontsource/inter", "inter-latin-700-normal.woff2"),
+    text: L.text,
+    outer,
+    screen: {
+      x: outer.x + L.box.screen.x * L.dev.k,
+      y: outer.y + L.box.screen.y * L.dev.k,
+      w: d.sw * L.dev.k,
+      h: d.sh * L.dev.k,
+    },
+    bezel: (e.bezel + e.band) * L.dev.k,
   };
 }
 
-/** the headline over a preview's device: its top and size (the product line is 0.36 of it, see video Stage.tsx) */
-export function previewText(spec: Pick<PreviewSpec, "width" | "height" | "id">) {
-  const { width: W, height: H } = spec;
-  const longest = Math.max(
-    ...PREVIEW_CHAPTERS.flatMap((c) => Object.values(c.words)).map((w) => [...w.replace(/\*/g, "")].length),
+/** a chapter's length in frames: its take and the push into the next page, between the least and its own most */
+export const chapterFrames = (takeMs: number, most: number) =>
+  Math.round(
+    Math.min(most, Math.max(PREVIEW_CHAPTER_MIN, takeMs / 1000 + (PREVIEW_PUSH * 1.5) / PREVIEW_FPS)) *
+      PREVIEW_FPS,
   );
-  const size = Math.min(spec.id === "mac" ? H * 0.066 : W * 0.075, (W * 0.9) / (longest * 0.56));
-  const top = spec.id === "mac" ? H * 0.035 : H * 0.04;
-  // the product line, its gap, the headline
-  return { top, size, bottom: top + size * (0.36 * 1.2 + 0.22 + 1.05) };
-}
-
-/** where a preview's handheld goes: the largest that fits under the words, centred */
-export function previewHandheld(spec: PreviewSpec) {
-  const kind: HandheldKind = spec.capture === "phone" ? "phone" : "tablet";
-  const t = previewText(spec);
-  const top = t.bottom + spec.height * 0.03;
-  return fitHandheld(kind, {
-    x: spec.width * 0.06,
-    y: top,
-    w: spec.width * 0.88,
-    h: spec.height * 0.975 - top,
-  });
-}
-
-/**
- * The preview's black stage: the device rendered once per run into the video's public folder (the laptop for
- * light and dark screens), where it goes, and the screen the captures are laid on.
- */
-function stageFor(spec: PreviewSpec) {
-  const text = previewText(spec);
-  const rel = (png: string) => `store-creative/${basename(png)}`;
-  if (spec.id === "mac") {
-    const at = (tone: Tone) =>
-      rel(
-        renderShowcase({ width: spec.width, height: spec.height, place: PLACE.previewMac, tone, dir: PUB }),
-      );
-    const r = appRect(spec.width, spec.height, PLACE.previewMac);
-    return {
-      frame: { light: at("light"), dark: at("dark") },
-      still: { x: 0, y: 0, w: spec.width, h: spec.height },
-      screen: { ...r, r: 0 },
-      statusTop: 0,
-      text,
-    };
-  }
-  const fit = previewHandheld(spec);
-  const png = rel(renderHandheld({ kind: fit.kind, scale: fit.scale, dir: PUB }));
-  const cap = CAPTURE[spec.capture];
-  return {
-    frame: { light: png, dark: png },
-    still: stillRect(fit),
-    screen: fit.screen,
-    statusTop: (cap.safe.top * fit.screen.w) / cap.width,
-    text,
-  };
-}
-
-/** the Mac preview's laptop stays whole in the frame and under the words */
-export const macPreviewFits = () => {
-  const spec = PREVIEWS.find((p) => p.id === "mac")!;
-  const b = laptopBounds(spec.width, spec.height, PLACE.previewMac);
-  return b.top > previewText(spec).bottom && b.bottom < spec.height && b.left > 0 && b.right < spec.width;
-};
 
 const run = (cmd: string, args: string[], cwd?: string) => {
   const r = spawnSync(cmd, args, { cwd, stdio: ["ignore", "inherit", "inherit"] });
@@ -187,51 +145,45 @@ export async function previews(o: {
   out: string;
   locales: Locale[];
   ids?: PreviewSpec["id"][];
+  /** use the takes already in apps/video/public/raw (a second run while working on the composition) */
+  reuseTakes?: boolean;
+  keepTakes?: boolean;
 }): Promise<string[]> {
   const written: string[] = [];
-  mkdirSync(join(PUB, "fonts"), { recursive: true });
-  for (const [name, from] of Object.entries(fontFiles())) copyFileSync(from, join(PUB, "fonts", name));
-  copyFileSync(join(REPO, "brand/lockup-mono.svg"), join(PUB, "lockup.svg"));
-  const stages = new Map<PreviewSpec["id"], ReturnType<typeof stageFor>>();
+  const specs = PREVIEWS.filter((p) => !o.ids || o.ids.includes(p.id));
+  const takes = PREVIEW_CHAPTERS.map((c) => c.shot);
+  const have = (spec: PreviewSpec, locale: Locale) =>
+    takes.every((t) => existsSync(`${REC}${recName(spec.capture, locale, t)}.json`));
+  if (!(o.reuseTakes && specs.every((s) => o.locales.every((l) => have(s, l)))))
+    await record({ captures: specs.map((s) => s.capture), locales: o.locales, takes });
+  mkdirSync(PUB, { recursive: true });
   try {
-    for (const spec of PREVIEWS.filter((p) => !o.ids || o.ids.includes(p.id))) {
-      const cap = CAPTURE[spec.capture];
+    for (const spec of specs) {
       for (const locale of o.locales) {
         const chapters = PREVIEW_CHAPTERS.map((c) => {
-          const dark = !!SHOTS.find((s) => s.id === c.shot)?.dark;
-          const rel = `store-creative/${spec.capture}/${locale}/${c.shot}.png`;
-          const dest = join(PUB, rel.replace("store-creative/", ""));
-          mkdirSync(dirname(dest), { recursive: true });
-          copyFileSync(rawPath(spec.capture, locale, c.shot), dest);
-          const fullFrom = rawPath(spec.capture, locale, c.shot, true);
-          let full: string | undefined;
-          // a long page pans only on portrait screens (a landscape frame shows enough of it)
-          if (existsSync(fullFrom) && spec.height > spec.width) {
-            full = rel.replace(/\.png$/, "-full.png");
-            copyFileSync(fullFrom, join(PUB, full.replace("store-creative/", "")));
-          }
+          const rec = recName(spec.capture, locale, c.shot);
+          const track = JSON.parse(readFileSync(`${REC}${rec}.json`, "utf8")) as Track;
           return {
-            src: rel,
-            full,
+            rec,
+            kicker: PANELS.find((p) => p.shot === c.shot)?.kicker[locale] ?? "",
             words: c.words[locale],
-            frames: Math.round(c.seconds * PREVIEW_FPS),
-            dark,
+            frames: chapterFrames(outLength(track), c.seconds),
+            dark: !!SHOTS.find((s) => s.id === c.shot)?.dark,
           };
         });
-        const frames = INTRO_FRAMES + OUTRO_FRAMES + chapters.reduce((n, c) => n + c.frames, 0);
+        const frames =
+          PREVIEW_INTRO_FRAMES + PREVIEW_OUTRO_FRAMES + chapters.reduce((n, c) => n + c.frames, 0);
         const seconds = frames / PREVIEW_FPS;
         writeFileSync(join(PUB, "bed.wav"), wav(tangoBed(seconds + 0.2), 48000));
         const props = {
-          stage: stages.get(spec.id) ?? stages.set(spec.id, stageFor(spec)).get(spec.id),
           width: spec.width,
           height: spec.height,
           fps: PREVIEW_FPS,
-          kind: spec.capture === "phone" ? "phone" : spec.capture === "tablet" ? "tablet" : "mac",
-          statusTop: Math.round((cap.safe.top * spec.width) / cap.width),
           lang: locale === "tr" ? "tr" : "en",
-          intro: INTRO_FRAMES,
-          outro: OUTRO_FRAMES,
-          outroWords: locale === "tr" ? "Tango DJ'leri için" : "For tango DJs",
+          intro: PREVIEW_INTRO_FRAMES,
+          outro: PREVIEW_OUTRO_FRAMES,
+          outroWords: locale === "tr" ? "Tango DJ'leri *için*" : "For tango *DJs*",
+          device: previewDevice(spec.capture),
           chapters,
           audio: "store-creative/bed.wav",
         };
@@ -249,7 +201,7 @@ export async function previews(o: {
             `--props=${propsFile}`,
             "--codec=h264",
             "--crf=14",
-            `--concurrency=${process.env.REMOTION_CONCURRENCY ?? 1}`,
+            `--concurrency=${process.env.REMOTION_CONCURRENCY ?? 2}`,
             "--log=error",
           ],
           VIDEO,
@@ -317,6 +269,8 @@ export async function previews(o: {
     }
   } finally {
     rmSync(PUB, { recursive: true, force: true });
+    if (!o.keepTakes && existsSync(REC))
+      for (const f of readdirSync(REC)) if (f.startsWith("store-")) rmSync(join(REC, f), { force: true });
   }
   return written;
 }
@@ -331,6 +285,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     out: arg("out")?.[0] ?? fileURLToPath(new URL("../../fastlane/", import.meta.url)),
     locales: (arg("locales") as Locale[] | undefined) ?? ["en-US", "tr"],
     ids: arg("previews") as PreviewSpec["id"][] | undefined,
+    reuseTakes: process.argv.includes("--reuse-takes"),
+    keepTakes: process.argv.includes("--keep-takes"),
   }).catch((e) => {
     console.error(e);
     process.exit(1);

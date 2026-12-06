@@ -592,18 +592,23 @@ export const PREVIEW_SECONDS = { min: 15, max: 30 } as const;
 /** the poster frame (fastlane: preview_frame_time_code, hh:mm:ss:cc) */
 export const POSTER_SECONDS = 5;
 
-/** the preview's chapters: shot, words (≤ 32 characters), seconds */
+/** the opening card (the lockup on paper) and the closing one (the lockup and one line on rose), frames */
+export const PREVIEW_INTRO_FRAMES = 30;
+export const PREVIEW_OUTRO_FRAMES = 54;
+/** a chapter is never shorter than this, seconds */
+export const PREVIEW_CHAPTER_MIN = 3;
+
+/**
+ * The preview's chapters. Each is a take the recorder films of the app in use (record.ts → TAKES, under the id of
+ * the screenshot it matches; the folio line takes that panel's kicker): the words (≤ 32 characters) and the longest
+ * it stays on, seconds (a take that ends sooner ends its chapter).
+ */
 export const PREVIEW_CHAPTERS: Array<{ shot: string; words: Headline; seconds: number }> = [
-  { shot: "compose", words: { "en-US": "Compose a *milonga*", tr: "Bir *milonga* kurun" }, seconds: 4 },
-  { shot: "booth", words: { "en-US": "Play it from the *Booth*", tr: "*Kabin*'den çalın" }, seconds: 3.5 },
-  {
-    shot: "transition",
-    words: { "en-US": "Shape every *transition*", tr: "Her *geçiş* sizin" },
-    seconds: 3.5,
-  },
-  { shot: "build", words: { "en-US": "Or build it *by hand*", tr: "Ya da *elle* kurun" }, seconds: 3 },
-  { shot: "dna", words: { "en-US": "Every song's *DNA*", tr: "Her şarkının *DNA*'sı" }, seconds: 3 },
-  { shot: "rooms", words: { "en-US": "Two DJs, one *room*", tr: "İki DJ, tek *oda*" }, seconds: 3 },
+  { shot: "compose", words: { "en-US": "Compose a *milonga*", tr: "Bir *milonga* kurun" }, seconds: 5.5 },
+  { shot: "booth", words: { "en-US": "Play it from the *Booth*", tr: "*Kabin*'den çalın" }, seconds: 4.5 },
+  { shot: "transition", words: { "en-US": "Shape every *transition*", tr: "Her *geçiş* sizin" }, seconds: 5 },
+  { shot: "build", words: { "en-US": "Or build it *by hand*", tr: "Ya da *elle* kurun" }, seconds: 4.5 },
+  { shot: "dna", words: { "en-US": "Every song's *DNA*", tr: "Her şarkının *DNA*'sı" }, seconds: 5.5 },
 ];
 
 /* ------------------------------------------------------------------ output paths */

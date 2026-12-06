@@ -339,20 +339,19 @@ Search Results → Preview (iPhone, iPad and Mac crops, both languages).
 ### README media
 
 All README media are real captures of the app, framed by apps/video (Remotion): one 16:10 column at 840 px
-(GIFs at 1680 px where they fit under 8 MB, else 840; `pnpm readme:check` enforces 8 MB, GitHub stops inlining at 10).
-The devices are our own 3D models (three.js in Remotion, `apps/video/src/three/`; public dimensions only, no product
-images, renders or logos): a 14-inch-class laptop (31.26 × 22.12 × 1.55 cm, anodised aluminium, a real key layout,
-trackpad, grilles, notch, hinge, feet), an iPad-class tablet and a 393 × 852 pt phone with a titanium band and a
-camera cutout. `pnpm media:frames` renders each straight on with a transparent screen to
-`apps/video/public/frames/<kind>.png` (committed); `apps/video/src/frames.ts` lays them around the clips and stills
-and draws the phone's status bar. Lighting is three's generated studio room (no HDRI download), rendered in software
-GL (`--gl=swangle`).
+(GIFs under 8 MB; `pnpm readme:check` enforces it, GitHub stops inlining at 10). The clips and the hero are in the
+store creative's print look and are polished the way a screen-recording editor would (automatic zooms, a drawn
+cursor, ripples, an inset window): [docs/VIDEO.md](VIDEO.md) describes that pipeline, the launch film and the app
+previews. The stills sit in our own 3D device models (three.js in Remotion, `apps/video/src/three/`; public
+dimensions only, no product images, renders or logos); `pnpm media:frames` renders each straight on with a
+transparent screen to `apps/video/public/frames/<kind>.png` (committed), in software GL (`--gl=swangle`).
 
 | Command | Makes | Takes (cloud machine, one Chromium, Remotion at concurrency 2) |
 |---|---|---|
 | `pnpm media` | the clips (`media/readme/<clip>.{mp4,gif}`) and stills (`.webp`) | see the header of `apps/web/scripts/capture-media.ts` |
 | `pnpm media:frames` | the device pictures (phone, tablet, laptop) | ~25 s each |
-| `pnpm media:hero` | the hero under the tagline: the 3D laptop orbits, opens and wakes, the app plays on it square on, then it shuts for the loop; `hero.{gif,mp4,webm}` (1920 × 1200 master), README line updated | capture ~2 min; rest still ~25 s; render ~20 min at load 20–27 (software GL, concurrency 2); MP4 + WebM ~2 min; GIF 960 px / 24 fps ≈ 7 MB |
+| `pnpm media:hero` | the hero under the tagline: the print page with the headline and a flat laptop, the camera goes in, the app plays on its screen, the page comes back for the loop; `hero.{gif,mp4,webm}` (1920 × 1200 master), README line updated | capture ~2 min; render ~6 min; encodes and GIF ~3 min |
+| `pnpm video` | the launch film, both cuts (`media/video/launch.mp4`, `launch-vertical.mp4`), from the recordings `pnpm media` made | ~10 min a cut |
 | `pnpm media:hero --draft` | the same as `hero-draft.*`, README untouched | |
 
 Both need a production server: `pnpm --filter @tdj/web build && pnpm --filter @tdj/web start -p 3975`, then

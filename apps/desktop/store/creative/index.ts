@@ -1,12 +1,15 @@
 /**
  * `pnpm store:creative`: every App Store image and video, in one pass, from the app as built.
  *   1. the bundled app UI (`node scripts/build-ui.mjs`; skipped with --reuse-ui when ui/dist is there)
- *   2. captures (capture.ts) → 3. screenshot sets and header images (compose.ts) → 4. app previews (preview.ts)
+ *   2. captures (capture.ts) → 3. screenshot sets and header images (compose.ts) → 4. app previews (record.ts films
+ *      the app in use, preview.ts renders and checks them; docs/VIDEO.md)
  *   5. the review page (sheet.ts), then the raw captures are deleted (--keep-raw keeps them).
  * Output: apps/desktop/fastlane/ in deliver's layout, or --out=<dir> for drafts.
  * Flags: --out=<dir> --locales=en-US --sets=iphone69,mac --previews=iphone --no-previews --no-headers --reuse-ui
  *        --keep-raw --skip-capture (compose from the captures already in store/out/creative/raw)
- * Memory: one Chromium at a time, one static server (PORT, default 3986), Remotion at concurrency 1.
+ *        --reuse-takes (the previews from the takes already in apps/video/public/raw)
+ * Memory: one Chromium at a time, one static server (PORT, default 3986), Remotion at concurrency 2
+ * (REMOTION_CONCURRENCY).
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, rmSync, statSync } from "node:fs";
@@ -80,7 +83,14 @@ async function main() {
 
   clean(out, sets, locales, previewIds);
   await compose({ out, sets, locales, headers: !has("no-headers") });
-  if (previewIds.length) await previews({ out, locales, ids: previewIds });
+  if (previewIds.length)
+    await previews({
+      out,
+      locales,
+      ids: previewIds,
+      reuseTakes: has("reuse-takes"),
+      keepTakes: has("keep-raw") || has("reuse-takes"),
+    });
   const sheetFile = writeSheet(out, locales);
   if (!has("keep-raw")) rmSync(RAW, { recursive: true, force: true });
   console.log(`\nstore creative: ${(du(out) / 1e6).toFixed(1)} MB in ${out}\nreview: ${sheetFile}`);

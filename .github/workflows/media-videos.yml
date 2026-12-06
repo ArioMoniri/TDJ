@@ -1,0 +1,36 @@
+name: Media videos
+# The README clips and GIFs, the README hero and the launch film (docs/VIDEO.md), rendered on a runner for a machine
+# that cannot: `pnpm listing:media --readme-only --clips` builds and serves the web app, films it with Playwright and
+# renders with Remotion. Nothing is committed or uploaded anywhere but this run's artifact: download it, look, and
+# commit media/readme and media/video by hand. The app previews are made by the Store assets workflow.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: media-videos-${{ github.ref }}
+jobs:
+  videos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: Browser and ffmpeg
+        run: |
+          pnpm --filter @tdj/web exec playwright install --with-deps chromium
+          command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          echo "CHROMIUM=$(pnpm --filter @tdj/web exec node -p "require('playwright').chromium.executablePath()" | tail -1)" >> "$GITHUB_ENV"
+      - name: Film and render (clips, GIFs, hero, launch film)
+        run: pnpm listing:media --readme-only --clips
+      - uses: actions/upload-artifact@v4
+        with:
+          name: media-videos
+          retention-days: 14
+          path: |
+            media/readme/*.mp4
+            media/readme/*.gif
+            media/readme/*.webm
+            media/video

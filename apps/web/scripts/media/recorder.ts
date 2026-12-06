@@ -39,6 +39,14 @@ export type Track = {
   /** the page's background and colour scheme at the start: a phone frame's status bar takes them */
   bg?: string;
   dark?: boolean;
+  /**
+   * The event track: what the hand did, in clip ms and CSS px (the moves between are `cursor`). The composite plans
+   * its auto-zoom from these alone (apps/video/src/edicion/Recording.tsx → autoFocus): in on a click, a tap or
+   * typing, wide again for a scroll.
+   */
+  events: Array<{ t: number; x: number; y: number; kind: "click" | "tap" | "scroll" | "key" }>;
+  /** named moments (clip ms): the App Store previews cut a recording into chapters at them */
+  marks: Array<{ id: string; t: number }>;
 };
 
 export const SLOW = Number(process.env.MEDIA_SLOWMO ?? 4);
@@ -113,6 +121,8 @@ export class Recorder {
       clicks: [],
       focus: [],
       cuts: [],
+      events: [],
+      marks: [],
     };
     this.dir = `${outDir}/${name}.frames`;
   }
@@ -193,6 +203,11 @@ export class Recorder {
     this.track.cursor.push({ t: this.now(), x: this.pos.x, y: this.pos.y });
   }
 
+  /** name this moment (a chapter starts here) */
+  mark(id: string) {
+    this.track.marks.push({ id, t: this.now() });
+  }
+
   /** hold still for `ms` of clip time, the cursor resting where it is */
   async wait(ms: number) {
     const end = Date.now() + this.real(ms);
@@ -263,6 +278,7 @@ export class Recorder {
     await this.glide(c);
     await this.wait(90);
     this.track.clicks.push({ t: this.now(), ...c });
+    this.track.events.push({ t: this.now(), ...c, kind: this.track.pointer === "touch" ? "tap" : "click" });
     if (this.track.pointer === "touch") await this.page.touchscreen.tap(c.x, c.y);
     else await l.click({ timeout: 10000 });
     await this.wait(o.settle ?? 300);
@@ -271,9 +287,12 @@ export class Recorder {
   /** click into a field, then type it like a person */
   async type(l: Locator, text: string, o: { zoom?: number | false } = {}) {
     await this.click(l, { ...o, settle: 150 });
+    // a person's rhythm, the same in every run: quicker inside a word, a breath after a space
+    let n = 0;
     for (const ch of text) {
+      this.track.events.push({ t: this.now(), ...this.pos, kind: "key" });
       await this.page.keyboard.type(ch);
-      await this.wait(34 + Math.random() * 40);
+      await this.wait(ch === " " ? 110 : 38 + ((n++ * 37) % 5) * 9);
     }
     await this.wait(220);
   }
@@ -284,6 +303,7 @@ export class Recorder {
     const dur = this.real(ms);
     const start = Date.now();
     let done = 0;
+    this.track.events.push({ t: this.now(), ...this.pos, kind: "scroll" });
     for (;;) {
       const p = Math.min(1, (Date.now() - start) / dur);
       const want = Math.round(dy * ease(p));

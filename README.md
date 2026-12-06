@@ -2,7 +2,7 @@
 <h1 align="center">T-DJ</h1>
 <p align="center">Build a milonga the way a tango DJ does: tandas, cortinas and the shape of the night.</p>
 
-<p align="center"><a href="media/readme/hero.mp4"><img src="media/readme/hero.gif" width="840" alt="T-DJ on a laptop: the lid opens, one tap composes a four-hour night, the Booth opens and a transition between two songs is set to Fade"/></a></p>
+<p align="center"><a href="media/readme/hero.mp4"><img src="media/readme/hero.gif" width="840" alt="T-DJ on a laptop, on a printed page that reads A milonga, built the way a DJ builds it: one tap composes a four-hour night, the Booth opens and a transition between two songs is set to Fade"/></a></p>
 
 I play milongas in Istanbul. For years I built every night by hand, checking that no orchestra came back too
 soon and that each cortina fit the tanda after it. T-DJ is the tool I wanted for that job. It drafts a whole night
@@ -274,7 +274,7 @@ pnpm orchestra:import          # add a contemporary orchestra from Spotify
 
 Musical rules change test first ([docs/TDD.md](docs/TDD.md)). `pnpm media` re-captures the clips and screens above
 from the real app (run it against `next start`; see the top of `apps/web/scripts/capture-media.ts`), and
-`pnpm video` renders the launch video from those clips. The long version of this page, with every feature and how
+`pnpm video` renders the launch film ([16:9](media/video/launch.mp4), [9:16](media/video/launch-vertical.mp4)) from the same recordings ([docs/VIDEO.md](docs/VIDEO.md)). The long version of this page, with every feature and how
 a set is built, is [docs/FEATURES.md](docs/FEATURES.md); the design is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Credits
