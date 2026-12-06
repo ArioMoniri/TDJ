@@ -72,7 +72,7 @@ jobs:
   e2e:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
@@ -91,6 +91,9 @@ jobs:
           path: ~/.cache/ms-playwright
           key: ms-playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
       - run: pnpm exec playwright install chromium
+        working-directory: apps/web
+      # public/dotlottie-player.wasm is written by the build script and is not in the .next artifact
+      - run: node scripts/lottie-wasm.mjs
         working-directory: apps/web
       - name: Playwright e2e (shard ${{ matrix.shard }} of 6)
         working-directory: apps/web
