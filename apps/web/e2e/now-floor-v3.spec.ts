@@ -548,6 +548,11 @@ for (const [locale, long] of [
       locale,
     });
     const page = await ctx.newPage();
+    // Floor screen mode asks for the browser's full screen; a full-screen window cannot be resized (CI: "restore it
+    // to normal state first"), and the layout under test does not depend on it
+    await page.addInitScript(() => {
+      Element.prototype.requestFullscreen = () => Promise.resolve();
+    });
     await toBooth(page);
     await page.getByTestId("booth-now-full").click();
     await page.locator('button[data-testid="now-floor"]').click();
