@@ -1,6 +1,5 @@
-- Bir gece içe aktar: bir set listesi yapıştırın, bir DJ uygulamasının çalma listesi dosyasını açın ya da bağladığınız bir Spotify hesabından çalma listesi okuyun. T-DJ geceyi gece kurallarınıza göre inceler ve düzeltilecekleri en önemlisinden başlayarak sıralar.
-- Ayarlar kategorilere ayrıldı; bütün ayarlarda tek bir arama çalışır.
-- Kabin'de Gece menüsü var; Kabin açık ya da koyu görünüme uyar ve her pencere genişliğine sığar.
-- Gece oluştur, Geçmiş ve Kütüphane'den Kabin'de çalın. Çalmakta olan bir geceyi değiştirmeden önce sorar.
-- Geçmiş her geceyi cihazda tutar. Bir geceyi gördüğünüz her yerde yeniden adlandırın ya da silin.
-- İsteğe bağlı eşitleme, bir eşitleme koduyla cihazlarınızda tek kütüphane tutar. Uçtan uca şifrelidir ve siz açana kadar kapalı kalır.
+- Kilit ekranı ve medya tuşları: Şu An Çalınan, mini oynatıcı dahil çalan her yerden şarkıyı, orkestrayı ve kapağı gösterir.
+- Çökme raporları cihazınızda kalır. Ayarlar, Hakkında bunları listeler; kopyalamayı ya da bildirmeyi siz seçersiniz. Kendiliğinden hiçbir şey gönderilmez.
+- Açılamayan bir sayfa artık Yeniden dene seçeneği sunar ve müzik çalmaya devam eder.
+- Bağlantılar: kendi uygulamanızı kullandığınızda Spotify, YouTube, Dropbox ve Google Drive için daha açık adımlar.
+- Eski sistemler, T-DJ sistem güncellemesi gerektirdiğinde açık bir mesaj görür.

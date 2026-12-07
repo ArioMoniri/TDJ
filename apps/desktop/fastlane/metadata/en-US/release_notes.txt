@@ -1,6 +1,5 @@
-- Import a night: paste a set list, open a DJ app's playlist file, or read a playlist from a Spotify account you connect. T-DJ checks it against your night rules and lists what to fix, the most important first.
-- Settings are grouped in categories, with one search over every setting.
-- The Booth has a Night menu, follows light or dark appearance, and fits any window width.
-- Play in the Booth from Compose, History and the Library. It asks before it replaces a night that is playing.
-- History keeps every night on the device. Rename or delete a night wherever you see it.
-- Optional sync keeps one library on your devices with a sync code. It is end-to-end encrypted and stays off until you turn it on.
+- Lock screen and media keys: Now Playing shows the song, orchestra and artwork from every place that plays, including the mini player.
+- Crash reports stay on your device. Settings, About lists them; you choose to copy one or report it. Nothing is sent by itself.
+- A page that fails to open now offers Try again, and the music keeps playing.
+- Connections: clearer steps for Spotify, YouTube, Dropbox and Google Drive when you use your own app.
+- Older systems get a clear message when T-DJ needs a system update.
