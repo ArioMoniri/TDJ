@@ -25,10 +25,15 @@ on:
         description: "App Store version the upload goes to, e.g. 1.1.0 (empty: the version that is editable now)"
         type: string
         default: ""
+      mac:
+        description: "Also upload the Mac listing (off while a Mac version is in review and cannot be edited)"
+        type: boolean
+        default: true
   workflow_call:
     inputs:
       upload: { type: boolean, default: false }
       version: { type: string, default: "" }
+      mac: { type: boolean, default: true }
 permissions:
   contents: read
 concurrency: store-assets-${{ github.ref }}
@@ -119,10 +124,11 @@ jobs:
           TDJ_REVIEW_EMAIL: ${{ secrets.TDJ_REVIEW_EMAIL }}
           TDJ_REVIEW_PHONE: ${{ secrets.TDJ_REVIEW_PHONE }}
           APP_VERSION: ${{ inputs.version }}
+          MAC: ${{ inputs.mac }}
         run: |
           # app_version: empty means "the version that is editable now" (Fastfile → version_for)
           bundle exec fastlane ios metadata "app_version:$APP_VERSION"
-          bundle exec fastlane mac metadata "app_version:$APP_VERSION"
+          if [ "$MAC" = true ]; then bundle exec fastlane mac metadata "app_version:$APP_VERSION"; fi
       - uses: actions/setup-node@v5
         with: { node-version: 22, package-manager-cache: false }
       # after deliver: its overwrite_screenshots may clear Duo placements; this puts them back (reusing the assets)
@@ -133,8 +139,9 @@ jobs:
           APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
           TDJ_APP_BUNDLE_ID: ${{ vars.TDJ_APP_BUNDLE_ID || (github.repository == 'ArioMoniri/TDJ' && 'com.ariomoniri.tdj' || '') }}
           APP_VERSION: ${{ inputs.version }}
+          MAC: ${{ inputs.mac }}
         run: |
           version=()
           if [ -n "$APP_VERSION" ]; then version=(--version "$APP_VERSION"); fi
           node apps/desktop/scripts/asset-library.mjs --platform IOS "${version[@]}"
-          node apps/desktop/scripts/asset-library.mjs --platform MAC_OS --only header "${version[@]}"
+          if [ "$MAC" = true ]; then node apps/desktop/scripts/asset-library.mjs --platform MAC_OS --only header "${version[@]}"; fi

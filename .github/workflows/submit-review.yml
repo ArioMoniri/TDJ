@@ -81,6 +81,7 @@ jobs:
     with:
       upload: true
       version: ${{ inputs.version }}
+      mac: ${{ inputs.mac }}
     secrets: inherit
 
   submit:
