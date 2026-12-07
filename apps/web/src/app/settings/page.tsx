@@ -33,6 +33,7 @@ import { SilenceGroup } from "@/components/booth/SilenceSettings";
 import { TransitionTemplatesGroup } from "@/components/booth/TransitionTemplates";
 import { Connections } from "@/components/Connections";
 import { Connectors } from "@/components/Connectors";
+import { CrashReports } from "@/components/CrashReports";
 import { PopularitySwitch } from "@/components/db/DatabaseFavourites";
 import { FeaturedLearned } from "@/components/db/FeaturedLearned";
 import { FloorLearning } from "@/components/FloorLearning";
@@ -1044,7 +1045,12 @@ export default function Settings({ searchParams }: { searchParams: Promise<Searc
         <PowerSaverGroup />
       </>
     ),
-    about: <About />,
+    about: (
+      <>
+        <About />
+        <CrashReports />
+      </>
+    ),
   };
 
   return (

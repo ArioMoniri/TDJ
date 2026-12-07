@@ -9,7 +9,7 @@
 
 export const VERSION = process.env.NEXT_PUBLIC_TDJ_VERSION || "0.0.0";
 export const COMMIT = process.env.NEXT_PUBLIC_TDJ_COMMIT || "";
-const REPO = process.env.NEXT_PUBLIC_TDJ_REPO || "ArioMoniri/TDJ";
+export const REPO = process.env.NEXT_PUBLIC_TDJ_REPO || "ArioMoniri/TDJ";
 const APP_STORE_ID = process.env.NEXT_PUBLIC_TDJ_APP_STORE_ID || "";
 
 /** Where to get T-DJ. The App Store links work once App Review approves (`release.appStoreLive`). */

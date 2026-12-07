@@ -50,6 +50,19 @@ pub fn get_native_info(state: State<'_, AppState>) -> NativeInfo {
     }
 }
 
+// ---------------------------------------------------------------- crash reports (crash.rs)
+
+/// The native panic reports from earlier runs, oldest first. The page takes them into its own on-device log.
+#[tauri::command]
+pub fn crash_list(state: State<'_, AppState>) -> Vec<crate::crash::Report> {
+    crate::crash::list(&crate::crash::dir(&state.data_dir))
+}
+
+#[tauri::command]
+pub fn crash_clear(state: State<'_, AppState>) {
+    crate::crash::clear(&crate::crash::dir(&state.data_dir));
+}
+
 /// Settings → Connections → "Link a TDJ server" (opt-in): returns the normalised origin, or a sentence to show
 /// under the field.
 #[tauri::command]

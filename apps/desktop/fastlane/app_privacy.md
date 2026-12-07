@@ -76,3 +76,12 @@ Expected rating: 4+ (or 9+ if Apple maps the AI answer that way).
 
 `ITSAppUsesNonExemptEncryption = false` is in both Info.plists (only HTTPS and the operating system's own
 cryptography), so App Store Connect does not ask per build.
+
+## Crash reports (2026-12)
+
+T-DJ keeps crash reports on the device only (`apps/web/src/lib/crash/log.ts`, `apps/desktop/src-tauri/src/crash.rs`):
+uncaught errors, pages that could not render and native panics, redacted before they are stored (no keys, tokens,
+query strings, e-mail addresses or user folder names). The app never transmits them. The DJ can copy the report or
+open a prefilled GitHub issue in the browser, which sends nothing until they submit it themselves. This is not
+"Diagnostics → Crash Data" collection in Apple's terms (nothing leaves the device through the app), so the answer
+stays **Data Not Collected**.

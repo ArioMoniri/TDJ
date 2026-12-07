@@ -3,6 +3,8 @@ use std::path::Path;
 /// Every command a page may call. Capabilities grant them per window/origin (capabilities/*.json).
 const COMMANDS: &[&str] = &[
     "get_native_info",
+    "crash_list",
+    "crash_clear",
     "set_server",
     "unlink_server",
     "secret_set",

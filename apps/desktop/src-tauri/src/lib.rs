@@ -19,6 +19,7 @@ mod bridge;
 // 2026-11: the DJ's own YouTube key, Dropbox app and Google client (Settings → Connections)
 mod byo;
 mod commands;
+mod crash;
 #[cfg_attr(mobile, allow(dead_code))] // folder picking on iPad: Swift plugin, see folders.rs
 mod folders;
 mod icloud;
@@ -675,6 +676,8 @@ pub fn run() {
         .setup(|app| {
             let config_dir = app.path().app_config_dir()?;
             let data_dir = app.path().app_data_dir()?;
+            // a panic from here on leaves a report on the device (Settings → About shows it on the next launch)
+            crash::install(&data_dir);
             let mut s = settings::Settings::load(&config_dir);
             // a server address that is no longer valid (edited file) is dropped: the app stays standalone
             if let Some(cur) = s.server.clone() {
@@ -755,6 +758,8 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             commands::get_native_info,
+            commands::crash_list,
+            commands::crash_clear,
             commands::set_server,
             commands::unlink_server,
             commands::secret_set,

@@ -6,6 +6,7 @@ import "./globals.css";
 import "./motion.css";
 import { UpdateWatch } from "@/components/About";
 import { Boot } from "@/components/Boot";
+import { CrashReporter } from "@/components/CrashReports";
 import { DeleteNights } from "@/components/DeleteNights";
 import { EditGuide } from "@/components/EditGuide";
 import { EditKeys } from "@/components/EditKeys";
@@ -87,6 +88,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <IconSprite />
         <ThemeSync />
         <PowerSync />
+        <CrashReporter />
         <Boot />
         <RoomSync />
         <LocaleRoot>

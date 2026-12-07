@@ -9,6 +9,8 @@
     "sql:default",
     "sql:allow-execute",
     "allow-get-native-info",
+    "allow-crash-list",
+    "allow-crash-clear",
     "allow-set-server",
     "allow-unlink-server",
     "allow-secret-set",

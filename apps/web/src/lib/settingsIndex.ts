@@ -1126,6 +1126,14 @@ export const SETTINGS: SettingEntry[] = [
     syn: "about version credits licence hakkında sürüm",
   },
   {
+    id: "crash-reports",
+    section: "about",
+    label: "crash.header",
+    help: "crash.footer",
+    target: ["#settings-crash"],
+    syn: "crash report bug error log diagnostics problem çökme hata rapor günlük sorun",
+  },
+  {
     id: "check-updates",
     section: "about",
     label: "about.check_updates",
