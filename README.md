@@ -19,6 +19,7 @@ commit ([docs/RELEASING.md](docs/RELEASING.md)).
   <a href="docs/SELF_DEPLOY.md"><picture><source media="(prefers-color-scheme: dark)" srcset="media/badges/deploy-your-own-web-app-white.svg"><img src="media/badges/deploy-your-own-web-app-black.svg" alt="Deploy your own web app" height="40"></picture></a>&nbsp;&nbsp;
   <a href="https://github.com/ArioMoniri/TDJ/releases/latest/download/T-DJ-macOS.dmg"><picture><source media="(prefers-color-scheme: dark)" srcset="media/badges/download-the-mac-dmg-white.svg"><img src="media/badges/download-the-mac-dmg-black.svg" alt="Download the Mac app (DMG)" height="40"></picture></a>
 </p>
+<!-- app-store:coming-soon (Mac App Store only; scripts/release/readme-store-badge.mjs removes this marker and the note once App Review approves the Mac version) -->
 <p align="center" data-store-status="coming-soon"><sub><b>Mac App Store: coming soon.</b> The iPhone and iPad app is live; the Mac App Store version is in App Review. Until then, use the Mac DMG or Homebrew.</sub></p>
 <p align="center"><a href="https://github.com/ArioMoniri/TDJ/releases/latest"><img src="https://img.shields.io/github/v/release/ArioMoniri/TDJ?label=latest%20release&color=e8336d" alt="Latest release (the DMG button downloads it)"></a>&nbsp;<sub>The DMG button always downloads the <a href="https://github.com/ArioMoniri/TDJ/releases/latest">latest release</a>; every release lists the same buttons and a <code>SHA256SUMS</code> file.</sub></p>
 
