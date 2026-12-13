@@ -333,10 +333,9 @@ pub fn parse_token(j: &Value, now_ms: u64) -> Result<TokenAnswer, NetError> {
     })
 }
 
-pub async fn spotify_token_request(
-    client: &reqwest::Client,
-    form: String,
-) -> Result<Value, NetError> {
+/// One POST to Spotify's token endpoint: its status and its JSON body (null when it is not JSON). A request that
+/// never arrived (no network, a timeout) is the only error here.
+async fn token_post(client: &reqwest::Client, form: String) -> Result<(u16, Value), NetError> {
     let r = client
         .post(SPOTIFY_TOKEN_URL)
         .timeout(Duration::from_secs(15))
@@ -348,12 +347,59 @@ pub async fn spotify_token_request(
         .map_err(|_| NetError::new("Can't reach Spotify. Check your connection.", 503))?;
     let status = r.status().as_u16();
     let j: Value = serde_json::from_str(&r.text().await.unwrap_or_default()).unwrap_or(Value::Null);
+    Ok((status, j))
+}
+
+/// The code exchange of a sign-in (a refusal is told apart by `spotify::exchange_reason`).
+pub async fn spotify_token_request(
+    client: &reqwest::Client,
+    form: String,
+) -> Result<Value, NetError> {
+    let (status, j) = token_post(client, form).await?;
     if !(200..300).contains(&status) {
         let m = j
             .get("error_description")
             .and_then(Value::as_str)
             .unwrap_or("Spotify did not accept the sign-in.");
         return Err(NetError::new(m, if status == 400 { 401 } else { status }));
+    }
+    Ok(j)
+}
+
+/// 2026-12: what a failed refresh means for the session in the Keychain.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum RefreshError {
+    /// Spotify's own `invalid_grant` (RFC 6749 §5.2): the refresh token is revoked, expired or another Client
+    /// ID's. The only answer that ends the session.
+    Gone,
+    /// Anything else (no network, a timeout, a 5xx, a 429, any other 400): the session stays as it is.
+    Kept(NetError),
+}
+
+/// A refusal of a refresh, read. Never 401 unless the grant is gone: a generic 400 is not a sign-out.
+pub fn refresh_refusal(status: u16, body: &Value) -> RefreshError {
+    let invalid_grant = body.get("error").and_then(Value::as_str) == Some("invalid_grant");
+    if matches!(status, 400 | 401) && invalid_grant {
+        return RefreshError::Gone;
+    }
+    RefreshError::Kept(NetError::new(
+        "Spotify could not renew the sign-in just now. You are still signed in.",
+        if matches!(status, 400 | 401) {
+            502
+        } else {
+            status
+        },
+    ))
+}
+
+/// A new access token from the stored refresh token.
+pub async fn spotify_refresh_request(
+    client: &reqwest::Client,
+    form: String,
+) -> Result<Value, RefreshError> {
+    let (status, j) = token_post(client, form).await.map_err(RefreshError::Kept)?;
+    if !(200..300).contains(&status) {
+        return Err(refresh_refusal(status, &j));
     }
     Ok(j)
 }
@@ -369,6 +415,37 @@ pub fn now_ms() -> u64 {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn only_invalid_grant_ends_the_spotify_session() {
+        assert_eq!(
+            refresh_refusal(
+                400,
+                &json!({ "error": "invalid_grant", "error_description": "Refresh token revoked" })
+            ),
+            RefreshError::Gone
+        );
+        assert_eq!(
+            refresh_refusal(401, &json!({ "error": "invalid_grant" })),
+            RefreshError::Gone
+        );
+        // every other answer keeps the session, and none of them reads as "signed out" (401)
+        for (status, body) in [
+            (400, json!({ "error": "invalid_request" })),
+            (400, json!({ "error": "invalid_client" })),
+            (400, Value::Null),
+            (401, Value::Null),
+            (429, Value::Null),
+            (500, json!({ "error": "invalid_grant" })),
+            (502, Value::Null),
+            (503, json!({ "error": "server_error" })),
+        ] {
+            match refresh_refusal(status, &body) {
+                RefreshError::Kept(e) => assert_ne!(e.status, 401, "{status} {body}"),
+                RefreshError::Gone => panic!("{status} {body} ended the session"),
+            }
+        }
+    }
 
     #[test]
     fn fetch_reaches_deezer_and_musicbrainz_only() {

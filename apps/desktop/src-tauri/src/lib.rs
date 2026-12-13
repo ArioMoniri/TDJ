@@ -69,6 +69,9 @@ pub struct AppState {
     pub agents: agents::Agents,
     /// the Spotify access token in memory (the refresh token stays in the Keychain)
     pub spotify: Mutex<Option<net::SpotifyAccess>>,
+    /// one Spotify refresh at a time: Spotify rotates the refresh token, so a second request with the same one
+    /// is refused (commands.rs `spotify_access_once`)
+    pub spotify_refreshing: tauri::async_runtime::Mutex<()>,
     /// a Spotify sign-in waiting for `tdj://spotify-callback` (spotify.rs)
     pub spotify_pending: Mutex<Option<spotify::Pending>>,
     /// links handled in the last few seconds: each one is acted on once (links.rs `Recent`)
@@ -710,6 +713,7 @@ pub fn run() {
                     .build()
                     .expect("http client"),
                 spotify: Mutex::new(None),
+                spotify_refreshing: tauri::async_runtime::Mutex::new(()),
                 spotify_pending: Mutex::new(None),
                 recent_links: links::Recent::default(),
                 agents: agents::Agents::default(),

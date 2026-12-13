@@ -239,29 +239,71 @@ pub async fn spotify_access(
     state: State<'_, AppState>,
     client_id: String,
 ) -> Result<Option<net::SpotifyAccess>, net::NetError> {
-    let cached = state.spotify.lock().unwrap().clone();
-    if let Some(a) = cached.filter(|a| a.expires > net::now_ms() + 60_000) {
+    let http = state.http.clone();
+    spotify_access_once(
+        &state.spotify,
+        &state.spotify_refreshing,
+        state.secrets.as_ref(),
+        net::now_ms,
+        |refresh| async move {
+            net::spotify_refresh_request(&http, net::refresh_form(&client_id, &refresh)).await
+        },
+    )
+    .await
+}
+
+/// 2026-12: the session's access token, with at most one refresh on its way. Callers that arrive while one runs
+/// wait for it and take its token (Spotify rotates the refresh token: a second request with the same one is
+/// refused, which used to sign the DJ out). The Keychain's token is deleted only when Spotify says the grant is
+/// gone (`RefreshError::Gone`); a lost connection, a 5xx or a generic 400 is an error for this call and nothing
+/// more. `request` makes the refresh with the stored token.
+pub async fn spotify_access_once<F, Fut>(
+    cache: &std::sync::Mutex<Option<net::SpotifyAccess>>,
+    gate: &tauri::async_runtime::Mutex<()>,
+    secrets: &dyn secrets::SecretStore,
+    now_ms: fn() -> u64,
+    request: F,
+) -> Result<Option<net::SpotifyAccess>, net::NetError>
+where
+    F: FnOnce(String) -> Fut,
+    Fut: std::future::Future<Output = Result<serde_json::Value, net::RefreshError>>,
+{
+    let held = || {
+        let cached = cache.lock().unwrap().clone();
+        cached.filter(|a| a.expires > now_ms() + 60_000)
+    };
+    if let Some(a) = held() {
         return Ok(Some(a));
     }
-    let Some(refresh) = state.secrets.get(secrets::SPOTIFY_REFRESH) else {
+    let _one = gate.lock().await;
+    // the caller before us may have refreshed while we waited
+    if let Some(a) = held() {
+        return Ok(Some(a));
+    }
+    let Some(refresh) = secrets.get(secrets::SPOTIFY_REFRESH) else {
         return Ok(None);
     };
-    match net::spotify_token_request(&state.http, net::refresh_form(&client_id, &refresh)).await {
+    let answer = request(refresh.clone()).await;
+    // a sign-out or a new sign-in while the request was on its way wins: nothing of this answer is kept
+    if secrets.get(secrets::SPOTIFY_REFRESH).as_deref() != Some(refresh.as_str()) {
+        return Ok(held());
+    }
+    match answer {
         Ok(j) => {
-            let t = net::parse_token(&j, net::now_ms())?;
+            let t = net::parse_token(&j, now_ms())?;
             if let Some(r) = t.refresh.as_deref().filter(|r| *r != refresh) {
-                let _ = state.secrets.set(secrets::SPOTIFY_REFRESH, r);
+                let _ = secrets.set(secrets::SPOTIFY_REFRESH, r);
             }
-            *state.spotify.lock().unwrap() = Some(t.access.clone());
+            *cache.lock().unwrap() = Some(t.access.clone());
             Ok(Some(t.access))
         }
         // the grant is gone (revoked, or another Client ID): signed out, not an error
-        Err(e) if e.status == 401 => {
-            let _ = state.secrets.delete(secrets::SPOTIFY_REFRESH);
-            *state.spotify.lock().unwrap() = None;
+        Err(net::RefreshError::Gone) => {
+            let _ = secrets.delete(secrets::SPOTIFY_REFRESH);
+            *cache.lock().unwrap() = None;
             Ok(None)
         }
-        Err(e) => Err(e),
+        Err(net::RefreshError::Kept(e)) => Err(e),
     }
 }
 
@@ -546,5 +588,190 @@ pub fn floor_window(app: AppHandle, path: String) -> Res<String> {
     {
         let _ = (app, path);
         Err("On iPhone and iPad, show the Floor screen with AirPlay screen mirroring, or open the room's screen link on another device.".into())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::secrets::{Memory, SecretStore, SPOTIFY_REFRESH};
+    use serde_json::{json, Value};
+    use std::future::Future;
+    use std::pin::Pin;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::sync::{Arc, Mutex};
+    use std::task::{Context, Poll};
+    use tauri::async_runtime::{block_on, spawn, Mutex as Gate};
+
+    /// gives the other task a turn (a request that takes a moment)
+    struct Turn(u8);
+    impl Future for Turn {
+        type Output = ();
+        fn poll(mut self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<()> {
+            if self.0 == 0 {
+                return Poll::Ready(());
+            }
+            self.0 -= 1;
+            cx.waker().wake_by_ref();
+            Poll::Pending
+        }
+    }
+
+    struct Session {
+        cache: Mutex<Option<net::SpotifyAccess>>,
+        gate: Gate<()>,
+        secrets: Memory,
+        requests: AtomicUsize,
+    }
+    fn session(refresh: Option<&str>) -> Arc<Session> {
+        let secrets = Memory::default();
+        if let Some(r) = refresh {
+            secrets.set(SPOTIFY_REFRESH, r).unwrap();
+        }
+        Arc::new(Session {
+            cache: Mutex::new(None),
+            gate: Gate::new(()),
+            secrets,
+            requests: AtomicUsize::new(0),
+        })
+    }
+    fn now() -> u64 {
+        1_000_000
+    }
+    /// one call of `spotify_access_once` whose refresh answers `answer` (given the refresh token it was sent)
+    async fn access(
+        s: Arc<Session>,
+        answer: fn(&str) -> Result<Value, net::RefreshError>,
+    ) -> Result<Option<net::SpotifyAccess>, net::NetError> {
+        let counted = s.clone();
+        spotify_access_once(&s.cache, &s.gate, &s.secrets, now, |refresh| async move {
+            counted.requests.fetch_add(1, Ordering::SeqCst);
+            Turn(8).await;
+            answer(&refresh)
+        })
+        .await
+    }
+    fn rotated(refresh: &str) -> Result<Value, net::RefreshError> {
+        // Spotify rotates the refresh token: the old one is refused from now on
+        if refresh != "refresh-1" {
+            return Err(net::RefreshError::Gone);
+        }
+        Ok(json!({ "access_token": "access-2", "refresh_token": "refresh-2", "expires_in": 3600 }))
+    }
+
+    #[test]
+    fn two_callers_at_once_make_one_refresh_and_both_get_its_token() {
+        let s = session(Some("refresh-1"));
+        let (a, b) = block_on(async {
+            let a = spawn(access(s.clone(), rotated));
+            let b = spawn(access(s.clone(), rotated));
+            (a.await.unwrap(), b.await.unwrap())
+        });
+        assert_eq!(s.requests.load(Ordering::SeqCst), 1);
+        assert_eq!(a.unwrap().unwrap().access, "access-2");
+        assert_eq!(b.unwrap().unwrap().access, "access-2");
+        assert_eq!(s.secrets.get(SPOTIFY_REFRESH).as_deref(), Some("refresh-2"));
+        // and the next call needs no request at all
+        let c = block_on(access(s.clone(), rotated)).unwrap().unwrap();
+        assert_eq!(c.access, "access-2");
+        assert_eq!(s.requests.load(Ordering::SeqCst), 1);
+    }
+
+    #[test]
+    fn a_lost_connection_or_a_generic_400_keeps_the_keychain_token() {
+        for answer in [
+            (|_: &str| {
+                Err(net::RefreshError::Kept(net::NetError::new(
+                    "Can't reach Spotify.",
+                    503,
+                )))
+            }) as fn(&str) -> Result<Value, net::RefreshError>,
+            |_: &str| {
+                Err(net::refresh_refusal(
+                    400,
+                    &json!({ "error": "invalid_request" }),
+                ))
+            },
+            |_: &str| Err(net::refresh_refusal(400, &Value::Null)),
+            |_: &str| Err(net::refresh_refusal(500, &Value::Null)),
+            |_: &str| Err(net::refresh_refusal(429, &Value::Null)),
+        ] {
+            let s = session(Some("refresh-1"));
+            let e = block_on(access(s.clone(), answer)).unwrap_err();
+            assert_ne!(e.status, 401);
+            assert_eq!(s.secrets.get(SPOTIFY_REFRESH).as_deref(), Some("refresh-1"));
+            // the next call asks again, and a working network signs nobody in anew
+            let a = block_on(access(s.clone(), rotated)).unwrap().unwrap();
+            assert_eq!(a.access, "access-2");
+        }
+    }
+
+    #[test]
+    fn only_invalid_grant_signs_the_dj_out() {
+        let s = session(Some("refresh-1"));
+        let gone = |_: &str| {
+            Err(net::refresh_refusal(
+                400,
+                &json!({ "error": "invalid_grant" }),
+            ))
+        };
+        assert_eq!(block_on(access(s.clone(), gone)), Ok(None));
+        assert_eq!(s.secrets.get(SPOTIFY_REFRESH), None);
+        // not signed in: no request
+        assert_eq!(block_on(access(s.clone(), rotated)), Ok(None));
+        assert_eq!(s.requests.load(Ordering::SeqCst), 1);
+    }
+
+    #[test]
+    fn a_sign_out_or_a_new_sign_in_during_the_refresh_wins() {
+        // signed out while the request was on its way: its token is not kept
+        let s = session(Some("refresh-1"));
+        let at = &*s;
+        let got = block_on(spotify_access_once(
+            &s.cache,
+            &s.gate,
+            &s.secrets,
+            now,
+            |refresh| async move {
+                at.secrets.delete(SPOTIFY_REFRESH).unwrap();
+                rotated(&refresh)
+            },
+        ));
+        assert_eq!(got, Ok(None));
+        assert_eq!(s.secrets.get(SPOTIFY_REFRESH), None);
+        assert_eq!(*s.cache.lock().unwrap(), None);
+
+        // signed in again while a refusal was on its way: the new session is not deleted
+        let s = session(Some("refresh-1"));
+        let at = &*s;
+        let got = block_on(spotify_access_once(
+            &s.cache,
+            &s.gate,
+            &s.secrets,
+            now,
+            |_| async move {
+                at.secrets.set(SPOTIFY_REFRESH, "refresh-9").unwrap();
+                Err(net::RefreshError::Gone)
+            },
+        ));
+        assert_eq!(got, Ok(None));
+        assert_eq!(s.secrets.get(SPOTIFY_REFRESH).as_deref(), Some("refresh-9"));
+    }
+
+    #[test]
+    fn a_token_that_is_still_good_needs_no_request() {
+        let s = session(Some("refresh-1"));
+        let good = net::SpotifyAccess {
+            access: "access-1".into(),
+            expires: now() + 600_000,
+            scopes: vec![],
+        };
+        *s.cache.lock().unwrap() = Some(good.clone());
+        assert_eq!(block_on(access(s.clone(), rotated)), Ok(Some(good)));
+        assert_eq!(s.requests.load(Ordering::SeqCst), 0);
+        // inside its last minute it is renewed
+        s.cache.lock().unwrap().as_mut().unwrap().expires = now() + 30_000;
+        let a = block_on(access(s.clone(), rotated)).unwrap().unwrap();
+        assert_eq!(a.access, "access-2");
     }
 }
