@@ -4,6 +4,7 @@ import {
   enabled,
   type Session,
   SPOTIFY,
+  sessionState as sessionStateFor,
   withSession as withSessionFor,
 } from "./oauth";
 
@@ -19,6 +20,7 @@ export type { Session };
 
 export const hostedEnabled = async () => enabled(SPOTIFY);
 export const withSession = (req: Request, origin: string) => withSessionFor(SPOTIFY, req, origin);
+export const sessionState = (req: Request, origin: string) => sessionStateFor(SPOTIFY, req, origin);
 export const clearSessionCookie = () => clearFor(SPOTIFY);
 export { ApiError as SpotifyError, isRateLimited } from "@/lib/providerApi";
 export {

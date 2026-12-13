@@ -218,3 +218,124 @@ describe("playlist sync: the YouTube writer (sync: true)", () => {
     expect(st.error).toMatch(/YouTube/i);
   });
 });
+
+describe("2026-12: the writers say which failures can pass (retried by themselves) and which cannot", () => {
+  const exported = () => {
+    const plan = spotifyPlanFor(withoutCortinas(night), {}, { includeCortinas: false, dropBypassed: true });
+    const found = Object.fromEntries(plan.items.map((it, i) => [it.id, `spotify:track:row${i}`]));
+    rememberExport(night, { service: "spotify", id: "pl1", url: "u", includeCortinas: false, found });
+  };
+  const json = (status: number, v: unknown, headers: Record<string, string> = {}) =>
+    new Response(JSON.stringify(v), { status, headers: { "content-type": "application/json", ...headers } });
+  /** /api/spotify/me: no hosted session; everything else by `answer` */
+  const stub = (answer: (url: string) => Response) =>
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.startsWith("/api/spotify/me")) return json(200, { hosted: false, user: null });
+        return answer(url);
+      }),
+    );
+
+  /** the writer waits between its own tries (lib/spotifyWrite.ts): the clock is moved on until the sync settles */
+  const settled = async (run: Promise<unknown>) => {
+    let done = false;
+    void run.finally(() => {
+      done = true;
+    });
+    while (!done) await vi.advanceTimersByTimeAsync(1000);
+  };
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("the token cannot be renewed without a network: the token stays, the sync waits and retries", async () => {
+    const stale = { access: "old", refresh: "byo-refresh", expires: Date.now() - 1 };
+    useStore.setState({ spotifyToken: stale });
+    stub(() => {
+      throw new TypeError("Failed to fetch");
+    });
+    exported();
+    await playlistSyncer.flush(night);
+    const st = statusOf(night.id, "spotify");
+    expect(st).toMatchObject({ state: "error", error: "No connection to Spotify. Try again in a moment." });
+    expect(st.retryAt).toBeTruthy();
+    expect(useStore.getState().spotifyToken).toEqual(stale);
+  });
+
+  it("Spotify ended the grant: the DJ is asked to connect again, nothing is retried", async () => {
+    useStore.setState({ spotifyToken: { access: "old", refresh: "byo-refresh", expires: Date.now() - 1 } });
+    stub(() => json(400, { error: "invalid_grant" }));
+    exported();
+    await playlistSyncer.flush(night);
+    const st = statusOf(night.id, "spotify");
+    expect(st).toMatchObject({ state: "error", error: "connect Spotify again in Settings" });
+    expect(st.retryAt).toBeUndefined();
+    expect(useStore.getState().spotifyToken).toBeNull();
+  });
+
+  it("the session cannot be asked about (no network at all): a failure that can pass", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        throw new TypeError("Failed to fetch");
+      }),
+    );
+    exported();
+    await playlistSyncer.flush(night);
+    expect(statusOf(night.id, "spotify").retryAt).toBeTruthy();
+    expect(useStore.getState().spotifyToken).toMatchObject({ access: "byo-access" });
+  });
+
+  it("Spotify answers 503 to the write: retried; a 403: the DJ's Retry only", async () => {
+    vi.useFakeTimers();
+    stub(() => json(503, { error: { status: 503, message: "Service unavailable" } }));
+    exported();
+    await settled(playlistSyncer.flush(night));
+    expect(statusOf(night.id, "spotify")).toMatchObject({ state: "error" });
+    expect(statusOf(night.id, "spotify").retryAt).toBeTruthy();
+
+    stub(() => json(403, { error: { status: 403, message: "Forbidden" } }));
+    await settled(playlistSyncer.flush(night));
+    expect(statusOf(night.id, "spotify")).toMatchObject({ state: "error" });
+    expect(statusOf(night.id, "spotify").retryAt).toBeUndefined();
+  });
+
+  it("a long pause Spotify asks for is kept: no retry before its Retry-After", async () => {
+    vi.useFakeTimers();
+    stub(() => json(429, {}, { "retry-after": "240" }));
+    exported();
+    await settled(playlistSyncer.flush(night));
+    const before = Date.now();
+    const st = statusOf(night.id, "spotify");
+    expect(st.state).toBe("error");
+    expect(Date.parse(st.retryAt!)).toBeGreaterThanOrEqual(before + 239_000);
+  });
+});
+
+describe("2026-12: when a night is playing from Spotify (lib/spotifyBurst.ts)", () => {
+  it("a started night that is not stopped, in Spotify mode or with a Spotify item", async () => {
+    const { spotifyNightLive, spotifyNightPlaying, setSpotifyNightProbe } = await import("./spotifyBurst");
+    const b = { started: true, state: "playing", sourceMode: "spotify", sources: [] as string[] };
+    expect(spotifyNightLive(b)).toBe(true);
+    expect(spotifyNightLive({ ...b, state: "cortina" })).toBe(true);
+    // a paused night is still the night: its next play request comes any moment
+    expect(spotifyNightLive({ ...b, state: "paused" })).toBe(true);
+    expect(spotifyNightLive({ ...b, sourceMode: "file", sources: ["file", "spotify"] })).toBe(true);
+    expect(spotifyNightLive({ ...b, sourceMode: "file", sources: ["file"] })).toBe(false);
+    expect(spotifyNightLive({ ...b, state: "stopped" })).toBe(false);
+    expect(spotifyNightLive({ ...b, state: "idle" })).toBe(false);
+    expect(spotifyNightLive({ ...b, started: false })).toBe(false);
+    // no Booth loaded: no night plays; a probe that throws never holds the sync for good
+    setSpotifyNightProbe(null);
+    expect(spotifyNightPlaying()).toBe(false);
+    setSpotifyNightProbe(() => true);
+    expect(spotifyNightPlaying()).toBe(true);
+    setSpotifyNightProbe(() => {
+      throw new Error("x");
+    });
+    expect(spotifyNightPlaying()).toBe(false);
+    setSpotifyNightProbe(null);
+  });
+});

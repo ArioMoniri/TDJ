@@ -241,6 +241,15 @@ function defaultLoadSdk(): Promise<SdkPlayerCtor> {
 }
 
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+/** how long `/api/spotify/access` may take before it counts as unreachable */
+const TOKEN_TIMEOUT_MS = 10_000;
+/** 2026-12: Spotify's token route could not be reached (no network, a timeout, a 5xx): the DJ is still logged in */
+export class SpotifyOffline extends Error {
+  constructor() {
+    super(tx("booth.sources.spotify.no_connection"));
+    this.name = "SpotifyOffline";
+  }
+}
 // the wall clock (fake timers in the tests drive it too)
 const now = () => Date.now();
 
@@ -300,7 +309,11 @@ export class SpotifyAdapter implements SourceAdapter, ExternalPlayer {
   private onLog: Options["onLog"];
   private deviceWaitMs: number;
   private waitPollMs: number;
-  private tokenCache: { access: string; until: number } | null = null;
+  /** `until`: when a new one is asked for; `expires`: when Spotify stops honouring this one */
+  private tokenCache: { access: string; until: number; expires: number } | null = null;
+  private tokenFlight: Promise<{ access: string } | "expired" | "offline"> | null = null;
+  private tokenFails = 0;
+  private tokenRetryAt = 0;
   private connecting: Promise<void> | null = null;
   private reconnecting: Promise<boolean> | null = null;
   private titles = new Map<string, string>();
@@ -371,12 +384,13 @@ export class SpotifyAdapter implements SourceAdapter, ExternalPlayer {
     reconnect?: boolean;
     premium?: boolean | null;
   }> {
+    // 2026-12: the session route unreachable (no network, a 5xx) is a lost connection, not "not logged in"
     const j = await this.fetchImpl("/api/spotify/me")
-      .then((r) => (r.ok ? r.json() : null))
-      .catch(() => null);
+      .then((r) => (r.ok ? r.json() : r.status >= 500 ? { unreachable: true } : null))
+      .catch(() => ({ unreachable: true }));
     if (!j?.user) {
       this.premium = null;
-      return { ok: false, reason: NOT_LOGGED_IN() };
+      return { ok: false, reason: j?.unreachable ? new SpotifyOffline().message : NOT_LOGGED_IN() };
     }
     const scopes: string[] | undefined = Array.isArray(j.scopes) ? j.scopes : undefined;
     if (scopes && !STREAMING_SCOPES.every((x) => scopes.includes(x))) {
@@ -425,19 +439,76 @@ export class SpotifyAdapter implements SourceAdapter, ExternalPlayer {
 
   /* ---------- the token ---------- */
 
-  private async token(fresh = false): Promise<string> {
+  /**
+   * 2026-12: the access token, from `/api/spotify/access`. A lost connection is not an expired session: when the
+   * route cannot be reached (no network, a timeout, a 5xx) the token already held is used for as long as Spotify
+   * honours it, and the route is asked again a little later (5 s, doubling to a minute) without holding a playback
+   * command back. Only the route's own 401 (or 404: no Spotify here) ends the session. `rejected` is a token Spotify
+   * just refused (a 401 from the Web API): never handed out again. Concurrent callers share one request.
+   */
+  private async token(fresh = false, rejected?: string): Promise<string> {
+    const held = () => {
+      const k = this.tokenCache;
+      return k && k.expires > Date.now() && k.access !== rejected ? k.access : null;
+    };
     const c = this.tokenCache;
     if (!fresh && c && c.until > Date.now()) return c.access;
-    const j = await this.fetchImpl("/api/spotify/access")
-      .then((r) => (r.ok ? r.json() : null))
-      .catch(() => null);
-    if (!j?.access) {
-      this.tokenCache = null;
-      throw new Error(tx("booth.sources.spotify.spotify_session_expired_log_in_again"));
+    if (Date.now() < this.tokenRetryAt) {
+      const h = held();
+      if (h) return h;
     }
+    this.tokenFlight ??= this.fetchToken().finally(() => {
+      this.tokenFlight = null;
+    });
+    const r = await this.tokenFlight;
+    if (r === "expired") throw new Error(tx("booth.sources.spotify.spotify_session_expired_log_in_again"));
+    if (r === "offline") {
+      const h = held();
+      if (h) return h;
+      throw new SpotifyOffline();
+    }
+    return r.access;
+  }
+  private async fetchToken(): Promise<{ access: string } | "expired" | "offline"> {
+    const offline = () => {
+      this.tokenFails++;
+      this.tokenRetryAt = Date.now() + Math.min(60_000, 5_000 * 2 ** (this.tokenFails - 1));
+      return "offline" as const;
+    };
+    const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let r: Response;
+    try {
+      r = await Promise.race([
+        this.fetchImpl("/api/spotify/access", { cache: "no-store", ...(ctl ? { signal: ctl.signal } : {}) }),
+        new Promise<never>((_, no) => {
+          timer = setTimeout(() => {
+            ctl?.abort();
+            no(new Error("timeout"));
+          }, TOKEN_TIMEOUT_MS);
+        }),
+      ]);
+    } catch {
+      return offline();
+    } finally {
+      clearTimeout(timer);
+    }
+    // the route's own word that there is no session (401) or no Spotify on this deployment (404)
+    if (r.status === 401 || r.status === 404) {
+      this.tokenCache = null;
+      return "expired";
+    }
+    const j = r.ok ? await r.json().catch(() => null) : null;
+    if (typeof j?.access !== "string" || !j.access) return offline();
+    this.tokenFails = 0;
+    this.tokenRetryAt = 0;
     const exp = typeof j.expires === "number" ? j.expires : Date.now() + 5 * 60_000;
-    this.tokenCache = { access: j.access as string, until: Math.min(exp - 60_000, Date.now() + 10 * 60_000) };
-    return j.access as string;
+    this.tokenCache = {
+      access: j.access,
+      until: Math.min(exp - 60_000, Date.now() + 10 * 60_000),
+      expires: exp,
+    };
+    return { access: j.access };
   }
 
   /* ---------- the Web API ---------- */
@@ -453,8 +524,9 @@ export class SpotifyAdapter implements SourceAdapter, ExternalPlayer {
     ctx: { op?: string; uri?: string; quiet?: boolean } = {},
   ): Promise<Response> {
     let fresh = false;
+    let refused: string | undefined;
     for (let attempt = 0; ; attempt++) {
-      const t = await this.token(fresh);
+      const t = await this.token(fresh, refused);
       const r = await this.fetchImpl(`${API}${path}`, {
         method,
         headers: { authorization: `Bearer ${t}`, "content-type": "application/json" },
@@ -488,6 +560,7 @@ export class SpotifyAdapter implements SourceAdapter, ExternalPlayer {
       if (attempt > 0) throw err;
       if (r.status === 401) {
         fresh = true;
+        refused = t;
         continue;
       }
       if (r.status === 429) {
@@ -585,8 +658,12 @@ export class SpotifyAdapter implements SourceAdapter, ExternalPlayer {
     const p = new Player({
       name: tx("booth.sources.spotify.tdj_booth"),
       getOAuthToken: (cb) =>
-        this.token(true).then(cb, () =>
-          this.onBanner?.(tx("booth.sources.spotify.spotify_session_expired_log_in_again")),
+        this.token(true).then(cb, (e) =>
+          this.onBanner?.(
+            e instanceof SpotifyOffline
+              ? e.message
+              : tx("booth.sources.spotify.spotify_session_expired_log_in_again"),
+          ),
         ),
       volume: this.master,
     });

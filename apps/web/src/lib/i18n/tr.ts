@@ -1263,6 +1263,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
     "Spotify bu cihazda çalmayı reddediyor. Salon altından başka bir cihaz seçin.",
   "booth.sources.spotify.no_fades_on_ipad_with_spotify":
     "iPad'de Spotify ile kısma yok: kortinalar bunun yerine planlanan saniyede durur.",
+  "booth.sources.spotify.no_connection": "Spotify'a bağlantı yok. Oturumunuz açık; T-DJ yeniden deniyor.",
   "booth.sources.spotify.no_spotify_track_for_this_item": "Bu parça için Spotify kaydı yok",
   "booth.sources.spotify.not_logged_in_with_spotify": "Spotify ile giriş yapılmadı.",
   "booth.sources.spotify.open_spotify": "Spotify'ı aç",
@@ -4397,6 +4398,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "spotify.dropbox": "Dropbox",
   "spotify.export_answered": "Aktarım {status} yanıtını verdi",
   "spotify.google_drive": "Google Drive",
+  "spotify.no_connection": "Spotify'a bağlantı yok. Biraz sonra yeniden deneyin.",
   "spotify.refresh_failed": "yenileme başarısız oldu",
   "spotify.spotify": "Spotify",
   "spotify.spotify_2": "Spotify {path}: {status} {p1}",
@@ -5654,6 +5656,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "sync.pending": "{name}: {n} değişiklik 5 sn içinde gönderilecek",
   "sync.syncing": "{name}: liste güncelleniyor…",
   "sync.failed": "{name}: güncellenmedi — {error}",
+  "sync.failed_retrying": "{name}: henüz güncellenmedi — {error}. T-DJ kendiliğinden yeniden deneyecek.",
   "sync.updated": "{name} listesi güncellendi · {n} değişiklik",
   "sync.in_step": "{name} listesi geceyle aynı",
   "sync.cover_updated": "Kapak geceden yeniden çizildi",

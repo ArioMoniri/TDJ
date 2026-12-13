@@ -27,7 +27,7 @@ import { boothCortinaStop, musicSec } from "@/lib/lengths";
 import { sendAlert } from "@/lib/notify";
 import { boothMeta, type Say } from "@/lib/nowPlayingMeta";
 import { cancelPowerFrame, frameBudget, isSaving, powerFrame } from "@/lib/power";
-import { markSpotifyBurst } from "@/lib/spotifyBurst";
+import { markSpotifyBurst, setSpotifyNightProbe, spotifyNightLive } from "@/lib/spotifyBurst";
 import { useStore } from "@/lib/store";
 import { toast } from "@/lib/toast";
 import { NightAlerts } from "./alerts";
@@ -1624,6 +1624,8 @@ export const useBooth = create<BoothStore>()((set, get) => ({
   },
   ...seekActions(set, get),
 }));
+// 2026-12: the exported playlists' sync holds its retries while a night plays from Spotify (lib/spotifyBurst.ts)
+setSpotifyNightProbe(() => spotifyNightLive(useBooth.getState()));
 
 /* ---------- 2026-11: start from any row, Previous / Next now, seek ---------- */
 function seekActions(set: (p: Partial<BoothStore>) => void, get: () => BoothStore) {

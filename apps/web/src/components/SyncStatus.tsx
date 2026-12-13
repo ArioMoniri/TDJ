@@ -21,7 +21,9 @@ export function syncLine(service: SyncService, s: SyncStatus): string {
   if (s.state === "pending")
     return s.changes === 1 ? t("sync.pending_one", { name }) : t("sync.pending", { name, n: s.changes });
   if (s.state === "syncing") return t("sync.syncing", { name });
-  if (s.state === "error") return t("sync.failed", { name, error: s.error ?? "" });
+  // 2026-12: a failure that can pass is tried again by itself (lib/playlistSync.ts); Retry stays either way
+  if (s.state === "error")
+    return t(s.retryAt ? "sync.failed_retrying" : "sync.failed", { name, error: s.error ?? "" });
   if (s.state === "ok" && s.changes === 1) return t("sync.updated_one", { name });
   if (s.state === "ok" && s.changes > 0) return t("sync.updated", { name, n: s.changes });
   return t("sync.in_step", { name });

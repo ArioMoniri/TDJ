@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
+import { grantGone } from "@/lib/providerApi";
 import { appErrorUrl, appReturnUrl, appState, isAppState, makeTicket, redeemTicket } from "./appTicket";
 import { type ConfigKey, ConfigUnavailableError, getConfig } from "./config";
 import { clearCookieHeader, cookieHeader, readCookie, requestOrigin, seal, unseal } from "./cookies";
@@ -237,22 +238,35 @@ export async function sessionCookie(p: Provider, s: Session, origin: string): Pr
 }
 export const clearSessionCookie = (p: Provider) => clearCookieHeader(p.cookie);
 
-/** The current session with a valid access token, refreshing when it is about to expire (then `setCookie` is set). */
+/**
+ * The current session with a valid access token, refreshing when it is about to expire (then `setCookie` is set).
+ * 2026-12: `unreachable` when the refresh could not be made (no network, a 5xx, a refusal that is not
+ * `invalid_grant`): the session is still the DJ's, and nothing may sign them out for it.
+ */
+export async function sessionState(
+  p: Provider,
+  req: Request,
+  origin: string,
+): Promise<{ session: Session; setCookie?: string } | "none" | "unreachable"> {
+  const s = await readSession(p, req);
+  if (!s) return "none";
+  if (s.expires > Date.now() + 60_000) return { session: s };
+  if (!s.refresh) return "none";
+  try {
+    const fresh = await refreshSession(p, s);
+    return { session: fresh, setCookie: await sessionCookie(p, fresh, origin) };
+  } catch (e) {
+    return e instanceof TokenError && grantGone(e.status, e.body) ? "none" : "unreachable";
+  }
+}
+/** `sessionState` for the routes that only ask "is there a session now": none and unreachable are both null. */
 export async function withSession(
   p: Provider,
   req: Request,
   origin: string,
 ): Promise<{ session: Session; setCookie?: string } | null> {
-  const s = await readSession(p, req);
-  if (!s) return null;
-  if (s.expires > Date.now() + 60_000) return { session: s };
-  if (!s.refresh) return null;
-  try {
-    const fresh = await refreshSession(p, s);
-    return { session: fresh, setCookie: await sessionCookie(p, fresh, origin) };
-  } catch {
-    return null;
-  }
+  const s = await sessionState(p, req, origin);
+  return typeof s === "string" ? null : s;
 }
 
 /* ---------- route helpers ---------- */

@@ -82,6 +82,11 @@ export interface PlaylistCheck extends VerifyResult {
   /** set when Spotify stopped the write or the read (a long rate limit, an error): the check is what was seen */
   error?: string;
   retryAfter?: number;
+  /**
+   * 2026-12, with `error`: Spotify's HTTP status for it, 0 when the request never arrived (no network); absent when
+   * the error was not a request's. The playlists' sync reads it to tell a failure that can pass from one that cannot.
+   */
+  errorStatus?: number;
 }
 
 /** A writer bound to one token: remembers whether the playlist endpoints answer under `/items` or the older `/tracks`. */
@@ -230,10 +235,14 @@ export async function writeVerified(
   const uris = [...urisIn];
   let error: string | undefined;
   let retryAfter: number | undefined;
+  let errorStatus: number | undefined;
   const fail = (e: unknown) => {
     error = (e as Error)?.message ?? String(e);
     const ra = retryAfterOf(e);
     if (ra !== null) retryAfter = ra;
+    const name = (e as { name?: unknown } | null)?.name;
+    const unsent = e instanceof TypeError || name === "AbortError" || name === "TimeoutError";
+    errorStatus = statusOf(e) ?? (unsent ? 0 : undefined);
   };
   const writes = w.mode !== "check";
   const before = !writes
@@ -329,6 +338,7 @@ export async function writeVerified(
     rows: seen,
     ...(error ? { error } : {}),
     ...(retryAfter !== undefined ? { retryAfter } : {}),
+    ...(error !== undefined && errorStatus !== undefined ? { errorStatus } : {}),
   };
 }
 

@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { t } from "@/lib/i18n";
 import { bestMatch, type Match, type MatchItem, rejectReason, searchQueries } from "@/lib/match";
+import { grantGone } from "@/lib/providerApi";
 import { validSpotifyClientId } from "@/lib/spotifyOwnApp";
 import { findPlayable, marketOf, createPlaylist as webCreatePlaylist, writePlaylist } from "@/lib/spotifyWeb";
 import type { PlaylistCheck } from "@/lib/spotifyWrite";
@@ -67,6 +68,13 @@ export async function finishAuth(clientId: string, code: string) {
   };
 }
 
+/** 2026-12: Spotify's token endpoint said `invalid_grant`: the sign-in is over (revoked, or another Client ID) */
+export class SpotifyAuthRejected extends Error {}
+
+/**
+ * A new access token for a bring-your-own Client ID. Throws `SpotifyAuthRejected` only for `invalid_grant`; any
+ * other failure (no network, a timeout, a 5xx, a 429, another 400) is an ordinary Error and ends nothing.
+ */
 export async function refresh(clientId: string, refreshToken: string) {
   const r = await fetch("https://accounts.spotify.com/api/token", {
     method: "POST",
@@ -77,13 +85,62 @@ export async function refresh(clientId: string, refreshToken: string) {
       refresh_token: refreshToken,
     }),
   });
-  if (!r.ok) throw new Error(t("spotify.refresh_failed"));
+  if (!r.ok) {
+    const body = await r.text().catch(() => "");
+    if (grantGone(r.status, body)) throw new SpotifyAuthRejected(t("spotify.refresh_failed"));
+    throw new Error(t("spotify.refresh_failed"));
+  }
   const j = await r.json();
+  if (typeof j?.access_token !== "string" || !j.access_token) throw new Error(t("spotify.refresh_failed"));
   return {
     access: j.access_token as string,
     refresh: (j.refresh_token ?? refreshToken) as string,
     expires: Date.now() + (j.expires_in ?? 3600) * 1000,
+    ...(typeof j.scope === "string" && j.scope ? { scope: j.scope as string } : {}),
   };
+}
+
+type ByoToken = NonNullable<ReturnType<typeof useStore.getState>["spotifyToken"]>;
+export type ByoTokenState =
+  | { ok: true; token: ByoToken }
+  /** signed-out: no token or Client ID; rejected: Spotify ended the grant (the token is dropped); offline: kept */
+  | { ok: false; reason: "signed-out" | "rejected" | "offline" };
+let byoFlight: { key: string; run: Promise<ByoTokenState> } | null = null;
+/**
+ * 2026-12: the own-Client-ID token, renewed when it is about to run out. Every caller (the export sheet, the
+ * playlists' sync) goes through here: one refresh at a time (Spotify rotates the refresh token, so a second request
+ * with the same one is refused and used to sign the DJ out), its token put in the store once. The token is dropped
+ * only when Spotify says the grant is gone; a lost connection leaves it for the next try.
+ */
+export function freshByoToken(): Promise<ByoTokenState> {
+  const st = useStore.getState();
+  const token = st.spotifyToken;
+  const clientId = st.settings.spotifyClientId;
+  if (!token || !clientId) return Promise.resolve({ ok: false, reason: "signed-out" });
+  const from = token.refresh;
+  if (token.expires >= Date.now() + 60_000 || !from) return Promise.resolve({ ok: true, token });
+  const key = `${clientId}|${from}`;
+  if (byoFlight?.key === key) return byoFlight.run;
+  /** the store still holds the token this refresh started from (no sign-out or new sign-in meanwhile) */
+  const current = () => useStore.getState().spotifyToken?.refresh === from;
+  const run = (async (): Promise<ByoTokenState> => {
+    try {
+      const fresh: ByoToken = {
+        ...(token.scope ? { scope: token.scope } : {}),
+        ...(await refresh(clientId, from)),
+      };
+      if (current()) useStore.getState().setSpotifyToken(fresh);
+      return { ok: true, token: fresh };
+    } catch (e) {
+      if (!(e instanceof SpotifyAuthRejected)) return { ok: false, reason: "offline" };
+      if (current()) useStore.getState().setSpotifyToken(null);
+      return { ok: false, reason: "rejected" };
+    }
+  })().finally(() => {
+    if (byoFlight?.run === run) byoFlight = null;
+  });
+  byoFlight = { key, run };
+  return run;
 }
 
 /** Spotify answered 429 and would not let the browser wait it out: `retryAfter` seconds is what it asked for. */
@@ -254,6 +311,8 @@ export interface HostedState {
   notListed?: boolean;
   /** what Spotify answered when it refused (shown as it came, so the DJ can tell a missing listing from Premium) */
   refusal?: string;
+  /** 2026-12: the session is there but Spotify could not be reached to renew it (nothing is signed out for that) */
+  unreachable?: boolean;
 }
 export async function fetchHosted(): Promise<HostedState> {
   try {
@@ -264,6 +323,7 @@ export async function fetchHosted(): Promise<HostedState> {
       user: r.ok ? (j.user ?? null) : null,
       token: r.ok ? j.token : undefined,
       scopes: r.ok && Array.isArray(j.scopes) ? j.scopes : undefined,
+      ...(j.unreachable || r.status >= 500 ? { unreachable: true } : {}),
       ...(r.ok && j.notListed && !j.user
         ? {
             notListed: true,
@@ -272,7 +332,8 @@ export async function fetchHosted(): Promise<HostedState> {
         : {}),
     };
   } catch {
-    return { hosted: false, user: null };
+    // no network (or no answer that can be read): nothing is known about the session, and nothing is dropped
+    return { hosted: false, user: null, unreachable: true };
   }
 }
 export const hostedLoginUrl = (next = "/settings") => `/api/spotify/login?next=${encodeURIComponent(next)}`;
@@ -299,6 +360,32 @@ export interface PlaylistResult {
  * Creates the playlist from `uris` (matched first through `hostedMatch`), or appends them to `playlistId` (the
  * "Try again" after a rate limit). `playlist` alone makes the server match the unresolved tracks itself.
  */
+/**
+ * 2026-12: one of the app's own routes said no. `status` and `retryAfter` (seconds, from the Retry-After header or
+ * the answer's `rateLimited`) let a caller tell a failure that can pass from one that cannot (lib/playlistSync.ts).
+ */
+export class RouteError extends Error {
+  status: number;
+  retryAfter?: number;
+  constructor(message: string, status: number, retryAfter?: number) {
+    super(message);
+    this.status = status;
+    if (retryAfter !== undefined) this.retryAfter = retryAfter;
+  }
+}
+/** the answer of one of the app's routes as JSON; anything but a 2xx with JSON throws a RouteError */
+async function routeJson<T>(r: Response, fallback: string): Promise<T> {
+  const j = (await r.json().catch(() => null)) as (T & { error?: string; rateLimited?: unknown }) | null;
+  if (r.ok && j) return j;
+  const header = Number(r.headers.get("retry-after"));
+  const asked = typeof j?.rateLimited === "number" ? j.rateLimited : header;
+  throw new RouteError(
+    (typeof j?.error === "string" && j.error) || fallback,
+    // a 2xx that is not JSON is a gateway's page, not the route's answer
+    r.ok ? 502 : r.status,
+    Number.isFinite(asked) && asked > 0 ? Math.ceil(asked) : undefined,
+  );
+}
 export async function hostedCreatePlaylist(body: {
   playlist?: unknown;
   uris?: string[];
@@ -320,9 +407,7 @@ export async function hostedCreatePlaylist(body: {
     headers: { "content-type": "application/json" },
     body: JSON.stringify(body),
   });
-  const j = await r.json();
-  if (!r.ok) throw new Error(j.error ?? t("spotify.spotify_answered", { status: r.status }));
-  return j as PlaylistResult;
+  return routeJson<PlaylistResult>(r, t("spotify.spotify_answered", { status: r.status }));
 }
 export interface MatchResponse {
   matches: Match[];
@@ -337,9 +422,7 @@ export async function hostedMatch(items: MatchItem[]): Promise<MatchResponse> {
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ items }),
   });
-  const j = await r.json();
-  if (!r.ok) throw new Error(j.error ?? t("spotify.spotify_answered", { status: r.status }));
-  return j as MatchResponse;
+  return routeJson<MatchResponse>(r, t("spotify.spotify_answered", { status: r.status }));
 }
 
 export type ConnectApp = "spotify" | "youtube_data_api" | "dropbox" | "google_drive";
@@ -472,13 +555,17 @@ export async function directPost<T>(path: string, body: Record<string, unknown>)
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ ...body, next: `${location.pathname}${location.search}` }),
   });
-  const j = await r.json();
-  if (r.status === 403 && j.error === "needs_scope" && typeof j.login === "string") {
-    location.assign(j.login);
-    return new Promise<T>(() => {});
+  if (r.status === 403) {
+    const j = await r
+      .clone()
+      .json()
+      .catch(() => null);
+    if (j?.error === "needs_scope" && typeof j.login === "string") {
+      location.assign(j.login);
+      return new Promise<T>(() => {});
+    }
   }
-  if (!r.ok) throw new Error(j.error ?? t("spotify.answered", { path, status: r.status }));
-  return j as T;
+  return routeJson<T>(r, t("spotify.answered", { path, status: r.status }));
 }
 export interface FileResult {
   path: string;
@@ -553,7 +640,7 @@ function applyHostedToken(h: HostedState) {
     try {
       sessionStorage.removeItem("tdj-pkce");
     } catch {}
-  } else if (h.hosted && !h.user && cur && !cur.refresh) setSpotifyToken(null); // a hosted token that was logged out
+  } else if (h.hosted && !h.user && !h.unreachable && cur && !cur.refresh) setSpotifyToken(null); // a hosted token that was logged out
 }
 
 /**

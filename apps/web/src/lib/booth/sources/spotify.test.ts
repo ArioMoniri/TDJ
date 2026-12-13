@@ -1017,3 +1017,139 @@ describe("2026-11: the Spotify app interrupted (a call, Siri, another app) — t
     h.cancel(true);
   });
 });
+
+describe("2026-12: a lost connection is never called an expired session", () => {
+  /** `/api/spotify/access` answered by `access(n)`; every Web API call 200 with the listed device */
+  function net(access: (n: number) => Response | Promise<Response>) {
+    let n = 0;
+    const seen: string[] = [];
+    const fetchImpl = vi.fn(async (url: string, init?: RequestInit) => {
+      if (url === "/api/spotify/access") return access(++n);
+      seen.push(new Headers(init?.headers).get("authorization") ?? "");
+      return json({ devices: [dev("dev-1")] });
+    });
+    return { fetchImpl: fetchImpl as unknown as typeof fetch, seen, asked: () => n };
+  }
+  const adapter = (fetchImpl: typeof fetch) =>
+    new SpotifyAdapter({ fetchImpl, noFades: false, phone: false });
+  /** one Web API call as the adapter makes it (its errors are not swallowed as `listDevices` does) */
+  const ask = (a: SpotifyAdapter) =>
+    (a as unknown as { api(m: string, p: string): Promise<Response> })
+      .api("GET", "/me/player/devices")
+      .then((r) => r.json())
+      .then((j: { devices: unknown[] }) => j.devices);
+  const EXPIRED = "Spotify session expired: log in again";
+
+  it("offline with a token that is still good: the Booth keeps using it and asks again quietly", async () => {
+    quiet();
+    vi.useFakeTimers();
+    vi.setSystemTime(0);
+    const s = net((n) => {
+      if (n === 1) return json({ access: "tok-1", expires: 3_600_000 });
+      if (n === 4) return json({ access: "tok-2", expires: 7_200_000 });
+      throw new TypeError("Failed to fetch");
+    });
+    const a = adapter(s.fetchImpl);
+    await ask(a);
+    // past the refresh mark (10 min), well inside the token's hour: the access route is unreachable
+    vi.setSystemTime(11 * 60_000);
+    await expect(ask(a)).resolves.toHaveLength(1);
+    expect(s.seen.at(-1)).toBe("Bearer tok-1");
+    expect(s.asked()).toBe(2);
+    // the next commands do not wait on a failing request each time
+    await ask(a);
+    await ask(a);
+    expect(s.asked()).toBe(2);
+    // …and it is asked again a little later; a 503 is as transient as no network
+    vi.setSystemTime(11 * 60_000 + 6_000);
+    await ask(a);
+    expect(s.asked()).toBe(3);
+    expect(s.seen.at(-1)).toBe("Bearer tok-1");
+    vi.setSystemTime(11 * 60_000 + 60_000);
+    await ask(a);
+    expect(s.asked()).toBe(4);
+    expect(s.seen.at(-1)).toBe("Bearer tok-2");
+  });
+
+  it("a 5xx from the access route keeps the token too", async () => {
+    quiet();
+    vi.useFakeTimers();
+    vi.setSystemTime(0);
+    const s = net((n) =>
+      n === 1 ? json({ access: "tok-1", expires: 3_600_000 }) : json({ error: "x" }, 503),
+    );
+    const a = adapter(s.fetchImpl);
+    await ask(a);
+    vi.setSystemTime(11 * 60_000);
+    await expect(ask(a)).resolves.toHaveLength(1);
+    expect(s.seen.at(-1)).toBe("Bearer tok-1");
+  });
+
+  it("no connection and no usable token: said in plain words, never 'session expired'", async () => {
+    quiet();
+    const s = net(() => {
+      throw new TypeError("Failed to fetch");
+    });
+    const a = adapter(s.fetchImpl);
+    const e = await ask(a).then(
+      () => null,
+      (x: Error) => x,
+    );
+    expect(e?.message).toMatch(/no connection/i);
+    expect(e?.message).not.toBe(EXPIRED);
+    // the token ran out while offline: still a connection problem
+    vi.useFakeTimers();
+    vi.setSystemTime(0);
+    const s2 = net((n) => {
+      if (n === 1) return json({ access: "tok-1", expires: 3_600_000 });
+      throw new TypeError("Failed to fetch");
+    });
+    const b = adapter(s2.fetchImpl);
+    await ask(b);
+    vi.setSystemTime(3_600_001);
+    await expect(ask(b)).rejects.toThrow(/no connection/i);
+  });
+
+  it("a real 401 from the access route is an expired session", async () => {
+    quiet();
+    vi.useFakeTimers();
+    vi.setSystemTime(0);
+    const s = net((n) =>
+      n === 1 ? json({ access: "tok-1", expires: 3_600_000 }) : json({ error: "Not logged in" }, 401),
+    );
+    const a = adapter(s.fetchImpl);
+    await ask(a);
+    vi.setSystemTime(11 * 60_000);
+    await expect(ask(a)).rejects.toThrow(EXPIRED);
+    // the token is gone: nothing is sent with the old one
+    await expect(ask(a)).rejects.toThrow(EXPIRED);
+    expect(s.seen).toHaveLength(1);
+  });
+
+  it("Spotify refused the token (401) and no new one can be fetched: a connection problem, not the old token again", async () => {
+    quiet();
+    let asked = 0;
+    const bearer: string[] = [];
+    const fetchImpl = vi.fn(async (url: string, init?: RequestInit) => {
+      if (url === "/api/spotify/access") {
+        if (++asked === 1) return json({ access: "tok-1", expires: Date.now() + 3_600_000 });
+        throw new TypeError("Failed to fetch");
+      }
+      bearer.push(new Headers(init?.headers).get("authorization") ?? "");
+      return json({ error: { status: 401, message: "The access token expired" } }, 401);
+    });
+    const a = adapter(fetchImpl as unknown as typeof fetch);
+    await expect(ask(a)).rejects.toThrow(/no connection/i);
+    expect(bearer).toEqual(["Bearer tok-1"]);
+  });
+
+  it("two commands at once ask for one token", async () => {
+    const s = net(async () => {
+      await new Promise((r) => setTimeout(r, 5));
+      return json({ access: "tok-1", expires: Date.now() + 3_600_000 });
+    });
+    const a = adapter(s.fetchImpl);
+    await Promise.all([ask(a), ask(a)]);
+    expect(s.asked()).toBe(1);
+  });
+});

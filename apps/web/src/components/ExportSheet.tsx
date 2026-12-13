@@ -41,11 +41,11 @@ import {
   directPost,
   dropboxLoginUrl,
   type FileResult,
+  freshByoToken,
   googleLoginUrl,
   hostedCreatePlaylist,
   hostedLoginUrl,
   hostedMatch,
-  refresh,
   resolveTrack,
   SpotifyRateLimit,
   type SpotifyWriteResult,
@@ -603,15 +603,12 @@ export function ExportSheet({
       // bring-your-own Client ID: only when the deployment has no hosted login (a hosted token never refreshes here)
       if (spotify === null || !settings.spotifyClientId) return;
       if (!tok) return void (await beginAuth(settings.spotifyClientId));
-      if (tok.expires < Date.now() + 60_000 && tok.refresh) {
-        try {
-          tok = await refresh(settings.spotifyClientId, tok.refresh);
-          setSpotifyToken(tok);
-        } catch {
-          setSpotifyToken(null);
-          return void (await beginAuth(settings.spotifyClientId));
-        }
-      }
+      // 2026-12: renewed in one place, one request at a time (lib/spotify.ts freshByoToken). A new sign-in only
+      // when Spotify ended the grant; a lost connection keeps the token and says so
+      const f = await freshByoToken();
+      if (f.ok) tok = f.token;
+      else if (f.reason === "offline") return setLog([tx("spotify.no_connection")]);
+      else return void (await beginAuth(settings.spotifyClientId));
     }
     setBusy(true);
     setLog([]);

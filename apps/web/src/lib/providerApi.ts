@@ -20,6 +20,20 @@ export class RateLimitError extends ApiError {
     this.retryAfter = retryAfter;
   }
 }
+/**
+ * 2026-12: did a token endpoint's refusal end the grant? Only its own `invalid_grant` (RFC 6749 §5.2: the refresh
+ * token is revoked, expired or another client's) does. A network failure, a timeout, a 5xx, a 429 or any other 400
+ * leaves the session as it is: the DJ is never signed out for those.
+ */
+export function grantGone(status: number, body: string): boolean {
+  if (status !== 400 && status !== 401) return false;
+  try {
+    return (JSON.parse(body) as { error?: unknown } | null)?.error === "invalid_grant";
+  } catch {
+    return false;
+  }
+}
+
 /** Longest Retry-After (seconds) a request waits out once; beyond it the caller is told to pause. */
 export const RETRY_AFTER_MAX = 10;
 export const isRateLimited = (e: unknown): e is RateLimitError => e instanceof RateLimitError;

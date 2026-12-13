@@ -2,19 +2,25 @@ import type { Playlist } from "@tdj/core";
 import { onEdit } from "@/lib/editHistory";
 import { withoutCortinas } from "@/lib/exportPaths";
 import { t } from "@/lib/i18n";
-import { createSyncer, type SyncResult, type SyncService, type SyncTarget } from "@/lib/playlistSync";
+import {
+  classifyFailure,
+  createSyncer,
+  type SyncResult,
+  type SyncService,
+  type SyncTarget,
+} from "@/lib/playlistSync";
 import {
   byoWritePlaylist,
   directPost,
   fetchHosted,
+  freshByoToken,
   type HostedState,
   hostedCreatePlaylist,
   hostedMatch,
-  refresh,
   resolveTrack,
   SpotifyRateLimit,
 } from "@/lib/spotify";
-import { spotifyBurstActive } from "@/lib/spotifyBurst";
+import { spotifyBurstActive, spotifyNightPlaying } from "@/lib/spotifyBurst";
 import { batches, orderedRows, spotifyPlanFor } from "@/lib/spotifyPlan";
 import { useStore } from "@/lib/store";
 import { loadMatches, rememberMatches } from "@/lib/youtubeMatches";
@@ -36,7 +42,7 @@ let hostedCache: { at: number; v: HostedState } | null = null;
 async function hostedState(): Promise<HostedState> {
   if (hostedCache && Date.now() - hostedCache.at < 60_000) return hostedCache.v;
   const v = await fetchHosted();
-  hostedCache = { at: Date.now(), v };
+  if (!v.unreachable) hostedCache = { at: Date.now(), v };
   return v;
 }
 
@@ -54,18 +60,19 @@ const syncCoverKey = (p: Playlist) => coverKeys.get(p) ?? "";
 async function writeSpotify(p: Playlist, tg: SyncTarget): Promise<SyncResult> {
   const st = useStore.getState();
   const h = await hostedState();
+  // 2026-12: the session could not be asked about (no network): not "connect again", and tried again by itself
+  if (h.unreachable) return { ok: false, error: t("spotify.no_connection"), transient: true };
   const hosted = h.hosted && !!h.user;
   let token = st.spotifyToken;
   if (!hosted) {
-    if (!token || !st.settings.spotifyClientId) return { ok: false, error: t("sync.reconnect_spotify") };
-    if (token.expires < Date.now() + 60_000 && token.refresh) {
-      try {
-        token = await refresh(st.settings.spotifyClientId, token.refresh);
-        st.setSpotifyToken(token);
-      } catch {
-        return { ok: false, error: t("sync.reconnect_spotify") };
-      }
-    }
+    // 2026-12: the same single refresh as the export sheet (lib/spotify.ts): a lost connection keeps the token and
+    // is tried again; only a grant Spotify ended asks the DJ to connect again
+    const f = await freshByoToken();
+    if (!f.ok)
+      return f.reason === "offline"
+        ? { ok: false, error: t("spotify.no_connection"), transient: true }
+        : { ok: false, error: t("sync.reconnect_spotify") };
+    token = f.token;
   }
   const plan = spotifyPlanFor(night(p, tg), st.overrides, opts(tg));
   const found = new Map(Object.entries(tg.found ?? {}));
@@ -110,6 +117,13 @@ async function writeSpotify(p: Playlist, tg: SyncTarget): Promise<SyncResult> {
     inPlace: check.inPlace,
     total: uris.length,
     ...(check.error ? { error: check.error } : {}),
+    // 2026-12: what Spotify stopped for a while (a pause it asked for, a 5xx, no network) is tried again by itself
+    ...(check.error
+      ? classifyFailure({
+          ...(check.errorStatus !== undefined ? { status: check.errorStatus } : {}),
+          ...(check.retryAfter !== undefined ? { retryAfter: check.retryAfter } : {}),
+        })
+      : {}),
     found: Object.fromEntries(found),
   };
   if (!res.ok && !res.error)
@@ -184,6 +198,9 @@ export const playlistSyncer = createSyncer({
   write,
   busy: spotifyBurstActive,
   coverKey: syncCoverKey,
+  // 2026-12: retries of a Spotify playlist wait while a night plays from Spotify (the Booth's rate limit comes first)
+  hold: spotifyNightPlaying,
+  offline: () => typeof navigator !== "undefined" && navigator.onLine === false,
 });
 
 let installed = false;
@@ -211,6 +228,8 @@ export function installPlaylistSync() {
   });
   // (an undo or redo lands in the store too; this catches the ones that only touch the night's copy in the Booth)
   onEdit(() => void changed(useStore.getState().playlist));
+  // 2026-12: the network is back: the writes that failed without it go out now
+  window.addEventListener("online", () => playlistSyncer.online());
 }
 
 /** for tests: drop the cached cover keys */

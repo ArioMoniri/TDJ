@@ -1,5 +1,6 @@
 import { flatten, type Playlist } from "@tdj/core";
 import { create } from "zustand";
+import { statusOf as httpStatusOf, retryAfterOf } from "./exportVerify";
 
 /**
  * 2026-11 (the owner: "any changes in the player should also update all other connected Spotify or other
@@ -13,6 +14,13 @@ import { create } from "zustand";
  * What syncs is the night as it will play: the tandas skipped tonight leave the synced playlists and come back when
  * they play again. A file export (M3U8, rekordbox, …) is a copy the DJ holds: it cannot follow.
  *
+ * 2026-12: a write that failed for a reason that can pass (no network, a timeout, a 5xx, a rate limit) is tried again
+ * by itself: after 15 s, then twice as long each time (each wait jittered between half and one and a half of itself,
+ * never shorter than Spotify's Retry-After, at most 5 minutes), five times, and at once when the browser says the
+ * network is back. These writes share Spotify's rate limit with the Booth's play requests, so while a night is
+ * playing from Spotify every retry of a Spotify playlist is held until the night is over. A failure that cannot pass
+ * (not signed in, a refusal, rows that would not go in place) waits for the DJ's Retry, which always stays.
+ *
  * This file is the pure part (records, what changed, the debounced runner with its writers injected) so vitest
  * drives it with mock services; lib/playlistSyncRun.ts wires the real writers in the browser.
  */
@@ -20,6 +28,37 @@ export type SyncService = "spotify" | "youtube";
 export const SYNC_DELAY_MS = 5000;
 /** a Spotify Connect play request burst holds the sync back this long at a time */
 export const BURST_RETRY_MS = 3000;
+/** the first automatic retry comes this long after a failure that can pass; each next one twice as long */
+export const RETRY_BASE_MS = 15_000;
+export const RETRY_CAP_MS = 5 * 60_000;
+/** automatic retries per failed write; after them the DJ's Retry is the way */
+export const MAX_RETRIES = 5;
+/** a retry held back (a night is playing from Spotify, the browser is offline) looks again this often */
+export const RETRY_HOLD_MS = 30_000;
+
+/**
+ * The wait before retry `n` (1 = the first): doubling from RETRY_BASE_MS, capped, jittered to 0.5–1.5× so several
+ * browsers do not come back together, and never shorter than the service's Retry-After.
+ */
+export function retryDelayMs(n: number, random: () => number = Math.random, retryAfterSec = 0): number {
+  const doubled = Math.min(RETRY_CAP_MS, RETRY_BASE_MS * 2 ** Math.max(0, n - 1));
+  const jittered = Math.min(RETRY_CAP_MS, Math.round(doubled * (0.5 + random())));
+  return Math.max(jittered, Math.ceil(Math.max(0, retryAfterSec) * 1000));
+}
+
+/**
+ * Can a thrown failure pass by itself? A rate limit (with its Retry-After), a 408, 429 or 5xx, a request that never
+ * arrived (fetch's TypeError, an abort or timeout): yes. Everything else (a 4xx, a plain Error): the DJ decides.
+ */
+export function classifyFailure(e: unknown): { transient: boolean; retryAfterSec?: number } {
+  const ra = retryAfterOf(e);
+  if (ra !== null) return { transient: true, retryAfterSec: ra };
+  const status = httpStatusOf(e);
+  if (status !== null)
+    return { transient: status === 408 || status === 429 || status >= 500 || status === 0 };
+  const name = (e as { name?: unknown } | null)?.name;
+  return { transient: e instanceof TypeError || name === "AbortError" || name === "TimeoutError" };
+}
 
 export interface SyncResult {
   ok: boolean;
@@ -33,6 +72,10 @@ export interface SyncResult {
   found?: Record<string, string>;
   /** the cover's hash that is now on the playlist */
   coverKey?: string;
+  /** 2026-12: a failure that can pass by itself (no network, a 5xx, a rate limit): retried automatically */
+  transient?: boolean;
+  /** the service's Retry-After (seconds): no retry before it */
+  retryAfterSec?: number;
 }
 
 export interface SyncTarget {
@@ -60,6 +103,8 @@ export interface SyncStatus {
   at?: string;
   error?: string;
   cover?: SyncResult["cover"];
+  /** 2026-12 (state "error"): the write is tried again by itself, not before this time; absent: only Retry */
+  retryAt?: string;
 }
 
 const KEY = "tdj-playlist-sync";
@@ -169,6 +214,13 @@ export interface SyncDeps {
   clearTimer?: (h: unknown) => void;
   /** the cover's key of a night (the hash the cover is drawn from) */
   coverKey?: (p: Playlist) => string;
+  /** 2026-12: a night is playing from Spotify: every automatic retry of a Spotify playlist waits for its end */
+  hold?: () => boolean;
+  /** the browser says there is no network: no retry is spent on it */
+  offline?: () => boolean;
+  now?: () => number;
+  /** 0–1, for the retry jitter */
+  random?: () => number;
 }
 
 /**
@@ -178,10 +230,23 @@ export interface SyncDeps {
 export function createSyncer(deps: SyncDeps) {
   const setT = deps.setTimer ?? ((fn: () => void, ms: number) => setTimeout(fn, ms));
   const clearT = deps.clearTimer ?? ((h: unknown) => clearTimeout(h as ReturnType<typeof setTimeout>));
+  const now = deps.now ?? (() => Date.now());
   let timer: unknown = null;
+  let retryTimer: unknown = null;
   let latest: Playlist | null = null;
   let running: Promise<void> | null = null;
   const counts = new Map<string, number>();
+  /**
+   * a target's failed write: `n` failures in a row, `waiting` while a retry is due by itself (not before
+   * `notBefore`; `floor` is the service's Retry-After, which nothing cuts short)
+   */
+  const fails = new Map<string, { n: number; waiting: boolean; notBefore: number; floor: number }>();
+  const waitingFor = (k: string) => {
+    const f = fails.get(k);
+    return f?.waiting ? f : null;
+  };
+  /** a retry of this target may not go out now, however long it has waited */
+  const held = (t: SyncTarget) => !!deps.offline?.() || (t.service === "spotify" && !!deps.hold?.());
 
   /** the targets whose rows (or cover) differ from what they were last written as */
   const due = (p: Playlist) => {
@@ -199,41 +264,79 @@ export function createSyncer(deps: SyncDeps) {
     const targets = due(p);
     if (!targets.length) return;
     latest = p;
+    let arm = false;
     for (const t of targets) {
       const k = statusKey(p.id, t.service);
       const n = (counts.get(k) ?? 0) + 1;
       counts.set(k, n);
-      setStatus(p.id, t.service, { state: "pending", changes: n, error: undefined });
+      // a retry is already waiting for this playlist: the change rides on it (its pause is not cut short)
+      if (waitingFor(k)) {
+        setStatus(p.id, t.service, { changes: n });
+        continue;
+      }
+      fails.delete(k);
+      arm = true;
+      setStatus(p.id, t.service, { state: "pending", changes: n, error: undefined, retryAt: undefined });
     }
+    if (!arm) return;
     if (timer) clearT(timer);
-    timer = setT(() => void run(), SYNC_DELAY_MS);
+    timer = setT(() => void run("change"), SYNC_DELAY_MS);
   };
 
-  const run = async (): Promise<void> => {
-    timer = null;
+  /** the one timer of the waiting retries: at the earliest moment one may go out */
+  const armRetry = () => {
+    if (retryTimer) clearT(retryTimer);
+    retryTimer = null;
+    const p = latest;
+    if (!p) return;
+    let next = Number.POSITIVE_INFINITY;
+    for (const t of due(p)) {
+      const f = waitingFor(statusKey(p.id, t.service));
+      if (!f) continue;
+      const left = Math.max(0, f.notBefore - now());
+      next = Math.min(next, held(t) ? Math.max(left, RETRY_HOLD_MS) : left);
+    }
+    if (Number.isFinite(next)) retryTimer = setT(() => void run("retry"), next);
+  };
+
+  /**
+   * `change`: the debounced write after an edit; `retry`: the waiting retries whose time has come; `manual`: the
+   * DJ's Retry or Sync now (everything due, at once, whatever failed before).
+   */
+  const run = async (mode: "change" | "retry" | "manual"): Promise<void> => {
+    if (mode === "retry") retryTimer = null;
+    else timer = null;
     const p = latest;
     if (!p) return;
     if (deps.busy?.()) {
-      timer = setT(() => void run(), BURST_RETRY_MS);
+      const again = setT(() => void run(mode), BURST_RETRY_MS);
+      if (mode === "retry") retryTimer = again;
+      else timer = again;
       return;
     }
     if (running) {
       await running;
-      return run();
+      return run(mode);
     }
     running = (async () => {
       for (const t of due(p)) {
         const k = statusKey(p.id, t.service);
+        const w = waitingFor(k);
+        if (mode === "manual") fails.delete(k);
+        // a waiting retry goes out in its own time, never with an edit's write
+        else if (mode === "change" && w) continue;
+        else if (mode === "retry" && (!w || now() < w.notBefore || held(t))) continue;
         const changes = counts.get(k) ?? 1;
         setStatus(p.id, t.service, { state: "syncing" });
         let r: SyncResult;
         try {
           r = await deps.write(t.service, p, t);
         } catch (e) {
-          r = { ok: false, error: (e as Error)?.message ?? String(e) };
+          r = { ok: false, error: (e as Error)?.message ?? String(e), ...classifyFailure(e) };
         }
         if (r.ok) {
           counts.delete(k);
+          fails.delete(k);
           const rec = recordOf(p.id);
           if (rec)
             putRecord(p.id, {
@@ -254,15 +357,29 @@ export function createSyncer(deps: SyncDeps) {
             changes,
             at: new Date().toISOString(),
             error: undefined,
+            retryAt: undefined,
             cover: r.cover,
           });
-        } else setStatus(p.id, t.service, { state: "error", changes, error: r.error ?? "" });
+        } else {
+          const n = (fails.get(k)?.n ?? 0) + 1;
+          const again = r.transient === true && n <= MAX_RETRIES;
+          const floor = now() + Math.ceil(Math.max(0, r.retryAfterSec ?? 0) * 1000);
+          const notBefore = now() + retryDelayMs(n, deps.random, r.retryAfterSec);
+          fails.set(k, { n, waiting: again, notBefore, floor });
+          setStatus(p.id, t.service, {
+            state: "error",
+            changes,
+            error: r.error ?? "",
+            retryAt: again ? new Date(notBefore).toISOString() : undefined,
+          });
+        }
       }
     })();
     try {
       await running;
     } finally {
       running = null;
+      armRetry();
     }
   };
 
@@ -279,9 +396,20 @@ export function createSyncer(deps: SyncDeps) {
         if (rec && !due(p).length)
           putRecord(p.id, { ...rec, targets: rec.targets.map((t) => ({ ...t, signature: "" })) });
       }
-      await run();
+      await run("manual");
+    },
+    /**
+     * the browser's `online` event: the waiting retries go out now instead of sitting out their backoff (a
+     * Retry-After and a night playing from Spotify still hold them)
+     */
+    online: () => {
+      for (const f of fails.values())
+        if (f.waiting) f.notBefore = Math.max(f.floor, Math.min(f.notBefore, now()));
+      armRetry();
     },
     /** pending changes (tests) */
     pending: () => !!timer,
+    /** a retry is armed (tests) */
+    retrying: () => !!retryTimer,
   };
 }

@@ -1098,6 +1098,8 @@ export const en = {
     "Spotify refuses to play on this device. Pick another device under Room.",
   "booth.sources.spotify.no_fades_on_ipad_with_spotify":
     "No fades on iPad with Spotify: cortinas stop at their planned second instead.",
+  "booth.sources.spotify.no_connection":
+    "No connection to Spotify. You are still logged in; T-DJ keeps trying.",
   "booth.sources.spotify.no_spotify_track_for_this_item": "No Spotify track for this item",
   "booth.sources.spotify.not_logged_in_with_spotify": "Not logged in with Spotify.",
   "booth.sources.spotify.open_spotify": "Open Spotify",
@@ -4189,6 +4191,7 @@ export const en = {
   "spotify.dropbox": "Dropbox",
   "spotify.export_answered": "Export answered {status}",
   "spotify.google_drive": "Google Drive",
+  "spotify.no_connection": "No connection to Spotify. Try again in a moment.",
   "spotify.refresh_failed": "refresh failed",
   "spotify.spotify": "Spotify",
   "spotify.spotify_2": "Spotify {path}: {status} {p1}",
@@ -5440,6 +5443,7 @@ export const en = {
   "sync.pending": "{name}: {n} changes to send in 5 s",
   "sync.syncing": "{name}: updating the playlist…",
   "sync.failed": "{name}: not updated — {error}",
+  "sync.failed_retrying": "{name}: not updated yet — {error}. T-DJ will try again by itself.",
   "sync.updated": "{name} playlist updated · {n} changes",
   "sync.in_step": "{name} playlist is in step with the night",
   "sync.cover_updated": "Cover redrawn from the night",

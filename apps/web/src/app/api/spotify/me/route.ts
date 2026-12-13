@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { storeAvailable } from "@/lib/server/config";
 import { requestOrigin } from "@/lib/server/cookies";
 import { noStore } from "@/lib/server/guard";
-import { clearSessionCookie, hostedEnabled, profile, withSession } from "@/lib/server/spotify";
+import { clearSessionCookie, hostedEnabled, profile, sessionState } from "@/lib/server/spotify";
 export const dynamic = "force-dynamic";
 
 /**
@@ -14,7 +14,10 @@ export const dynamic = "force-dynamic";
 export async function GET(req: Request) {
   const hosted = await hostedEnabled();
   const origin = await requestOrigin(req);
-  const s = hosted ? await withSession(req, origin) : null;
+  const st = hosted ? await sessionState(req, origin) : "none";
+  // 2026-12: the refresh could not reach Spotify: the cookie stays, and the page is told why there is no user
+  if (st === "unreachable") return noStore(NextResponse.json({ hosted, user: null, unreachable: true }));
+  const s = st === "none" ? null : st;
   if (!s) {
     const hasCookie = !!req.headers.get("cookie")?.includes("tdj_sp=");
     const store = await storeAvailable();
