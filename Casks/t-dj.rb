@@ -1,7 +1,7 @@
 # Written by scripts/release/cask.mjs after a release is published (docs/RELEASING.md): do not edit by hand.
 cask "t-dj" do
-  version "1.1.1"
-  sha256 "46d21e5f1cc49b91471ace7e90b9a75121b8511e64cb17aa57514b55e69b463d"
+  version "1.1.2"
+  sha256 "15a8e0678994db064ec75f7be5fd013fb13684f9c68cb33cff9bcd5b70dd6795"
 
   url "https://github.com/ArioMoniri/TDJ/releases/download/v#{version}/T-DJ-#{version}-macOS.dmg"
   name "T-DJ"
