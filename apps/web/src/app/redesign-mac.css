@@ -340,6 +340,17 @@
     backdrop-filter: none;
     background: rgb(var(--surface));
   }
+  /* while the sidebar slides or its edge is dragged the page moves under these capsules on every frame: no
+     backdrop to filter per frame then (globals.css, `html[data-sidebar-animating] main`), the capsule is the plain
+     surface for those 260 ms */
+  html:is([data-sidebar-animating], [data-sidebar-resizing]):not(:has(.booth)) .toolbar-row .btn-ghost,
+  html:is([data-sidebar-animating], [data-sidebar-resizing]):not(:has(.booth))
+    .toolbar-row
+    .icon-btn:not(.icon-btn-bare)::before {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgb(var(--surface));
+  }
 }
 @media (min-width: 900px) and (prefers-contrast: more) {
   .toolbar-row.bar-edge::before {

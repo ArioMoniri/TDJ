@@ -322,6 +322,30 @@ html[data-sidebar-animating] main,
 html[data-sidebar-resizing] main {
   will-change: opacity;
 }
+/* 2026-12: …and while it moves nothing blurs what is behind it. A backdrop filter is filtered again on every frame
+   its backdrop changes: the page's own (the toolbar's scroll-edge material; the Mac toolbar's glass capsules,
+   redesign-mac.css) as the page glides, the sidebar's as it slides over the page; and the sidebar list's soft-edge
+   mask is one more surface to draw per frame. On a 1440 px window the compositor's frame went from ~17 ms to
+   ~27 ms with the redesign's glass (e2e/sidebar-perf.spec.ts). So, as the phone's sheets do (`.glass-settling`
+   below: the blur comes back once the spring has settled), the materials are their near-opaque fill for the 260 ms
+   of a slide and for a drag of the edge: the bar's material is 97 % opaque as it is, the sidebar's goes to 96 %,
+   and the list's edges are hard meanwhile. */
+html[data-sidebar-animating] .bar-edge::before,
+html[data-sidebar-resizing] .bar-edge::before {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-sidebar-animating] .side-aside,
+html[data-sidebar-resizing] .side-aside {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background-color: rgb(var(--surface) / 0.96);
+}
+html[data-sidebar-animating] .side-scroll,
+html[data-sidebar-resizing] .side-scroll {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
 html[data-scroll-lock] {
   overflow: hidden;
 }
