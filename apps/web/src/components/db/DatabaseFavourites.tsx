@@ -3,6 +3,7 @@ import type { PopularitySource, SlotRole } from "@tdj/core";
 import { singerDisplay } from "@tdj/core";
 import { Database } from "lucide-react";
 import { useEffect, useState } from "react";
+import { SkeletonRows } from "@/components/ui/SkeletonRows";
 import type { PopularityApi, PopularityApiRow } from "@/lib/api/popularity";
 import { t } from "@/lib/i18n";
 import { popularityText, popularityUse, setPopularityUse } from "@/lib/popularity";
@@ -92,7 +93,7 @@ export function DatabaseFavourites({ role }: { role?: SlotRole }) {
       }
       data-testid="fav-db-songs"
     >
-      {!data && <div className="cell text-[var(--label-2)]">{t("pop.loading")}</div>}
+      {!data && <SkeletonRows n={4} label={t("pop.loading")} />}
       {data && !data.rows.length && <div className="cell text-[var(--label-2)]">{t("pop.none")}</div>}
       {data?.rows.map((r) => (
         <div key={r.id} data-testid="fav-db-song" data-song-id={r.id}>

@@ -282,6 +282,14 @@ export const SETTINGS: SettingEntry[] = [
     syn: "always dark booth dim room kabin hep koyu karanlık loş",
   },
   {
+    id: "booth-reading-size",
+    section: "booth",
+    label: "settings.booth.reading_size",
+    help: "settings.booth.reading_size_tip",
+    target: [ds("booth-reading-size")],
+    syn: "reading size large text bigger timers far distance font scale okuma boyutu büyük yazı uzaktan",
+  },
+  {
     id: "booth-alerts",
     section: "booth",
     label: "settings.booth.alerts",

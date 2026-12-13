@@ -1110,6 +1110,9 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "booth.sheets.follows_the_composer": "{cortinaStop} Gece oluşturucuyu izler.",
   "booth.sheets.for_trying_the_night_out_off": "Geceyi denemek için; kapalıyken tam şarkılar çalar",
   "booth.sheets.gap_between_items": "Parçalar arası boşluk",
+  "booth.flash.press_again": "Onaylamak için yeniden bas",
+  "booth.flash.talk_off": "Üstüne konuşma kapalı",
+  "booth.flash.cortina_fader": "Kortina % {pct}",
   "booth.sheets.hold_after_this_tanda": "Bu tandadan sonra beklet",
   "booth.sheets.cancel_tanda_hold": "Tanda sonrası beklemeyi iptal et",
   "booth.sheets.the_tanda_finishes_the_cortina_waits":
@@ -6788,6 +6791,12 @@ export const tr: Partial<Record<MsgKey, string>> = {
     "Kabinde “{playing}” çalıyor. Yerine “{name}” gelsin mi? Çalan gece biter ve kaydı Geçmiş'e gider; Geri al onu geri getirir.",
   "nights.play_ask_cancel": "Vazgeç",
   "nights.play_ask_replace": "Yerine koy",
+  "settings.booth.reading_size": "Okuma boyutu",
+  "settings.booth.reading_size_tip":
+    "Kabin'in sayaçları ile çalan şarkının adı ve orkestrası, kabinin öbür ucundan okunan bir ekran için daha büyük.",
+  "settings.booth.reading_size_m": "Standart",
+  "settings.booth.reading_size_l": "Büyük",
+  "settings.booth.reading_size_xl": "En büyük",
   "settings.booth.always_dark": "Kabin hep koyu",
   "settings.booth.always_dark_tip":
     "Kapalı: Kabin her sayfa gibi Görünüm'ü izler. Açık: loş bir salon için Kabin hep koyu kalır.",

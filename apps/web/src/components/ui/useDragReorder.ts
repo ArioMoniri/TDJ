@@ -88,7 +88,11 @@ export function useDragReorder(onMove: (from: number, to: number) => void, disab
           delete row.dataset.dragging;
           clearMarks();
           live.current = null;
-          if (commit && to !== from) onMove(from, to);
+          if (commit && to !== from) {
+            const before = rowTops(rows());
+            onMove(from, to);
+            glide(before);
+          }
         };
         const cancel = () => end(false);
         live.current = cancel;
@@ -138,4 +142,31 @@ function edgeScroller(list: HTMLElement) {
     };
   }
   return { top: () => 0, bottom: () => window.innerHeight, by: (d: number) => window.scrollBy(0, d) };
+}
+
+const rowTops = (rows: HTMLElement[]) =>
+  new Map(rows.map((r) => [r, r.getBoundingClientRect().top] as const));
+
+/**
+ * 2026-12: after a drop the rows slide to their new places (200 ms, no fade) instead of jumping. Each row that the
+ * page kept (same element, new position) starts from where it was. Nothing moves under "Reduce motion", and a list
+ * that redraws its rows in place (no element moved) is left as it is.
+ */
+function glide(before: Map<HTMLElement, number>) {
+  if (typeof window === "undefined" || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)
+    return;
+  // two frames: the page commits the new order in the first
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      for (const [el, top] of before) {
+        if (!el.isConnected || !el.animate) continue;
+        const d = top - el.getBoundingClientRect().top;
+        if (Math.abs(d) < 1 || Math.abs(d) > window.innerHeight) continue;
+        el.animate([{ transform: `translateY(${d}px)` }, { transform: "none" }], {
+          duration: 200,
+          easing: "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        });
+      }
+    }),
+  );
 }

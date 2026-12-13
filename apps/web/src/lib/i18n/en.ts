@@ -945,6 +945,9 @@ export const en = {
   "booth.sheets.follows_the_composer": "{cortinaStop} Follows the composer.",
   "booth.sheets.for_trying_the_night_out_off": "For trying the night out; off plays the full songs",
   "booth.sheets.gap_between_items": "Gap between items",
+  "booth.flash.press_again": "Press again to confirm",
+  "booth.flash.talk_off": "Talk-over off",
+  "booth.flash.cortina_fader": "Cortina {pct} %",
   "booth.sheets.hold_after_this_tanda": "Hold after this tanda",
   "booth.sheets.cancel_tanda_hold": "Cancel the hold after this tanda",
   "booth.sheets.the_tanda_finishes_the_cortina_waits":
@@ -6572,6 +6575,12 @@ export const en = {
     "“{playing}” is playing in the Booth. Replace it with “{name}”? The night that plays ends and its log goes to History; Undo brings it back.",
   "nights.play_ask_cancel": "Cancel",
   "nights.play_ask_replace": "Replace it",
+  "settings.booth.reading_size": "Reading size",
+  "settings.booth.reading_size_tip":
+    "The Booth's timers and the playing song's title and orchestra, larger for a screen you read from across the booth.",
+  "settings.booth.reading_size_m": "Standard",
+  "settings.booth.reading_size_l": "Large",
+  "settings.booth.reading_size_xl": "Largest",
   "settings.booth.always_dark": "Always dark in the Booth",
   "settings.booth.always_dark_tip":
     "Off: the Booth follows Appearance like every page. On: the Booth stays dark, for a dim room.",

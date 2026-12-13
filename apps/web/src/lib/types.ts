@@ -176,6 +176,11 @@ export interface UserSettings {
    */
   boothDark?: boolean;
   /**
+   * 2026-12 (Settings → Booth → Reading size): the Booth's timers and the playing song's title and orchestra grow for
+   * a screen read from 2 m: "l" 1.15×, "xl" 1.3×. Unset = the standard size. Display only.
+   */
+  boothScale?: "l" | "xl";
+  /**
    * 2026-12 (Settings → Booth): a system notification when the music is held by something the DJ did not do, and
    * when ten minutes of the night are left; only while T-DJ is not the window in front (lib/booth/alerts.ts).
    * Unset = off; the permission is asked when the DJ turns it on.

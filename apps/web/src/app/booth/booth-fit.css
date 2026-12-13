@@ -94,11 +94,11 @@
     height: 64px;
   }
   .booth [data-testid="booth-now"] .booth-title {
-    font-size: 26px;
+    font-size: calc(26px * var(--booth-k, 1));
     overflow-wrap: break-word;
   }
   .booth [data-testid="booth-now"] .booth-now-artist {
-    font-size: 15px;
+    font-size: calc(15px * var(--booth-k, 1));
     overflow-wrap: break-word;
   }
 }
@@ -108,7 +108,7 @@
     align-items: stretch;
   }
   .booth [data-testid="booth-now"] .booth-title {
-    font-size: 24px;
+    font-size: calc(24px * var(--booth-k, 1));
   }
 }
 

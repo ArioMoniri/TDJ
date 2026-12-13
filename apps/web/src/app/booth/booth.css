@@ -182,11 +182,11 @@
     --art: 72px;
   }
   .booth .booth-title {
-    font-size: 28px;
+    font-size: calc(28px * var(--booth-k, 1));
   }
 }
 .booth-now-artist {
-  font-size: 17px;
+  font-size: calc(17px * var(--booth-k, 1));
   color: var(--label-2);
   margin-top: 2px;
   overflow-wrap: anywhere;
@@ -1964,7 +1964,7 @@ html[data-booth] .sheet-material {
     border-radius: 8px;
   }
   .booth[data-controls="open"] [data-testid="booth-now"] .booth-title {
-    font-size: 22px;
+    font-size: calc(22px * var(--booth-k, 1));
     margin-top: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1972,7 +1972,7 @@ html[data-booth] .sheet-material {
     overflow-wrap: normal;
   }
   .booth[data-controls="open"] [data-testid="booth-now"] .booth-now-artist {
-    font-size: 15px;
+    font-size: calc(15px * var(--booth-k, 1));
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -2476,12 +2476,19 @@ html[data-booth] {
 
 /* 13: the timers keep their display sizes, through tokens (the type scale: title1 28, title2 22) */
 html[data-booth] {
-  --booth-timer-xl: 44px;
-  --booth-timer-l: 40px;
-  --booth-timer-m: 30px;
-  --booth-timer-s: var(--text-title1);
-  --booth-timer-xs: var(--text-title2);
-  --booth-timer-xs-big: 24px;
+  /* 2026-12: Reading size (Settings → Booth) multiplies them; a phone stops at 1.15 so the transport still fits */
+  --booth-k: var(--booth-scale, 1);
+  --booth-timer-xl: calc(44px * var(--booth-k));
+  --booth-timer-l: calc(40px * var(--booth-k));
+  --booth-timer-m: calc(30px * var(--booth-k));
+  --booth-timer-s: calc(var(--text-title1) * var(--booth-k));
+  --booth-timer-xs: calc(var(--text-title2) * var(--booth-k));
+  --booth-timer-xs-big: calc(24px * var(--booth-k));
+}
+@media (max-width: 599.98px) {
+  html[data-booth] {
+    --booth-k: min(var(--booth-scale, 1), 1.15);
+  }
 }
 .booth .booth-big {
   font-size: var(--booth-timer-xl);
@@ -2983,7 +2990,7 @@ html[data-booth] {
     border-radius: 8px;
   }
   .booth [data-testid="booth-now"] .booth-title {
-    font-size: 22px;
+    font-size: calc(22px * var(--booth-k, 1));
     line-height: 1.2;
     margin-top: 0;
     display: -webkit-box;
@@ -2994,7 +3001,7 @@ html[data-booth] {
     overflow-wrap: normal;
   }
   .booth [data-testid="booth-now"] .booth-now-artist {
-    font-size: 15px;
+    font-size: calc(15px * var(--booth-k, 1));
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -3173,5 +3180,65 @@ html[data-booth]:has([data-testid="booth-empty"]) {
   /* (the words say it: the three glyphs beside them go, the row stays three equal buttons) */
   [data-testid="booth-now"] > .booth-floor > .booth-floor-btn > svg {
     display: none;
+  }
+}
+
+/* 2026-12: the key flash (components/booth/BoothFlash.tsx): a solid plate, content layer, read from 2 m. It takes no
+   pointer events and no focus, so it can never sit between the DJ and a control. */
+@keyframes booth-flash {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.92);
+  }
+  12%,
+  62% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+.booth-flash {
+  position: fixed;
+  left: 50%;
+  top: 38%;
+  z-index: 60;
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  min-width: 96px;
+  max-width: min(80vw, 420px);
+  padding: 16px 24px;
+  border-radius: var(--radius-m);
+  background: rgb(var(--surface));
+  color: var(--label);
+  box-shadow:
+    0 0 0 1px var(--separator),
+    0 12px 40px rgb(0 0 0 / 0.35);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  animation: booth-flash 900ms var(--ease-settle) both;
+}
+.booth-flash[data-armed] {
+  box-shadow:
+    0 0 0 2px var(--tint),
+    0 12px 40px rgb(0 0 0 / 0.35);
+}
+.booth-flash-text {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-align: center;
+}
+.booth-flash-sub {
+  font-size: 15px;
+  color: var(--label-2);
+}
+@media (prefers-reduced-motion: reduce) {
+  .booth-flash {
+    animation: none;
   }
 }

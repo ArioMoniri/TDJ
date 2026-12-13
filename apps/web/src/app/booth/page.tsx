@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { type RefObject, Suspense, useEffect, useRef, useState } from "react";
 import { AdaptCard } from "@/components/booth/AdaptCard";
 import { Banners } from "@/components/booth/Banners";
+import { BoothFlash } from "@/components/booth/BoothFlash";
 import { ControllerHost } from "@/components/booth/ControllerView";
 import { ControlStrip } from "@/components/booth/ControlStrip";
 import { ControlsPanel, loadControlsOpen, saveControlsOpen } from "@/components/booth/ControlsPanel";
@@ -48,7 +49,9 @@ import { usePowerMenuItem } from "@/components/PowerSaver";
 import { Sheet } from "@/components/Sheet";
 import { BoothSongSearch } from "@/components/ui/BoothSongSearch";
 import { arm, confirmArmed, confirmNeeded, disarm, keyGuard, roomCut } from "@/lib/booth/confirm";
+import { flash } from "@/lib/booth/flash";
 import { useBoothLoad } from "@/lib/booth/loadNight";
+import { boothScaleFactor } from "@/lib/booth/readingSize";
 import { startRoomHearts } from "@/lib/booth/roomHearts";
 import { boothContextState, boothEngine, useBooth } from "@/lib/booth/store";
 import { showFloorScreen, startBoothFloor } from "@/lib/floorBooth";
@@ -339,6 +342,16 @@ function Booth() {
     };
   }, [phone, ready]);
 
+  // 2026-12: Reading size (Settings → Booth): a factor the Booth's stylesheet multiplies its display sizes by
+  const boothScale = useStore((s) => s.settings.boothScale);
+  useEffect(() => {
+    const el = document.documentElement;
+    const f = boothScaleFactor(boothScale);
+    if (f === 1) el.style.removeProperty("--booth-scale");
+    else el.style.setProperty("--booth-scale", String(f));
+    return () => void el.style.removeProperty("--booth-scale");
+  }, [boothScale]);
+
   // the Booth's own page marker (its tokens, the hidden tab bar); the theme is ThemeSync's (the app's appearance)
   useEffect(() => {
     const el = document.documentElement;
@@ -488,33 +501,57 @@ function Booth() {
         // QA 2026-11: mid-night Space cuts the room only on a second press (the Pause button shows it armed);
         // resuming never waits. With a break queued Space ends the break (round 8, B8): the room keeps playing, so it
         // never asks
-        roomCut(
+        const playing = b.state === "playing" || b.state === "cortina";
+        const r = roomCut(
           "pause",
-          (b.state === "playing" || b.state === "cortina") && b.breakUntil === null,
+          playing && b.breakUntil === null,
           () => useBooth.getState().togglePause(),
           Date.now(),
           "key",
         );
+        flash(t(playing ? "booth.controlStrip.pause" : "booth.controlStrip.play"), r);
       } else if (id === "booth.next" || id === "booth.prev") {
         // 2026-11: ← one back, → one ahead now (a focused seek bar or slider keeps its own arrows)
         if (slider) return;
         e.preventDefault();
         if (e.repeat) return;
         // mid-night the first press arms (the transport button shows it), the second (or Enter) runs
-        if (id === "booth.next") keyGuard("next", () => void useBooth.getState().nextNow());
-        else keyGuard("prev", () => void useBooth.getState().previous());
+        if (id === "booth.next")
+          flash(
+            t("booth.controlStrip.next_now"),
+            keyGuard("next", () => void useBooth.getState().nextNow()),
+          );
+        else
+          flash(
+            t("booth.controlStrip.previous"),
+            keyGuard("prev", () => void useBooth.getState().previous()),
+          );
       } else if (id === "booth.skipNext") {
         if (!e.repeat) b.next();
-      } else if (id === "booth.fade") keyGuard("fade", () => useBooth.getState().fadeOutNow());
+      } else if (id === "booth.fade")
+        flash(
+          t("booth.controlStrip.fade"),
+          keyGuard("fade", () => useBooth.getState().fadeOutNow()),
+        );
       else if (id === "booth.crossfade")
-        keyGuard("crossfade", () => void useBooth.getState().crossfadeNext());
+        flash(
+          t("booth.controlStrip.crossfade"),
+          keyGuard("crossfade", () => void useBooth.getState().crossfadeNext()),
+        );
       else if (id === "booth.hold") {
-        if (b.state === "playing" || b.state === "cortina") b.toggleHold();
-      } else if (id === "booth.talk") b.setDucked(!b.ducked);
-      else if (id === "booth.faderUp" || id === "booth.faderDown") {
+        if (b.state === "playing" || b.state === "cortina") {
+          b.toggleHold();
+          flash(t(b.holding ? "booth.controlStrip.cancel_hold" : "booth.controlStrip.hold_after_this_song"));
+        }
+      } else if (id === "booth.talk") {
+        b.setDucked(!b.ducked);
+        flash(t(b.ducked ? "booth.flash.talk_off" : "booth.controlStrip.talk_over"));
+      } else if (id === "booth.faderUp" || id === "booth.faderDown") {
         if (slider) return;
         e.preventDefault();
-        b.setCortinaFader(Math.max(0, Math.min(1, b.cortinaFader + (id === "booth.faderUp" ? 0.05 : -0.05))));
+        const to = Math.max(0, Math.min(1, b.cortinaFader + (id === "booth.faderUp" ? 0.05 : -0.05)));
+        b.setCortinaFader(to);
+        flash(t("booth.flash.cortina_fader", { pct: Math.round(to * 100) }));
       } else if (id === "booth.cueCortina") b.cueCortina();
       // round 22: p pre-listens the next item in the headphones, P stops the pre-listen (the room keeps playing)
       else if (id === "booth.prelisten") {
@@ -523,7 +560,11 @@ function Booth() {
       else if (id === "booth.birthday") b.birthdayVals();
       else if (id === "booth.mute") {
         // QA 2026-11: m mutes the room on a second press mid-night (Mute shows it armed); unmuting never waits
-        if (!e.repeat) roomCut("mute", !b.muted, () => useBooth.getState().toggleMute(), Date.now(), "key");
+        if (!e.repeat)
+          flash(
+            t(b.muted ? "booth.controlStrip.unmute" : "booth.controlStrip.mute"),
+            roomCut("mute", !b.muted, () => useBooth.getState().toggleMute(), Date.now(), "key"),
+          );
       } else if (id === "booth.keys") setKeys(true);
     };
     window.addEventListener("keydown", down);
@@ -727,6 +768,7 @@ function Booth() {
           </div>
         </Sheet>
       )}
+      <BoothFlash />
       <ControlStrip
         onMore={() => setMore(true)}
         onLevels={() => setLevels(true)}

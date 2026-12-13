@@ -202,6 +202,19 @@
     --separator: rgb(var(--text) / 0.4);
     --separator-w: 1px;
   }
+  /* glass turns solid with a clear edge (Apple: "predominantly black or white with a contrasting border") */
+  .glass {
+    border-color: var(--separator);
+  }
+  .glass::after,
+  .sheet-material::after {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgb(var(--surface));
+  }
+  .glass::before {
+    display: none;
+  }
 }
 .dark,
 :root[data-theme="dark"] {
@@ -796,11 +809,12 @@ li + li > .cell[data-leading="num"]:first-child::before,
 @utility section-head {
   padding: 0 var(--cell-px);
   margin: var(--space-6) 0 var(--space-2);
-  font-size: var(--text-footnote);
-  line-height: var(--text-footnote--line-height);
-  font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
+  /* 2026-12 (Apple's 2026 lists: "section headers are title-case, no longer all caps", bolder): the header reads
+     as written, a size up and semibold */
+  font-size: var(--text-subhead);
+  line-height: var(--text-subhead--line-height);
+  font-weight: 600;
+  letter-spacing: 0;
   color: var(--label-2);
 }
 @utility section-foot {
@@ -1527,8 +1541,7 @@ select.field {
   font-size: var(--text-footnote);
   line-height: var(--text-footnote--line-height);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
+  letter-spacing: 0;
   color: var(--label-2);
 }
 /* (2026-12: the summary of a closed fold wraps under its header, it is never cut) */

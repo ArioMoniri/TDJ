@@ -33,6 +33,7 @@ import { Sheet } from "@/components/Sheet";
 import { SwipeRow } from "@/components/SwipeRow";
 import { TandaCard } from "@/components/TandaCard";
 import { NightLength } from "@/components/ui/PlayRow";
+import { SkeletonRows } from "@/components/ui/SkeletonRows";
 import { Tip } from "@/components/ui/Tip";
 import { APP } from "@/lib/app/target";
 import { downloadBlob } from "@/lib/download";
@@ -337,9 +338,7 @@ export default function HistoryPage() {
           {tx("history.on_this_device")}
         </p>
       )}
-      {!overridesReady && (
-        <p className="text-subhead py-8 text-center text-[var(--label-2)]">{tx("history.loading")}</p>
-      )}
+      {!overridesReady && <SkeletonRows n={5} label={tx("history.loading")} art={false} />}
       {overridesReady && history.length === 0 && (
         <EmptyState
           action={

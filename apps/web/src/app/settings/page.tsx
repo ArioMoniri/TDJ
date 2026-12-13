@@ -460,6 +460,19 @@ export default function Settings({ searchParams }: { searchParams: Promise<Searc
             checked={settings.boothDark === true}
             onChange={(v) => setSettings({ boothDark: v })}
           />
+          {/* 2026-12: the timers and the playing title, larger for a screen read from across the booth */}
+          <SegmentedRow
+            label={tx("settings.booth.reading_size")}
+            setting="booth-reading-size"
+            tip={tx("settings.booth.reading_size_tip")}
+            value={settings.boothScale ?? "m"}
+            items={[
+              ["m", tx("settings.booth.reading_size_m")],
+              ["l", tx("settings.booth.reading_size_l")],
+              ["xl", tx("settings.booth.reading_size_xl")],
+            ]}
+            onChange={(k) => setSettings({ boothScale: k === "m" ? undefined : k })}
+          />
           {/* 2026-12: one switch, off by default; only where the device can show a notification (lib/notify.ts) */}
           {canNotify && (
             <SwitchRow
