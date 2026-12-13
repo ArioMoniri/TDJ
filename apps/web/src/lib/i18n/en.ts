@@ -6999,6 +6999,33 @@ export const en = {
   "rooms.from_playlist": "Or start from a playlist",
   "connectors.deezer": "Deezer",
   "connectors.musicbrainz": "MusicBrainz",
+  "booth.thisFile.header": "This file",
+  "booth.thisFile.footer": "Measured on this device from your own file. Nothing about it leaves the device.",
+  "booth.thisFile.format": "Format",
+  "booth.thisFile.lossy": "Lossy",
+  "booth.thisFile.lossless": "Lossless",
+  "booth.thisFile.sample_rate": "Sample rate",
+  "booth.thisFile.channels": "Channels",
+  "booth.thisFile.mono": "Mono",
+  "booth.thisFile.stereo": "Stereo",
+  "booth.thisFile.dual_mono": "Stereo file, mono music",
+  "booth.thisFile.channels_n.one": "{count} channel",
+  "booth.thisFile.channels_n.other": "{count} channels",
+  "booth.thisFile.bitrate": "Bitrate",
+  "booth.thisFile.bitrate_value": "about {n} kbps",
+  "booth.thisFile.duration": "Length",
+  "booth.thisFile.loudness": "Loudness",
+  "booth.thisFile.gain": "Gain to reach {target} LUFS",
+  "booth.thisFile.peak": "Sample peak",
+  "booth.thisFile.true_peak": "True peak",
+  "booth.thisFile.head_silence": "Silence at the start",
+  "booth.thisFile.tail_silence": "Silence at the end",
+  "booth.thisFile.warn_clipped":
+    "This file clips: its true peak is {db} dBTP, above 0. Look for a cleaner transfer.",
+  "booth.thisFile.warn_low_bitrate":
+    "Low quality: about {n} kbps. It can sound thin on a big system; look for a better file.",
+  "booth.thisFile.warn_low_sample_rate":
+    "Low sample rate: {hz} Hz. The high notes are missing; look for a better file.",
 } as const;
 
 export type MsgKey = keyof typeof en;

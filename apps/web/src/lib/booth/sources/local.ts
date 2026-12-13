@@ -1,6 +1,7 @@
 "use client";
 import type { BoothMeasurement } from "@tdj/core";
 import { t } from "@/lib/i18n";
+import { readHeader, type StoredFileFacts } from "../fileFacts";
 import { measureBuffer } from "../measure";
 import {
   type FolderInfo,
@@ -9,8 +10,10 @@ import {
   loadMatches,
   loadMeasurements,
   type MatchMap,
+  type MatchRecord,
   type MeasurementMap,
   measurementKey,
+  type StoredMeasurement,
   saveFolderHandle,
   saveFolderInfo,
   saveMatches,
@@ -293,17 +296,28 @@ export class LocalAdapter implements SourceAdapter {
     if (!m || !e || !ctx) throw new Error(t("booth.sources.local.no_file_for_this_item"));
     const f = await this.fileOf(e);
     if (!f) throw new Error(t("booth.sources.local.cannot_open", { name: e.name }));
+    const key = measurementKey(e.path, e.size, e.lastModified);
+    const cached = this.measurements[key];
+    // (2026-11: a measurement cached before the silent head / tail existed is made again, once)
+    const stale = !cached || cached.tailSilenceSec === undefined;
     let buffer: AudioBuffer;
+    let header: ReturnType<typeof readHeader> | null = null;
     try {
-      buffer = await ctx.decodeAudioData(await f.arrayBuffer());
+      const bytes = await f.arrayBuffer();
+      // "This file" (lib/booth/fileFacts.ts): the format and the file's own sample rate, read from the header of
+      // the bytes this decode holds anyway, once per file (the decoder takes the bytes and resamples: after it,
+      // neither can be told). A few header bytes, no second read, no second decode.
+      if (stale || !cached.format) header = headerOf(bytes, e.name, f.type);
+      buffer = await ctx.decodeAudioData(bytes);
     } catch {
       throw new Error(t("booth.sources.local.cannot_decode_unsupported_or_protected_file", { name: e.name }));
     }
-    const key = measurementKey(e.path, e.size, e.lastModified);
-    let measured = this.measurements[key];
-    // (2026-11: a measurement cached before the silent head / tail existed is made again, once)
-    if (!measured || measured.tailSilenceSec === undefined) {
-      measured = await measureBuffer(buffer);
+    let measured: StoredMeasurement = stale ? await measureBuffer(buffer) : cached;
+    if (stale || header) {
+      const facts: StoredFileFacts = header
+        ? { ...header, channels: buffer.numberOfChannels, durationSec: buffer.duration }
+        : {};
+      measured = { ...measured, ...facts };
       this.measurements = { ...this.measurements, [key]: measured };
       void saveMeasurements(this.measurements);
     }
@@ -343,6 +357,19 @@ export class LocalAdapter implements SourceAdapter {
     return out;
   }
 
+  /**
+   * "This file": the matched file of an item with what was measured and read when it was decoded; null until then
+   * (reads the maps in memory: no file access, no decode).
+   */
+  fileFactsFor(itemId: string): { match: MatchRecord; name: string; measured: StoredMeasurement } | null {
+    const match = this.matches[itemId];
+    const measured = match
+      ? this.measurements[measurementKey(match.path, match.size, match.lastModified)]
+      : undefined;
+    if (!match || !measured) return null;
+    return { match, name: match.path.split("/").pop() ?? match.path, measured };
+  }
+
   /** 2026-11: whether a side has a matched file (its silence is measured when it decodes, never estimated) */
   hasFile(itemId: string): boolean {
     return !!this.matches[itemId];
@@ -352,6 +379,15 @@ export class LocalAdapter implements SourceAdapter {
   matchedCount(items: BoothRow[]): { matched: number; total: number } {
     const ids = items.filter((i) => i.kind !== "break").map((i) => i.id ?? String(i.n));
     return { matched: ids.filter((id) => !!this.matches[id]).length, total: ids.length };
+  }
+}
+
+/** The file's header facts; a header that cannot be read costs the decode nothing. */
+function headerOf(bytes: ArrayBuffer, name: string, mime: string): ReturnType<typeof readHeader> | null {
+  try {
+    return readHeader(new Uint8Array(bytes), name, mime);
+  } catch {
+    return null;
   }
 }
 

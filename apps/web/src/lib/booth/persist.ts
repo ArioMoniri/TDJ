@@ -1,5 +1,6 @@
 "use client";
 import { createStore, del, get, set } from "idb-keyval";
+import type { StoredFileFacts } from "./fileFacts";
 import type { Measurement } from "./loudness";
 import type { BoothLogEntry } from "./plan";
 
@@ -23,7 +24,9 @@ export interface MatchRecord {
   manual?: boolean;
 }
 export type MatchMap = Record<string, MatchRecord>;
-export type MeasurementMap = Record<string, Measurement>;
+/** A measurement with the file's own facts (format, sample rate, channels, duration): absent on older records. */
+export type StoredMeasurement = Measurement & StoredFileFacts;
+export type MeasurementMap = Record<string, StoredMeasurement>;
 export interface NightRecord {
   playlistId: string;
   planIndex: number;

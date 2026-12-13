@@ -1736,6 +1736,9 @@ function offlineCtor(): typeof OfflineAudioContext | null {
         .webkitOfflineAudioContext ?? null);
 }
 
+/** "This file" (the song sheet): a side's matched file with what was measured when it was decoded; null until then. */
+export const localFileFactsOf = (id: string) => local?.fileFactsFor(id) ?? null;
+
 /** QA fix 2026-11 (Measure from your file): the DJ's matched file of a side, or null (no folder, no match, no access). */
 export async function localFileOf(id: string): Promise<File | null> {
   return adapters()

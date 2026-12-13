@@ -7220,4 +7220,32 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "rooms.from_playlist": "Ya da bir çalma listesinden başla",
   "connectors.deezer": "Deezer",
   "connectors.musicbrainz": "MusicBrainz",
+  "booth.thisFile.header": "Bu dosya",
+  "booth.thisFile.footer":
+    "Bu cihazda, dosyanın kendisinden ölçüldü. Dosyayla ilgili hiçbir şey cihazdan çıkmaz.",
+  "booth.thisFile.format": "Biçim",
+  "booth.thisFile.lossy": "Kayıplı",
+  "booth.thisFile.lossless": "Kayıpsız",
+  "booth.thisFile.sample_rate": "Örnekleme hızı",
+  "booth.thisFile.channels": "Kanallar",
+  "booth.thisFile.mono": "Tek kanal (mono)",
+  "booth.thisFile.stereo": "Çift kanal (stereo)",
+  "booth.thisFile.dual_mono": "Stereo dosya, mono müzik",
+  "booth.thisFile.channels_n.one": "{count} kanal",
+  "booth.thisFile.channels_n.other": "{count} kanal",
+  "booth.thisFile.bitrate": "Bit hızı",
+  "booth.thisFile.bitrate_value": "yaklaşık {n} kb/sn",
+  "booth.thisFile.duration": "Süre",
+  "booth.thisFile.loudness": "Ses yüksekliği",
+  "booth.thisFile.gain": "{target} LUFS için uygulanan kazanç",
+  "booth.thisFile.peak": "Örnek tepe değeri",
+  "booth.thisFile.true_peak": "Gerçek tepe değeri",
+  "booth.thisFile.head_silence": "Baştaki sessizlik",
+  "booth.thisFile.tail_silence": "Sondaki sessizlik",
+  "booth.thisFile.warn_clipped":
+    "Bu dosya kırpılıyor: gerçek tepe değeri {db} dBTP, 0'ın üstünde. Daha temiz bir aktarım arayın.",
+  "booth.thisFile.warn_low_bitrate":
+    "Düşük kalite: yaklaşık {n} kb/sn. Büyük bir ses sisteminde cılız duyulabilir; daha iyi bir dosya arayın.",
+  "booth.thisFile.warn_low_sample_rate":
+    "Düşük örnekleme hızı: {hz} Hz. Tiz sesler eksik; daha iyi bir dosya arayın.",
 };

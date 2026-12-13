@@ -21,6 +21,7 @@ import { BpmKey, EnergyChip } from "../ui/BpmKey";
 import { EraBadge } from "../ui/EraBadge";
 import { ArmButton } from "./Confirm";
 import { movable, moveSong, stepTarget } from "./reorder";
+import { ThisFile } from "./ThisFile";
 import { hasTransition } from "./TransitionSheet";
 import { Waveform } from "./Waveform";
 
@@ -310,6 +311,8 @@ export function SongSheet({
               onListen={(at) => void prelisten({ startSec: at })}
             />
           )}
+          {/* "This file": what the DJ's own file is (format, level, peaks), when this side plays from it */}
+          <ThisFile i={i} />
           {song && it.kind !== "cortina" && (
             <BoothSongDetails
               i={i}
