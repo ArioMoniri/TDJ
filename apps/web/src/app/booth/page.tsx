@@ -472,7 +472,9 @@ function Booth() {
           return;
         }
       }
-      if (typing() || document.querySelector('[role="dialog"]')) return;
+      // (a sheet on its way out is inert and no longer the DJ's place: the keys are the Booth's again at once, not
+      // only when its exit has finished — else ⇧Enter on a row right after a confirm opened the row's sheet instead)
+      if (typing() || document.querySelector('[role="dialog"]:not([inert])')) return;
       if (document.activeElement?.closest?.("[data-key-recorder]")) return;
       const b = useBooth.getState();
       // 2026-11: the keys are the DJ's (Settings → Keyboard, lib/keymap.ts); the defaults are the old ones
