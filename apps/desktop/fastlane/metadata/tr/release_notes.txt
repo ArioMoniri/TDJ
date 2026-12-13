@@ -1,5 +1,5 @@
-- Kilit ekranı ve medya tuşları: Şu An Çalınan, mini oynatıcı dahil çalan her yerden şarkıyı, orkestrayı ve kapağı gösterir.
-- Çökme raporları cihazınızda kalır. Ayarlar, Hakkında bunları listeler; kopyalamayı ya da bildirmeyi siz seçersiniz. Kendiliğinden hiçbir şey gönderilmez.
-- Açılamayan bir sayfa artık Yeniden dene seçeneği sunar ve müzik çalmaya devam eder.
-- Bağlantılar: kendi uygulamanızı kullandığınızda Spotify, YouTube, Dropbox ve Google Drive için daha açık adımlar.
-- Eski sistemler, T-DJ sistem güncellemesi gerektirdiğinde açık bir mesaj görür.
+- Kabin: Bu tandadan sonra beklet. Tanda son şarkısına kadar çalar, sonra Kabin Çal'ı bekler.
+- Spotify: Spotify hesabınızı kabul etmediğinde T-DJ artık kendi Spotify uygulamanızda neye bakmanız gerektiğini söyler, Spotify'ın yanıtını gösterir ve Yeniden dene seçeneği sunar.
+- Mac: Anahtar Zinciri sorusu artık her işlemde yeniden gelmez.
+- Şarkı sözleri: söylenen satıra yakın satırlar okunaklı kalır, diğerleri geri çekilir.
+- İlerleme çubuğu sürüklerken kalınlaşır, oynatma düğmeleri basışa yanıt verir.

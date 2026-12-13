@@ -1,5 +1,5 @@
-- Lock screen and media keys: Now Playing shows the song, orchestra and artwork from every place that plays, including the mini player.
-- Crash reports stay on your device. Settings, About lists them; you choose to copy one or report it. Nothing is sent by itself.
-- A page that fails to open now offers Try again, and the music keeps playing.
-- Connections: clearer steps for Spotify, YouTube, Dropbox and Google Drive when you use your own app.
-- Older systems get a clear message when T-DJ needs a system update.
+- Booth: Hold after this tanda. The tanda plays to its last song, then the Booth waits for Play.
+- Spotify: when Spotify refuses your account, T-DJ now says what to check in your own Spotify app, shows Spotify's answer and offers Try again.
+- Mac: the Keychain question no longer comes back on every action.
+- Lyrics: the lines near the sung one stay readable, the rest step back.
+- The seek bar thickens while you drag, and the transport buttons answer a press.
