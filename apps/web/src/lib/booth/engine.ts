@@ -1365,6 +1365,44 @@ export class BoothEngine {
     void this.scheduleNext();
   }
 
+  /** Where "hold after this tanda" would stop: the first playable item after the tanda (or cortina) that plays. */
+  private tandaEnd(): number | null {
+    const cur = this.item();
+    if (!this.plan || !cur) return null;
+    const same = (i: number) => {
+      const it = this.plan!.items[i]!;
+      return cur.kind === "track" ? it.kind === "track" && it.tanda === cur.tanda : false;
+    };
+    let n = this.nextPlayable(this.planIndex);
+    while (n !== null && same(n)) n = this.nextPlayable(n);
+    return n;
+  }
+
+  /** The hold a DJ set for the end of this tanda (not the birthday vals' own hold). */
+  get tandaHold(): boolean {
+    const n = this.holdBefore;
+    return n !== null && !this.plan?.items[n]?.birthday && n === this.tandaEnd();
+  }
+
+  /**
+   * 2026-12: the tanda plays to its last song, then the booth waits for Play (an announcement, a performance).
+   * A second call takes the hold back. A birthday vals' hold is left alone.
+   */
+  holdAfterTanda(): void {
+    const n = this.tandaEnd();
+    if (n === null) return;
+    if (this.holdBefore !== null && this.plan?.items[this.holdBefore]?.birthday) return;
+    if (this.holdBefore === n) {
+      this.holdBefore = null;
+      this.transition(this.state, "tanda hold off");
+      void this.scheduleNext();
+      return;
+    }
+    this.holdBefore = n;
+    if (this.queued?.planIndex === n) this.cancelQueued();
+    this.transition(this.state, "tanda hold");
+  }
+
   /** "b": the next tanda is a vals → mark it and hold before it; else the page offers a swap. */
   birthdayVals(): void {
     if (!this.plan) return;
@@ -2319,7 +2357,16 @@ export class BoothEngine {
       return;
     }
     this.holding = false;
-    this.transition("paused", this.breakUntil ? "break" : this.holdBefore === n ? "birthday vals" : "hold");
+    this.transition(
+      "paused",
+      this.breakUntil
+        ? "break"
+        : this.holdBefore === n
+          ? this.plan?.items[n]?.birthday
+            ? "birthday vals"
+            : "tanda hold"
+          : "hold",
+    );
     void this.prepare(n).catch((e) => this.markMissing(n, e));
   }
 

@@ -3653,6 +3653,24 @@ html.i18n-pending body {
   border-radius: 2px;
   background: var(--fill-3);
 }
+/* 2026-12: the bar thickens under the finger (4 → 8 px), so a drag is seen from across the booth */
+.seekbar-track {
+  transition:
+    height var(--dur-s) var(--ease-settle),
+    border-radius var(--dur-s) var(--ease-settle);
+}
+.seekbar[data-dragging] .seekbar-track {
+  height: 8px;
+  border-radius: 4px;
+}
+.seekbar[data-dragging] .seekbar-fill {
+  border-radius: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .seekbar-track {
+    transition: none;
+  }
+}
 .seekbar-fill {
   position: absolute;
   inset: 0 auto 0 0;

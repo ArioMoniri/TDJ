@@ -291,11 +291,15 @@ function SyncedLyrics({
   // after the DJ's scroll the lyrics follow again once 4 s passed
   const resume = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => void (resume.current && clearTimeout(resume.current)), []);
+  // while the DJ scrolls by hand every line reads the same (song.css → [data-browsing])
+  const [browsing, setBrowsing] = useState(false);
   const userScrolled = () => {
     userAt.current = Date.now();
+    setBrowsing(true);
     if (resume.current) clearTimeout(resume.current);
     resume.current = setTimeout(() => {
       resume.current = null;
+      setBrowsing(false);
       if (curRef.current >= 0) center(curRef.current);
     }, HOLD_MS);
   };
@@ -360,6 +364,7 @@ function SyncedLyrics({
         data-testid="song-lyrics-text"
         data-follow={follow}
         data-current-line={cur}
+        data-browsing={browsing || undefined}
         lang="es"
         role="toolbar"
         aria-orientation="vertical"
@@ -375,6 +380,7 @@ function SyncedLyrics({
             text={x.text}
             at={lineStartSec(x, offset)}
             current={i === cur}
+            dist={cur < 0 ? undefined : Math.min(4, Math.abs(i - cur))}
             tabStop={i === focus}
             big={big}
             onJump={onJump}
@@ -445,6 +451,7 @@ const Line = memo(function Line({
   text,
   at,
   current,
+  dist,
   tabStop,
   big,
   onJump,
@@ -453,6 +460,8 @@ const Line = memo(function Line({
   text: string;
   at: number;
   current: boolean;
+  /** lines away from the sung one, 0–4 (song.css fades by it); none before the first line */
+  dist?: number;
   tabStop: boolean;
   big: boolean;
   onJump: (i: number) => void;
@@ -463,6 +472,7 @@ const Line = memo(function Line({
       data-line={i}
       data-at={at}
       data-current={current || undefined}
+      data-dist={dist}
       aria-current={current ? "true" : undefined}
       aria-label={t("song.lyrics_line_play", { at: markText(at), text: text || "♪" })}
       aria-keyshortcuts="ArrowUp ArrowDown Enter"

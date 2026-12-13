@@ -1110,6 +1110,10 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "booth.sheets.follows_the_composer": "{cortinaStop} Gece oluşturucuyu izler.",
   "booth.sheets.for_trying_the_night_out_off": "Geceyi denemek için; kapalıyken tam şarkılar çalar",
   "booth.sheets.gap_between_items": "Parçalar arası boşluk",
+  "booth.sheets.hold_after_this_tanda": "Bu tandadan sonra beklet",
+  "booth.sheets.cancel_tanda_hold": "Tanda sonrası beklemeyi iptal et",
+  "booth.sheets.the_tanda_finishes_the_cortina_waits":
+    "Tanda son şarkısına kadar çalar; sonrası Çal'ı bekler",
   "booth.sheets.hold_after_this_song": "Bu şarkıdan sonra beklet",
   "booth.sheets.hold_after_this_song_cancel_the": "Bu şarkıdan sonra beklet / beklemeyi iptal et",
   "booth.sheets.how_loud_cortinas_play_against_the": "Kortinaların tangolara göre ne kadar yüksek çaldığı",

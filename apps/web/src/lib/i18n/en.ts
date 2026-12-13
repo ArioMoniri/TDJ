@@ -945,6 +945,10 @@ export const en = {
   "booth.sheets.follows_the_composer": "{cortinaStop} Follows the composer.",
   "booth.sheets.for_trying_the_night_out_off": "For trying the night out; off plays the full songs",
   "booth.sheets.gap_between_items": "Gap between items",
+  "booth.sheets.hold_after_this_tanda": "Hold after this tanda",
+  "booth.sheets.cancel_tanda_hold": "Cancel the hold after this tanda",
+  "booth.sheets.the_tanda_finishes_the_cortina_waits":
+    "The tanda plays to its last song; what follows waits for Play",
   "booth.sheets.hold_after_this_song": "Hold after this song",
   "booth.sheets.hold_after_this_song_cancel_the": "Hold after this song / cancel the hold",
   "booth.sheets.how_loud_cortinas_play_against_the": "How loud cortinas play against the tangos",

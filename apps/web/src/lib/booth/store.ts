@@ -338,6 +338,10 @@ export interface BoothStore {
   stop: (fadeSec?: number) => void;
   cueCortina: () => void;
   birthdayVals: () => void;
+  /** the tanda plays out, then the booth waits for Play; again to take it back */
+  holdAfterTanda: () => void;
+  /** a hold is set for the end of this tanda */
+  tandaHold: boolean;
   startBreak: (minutes: number) => void;
   endBreak: () => Promise<void>;
   setCortinaFader: (v: number) => void;
@@ -599,6 +603,7 @@ export const useBooth = create<BoothStore>()((set, get) => ({
   paused: false,
   ducked: false,
   holdBefore: null,
+  tandaHold: false,
   breakUntil: null,
   skipped: [],
   pickedNext: null,
@@ -1488,6 +1493,7 @@ export const useBooth = create<BoothStore>()((set, get) => ({
   },
   cueCortina: () => engine?.cueCortina(),
   birthdayVals: () => engine?.birthdayVals(),
+  holdAfterTanda: () => engine?.holdAfterTanda(),
   startBreak: (m) => engine?.startBreak(m),
   endBreak: async () => engine?.endBreak(),
   setCortinaFader: (v) => {
@@ -1804,6 +1810,7 @@ function onEngineEvent(e: EngineEvent) {
       holding: eng.holding,
       paused: eng.paused,
       holdBefore: eng.holdBefore,
+      tandaHold: eng.tandaHold,
       breakUntil: eng.breakUntil,
       skipped: [...eng.skipped],
       pickedNext: eng.pickedNext(),

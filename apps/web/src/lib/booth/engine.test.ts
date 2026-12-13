@@ -517,6 +517,34 @@ describe("state machine (§6.2)", () => {
     expect(events.some((x) => x.type === "item")).toBe(true);
   });
 
+  it("hold after this tanda (2026-12): the tanda finishes, the cortina waits for Play; a second press takes it back", async () => {
+    const plan = build(set());
+    const e = engineFor(ctx, plan);
+    await e.start();
+    await e.play();
+    expect(e.tandaHold).toBe(false);
+    e.holdAfterTanda();
+    expect(e.holdBefore).toBe(2); // the cortina after a1, a2
+    expect(e.tandaHold).toBe(true);
+    e.holdAfterTanda();
+    expect(e.holdBefore).toBeNull();
+    e.holdAfterTanda();
+    ctx.advance(0.05 + 170);
+    await flush();
+    expect(e.planIndex).toBe(1); // a2 still follows a1 on its own
+    expect(e.state).toBe("playing");
+    const sources = ctx.sources.length;
+    ctx.advance(0.05 + 170 + 2.5 + 170);
+    await flush();
+    expect(e.state).toBe("paused");
+    expect(e.planIndex).toBe(2);
+    expect(ctx.sources).toHaveLength(sources); // the cortina was not started
+    expect(e.log.at(-1)?.reason).toBe("tanda hold");
+    await e.play();
+    expect(e.holdBefore).toBeNull();
+    expect(e.state).toBe("cortina");
+  });
+
   it("birthday vals: the next vals tanda is marked and the booth holds before it", async () => {
     const plan = build(set());
     const e = engineFor(ctx, plan);

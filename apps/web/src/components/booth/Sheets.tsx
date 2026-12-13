@@ -130,6 +130,7 @@ export function LevelsSheet({
   const state = useBooth((s) => s.state);
   const started = useBooth((s) => s.started);
   const holding = useBooth((s) => s.holding);
+  const tandaHold = useBooth((s) => s.tandaHold);
   const paused = useBooth((s) => s.paused);
   const settings = useBooth((s) => s.settings);
   const sourceMode = useBooth((s) => s.sourceMode);
@@ -199,6 +200,27 @@ export function LevelsSheet({
             disabled={!live}
             testId="booth-mix-hold"
           />
+          <div className="cell" style={{ padding: 0 }}>
+            <button
+              type="button"
+              className="cell cell-tap min-w-0 flex-1 text-left disabled:text-[var(--label-3)]"
+              onClick={() => act.holdAfterTanda()}
+              disabled={!live}
+              aria-pressed={tandaHold}
+              data-testid="booth-mix-hold-tanda"
+            >
+              <span className="min-w-0 flex-1">
+                <span className="block text-[var(--tint)]">
+                  {tandaHold
+                    ? tx("booth.sheets.cancel_tanda_hold")
+                    : tx("booth.sheets.hold_after_this_tanda")}
+                </span>
+                <span className="text-footnote block text-[var(--label-2)]">
+                  {tx("booth.sheets.the_tanda_finishes_the_cortina_waits")}
+                </span>
+              </span>
+            </button>
+          </div>
           {kind !== "closing" && (
             <KeyAction
               label={tx("booth.sheets.end_the_tanda_after_this_song")}
