@@ -329,10 +329,25 @@ test("the Booth plays a night with headphones set: a Library row's play pre-list
   // no question was asked
   await expect(page.getByTestId("prelisten-sheet")).toHaveCount(0);
   // the toast ("Playing in your headphones…") never covers the night's controls
-  const toastEl = page.getByTestId("toast");
-  if (await toastEl.isVisible().catch(() => false)) {
-    const tb = (await toastEl.boundingBox())!;
-    const mb = (await page.getByTestId("booth-mini").boundingBox())!;
+  // (2026-12: this play always raises it; it replaces the rehearsal's toast, so wait for it and read both boxes in
+  // one step — a visibility check and then a box read straddled the swap and read no box at all)
+  const toastEl = page.getByTestId("toast").filter({ hasText: "Playing in your headphones" });
+  await expect(toastEl).toBeVisible();
+  {
+    const boxes = await page.evaluate(() => {
+      const box = (el: Element | null) => {
+        const r = el?.getBoundingClientRect();
+        return r ? { x: r.x, y: r.y, width: r.width, height: r.height } : null;
+      };
+      return {
+        tb: box(document.querySelector('[data-testid="toast"]')),
+        mb: box(document.querySelector('[data-testid="booth-mini"]')),
+      };
+    });
+    const tb = boxes.tb!;
+    const mb = boxes.mb!;
+    expect(tb.width).toBeGreaterThan(0);
+    expect(mb.width).toBeGreaterThan(0);
     // (2026-11: in the sidebar the player stands beside the page; at the page's foot the toast stands over it)
     const apart =
       tb.x >= mb.x + mb.width - 0.5 || tb.x + tb.width <= mb.x + 0.5 || tb.y + tb.height <= mb.y + 0.5;

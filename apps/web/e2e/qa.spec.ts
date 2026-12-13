@@ -48,18 +48,34 @@ test("mobile: every page has title/lang/viewport, no horizontal overflow (also w
         await page.evaluate(() => {
           for (const d of document.querySelectorAll("details")) d.open = true;
         });
-        const overflow = await page.evaluate(() => ({
-          doc: document.documentElement.scrollWidth - window.innerWidth,
-          wide: [...document.querySelectorAll("main *")]
-            .filter((el) => {
-              const b = el.getBoundingClientRect();
-              return b.width > 0 && b.right > window.innerWidth + 1 && !el.closest(".scroll-x");
-            })
-            .map(
-              (el) => `${el.tagName.toLowerCase()}.${String(el.className).split(" ").slice(0, 2).join(".")}`,
-            )
-            .slice(0, 5),
-        }));
+        const overflow = await page.evaluate(() => {
+          // (2026-12: a row that scrolls sideways on purpose — a segmented control, a Library shelf — holds what
+          // runs past the edge, as long as the scroller itself fits the window; the page must still not scroll)
+          const held = (el: Element) => {
+            for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+              const o = getComputedStyle(p).overflowX;
+              if (
+                (o === "auto" || o === "scroll") &&
+                p.getBoundingClientRect().right <= window.innerWidth + 1
+              )
+                return true;
+            }
+            return false;
+          };
+          return {
+            doc: document.documentElement.scrollWidth - window.innerWidth,
+            wide: [...document.querySelectorAll("main *")]
+              .filter((el) => {
+                const b = el.getBoundingClientRect();
+                return b.width > 0 && b.right > window.innerWidth + 1 && !held(el);
+              })
+              .map(
+                (el) =>
+                  `${el.tagName.toLowerCase()}.${String(el.className).split(" ").slice(0, 2).join(".")}`,
+              )
+              .slice(0, 5),
+          };
+        });
         expect(overflow.doc, `${dev}/${scheme} ${path} document overflow`).toBeLessThanOrEqual(0);
         expect(overflow.wide, `${dev}/${scheme} ${path} elements wider than the viewport`).toEqual([]);
       }

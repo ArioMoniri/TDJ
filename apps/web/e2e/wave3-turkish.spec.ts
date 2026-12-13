@@ -226,6 +226,16 @@ for (const [device, viewport, ua] of [
             await page.evaluate(() => {
               const out: string[] = [];
               const vw = document.documentElement.clientWidth;
+              // (2026-12: the Library's shelves scroll sideways on purpose: a card past the edge is held by its
+              // row, as long as the row itself fits the window; the page must still not scroll)
+              const held = (el: Element) => {
+                for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+                  const o = getComputedStyle(p).overflowX;
+                  if ((o === "auto" || o === "scroll") && p.getBoundingClientRect().right <= vw + 1)
+                    return true;
+                }
+                return false;
+              };
               if (document.documentElement.scrollWidth > vw + 1)
                 out.push(`page is ${document.documentElement.scrollWidth}px wide in ${vw}px`);
               // the control layer and the form labels: a label cut short or pushed out of its box
@@ -236,7 +246,7 @@ for (const [device, viewport, ua] of [
                 if (!r.width || !r.height) continue;
                 if (el.closest("[data-music], .song-row, .track-row, [data-testid=song-title]")) continue;
                 const cs = getComputedStyle(el);
-                if (r.right > vw + 1 && cs.position !== "fixed")
+                if (r.right > vw + 1 && cs.position !== "fixed" && !held(el))
                   out.push(`off screen: ${el.textContent?.trim().slice(0, 40)}`);
                 if (
                   cs.textOverflow === "ellipsis" &&
