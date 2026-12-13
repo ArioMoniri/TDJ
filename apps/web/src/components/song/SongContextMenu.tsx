@@ -324,6 +324,8 @@ function Popover({
       className="menu song-menu fixed"
       style={{ top: at?.top ?? open.y, left: at?.left ?? open.x, visibility: at ? "visible" : "hidden" }}
       data-testid="song-menu"
+      // (placed: it grows from the point it was opened at, redesign-motion.css)
+      data-placement={at ? (at.up ? "above" : "below") : undefined}
       onContextMenu={(e) => e.preventDefault()}
     >
       <div

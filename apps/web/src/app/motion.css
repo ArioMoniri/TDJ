@@ -10,7 +10,9 @@
      --motion-slow   500 ms  emphasis, once
    Curves: --ease-settle for anything that only fades or tints, --ease-spring (a settled spring, ~1 % overshoot)
    for anything that travels, --ease-ios (UIKit's sheet curve) where a spring cannot be expressed or for the way out.
-   Only transform and opacity travel. */
+   Only transform and opacity travel.
+   2026-12: the sheets that follow the finger, the one press language outside the Booth, the menus and the page's
+   rise are in redesign-motion.css (loaded after this file); the press rules below are what the Booth keeps. */
 :root {
   --motion-quick: var(--dur-xs);
   --motion-pop: var(--dur-s);

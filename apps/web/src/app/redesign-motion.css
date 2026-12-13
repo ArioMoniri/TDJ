@@ -1,0 +1,189 @@
+/* biome-ignore-all lint/complexity/noImportantStyles: the calm modes (Reduce Motion, Battery saver) override every motion set elsewhere */
+/* 2026-12 — the motion redesign (the owner: "doesn't feel as native apple nor as smooth"). Loaded last, after
+   globals.css and motion.css. Only motion lives here, and only transform and opacity ever travel.
+
+   1. Sheets follow the finger (components/useSheetDrag.ts): the layers are promoted only while they move.
+   2. One press language for everything tappable.
+   3. Pages arrive on a short fade with a slight rise.
+   4. Menus grow from their anchor; toasts drop in and can be flicked away.
+   5. Rows arriving after a load come in one after the other, once.
+   Everything here is still in the calm modes (the last block). */
+
+/* ---------------------------------------------------------------------------------------------------------------
+   1. Sheets */
+.sheet-panel[data-moving] {
+  will-change: transform, opacity;
+}
+.sheet-scrim[data-moving] {
+  will-change: opacity;
+}
+@media (max-width: 599.98px) {
+  /* the handle is the grabber: a touch on it belongs to the sheet, never to a scroll or a selection */
+  .sheet-handle {
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    cursor: grab;
+  }
+  .sheet-panel[data-moving] {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .sheet-panel[data-moving] .sheet-handle {
+    cursor: grabbing;
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+   2. Press. One language for everything tappable: under the finger it gives 3 % and dims within 100 ms; let go, it
+   springs back in 220 ms. It is written once, here, for the app's own primitives (.btn, .btn-plain, .icon-btn,
+   .chip, .cell-tap) and for anything marked `data-press` (or `.pressable`); no component carries a press of its own.
+   - `scale`, not `transform`: it composes with whatever transform the element already has (a centred button, an
+     element motion/react is moving), and it is still only the compositor's work.
+   - Only the innermost pressed control answers: a button inside a row does not press the row.
+   - A row keeps its fill flash as its dim (its opacity is often an entrance's, and is left alone); a round control
+     is small, so it gives more (8 %), on the same clock.
+   - Not in the Booth (`html[data-booth]`): there every control answers exactly as it did (motion.css's press). */
+:root {
+  --tap-scale: 0.97;
+  --tap-scale-s: 0.92;
+  --tap-dim: 0.72;
+  --tap-in: 100ms;
+  --tap-out: 220ms;
+}
+html:not([data-booth]) :is(.btn, .btn-plain, .icon-btn, .pressable, .pressable-s, [data-press]) {
+  transition:
+    scale var(--tap-out) var(--ease-spring),
+    opacity var(--tap-out) var(--ease-settle),
+    background-color var(--dur-xs) var(--ease-settle),
+    color var(--dur-xs) var(--ease-settle);
+}
+html:not([data-booth]) :is(.chip, .cell-tap) {
+  transition:
+    scale var(--tap-out) var(--ease-spring),
+    background-color var(--dur-xs) var(--ease-settle),
+    color var(--dur-xs) var(--ease-settle);
+}
+html:not([data-booth])
+  :is(.btn, .btn-plain, .chip, .cell-tap, .pressable, [data-press]):active:not(
+    :disabled,
+    [aria-disabled="true"],
+    :has(
+      :is(
+          a,
+          button,
+          input,
+          select,
+          textarea,
+          label,
+          summary,
+          [role="button"],
+          [role="switch"],
+          [role="slider"],
+          [tabindex],
+          [data-press]
+        ):active
+    )
+  ) {
+  scale: var(--tap-scale);
+  transition-duration: var(--tap-in);
+}
+html:not([data-booth])
+  :is(.icon-btn, .pressable-s):active:not(
+    :disabled,
+    [aria-disabled="true"],
+    :has(
+      :is(
+          a,
+          button,
+          input,
+          select,
+          textarea,
+          label,
+          summary,
+          [role="button"],
+          [role="switch"],
+          [role="slider"],
+          [tabindex],
+          [data-press]
+        ):active
+    )
+  ) {
+  scale: var(--tap-scale-s);
+  transition-duration: var(--tap-in);
+}
+html:not([data-booth])
+  :is(.btn, .btn-plain, .icon-btn, .pressable, .pressable-s, [data-press]):active:not(
+    :disabled,
+    [aria-disabled="true"],
+    :has(
+      :is(
+          a,
+          button,
+          input,
+          select,
+          textarea,
+          label,
+          summary,
+          [role="button"],
+          [role="switch"],
+          [role="slider"],
+          [tabindex],
+          [data-press]
+        ):active
+    )
+  ) {
+  opacity: var(--tap-dim);
+}
+
+/* under a finger a row waits a moment before it gives: the start of a scroll is not a press (UIKit's own delay) */
+@media (hover: none) {
+  html:not([data-booth]) :is(.cell-tap, .chip):active {
+    transition-delay: 40ms;
+  }
+}
+/* the presses these two had of their own (a transform) give way to the one above */
+html:not([data-booth]) :is(.icon-btn, .chip, .pressable, .pressable-s):active:not(:disabled) {
+  transform: none;
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+   4. Menus and toasts. A popover menu grows out of its trigger and shrinks back into it (Menu.tsx, lib/motion.ts
+   menuPop + menuOrigin). The song menu opens at the pointer: it grows from that point. */
+@keyframes menu-grow {
+  from {
+    opacity: 0;
+    transform: scale(0.72);
+  }
+}
+.song-menu[data-placement] {
+  transform-origin: 0 0;
+  animation: menu-grow var(--motion-pop) var(--ease-spring) backwards;
+}
+.song-menu[data-placement="above"] {
+  transform-origin: 0 100%;
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+   Calm modes (Reduce Motion, Battery saver): nothing above travels. The sheet and the page's rise never start
+   (lib/motion.ts calm()); the press keeps its dim and loses its give; the menus appear in place. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --tap-in: 0ms;
+    --tap-out: 0ms;
+    --tap-scale: 1;
+    --tap-scale-s: 1;
+  }
+  .song-menu[data-placement] {
+    animation: none !important;
+  }
+}
+:root.power-saver {
+  --tap-in: 0ms;
+  --tap-out: 0ms;
+  --tap-scale: 1;
+  --tap-scale-s: 1;
+}
+:root.power-saver .song-menu[data-placement] {
+  animation: none !important;
+}

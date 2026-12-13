@@ -6,7 +6,7 @@ import { createPortal } from "react-dom";
 import { haptic } from "@/lib/haptics";
 import { useMediaQuery } from "@/lib/hooks";
 import { type Insets, type Placement, placeMenu } from "@/lib/menuPlace";
-import { crossFade, menuPop } from "@/lib/motion";
+import { crossFade, menuOrigin, menuPop } from "@/lib/motion";
 import { Sheet } from "./Sheet";
 import { useTip } from "./ui/Tip";
 
@@ -127,6 +127,8 @@ export function Menu({
   // placed by `placeMenu`: below the trigger, flipped up or shifted so the whole menu stays inside the viewport and
   // the safe area (wave 2: the tanda menu on iPad portrait opened past the bottom edge)
   const [at, setAt] = useState<Placement | null>(null);
+  // the point it grows from and shrinks back to: the middle of its trigger (lib/motion.ts menuOrigin)
+  const [origin, setOrigin] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const reduced = useReducedMotion();
@@ -206,6 +208,7 @@ export function Menu({
       safeInsets(),
       align,
     );
+    setOrigin(menuOrigin(r, { left: next.left, width: size.width }, next.up));
     setAt((prev) =>
       prev &&
       prev.top === next.top &&
@@ -338,7 +341,7 @@ export function Menu({
           aria-label={label}
           {...(reduced ? crossFade : menuPop)}
           style={{
-            transformOrigin: `${at.up ? "bottom" : "top"} ${align === "right" ? "right" : "left"}`,
+            transformOrigin: origin ?? `${at.up ? "bottom" : "top"} ${align === "right" ? "right" : "left"}`,
             top: at.top,
             left: at.left,
           }}

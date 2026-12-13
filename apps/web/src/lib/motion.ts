@@ -54,6 +54,12 @@ export const t = {
   settle: { duration: dur.l, ease: ease.settle },
 } as const satisfies Record<string, Transition>;
 
+/**
+ * Press (redesign-motion.css `--tap-*`): everything tappable gives 3 % and dims in 100 ms, and springs back in
+ * 220 ms. The numbers live in CSS, where the press is; these are for a script that has to match them.
+ */
+export const press = { scale: 0.97, inMs: 100, outMs: 220 } as const;
+
 /** Stagger: 28 ms per item, capped at 12. Use as `transition={{ ...t.enter, delay: staggerDelay(i) }}`. */
 export const STAGGER_MS = 28;
 export const STAGGER_CAP = 12;
@@ -100,16 +106,35 @@ export const scrim = {
   animate: { opacity: 1, transition: { duration: dur.s, ease: ease.settle } },
   exit: { opacity: 0, transition: { duration: dur.xs, ease: ease.settle } },
 } as const;
-/** A menu or popover: it grows from its anchor (the caller sets `transformOrigin`) and leaves faster than it came. */
+/**
+ * A menu or popover: it grows out of its anchor on a spring and shrinks back into it (the caller sets
+ * `transformOrigin` to the point of the trigger it opened from: `menuOrigin`). Transform and opacity only.
+ */
 export const menuPop = {
-  initial: { opacity: 0, scale: 0.9 },
+  initial: { opacity: 0, scale: 0.72 },
   animate: {
     opacity: 1,
     scale: 1,
     transition: { ...spring.pop, opacity: { duration: dur.xs, ease: ease.settle } },
   },
-  exit: { opacity: 0, scale: 0.96, transition: { duration: dur.xs, ease: ease.ios } },
+  exit: {
+    opacity: 0,
+    scale: 0.72,
+    transition: { duration: 0.18, ease: ease.ios, opacity: { duration: dur.xs, ease: ease.in } },
+  },
 } as const;
+/**
+ * The point a popover grows from, as a `transform-origin`: the middle of its trigger along the edge the popover
+ * hangs from (kept inside the popover, so a trigger wider than the menu still reads as its source).
+ */
+export function menuOrigin(
+  trigger: { left: number; right: number },
+  menu: { left: number; width: number },
+  up: boolean,
+): string {
+  const x = Math.min(menu.width, Math.max(0, (trigger.left + trigger.right) / 2 - menu.left));
+  return `${Math.round(x)}px ${up ? "100%" : "0%"}`;
+}
 /** The calm version of any of the above (Reduce Motion, Battery saver): a short cross-fade, nothing travels. */
 export const crossFade = {
   initial: { opacity: 0 },
@@ -126,11 +151,40 @@ export const calm = (): boolean =>
   document.documentElement.classList.contains("power-saver") ||
   (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches);
 
+/**
+ * A toast drops in from the chrome it hangs under (`custom.from`: -1 from above, 1 from below, where it sits at the
+ * foot of a wide window) on a spring with a little life, and leaves the way it was flicked (`custom.to`: -1 up,
+ * 1 down, 0 where it came from).
+ */
+export type ToastWay = { from: -1 | 1; to: -1 | 0 | 1; still?: boolean };
 export const toastIn: Variants = {
-  // the toast drops in from the top chrome (wave 2)
-  hidden: { opacity: 0, y: -12, scale: 0.98 },
-  show: { opacity: 1, y: 0, scale: 1, transition: { ...t.fade, ease: ease.out } },
-  exit: { opacity: 0, y: -6, transition: { duration: dur.xs, ease: ease.in } },
+  hidden: (w: ToastWay = { from: -1, to: 0 }) =>
+    // (the calm modes: it is there, then it is not; only its opacity changes)
+    w.still ? { opacity: 0 } : { opacity: 0, y: 16 * w.from, scale: 0.96 },
+  show: (w: ToastWay = { from: -1, to: 0 }) =>
+    w.still
+      ? { opacity: 1, transition: { duration: dur.xs } }
+      : {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          transition: {
+            type: "spring",
+            stiffness: 460,
+            damping: 32,
+            mass: 0.8,
+            opacity: { duration: dur.xs, ease: ease.settle },
+          },
+        },
+  exit: (w: ToastWay = { from: -1, to: 0 }) =>
+    w.still
+      ? { opacity: 0, transition: { duration: dur.xs } }
+      : {
+          opacity: 0,
+          y: w.to ? 72 * w.to : 8 * w.from,
+          scale: w.to ? 1 : 0.98,
+          transition: { duration: w.to ? 0.2 : dur.xs, ease: w.to ? ease.ios : ease.in },
+        },
 };
 
 /** Composer row/line swap: old text leaves up, new text arrives from below. */

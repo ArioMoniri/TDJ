@@ -1,10 +1,13 @@
 "use client";
 import { X } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useMediaQuery } from "@/lib/hooks";
 import { t } from "@/lib/i18n";
-import { dur, toastIn } from "@/lib/motion";
+import { dur, type ToastWay, toastIn } from "@/lib/motion";
+import { useSaving } from "@/lib/power";
+import { toastFlick } from "@/lib/sheetDrag";
 import { useSheetOpen, useSheets } from "@/lib/sheets";
 import { readingTtl, toastStale } from "@/lib/toast";
 
@@ -69,6 +72,13 @@ export function Toast({ toast: item, onDismiss }: { toast: ToastItem | null; onD
     if (stale) onDismiss();
   }, [stale, onDismiss]);
   const slot = useSheetSlot(toast?.id);
+  // 2026-12: it drops in from the chrome it hangs under (from below where it sits at the foot of a wide window,
+  // globals.css .app-toast) and leaves the way it was flicked. Nothing follows the finger in the calm modes.
+  const low = useMediaQuery("(min-width: 900px)");
+  const reduced = useReducedMotion();
+  const still = useSaving() || !!reduced;
+  const [flung, setFlung] = useState<-1 | 0 | 1>(0);
+  const way: ToastWay = { from: low ? 1 : -1, to: flung, still };
   // 2026-11 (the owner: "these notifications should also have a close icon on hover"): Esc dismisses the toast when no
   // sheet is up (a sheet's Esc is its own)
   useEffect(() => {
@@ -84,6 +94,7 @@ export function Toast({ toast: item, onDismiss }: { toast: ToastItem | null; onD
   // biome-ignore lint/correctness/useExhaustiveDependencies: reset per toast
   useEffect(() => {
     setOpen(false);
+    setFlung(0);
   }, [toast?.id]);
   useEffect(() => {
     if (!toast || paused) return;
@@ -143,9 +154,10 @@ export function Toast({ toast: item, onDismiss }: { toast: ToastItem | null; onD
             key={toast.id}
             role="status"
             aria-live="polite"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
+            // (opacity only: the row takes its place at once, the sheet is never laid out per frame)
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
             transition={{ duration: dur.xs }}
             className="overflow-hidden"
             onFocus={() => setFocused(true)}
@@ -164,13 +176,14 @@ export function Toast({ toast: item, onDismiss }: { toast: ToastItem | null; onD
       slot,
     );
   return (
-    <AnimatePresence mode="wait">
+    <AnimatePresence mode="wait" custom={way}>
       {toast && (
         <motion.div
           key={toast.id}
           role="status"
           aria-live="polite"
           variants={toastIn}
+          custom={way}
           initial="hidden"
           animate="show"
           exit="exit"
@@ -178,13 +191,22 @@ export function Toast({ toast: item, onDismiss }: { toast: ToastItem | null; onD
           data-open={open || undefined}
           onHoverStart={() => setHovered(true)}
           onHoverEnd={() => setHovered(false)}
-          // a swipe up or down dismisses it (touch)
-          drag="y"
+          // it follows the finger 1:1; flicked or dragged far enough it leaves that way, else it springs back
+          // (lib/sheetDrag.ts toastFlick: 28 px or 400 px/s, as before)
+          drag={still ? false : "y"}
           dragConstraints={{ top: 0, bottom: 0 }}
-          dragElastic={0.6}
+          dragElastic={1}
+          dragMomentum={false}
           dragSnapToOrigin
           onDragEnd={(_e, info) => {
-            if (Math.abs(info.offset.y) > 28 || Math.abs(info.velocity.y) > 400) onDismiss();
+            const dir = toastFlick(info.offset.y, info.velocity.y);
+            if (!dir) return;
+            setFlung(dir);
+            onDismiss();
+          }}
+          // (calm: it does not follow, the same swipe still sends it away)
+          onPanEnd={(_e, info) => {
+            if (still && toastFlick(info.offset.y, info.velocity.y)) onDismiss();
           }}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}

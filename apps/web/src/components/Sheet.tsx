@@ -1,14 +1,14 @@
 "use client";
 import { X } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from "react";
+import { AnimatePresence, usePresence } from "motion/react";
+import { type ReactNode, type RefObject, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { haptic } from "@/lib/haptics";
 import { useMediaQuery } from "@/lib/hooks";
 import { lower, t as tx } from "@/lib/i18n";
-import { crossFade, panelPop, scrim, sheetSlide } from "@/lib/motion";
 import { lockScroll } from "@/lib/scrollLock";
+import type { Detent } from "@/lib/sheetDrag";
 import { useSheets } from "@/lib/sheets";
+import { useSheetDrag } from "./useSheetDrag";
 
 /** the open sheets, oldest first: Escape and the focus trap belong to the top one only (2026-11: stacked sheets) */
 const stack: symbol[] = [];
@@ -16,6 +16,11 @@ const stack: symbol[] = [];
 /**
  * Native sheet. Phone: bottom sheet with a grabber, medium/large detents, drag to dismiss, thick material.
  * Desktop: centred 540 px panel with Cancel on the left and the title centred. Focus trap, Escape, scroll lock.
+ *
+ * 2026-12: on a phone it follows the finger (useSheetDrag.ts, lib/sheetDrag.ts): 1:1 from the grabber, the title bar
+ * and the top of its content, a rubber band above the top detent, a spring to the detent the release asks for, the
+ * backdrop's dim in step with it. The detents, the thresholds, the focus trap, Escape and the roles are what they
+ * were.
  */
 export function Sheet({
   open,
@@ -57,10 +62,14 @@ export function Sheet({
   const body = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
   close.current = onClose;
-  const reduced = useReducedMotion();
   const isPhone = useMediaQuery("(max-width: 599.98px)");
-  const [settling, setSettling] = useState(false);
-  const [detent, setDetent] = useState<"medium" | "large">(detents[0] ?? "large");
+  const [detent, setDetent] = useState<Detent>(detents[0] ?? "large");
+  // a sheet opened again starts at its first detent from its first frame (not a frame after it mounted)
+  const [wasOpen, setWasOpen] = useState(open);
+  if (wasOpen !== open) {
+    setWasOpen(open);
+    if (open) setDetent(detents[0] ?? "large");
+  }
   const titleId = useId();
   // Portaled to <body>: a sheet opened from inside a tanda card (the ••• sheet, Find on services, Audio details)
   // was `fixed` relative to the card, because `container-type` (the card's energy-bar query) makes the card the
@@ -162,12 +171,6 @@ export function Sheet({
     };
   }, [open, detentKey, initialFocus, titleId]);
 
-  // lib/motion.ts: up from the edge on the spring (phone), a panel that pops (wider), a cross-fade when calm
-  const panelMotion = useMemo(
-    () => (reduced ? crossFade : isPhone ? sheetSlide : panelPop),
-    [isPhone, reduced],
-  );
-
   const canMedium = detents.includes("medium") && detents.includes("large");
   const trailingNode =
     typeof trailing === "string" ? (
@@ -185,129 +188,221 @@ export function Sheet({
   const tree = (
     <AnimatePresence>
       {open && (
-        <div
+        <SheetShell
           key="sheet"
-          className="fixed inset-0 z-50 flex items-end justify-center pt-[calc(var(--chrome-top)+0.5rem)] sm:items-center sm:p-6 sm:pt-[calc(var(--chrome-top)+1.5rem)]"
+          panel={panel}
+          body={body}
+          onClose={onClose}
+          title={title}
+          titleId={titleId}
+          describedBy={describedBy}
+          testId={testId}
+          isPhone={isPhone}
+          detent={detent}
+          setDetent={setDetent}
+          canMedium={canMedium}
+          width={width}
+          hideCancel={hideCancel}
+          trailingNode={trailingNode}
+          footer={footer}
+          more={more}
         >
-          <motion.button
-            type="button"
-            className="absolute inset-0 cursor-default bg-black/40"
-            {...scrim}
-            onClick={onClose}
-            aria-label={tx("sheet.close_2", { title: lower(title) })}
-            tabIndex={-1}
-          />
-          <motion.div
-            ref={panel}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={titleId}
-            aria-describedby={describedBy}
-            data-testid={testId}
-            data-detent={isPhone ? detent : undefined}
-            className={`sheet-material rounded-continuous relative flex w-full flex-col rounded-t-[var(--radius-l)] pb-[env(safe-area-inset-bottom)] sm:rounded-[var(--radius-l)] sm:shadow-[0_24px_80px_rgb(0_0_0/.3)] ${
-              settling ? "glass-settling" : ""
-            }`}
-            style={{
-              willChange: "transform",
-              overscrollBehavior: "contain",
-              maxWidth: isPhone ? undefined : width,
-              // never taller than the room under the status bar / title bar (the container's top padding)
-              maxHeight: `min(${isPhone ? (detent === "medium" ? "62dvh" : "92dvh") : "80vh"}, 100%)`,
-              transition: "max-height var(--dur-s) var(--ease-settle)",
-            }}
-            {...panelMotion}
-            onAnimationStart={() => isPhone && setSettling(true)}
-            onAnimationComplete={() => {
-              setSettling(false);
-              if (isPhone) haptic(6);
-            }}
-            drag={isPhone && !reduced ? "y" : false}
-            dragConstraints={{ top: 0, bottom: 0 }}
-            dragElastic={{ top: canMedium && detent === "medium" ? 0.25 : 0, bottom: 0.6 }}
-            dragMomentum={false}
-            dragDirectionLock
-            onDragEnd={(_, info) => {
-              if (info.offset.y > 120 || info.velocity.y > 600) {
-                if (canMedium && detent === "large" && info.offset.y < 260 && info.velocity.y < 1200) {
-                  setDetent("medium");
-                  haptic(6);
-                } else onClose();
-              } else if (
-                canMedium &&
-                detent === "medium" &&
-                (info.offset.y < -60 || info.velocity.y < -400)
-              ) {
-                setDetent("large");
-                haptic(6);
-              }
-            }}
-          >
-            {isPhone && (
-              <span className="mx-auto mt-2 block h-[5px] w-9 rounded-full bg-[var(--label-3)]" aria-hidden />
-            )}
-            <div className="relative flex min-h-11 shrink-0 items-center justify-center px-4">
-              {!isPhone && !hideCancel && (
-                <button type="button" className="btn-plain absolute left-2" onClick={onClose}>
-                  {tx("sheet.cancel")}
-                </button>
-              )}
-              {/* final QA: a long title wraps (two balanced lines) instead of ending in "…" */}
-              <h2
-                id={titleId}
-                className="text-headline min-w-0 px-16 py-1 text-center break-words outline-none [text-wrap:balance]"
-                data-testid="sheet-title"
-                tabIndex={-1}
-              >
-                {title}
-              </h2>
-              <div className="absolute right-2 flex items-center gap-1">
-                {trailingNode}
-                {isPhone && !trailingNode && (
-                  <button
-                    type="button"
-                    className="icon-btn icon-btn-glass"
-                    onClick={onClose}
-                    aria-label={tx("sheet.close")}
-                  >
-                    <X size={18} strokeWidth={2.25} className="text-[var(--label)]" />
-                  </button>
-                )}
-              </div>
-            </div>
-            {/* wave 4: a toast raised while this sheet is open shows here, as an inline status row under the title
-                (Toast.tsx portals into the topmost slot), so it never floats over the grabber or the title */}
-            <div className="sheet-status-slot shrink-0" data-sheet-status data-testid="sheet-status-slot" />
-            <div
-              ref={body}
-              className="sheet-body hide-scrollbar min-h-0 flex-1 overflow-y-auto px-4 pb-4 [&>section:first-child>.section-head]:mt-2 [&>section:first-child>.group-inset]:mt-2"
-              onPointerDownCapture={(e) => {
-                // a scrolled list must never turn a scroll into a dismiss
-                if ((body.current?.scrollTop ?? 0) > 0) e.stopPropagation();
-              }}
-              onFocusCapture={() => {
-                if (isPhone && canMedium) setDetent("large");
-              }}
-            >
-              {children}
-              {/* a cut row at the medium detent reads as scrollable (round4-ux.md P2-7). 2026-11: only while there is
-                  more below — at the end it lay as a lighter band over the last footnote (the Invite sheet's) */}
-              <div
-                className={`pointer-events-none sticky bottom-0 -mb-4 h-6 bg-gradient-to-t from-[var(--material-thick)] to-transparent transition-opacity ${more ? "opacity-100" : "opacity-0"}`}
-                aria-hidden
-                data-testid="sheet-more-fade"
-                data-more={more ? "1" : "0"}
-              />
-            </div>
-            {footer && (
-              <div className="sheet-footer shrink-0" data-testid="sheet-footer">
-                {footer}
-              </div>
-            )}
-          </motion.div>
-        </div>
+          {children}
+        </SheetShell>
       )}
     </AnimatePresence>
   );
   return mounted ? createPortal(tree, document.body) : null;
+}
+
+/**
+ * The sheet while it is on screen, and for its way out (AnimatePresence keeps it, with the content it had, until
+ * `usePresence` lets it go): the backdrop, the panel and the drag.
+ */
+function SheetShell({
+  panel,
+  body,
+  onClose,
+  title,
+  titleId,
+  describedBy,
+  testId,
+  isPhone,
+  detent,
+  setDetent,
+  canMedium,
+  width,
+  hideCancel,
+  trailingNode,
+  footer,
+  more,
+  children,
+}: {
+  panel: RefObject<HTMLDivElement | null>;
+  body: RefObject<HTMLDivElement | null>;
+  onClose: () => void;
+  title: string;
+  titleId: string;
+  describedBy?: string;
+  testId?: string;
+  isPhone: boolean;
+  detent: Detent;
+  setDetent: (d: Detent) => void;
+  canMedium: boolean;
+  width: number;
+  hideCancel: boolean;
+  trailingNode: ReactNode;
+  footer?: ReactNode;
+  more: boolean;
+  children: ReactNode;
+}) {
+  const [present, safeToRemove] = usePresence();
+  const scrim = useRef<HTMLButtonElement>(null);
+  const press = useRef({ down: false, raise: false, upAt: -1e9 });
+  /**
+   * the raise a focus asked for, once the tap that gave the focus has become its click: the taller layout moves the
+   * list, and the row under the finger must still be the row that gets the click. (A touch gives the focus after
+   * its pointerup, with the mouse events the browser makes of it; a mouse gives it before.)
+   */
+  const raiseAfterClick = () => {
+    let done = false;
+    const go = () => {
+      if (done) return;
+      done = true;
+      window.removeEventListener("click", go, true);
+      setTimeout(() => {
+        const el = panel.current;
+        if (el?.isConnected && !el.inert) setDetent("large");
+      }, 0);
+    };
+    window.addEventListener("click", go, true);
+    setTimeout(go, 400);
+  };
+  const pressed = () => {
+    const p = press.current;
+    if (p.down) return;
+    p.down = true;
+    const up = () => {
+      window.removeEventListener("pointerup", up, true);
+      window.removeEventListener("pointercancel", up, true);
+      p.down = false;
+      p.upAt = performance.now();
+      if (!p.raise) return;
+      p.raise = false;
+      raiseAfterClick();
+    };
+    window.addEventListener("pointerup", up, true);
+    window.addEventListener("pointercancel", up, true);
+  };
+  const drag = useSheetDrag({
+    panel,
+    scrim,
+    phone: isPhone,
+    detent,
+    setDetent,
+    canMedium,
+    present,
+    onClose,
+    onGone: () => safeToRemove?.(),
+  });
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center pt-[calc(var(--chrome-top)+0.5rem)] sm:items-center sm:p-6 sm:pt-[calc(var(--chrome-top)+1.5rem)]">
+      <button
+        ref={scrim}
+        type="button"
+        className="sheet-scrim absolute inset-0 cursor-default bg-black/40"
+        // (on its way out the backdrop still takes the press, so it never lands on the page under it)
+        onClick={present ? onClose : undefined}
+        aria-label={tx("sheet.close_2", { title: lower(title) })}
+        tabIndex={-1}
+      />
+      <div
+        ref={panel}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        aria-describedby={describedBy}
+        data-testid={testId}
+        data-detent={isPhone ? detent : undefined}
+        inert={!present}
+        className="sheet-panel sheet-material rounded-continuous relative flex w-full flex-col rounded-t-[var(--radius-l)] pb-[env(safe-area-inset-bottom)] sm:rounded-[var(--radius-l)] sm:shadow-[0_24px_80px_rgb(0_0_0/.3)]"
+        style={{
+          overscrollBehavior: "contain",
+          maxWidth: isPhone ? undefined : width,
+          // never taller than the room under the status bar / title bar (the container's top padding). The detent
+          // is the layout: it changes once per move (useSheetDrag.ts), never on a transition of the height
+          maxHeight: `min(${isPhone ? (detent === "medium" ? "62dvh" : "92dvh") : "80vh"}, 100%)`,
+        }}
+        {...drag}
+      >
+        {/* the handle: the grabber and the title bar drag the sheet both ways (useSheetDrag.ts) */}
+        <div className="sheet-handle shrink-0" data-sheet-handle>
+          {isPhone && (
+            <span className="mx-auto mt-2 block h-[5px] w-9 rounded-full bg-[var(--label-3)]" aria-hidden />
+          )}
+          <div className="relative flex min-h-11 shrink-0 items-center justify-center px-4">
+            {!isPhone && !hideCancel && (
+              <button type="button" className="btn-plain absolute left-2" onClick={onClose}>
+                {tx("sheet.cancel")}
+              </button>
+            )}
+            {/* final QA: a long title wraps (two balanced lines) instead of ending in "…" */}
+            <h2
+              id={titleId}
+              className="text-headline min-w-0 px-16 py-1 text-center break-words outline-none [text-wrap:balance]"
+              data-testid="sheet-title"
+              tabIndex={-1}
+            >
+              {title}
+            </h2>
+            <div className="absolute right-2 flex items-center gap-1">
+              {trailingNode}
+              {isPhone && !trailingNode && (
+                <button
+                  type="button"
+                  className="icon-btn icon-btn-glass"
+                  onClick={onClose}
+                  aria-label={tx("sheet.close")}
+                >
+                  <X size={18} strokeWidth={2.25} className="text-[var(--label)]" />
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+        {/* wave 4: a toast raised while this sheet is open shows here, as an inline status row under the title
+            (Toast.tsx portals into the topmost slot), so it never floats over the grabber or the title */}
+        <div className="sheet-status-slot shrink-0" data-sheet-status data-testid="sheet-status-slot" />
+        <div
+          ref={body}
+          className="sheet-body hide-scrollbar min-h-0 flex-1 overflow-y-auto px-4 pb-4 [&>section:first-child>.section-head]:mt-2 [&>section:first-child>.group-inset]:mt-2"
+          onPointerDownCapture={pressed}
+          onFocusCapture={() => {
+            if (!isPhone || !canMedium) return;
+            // a field or a control taking the focus raises the sheet (as it did): at once from the keyboard or a
+            // script, after the click when a press gave it
+            const p = press.current;
+            if (p.down) p.raise = true;
+            else if (performance.now() - p.upAt < 500) raiseAfterClick();
+            else setDetent("large");
+          }}
+        >
+          {children}
+          {/* a cut row at the medium detent reads as scrollable (round4-ux.md P2-7). 2026-11: only while there is
+              more below — at the end it lay as a lighter band over the last footnote (the Invite sheet's) */}
+          <div
+            className={`pointer-events-none sticky bottom-0 -mb-4 h-6 bg-gradient-to-t from-[var(--material-thick)] to-transparent transition-opacity ${more ? "opacity-100" : "opacity-0"}`}
+            aria-hidden
+            data-testid="sheet-more-fade"
+            data-more={more ? "1" : "0"}
+          />
+        </div>
+        {footer && (
+          <div className="sheet-footer shrink-0" data-testid="sheet-footer">
+            {footer}
+          </div>
+        )}
+      </div>
+    </div>
+  );
 }
