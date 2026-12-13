@@ -9,6 +9,7 @@ import {
   useMemo,
   useRef,
 } from "react";
+import { hasNative } from "@/lib/app/native";
 import { calm } from "@/lib/motion";
 import {
   dragOffset,
@@ -273,8 +274,8 @@ export function useNowDrag({
         if (g || (e.pointerType === "mouse" && e.button !== 0)) return;
         const zone = zoneOf(e.target);
         if (!zone) return;
-        // on a Mac the bar moves the window (data-tauri-drag-region): a mouse there never drags the view too
-        if (zone === "bar" && e.pointerType === "mouse") return;
+        // in the Mac app the bar moves the window (data-tauri-drag-region): a mouse there never drags the view too
+        if (zone === "bar" && e.pointerType === "mouse" && hasNative()) return;
         const still = calm();
         g = {
           id: e.pointerId,
