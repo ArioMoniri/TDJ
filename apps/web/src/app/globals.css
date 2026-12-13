@@ -2588,10 +2588,15 @@ html.theming *::after {
 .menu-item:focus-visible {
   outline-offset: -2px;
 }
-/* PageHeader children duplicated in the collapsed bar hide meanwhile (round4-ux.md P2-8) */
-[data-collapsed] > .bar-dup {
-  visibility: hidden;
+/* PageHeader children duplicated in the collapsed bar hide meanwhile (round4-ux.md P2-8). Only the phone's bar
+   carries that copy (PageHeader.tsx `inBar`): from a tablet up the in-page control is the only one, and it stays
+   (it vanished at the first px of scroll under the Mac's sticky toolbar: the Database tabs after a reload). */
+@media (max-width: 599.98px) {
+  [data-collapsed] > .bar-dup {
+    visibility: hidden;
+  }
 }
+
 .hide-scrollbar {
   scrollbar-width: none;
 }
