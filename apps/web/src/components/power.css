@@ -54,3 +54,20 @@
   vertical-align: -1px;
   color: var(--system-green, #34c759);
 }
+
+/* 2026-12: the presses and glides added since stay still while saving: the Now playing transport, the lyric lines'
+   scale and the seek bar growing under the finger */
+:root.power-saver .now-play,
+:root.power-saver .now-tbtn,
+:root.power-saver .now-play:active:not(:disabled),
+:root.power-saver .now-tbtn:active:not(:disabled) {
+  transform: none !important;
+  transition: none !important;
+}
+:root.power-saver .lyric-line.lyric-line-big {
+  transform: none !important;
+  transition: none !important;
+}
+:root.power-saver .seekbar-track {
+  transition: none !important;
+}
