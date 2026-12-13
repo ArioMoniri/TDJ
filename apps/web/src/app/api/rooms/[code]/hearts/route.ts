@@ -8,7 +8,7 @@ import {
   roomHeartsView,
 } from "@tdj/core";
 import { clientKey } from "@/lib/server/guard";
-import { json, preflight, readBody } from "@/lib/server/roomHttp";
+import { bearerOf, json, preflight, readBody } from "@/lib/server/roomHttp";
 import { getRoom, heartSong, rateLimited, roomStoreKind, setPlaying } from "@/lib/server/rooms";
 
 export const dynamic = "force-dynamic";
@@ -18,6 +18,12 @@ export const OPTIONS = preflight;
  * 2026-11, dancer hearts. GET `?night=<id>` → `{ playing, hearts }` (counts only). POST `{ user, playing }` (the DJ's
  * booth: what is playing now) or `{ heart: { nightId, songId, dancer } }` (a dancer: once per song per night). The
  * dancer's token is hashed with the room's code before it is kept, and never sent back.
+ *
+ * 2026-12: reading (the Floor screen, the counts) and a dancer's heart need only the code, never a room key; saying
+ * what plays needs a key in a keyed room (`Authorization: Bearer`; a legacy room: a DJ's name in it, as before).
+ * The GET and the playing POST also answer `now`, this server's clock (ms): the booth and each Floor screen estimate
+ * their own clock's offset to it, so a viewer carries the position forward on one clock instead of mixing its own
+ * with the booth's (lib/serverClock.ts). An older client ignores the field.
  */
 type Ctx = { params: Promise<{ code: string }> };
 const off = () => json({ error: "Rooms are not available on this T-DJ site." }, { status: 503 });
@@ -32,7 +38,7 @@ export async function GET(req: Request, ctx: Ctx) {
   const room = await getRoom(code);
   if (!room) return missing();
   const night = cleanRoomId(new URL(req.url).searchParams.get("night"));
-  return json(roomHeartsView(room, night));
+  return json({ ...roomHeartsView(room, night), now: Date.now() });
 }
 
 export async function POST(req: Request, ctx: Ctx) {
@@ -60,7 +66,7 @@ export async function POST(req: Request, ctx: Ctx) {
     const songId = p ? cleanRoomId(p.songId) : null;
     const nightId = p ? cleanRoomId(p.nightId) : null;
     if (p && (!songId || !nightId)) return json({ error: "Nothing to change." }, { status: 400 });
-    // only a DJ of the room says what plays
+    // only a DJ of the room says what plays (2026-12: by the room key; a legacy room: by a name in it)
     const r = await setPlaying(
       code,
       user,
@@ -75,10 +81,11 @@ export async function POST(req: Request, ctx: Ctx) {
             screen: cleanRoomScreen(p.screen),
           }
         : null,
+      bearerOf(req),
     );
     if (!r) return missing();
     if (r === "forbidden") return json({ error: "Join the room first." }, { status: 403 });
-    return json(roomHeartsView(r, nightId));
+    return json({ ...roomHeartsView(r, nightId), now: Date.now() });
   }
   return json({ error: "Nothing to change." }, { status: 400 });
 }

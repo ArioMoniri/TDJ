@@ -34,8 +34,18 @@ export interface RoomRef {
   server: string;
   name: string;
   lastSeen: string;
-  /** 2026-11: this DJ made the room (they may close it for everyone) */
+  /**
+   * 2026-11: this DJ made the room (they may close it for everyone). 2026-12: in a keyed room this is "this device
+   * holds the owner key" (the server says so), no longer "the name matches".
+   */
   owner?: boolean;
+  /**
+   * 2026-12: this device's key of the room (lib/server/rooms.ts): minted by the room's server when the room was
+   * made here (the owner's) or first joined (a member's), sent with edits, the close and the booth's playing song.
+   * Kept only here, in this browser's `tdj-rooms-v1`, and sent only to the room's own server; a Floor screen or a
+   * dancer's phone never reads it. Absent: a room from before keys, or a server that has none.
+   */
+  token?: string;
 }
 /** 2026-11: a room nobody uses expires on its own this long after its last use (lib/server/rooms.ts) */
 export const ROOM_IDLE_DAYS = 30;
@@ -73,6 +83,8 @@ export interface RoomInfo {
   presence: string[];
   slots: string[];
   hasNight: boolean;
+  /** 2026-12: this DJ may close the room (the owner key; a room without keys: the name that made it) */
+  owner: boolean;
 }
 
 interface RoomSession {
@@ -130,8 +142,36 @@ const local = (): NightFile | null => {
   return p ? exportNight(p, EXACT) : null;
 };
 
-function remember(ref: RoomRef) {
+const refOf = (code: string, server: string): RoomRef | undefined =>
+  useRooms.getState().rooms.find((r) => r.code === code && r.server === server);
+/** a room client that holds this device's key of the room, and keeps a key the server mints */
+function clientFor(code: string, server: string, user: string, token?: string | null, owner?: boolean) {
+  const ref = refOf(normalizeRoomCode(code) ?? code, server);
+  return new RoomClient({
+    server,
+    code,
+    user,
+    token: token ?? ref?.token ?? null,
+    owner: token ? !!owner : !!ref?.token && !!ref.owner,
+    onToken: (tok, own) => keepKey(normalizeRoomCode(code) ?? code, server, tok, own),
+  });
+}
+/** the key a join minted (or null: the server no longer knows it) goes into the room's entry on this device */
+function keepKey(code: string, server: string, token: string | null, owner: boolean) {
   const s = useRooms.getState();
+  const prev = refOf(code, server);
+  const { token: _t, ...rest } = prev ?? { code, server, name: code, lastSeen: new Date().toISOString() };
+  const next: RoomRef = { ...rest, owner: !!token && owner, ...(token ? { token } : {}) };
+  const rooms = [next, ...s.rooms.filter((r) => !(r.code === code && r.server === server))].slice(0, 30);
+  useRooms.setState({ rooms });
+  save({ user: s.user, active: s.active, rooms });
+}
+
+function remember(ref0: RoomRef) {
+  const s = useRooms.getState();
+  // (the key stays with the room's entry whatever refreshes it)
+  const prev = refOf(ref0.code, ref0.server);
+  const ref: RoomRef = { ...ref0, ...(ref0.token || !prev?.token ? {} : { token: prev.token }) };
   const rooms = [ref, ...s.rooms.filter((r) => !(r.code === ref.code && r.server === ref.server))].slice(
     0,
     30,
@@ -140,8 +180,20 @@ function remember(ref: RoomRef) {
   save({ user: s.user, active: s.active, rooms });
 }
 
+/**
+ * 2026-12: whether this DJ owns the room. With a key on this device the server's word (`owner` in the view), else
+ * what was kept with the key; a room without keys (legacy) is still "the name that made it".
+ */
+function ownerOf(v: RoomView, server: string, user: string): boolean {
+  const ref = refOf(v.code, server);
+  if (typeof v.owner === "boolean") return v.owner;
+  if (ref?.token) return !!ref.owner;
+  return v.createdBy === user;
+}
+
 function infoOf(v: RoomView, server: string): RoomInfo {
   return {
+    owner: ownerOf(v, server, useRooms.getState().user),
     code: v.code,
     server,
     name: v.name,
@@ -191,7 +243,7 @@ function applyView(v: RoomView, o: { entries?: boolean } = {}) {
     server: s.active.server,
     name: v.name,
     lastSeen: new Date().toISOString(),
-    owner: v.createdBy === s.user,
+    owner: ownerOf(v, s.active.server, s.user),
   });
 }
 
@@ -298,7 +350,9 @@ function stop() {
 /** joins the room: the room's night replaces the composer's (which is kept in History first) */
 async function connect(code: string, server: string, user: string, opening?: RoomView) {
   stop();
-  client = new RoomClient({ server, code, user });
+  // (a room made a moment ago: its owner key came with `opening` and is kept before anything else)
+  if (opening?.token) keepKey(opening.code, server, opening.token, opening.owner === true);
+  client = clientFor(code, server, user);
   useRooms.setState({
     active: { code: client.code, server },
     status: "connecting",
@@ -369,6 +423,7 @@ export const useRooms = create<RoomSession>()((set, get) => ({
     set({ status: "connecting", error: null });
     try {
       const night = withNight ? local() : null;
+      // the server answers the room's owner key once: connect keeps it on this device
       const { client: c, view } = await RoomClient.create({ server: "", user, name, night });
       await connect(c.code, "", user, view);
       return true;
@@ -446,7 +501,7 @@ export const useRooms = create<RoomSession>()((set, get) => ({
     const c =
       client && client.code === a.code && (get().active?.server ?? "") === a.server
         ? client
-        : new RoomClient({ server: a.server, code: a.code, user });
+        : clientFor(a.code, a.server, user);
     try {
       await c.close();
     } catch (e) {
@@ -501,7 +556,8 @@ export const useRooms = create<RoomSession>()((set, get) => ({
   },
   fetchLog: async (ref) => {
     try {
-      const c = new RoomClient({ server: ref.server, code: ref.code, user: get().user || "guest" });
+      // (reading needs no key; this device's own is sent only so its presence still counts)
+      const c = clientFor(ref.code, ref.server, get().user || "guest");
       const v = await c.get({ since: 0, log: "all" });
       return isUnchanged(v) ? null : { log: v.log, name: v.name };
     } catch {

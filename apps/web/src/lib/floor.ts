@@ -36,8 +36,18 @@ export interface FloorState {
   srcStartSec: number;
   /** the song's id (lyrics, video, artwork) */
   songId: string | null;
-  /** when the Booth said this (ms since epoch): a viewer carries the position forward */
+  /** when the Booth said this (ms since epoch, the Booth's own clock): a viewer carries the position forward */
   at: number;
+  /**
+   * 2026-12: the same moment on the room's server clock, when the Booth knows its offset to it (lib/serverClock.ts).
+   * Only in the copy that goes through a room; an older Booth sends none, an older screen ignores it.
+   */
+  atServer?: number;
+  /**
+   * 2026-12: the VIEWER's clock offset to that server (server − viewer, ms), set by the screen itself when it reads
+   * the room (never taken from the wire): with `atServer` it puts the position on one clock.
+   */
+  offsetMs?: number;
   /**
    * 2026-11 (the owner: "dancer information, prominent on both screens") — what plays right after this item, and the
    * night's clock around it: the item's start, the end of this tanda, the start of La Cumparsita and the night's
@@ -65,6 +75,8 @@ export function floorTimes(
     | "lengthSec"
     | "playing"
     | "at"
+    | "atServer"
+    | "offsetMs"
     | "itemStartSec"
     | "tandaEndSec"
     | "closingAtSec"
@@ -239,13 +251,30 @@ export function floorOf(b: BoothLite, now = Date.now()): FloorState {
   return { ...common, kind: "break" };
 }
 
-/** a viewer's position now: the Booth's, carried forward from when it was said while playing */
+/**
+ * a viewer's position now: the Booth's, carried forward from when it was said while playing.
+ * 2026-12: `offsetMs` is the viewer's clock offset to the room's server (server − viewer; by default the one the
+ * screen put on the state). With it and the Booth's `atServer`, the time since is measured on the server's clock:
+ * `(now + offsetMs) − atServer`. Without either (an older Booth or server, the same-browser channel) it is what it
+ * always was, `now − at`: the viewer's clock against the Booth's.
+ */
 export function floorPosition(
-  f: Pick<FloorState, "positionSec" | "lengthSec" | "playing" | "at">,
+  f: Pick<FloorState, "positionSec" | "lengthSec" | "playing" | "at" | "atServer" | "offsetMs">,
   now = Date.now(),
+  offsetMs: number | null | undefined = f.offsetMs,
 ) {
-  const p = f.playing ? f.positionSec + Math.max(0, now - f.at) / 1000 : f.positionSec;
+  const p = f.playing ? f.positionSec + floorSinceMs(f, now, offsetMs) / 1000 : f.positionSec;
   return Math.max(0, Math.min(f.lengthSec || p, p));
+}
+const finite = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+/** ms since the Booth said `f`, on the server's clock when both sides know their offset to it */
+export function floorSinceMs(
+  f: Pick<FloorState, "at" | "atServer" | "offsetMs">,
+  now = Date.now(),
+  offsetMs: number | null | undefined = f.offsetMs,
+): number {
+  if (finite(f.atServer) && finite(offsetMs)) return Math.max(0, now + offsetMs - f.atServer);
+  return Math.max(0, now - f.at);
 }
 
 /** seconds left in a cortina (the next tanda starts after it) */
@@ -289,6 +318,10 @@ export function cleanFloor(x: unknown): FloorState | null {
     srcStartSec: Math.max(0, num(o.srcStartSec)),
     songId: typeof o.songId === "string" && /^[\w:-]{1,80}$/.test(o.songId) ? o.songId : null,
     at: num(o.at, Date.now()),
+    // (2026-12: the Booth's moment on the server's clock; `offsetMs` is the viewer's own and never read from here)
+    ...(typeof o.atServer === "number" && Number.isFinite(o.atServer) && o.atServer > 0
+      ? { atServer: o.atServer }
+      : {}),
     follows: FOLLOWS.includes(o.follows as FloorFollows) ? (o.follows as FloorFollows) : null,
     itemStartSec: Math.max(0, num(o.itemStartSec)),
     tandaEndSec: typeof o.tandaEndSec === "number" && Number.isFinite(o.tandaEndSec) ? o.tandaEndSec : null,

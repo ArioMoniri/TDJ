@@ -1,5 +1,5 @@
 import "server-only";
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import {
   applyRoomOps,
   createRoom,
@@ -31,6 +31,62 @@ import { dbEnabled, dynamoDoc } from "./db";
  * hearts and the playing song survive any edit that overlaps them. (A room written before keeps its hearts inside
  * `room`: they are read and merged.)
  */
+/**
+ * 2026-12, room keys (capability tokens). Until now the six-character code and a self-typed name were the whole
+ * capability: anyone with the code could send edits, and closing compared the request's `user` with `createdBy`, a
+ * name every member reads. Now:
+ * - creating a room mints an OWNER key, the first join from a device mints a MEMBER key (24 random bytes each).
+ *   Only their SHA-256 (salted with the code) is kept, beside the room and never inside it (`own`: the owner's
+ *   hash; `mtok`: the string set of member hashes, grown with an atomic `ADD`), so no room edit can overwrite them
+ *   and no view ever carries them. A key is answered once, to the request that minted it.
+ * - edits (POST ops), closing (DELETE) and the booth's playing song need a key as `Authorization: Bearer <key>`.
+ *   Closing needs the OWNER key: a name decides nothing any more.
+ * - reading stays open to whoever has the code: the room itself, the dancers' Floor screen and the heart counts
+ *   (GET), and a dancer's heart (its own anonymous token). The Floor screen link carries only the code.
+ * - the code is still the invitation: whoever has it can join and so be given a member key. What a key adds is that
+ *   nobody can edit without joining, and nobody but the owner's device can close the room.
+ *
+ * The grace path, chosen deliberately:
+ * - LEGACY ROOMS (no `own` attribute: made before this change, or made by an older app, see below) keep the old
+ *   rules — code + name — until they expire (30 idle days). They are never upgraded in place: there is no one whose
+ *   claim to be the owner could be trusted.
+ * - OLDER CLIENTS (a cached web app, the Mac / iPad apps before this release) send no key. A room is keyed only when
+ *   its creator says it understands keys (`keys: 1` in the create body); an older app's new room is therefore a
+ *   legacy room and keeps working for it. The mode is fixed at creation, so nobody can downgrade a keyed room. An
+ *   older app that joins a KEYED room can read it but its edits are refused (401, "update T-DJ"): safer than
+ *   letting the missing key through. Remove the legacy creation path once those apps are gone.
+ * - A device that lost its key (cleared site data): a member simply joins again (a new key); a lost owner key
+ *   cannot be minted again, the room then expires on its own.
+ */
+export const ROOM_MEMBER_KEYS_MAX = 200;
+const OWN = "own";
+const MEMBERS = "mtok";
+/** a key as a client sends it (24 random bytes, base64url) */
+export const cleanRoomKey = (x: unknown): string | null =>
+  typeof x === "string" && /^[A-Za-z0-9_-]{24,64}$/.test(x) ? x : null;
+const newKey = () => randomBytes(24).toString("base64url");
+const keyHash = (code: string, key: string) =>
+  createHash("sha256").update(`tdj-room-key:${code}:${key}`).digest("base64url");
+const sameHash = (a: string, b: string) => {
+  const x = Buffer.from(a);
+  const y = Buffer.from(b);
+  return x.length === y.length && timingSafeEqual(x, y);
+};
+/**
+ * what a request may do in a room: "owner" / "member" (a keyed room and a valid key), "legacy" (a room without
+ * keys: the old rules), "none" (a keyed room, no valid key: read only)
+ */
+export type RoomAccess = "owner" | "member" | "legacy" | "none";
+function accessOfItem(item: RoomItem, code: string, key: string | null | undefined): RoomAccess {
+  const own = typeof item[OWN] === "string" ? (item[OWN] as string) : "";
+  if (!own) return "legacy";
+  const k = cleanRoomKey(key);
+  if (!k) return "none";
+  const h = keyHash(code, k);
+  if (sameHash(h, own)) return "owner";
+  return tokensOf(item[MEMBERS]).some((m) => sameHash(m, h)) ? "member" : "none";
+}
+
 export type RoomStoreKind = "dynamo" | "memory";
 export function roomStoreKind(): RoomStoreKind | null {
   if (dbEnabled()) return "dynamo";
@@ -140,7 +196,7 @@ async function read(code: string): Promise<RoomState | null> {
 }
 
 /** writes `room` if the stored revision is still `expect` (null: the code must be free); never its hearts */
-async function write(room: RoomState, expect: number | null): Promise<void> {
+async function write(room: RoomState, expect: number | null, own?: string): Promise<void> {
   const kind = roomStoreKind();
   const pk = `room#${room.code}`;
   if (kind === "memory") {
@@ -148,7 +204,7 @@ async function write(room: RoomState, expect: number | null): Promise<void> {
     if (expect === null ? !!cur : cur?.rev !== expect) throw new Conflict();
     const next: RoomItem = cur
       ? { ...cur, rev: room.rev, room: copy(storedRoom(room)) }
-      : { pk, rev: room.rev, room: copy(storedRoom(room)) };
+      : { pk, rev: room.rev, room: copy(storedRoom(room)), ...(own ? { [OWN]: own } : {}) };
     mem().rooms.set(room.code, next);
     return;
   }
@@ -166,6 +222,7 @@ async function write(room: RoomState, expect: number | null): Promise<void> {
             room: storedRoom(room),
             updatedAt: new Date().toISOString(),
             ttl: ttl(TTL_DAYS),
+            ...(own ? { [OWN]: own } : {}),
           },
           ConditionExpression: "attribute_not_exists(pk)",
         }),
@@ -197,17 +254,75 @@ export function getRoom(code: string): Promise<RoomState | null> {
   return read(code);
 }
 
+/** the room and what `key` may do in it; null: no such room */
+export async function roomAccess(
+  code: string,
+  key: string | null | undefined,
+): Promise<{ room: RoomState; access: RoomAccess } | null> {
+  const item = await readItem(code);
+  return item ? { room: roomOfItem(item), access: accessOfItem(item, code, key) } : null;
+}
+
+/**
+ * 2026-12: a member key for a keyed room (the join of a device that has none). One atomic `ADD` of its hash to the
+ * room's set; the key itself is only ever in this answer. null: no such room; "legacy": the room has no keys (the
+ * old rules apply, nothing is minted); "full": the room holds ROOM_MEMBER_KEYS_MAX keys already.
+ */
+export async function mintMemberKey(code: string): Promise<string | "legacy" | "full" | null> {
+  const kind = roomStoreKind();
+  const item = await readItem(code);
+  if (!item) return null;
+  if (typeof item[OWN] !== "string" || !item[OWN]) return "legacy";
+  // (a soft bound: two joins at the very same moment may both pass it)
+  if (tokensOf(item[MEMBERS]).length >= ROOM_MEMBER_KEYS_MAX) return "full";
+  const key = newKey();
+  const hash = keyHash(code, key);
+  if (kind === "memory") {
+    const cur = mem().rooms.get(code);
+    if (!cur) return null;
+    cur[MEMBERS] = new Set([...tokensOf(cur[MEMBERS]), hash]);
+    return key;
+  }
+  if (kind !== "dynamo") return null;
+  const { send, Update } = await dynamoDoc();
+  try {
+    await send(
+      new Update({
+        TableName: process.env.TDJ_DB_TABLE,
+        Key: { pk: `room#${code}` },
+        UpdateExpression: "ADD #m :k SET #ttl = :ttl",
+        ConditionExpression: "attribute_exists(pk) AND attribute_exists(#own)",
+        ExpressionAttributeNames: { "#m": MEMBERS, "#own": OWN, "#ttl": "ttl" },
+        ExpressionAttributeValues: { ":k": new Set([hash]), ":ttl": ttl(TTL_DAYS) },
+      }),
+    );
+  } catch (e) {
+    if (conflicted(e)) return null;
+    throw e;
+  }
+  return key;
+}
+
 /**
  * 2026-11 (the owner: "rooms can be deletable"): the room's owner (the DJ who made it) closes it. The whole item
- * goes — the night, the log, the playing song and every dancer heart (they are its attributes) — and the code keeps
- * a small tombstone for a week, so the other DJs in it read "closed by its owner" instead of "no such room".
- * "forbidden": `user` did not make the room; null: no such room.
+ * goes — the night, the log, the playing song, every dancer heart and every key (they are its attributes) — and the
+ * code keeps a small tombstone for a week, so the other DJs in it read "closed by its owner" instead of "no such
+ * room". 2026-12: a keyed room is closed by its OWNER KEY and by nothing else (a member's key, or the owner's name
+ * without the key, is "forbidden"); only a legacy room (no keys) still compares `user` with the name that made it.
+ * null: no such room.
  */
-export async function closeRoom(code: string, user: string): Promise<"closed" | "forbidden" | null> {
+export async function closeRoom(
+  code: string,
+  who: string | { user?: string | null; key?: string | null },
+): Promise<"closed" | "forbidden" | null> {
   const kind = roomStoreKind();
-  const cur = await read(code);
-  if (!cur) return null;
-  if (cur.createdBy !== user) return "forbidden";
+  const item = await readItem(code);
+  if (!item) return null;
+  const cur = roomOfItem(item);
+  const w = typeof who === "string" ? { user: who } : who;
+  const access = accessOfItem(item, code, w.key);
+  if (access === "legacy" ? cur.createdBy !== w.user : access !== "owner") return "forbidden";
+  const user = cur.createdBy;
   if (kind === "memory") {
     mem().rooms.delete(code);
     const m = mem();
@@ -244,8 +359,24 @@ export async function closedBy(code: string): Promise<string | null> {
   return typeof r.Item.by === "string" ? r.Item.by : "";
 }
 
-/** A new room under a free code (a taken code is retried with another). */
+/** A new legacy room (no keys: what an older app makes; see the grace path above). */
 export async function newRoom(o: { name: string; by: string; night: NightFile | null }): Promise<RoomState> {
+  return (await makeRoom(o, null)).room;
+}
+/** 2026-12: a new keyed room and its owner key (answered once, only its hash is kept). */
+export async function newKeyedRoom(o: {
+  name: string;
+  by: string;
+  night: NightFile | null;
+}): Promise<{ room: RoomState; key: string }> {
+  const key = newKey();
+  return { room: (await makeRoom(o, key)).room, key };
+}
+/** A new room under a free code (a taken code is retried with another). */
+async function makeRoom(
+  o: { name: string; by: string; night: NightFile | null },
+  key: string | null,
+): Promise<{ room: RoomState }> {
   for (let i = 0; i < 6; i++) {
     const bytes = randomBytes(6);
     const code = newRoomCode(
@@ -257,8 +388,8 @@ export async function newRoom(o: { name: string; by: string; night: NightFile | 
     if (code.length !== 6 || [...code].some((c) => !ROOM_CODE_ALPHABET.includes(c))) continue;
     const room = createRoom({ code, name: o.name, by: o.by, at: new Date().toISOString(), night: o.night });
     try {
-      await write(room, null);
-      return room;
+      await write(room, null, key ? keyHash(code, key) : undefined);
+      return { room };
     } catch (e) {
       if (!(e instanceof Conflict)) throw e;
     }
@@ -339,17 +470,21 @@ export async function heartSong(
 
 /**
  * 2026-11, what the DJ's booth plays now (dancers heart it): only a DJ of the room says it. Its own attribute, last
- * write wins; never the room's revision. null: no such room; "forbidden": `user` is not in the room.
+ * write wins; never the room's revision. null: no such room; "forbidden": a keyed room and no valid `key` (2026-12),
+ * or a legacy room and `user` is not in it.
  */
 export async function setPlaying(
   code: string,
   user: string,
   playing: RoomPlaying | null,
+  key?: string | null,
 ): Promise<RoomState | "forbidden" | null> {
   const kind = roomStoreKind();
-  const cur = await read(code);
-  if (!cur) return null;
-  if (!cur.members[user]) return "forbidden";
+  const first = await readItem(code);
+  if (!first) return null;
+  const cur = roomOfItem(first);
+  const access = accessOfItem(first, code, key);
+  if (access === "none" || (access === "legacy" && !cur.members[user])) return "forbidden";
   const value = setRoomPlaying(cur, playing).playing ?? null;
   if (kind === "memory") {
     const item = mem().rooms.get(code);

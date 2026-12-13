@@ -14,7 +14,7 @@ export function startBoothFloor(): () => void {
   return startFloorBroadcast(useBooth as unknown as Parameters<typeof startFloorBroadcast>[0], {
     room: () => {
       const c = roomClient();
-      return c ? { server: c.server, code: c.code, user: c.user } : null;
+      return c ? { server: c.server, code: c.code, user: c.user, token: c.token } : null;
     },
     nightId: () => {
       const p = useBooth.getState().playlist;

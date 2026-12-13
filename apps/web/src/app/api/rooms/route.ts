@@ -1,7 +1,7 @@
 import { cleanRoomName, cleanRoomUser, parseNightFile } from "@tdj/core";
 import { clientKey } from "@/lib/server/guard";
 import { json, preflight, readBody, roomView } from "@/lib/server/roomHttp";
-import { newRoom, rateLimited, roomStoreKind } from "@/lib/server/rooms";
+import { newKeyedRoom, newRoom, rateLimited, roomStoreKind } from "@/lib/server/rooms";
 export const dynamic = "force-dynamic";
 
 export const OPTIONS = preflight;
@@ -12,7 +12,11 @@ export async function GET() {
   return json({ available: !!kind, shortLinks: !!kind });
 }
 
-/** Body: `{ user, name, night? }` → the new room. */
+/**
+ * Body: `{ user, name, night?, keys? }` → the new room. 2026-12: with `keys: 1` (an app that keeps room keys) the
+ * room is keyed and the answer carries its owner key once (`token`, `owner: true`); without it (an older app) the
+ * room is a legacy one under the old rules (lib/server/rooms.ts, the grace path).
+ */
 export async function POST(req: Request) {
   if (!roomStoreKind()) return json({ error: "Rooms are not available on this T-DJ site." }, { status: 503 });
   if (rateLimited(`create:${clientKey(req)}`, 10))
@@ -30,6 +34,10 @@ export async function POST(req: Request) {
     }
   }
   try {
+    if (body.keys === 1 || body.keys === true) {
+      const { room, key } = await newKeyedRoom({ name, by: user, night });
+      return json({ ...roomView(room, { all: true }), token: key, owner: true }, { status: 201 });
+    }
     const room = await newRoom({ name, by: user, night });
     return json(roomView(room, { all: true }), { status: 201 });
   } catch (e) {

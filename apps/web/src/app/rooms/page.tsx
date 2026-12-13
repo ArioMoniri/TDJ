@@ -169,7 +169,7 @@ export default function RoomsPage() {
     const p = useStore.getState().playlist;
     if (p) setPlaylist(fn(p));
   };
-  const owner = !!info && info.createdBy === r.user;
+  const owner = !!info?.owner;
   /** a night becomes the one on screen (the composer's own is kept in History first) */
   const adoptNight = (p: Playlist) => {
     const st = useStore.getState();

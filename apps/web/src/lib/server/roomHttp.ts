@@ -12,7 +12,8 @@ import { presenceOf } from "./rooms";
 export const CORS = {
   "access-control-allow-origin": "*",
   "access-control-allow-methods": "GET, POST, DELETE, OPTIONS",
-  "access-control-allow-headers": "content-type",
+  // (2026-12: `authorization` carries a room key; never a cookie, so any origin may still call)
+  "access-control-allow-headers": "content-type, authorization",
   "access-control-max-age": "600",
 };
 export function json(body: unknown, init: ResponseInit = {}): NextResponse {
@@ -20,6 +21,11 @@ export function json(body: unknown, init: ResponseInit = {}): NextResponse {
   res.headers.set("cache-control", "no-store");
   for (const [k, v] of Object.entries(CORS)) res.headers.set(k, v);
   return res;
+}
+/** 2026-12: the room key a request carries (`Authorization: Bearer <key>`), or null */
+export function bearerOf(req: Request): string | null {
+  const m = /^Bearer\s+([A-Za-z0-9_-]{24,64})$/i.exec(req.headers.get("authorization") ?? "");
+  return m ? m[1]! : null;
 }
 export const preflight = () => new NextResponse(null, { status: 204, headers: CORS });
 
