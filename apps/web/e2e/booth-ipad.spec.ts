@@ -673,6 +673,8 @@ test("the order inside a tanda: mid-night songs 3 and 4 change places (Undo rest
   await page.locator(`.booth-row[data-plan-index="${s1}"]`).getByTestId("booth-row-open").click();
   await expect(page.getByTestId("booth-play-sheet").getByRole("button", { name: "Move up" })).toHaveCount(0);
   await page.keyboard.press("Escape");
+  // (the sheet's backdrop takes a press until the sheet has left: Sheet.tsx)
+  await expect(page.getByTestId("booth-play-sheet")).toHaveCount(0);
   // after song 2, song 4 plays
   await hold(page, page.getByTestId("booth-next-now"));
   await expect.poll(async () => (await snap(page)).cur, { timeout: 15000 }).toBe(s2);
