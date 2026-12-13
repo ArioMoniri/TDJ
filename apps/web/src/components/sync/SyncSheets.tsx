@@ -351,10 +351,15 @@ export function DeviceSheet({
   const t = useT();
   const [name, setName] = useState("");
   const [armed, setArmed] = useState(false);
+  // the field starts from the device's name when the sheet opens for a device, and never again while it is open:
+  // the list hands a fresh object on every render of Settings (a sync report, going offline), and resetting on
+  // each one took the name back from under the DJ's typing and left Save disabled
+  const openFor = device ? `${device.id}:${device.self}` : null;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: per device opened, not per object
   useEffect(() => {
     if (device?.self) setName(deviceName() || device.name);
     setArmed(false);
-  }, [device]);
+  }, [openFor]);
   useEffect(() => {
     if (!armed) return;
     const id = setTimeout(() => setArmed(false), 4000);
