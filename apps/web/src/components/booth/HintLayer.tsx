@@ -80,9 +80,19 @@ export function HintLayer() {
         return;
       }
       if (shownAt && Math.hypot(ev.clientX - shownAt.x, ev.clientY - shownAt.y) > 6) {
+        const was = anchor;
         shownAt = null;
         clear();
         setHint(null);
+        // 2026-12: the move that takes one hint away may have landed on another hinted element (its pointerover
+        // came just before this move, and its wait was cleared with the old hint): its own rest starts here, else
+        // it stayed unexplained until the pointer left and came back
+        const el = target(ev);
+        if (el && el !== was)
+          timer.current = setTimeout(() => {
+            shownAt = { x: ev.clientX, y: ev.clientY };
+            show(el);
+          }, 450);
         return;
       }
       if (timer.current && !shownAt) {
