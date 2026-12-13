@@ -4316,6 +4316,8 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "sidebar.resize_player": "Çaları yeniden boyutlandır",
   "sidebar.player_compact": "Küçük çalar",
   "sidebar.player_full": "Tam çalar",
+  "sidebar.search": "Ara",
+  "sidebar.search_library": "Kütüphanede bul",
   "sidebar.show_sidebar": "Kenar çubuğunu göster",
   "sidebar.show_sidebar_s": "Kenar çubuğunu göster (⌃⌘S)",
   "sidebar.sidebar": "Kenar çubuğu",

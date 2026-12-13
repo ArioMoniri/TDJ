@@ -66,10 +66,15 @@ test("the categories render: a list with icons beside one pane, or the phone's g
   for (const c of CATS) await expect(page.getByTestId(`settings-cat-${c}`)).toBeVisible();
   await expect(nav.locator(".group-inset")).toHaveCount(5);
   await expect(page.getByTestId("settings-cat-booth")).toContainText("Booth & Playback");
-  // every row a 44 px target
+  // every row a 44 px target under a finger; 2026-12 (app/redesign-mac.css): with a mouse or trackpad, beside the
+  // pane, the categories are System Settings' 32 px source-list rows (never under 28 px)
+  const min = (await page.evaluate(() => matchMedia("(hover: hover) and (pointer: fine)").matches)) ? 28 : 44;
   const small = await nav
     .locator("a")
-    .evaluateAll((els) => els.filter((e) => e.getBoundingClientRect().height < 44).map((e) => e.textContent));
+    .evaluateAll(
+      (els, min) => els.filter((e) => e.getBoundingClientRect().height < min).map((e) => e.textContent),
+      min,
+    );
   expect(small).toEqual([]);
   await expect(page.locator("#settings-search")).toBeVisible();
   if (isPhone()) {

@@ -6,6 +6,7 @@ import "./globals.css";
 import "./motion.css";
 import "./redesign-phone.css";
 import "./redesign-content.css";
+import "./redesign-mac.css";
 import { UpdateWatch } from "@/components/About";
 import { Boot } from "@/components/Boot";
 import { CrashReporter } from "@/components/CrashReports";

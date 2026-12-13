@@ -4108,6 +4108,8 @@ export const en = {
   "sidebar.resize_player": "Resize the player",
   "sidebar.player_compact": "Compact player",
   "sidebar.player_full": "Full player",
+  "sidebar.search": "Search",
+  "sidebar.search_library": "Find in the library",
   "sidebar.show_sidebar": "Show sidebar",
   "sidebar.show_sidebar_s": "Show sidebar (⌃⌘S)",
   "sidebar.sidebar": "Sidebar",

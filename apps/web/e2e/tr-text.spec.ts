@@ -194,7 +194,9 @@ for (const locale of ["en-US", "tr-TR"] as const)
 
 test.describe("desktop touch targets", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
-  test("sidebar rows and Settings segments are 44 px; a disabled Learn reads at 3:1", async ({ page }) => {
+  test("sidebar rows (30 px with a mouse, 44 px under a finger) and Settings segments (44 px); a disabled Learn reads at 3:1", async ({
+    page,
+  }) => {
     await page.goto("/settings");
     await expect(page.getByTestId("page-title")).toBeVisible();
     await settle(page);
@@ -205,7 +207,34 @@ test.describe("desktop touch targets", () => {
         els.map((e) => [e.textContent?.trim(), e.getBoundingClientRect().height] as const),
       );
     expect(rows.length).toBeGreaterThan(5);
-    expect(rows.filter(([, h]) => h < 44 - 0.5)).toEqual([]);
+    // 2026-12 (the macOS pass, app/redesign-mac.css): with a mouse or trackpad the sidebar's destinations are the
+    // Mac's 30 px source-list rows (never under 28 px); under a finger every row is 44 px, checked below
+    const fine = await page.evaluate(() => matchMedia("(hover: hover) and (pointer: fine)").matches);
+    expect(rows.filter(([, h]) => h < (fine ? 28 : 44) - 0.5)).toEqual([]);
+    if (fine) {
+      const ctx = await page
+        .context()
+        .browser()!
+        .newContext({
+          viewport: { width: 1440, height: 900 },
+          hasTouch: true,
+          isMobile: true,
+          baseURL: new URL(page.url()).origin,
+        });
+      const tp = await ctx.newPage();
+      await tp.goto("/settings");
+      await expect(tp.getByTestId("page-title")).toBeVisible();
+      expect(await tp.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
+      const touch = await tp
+        .getByTestId("sidebar")
+        .locator("a.side-row, [data-testid='sidebar-search'] label")
+        .evaluateAll((els) =>
+          els.map((e) => [e.textContent?.trim(), e.getBoundingClientRect().height] as const),
+        );
+      expect(touch.length).toBeGreaterThan(5);
+      expect(touch.filter(([, h]) => h < 44 - 0.5)).toEqual([]);
+      await ctx.close();
+    }
     // (Language under General, Theme under Appearance, the controller under Audio & Outputs)
     for (const [name, section] of [
       ["Language", "general"],

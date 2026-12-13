@@ -1,5 +1,5 @@
 "use client";
-import { ChevronRight, Clock, PanelLeft, Trash2, Volume2, X } from "lucide-react";
+import { ChevronRight, Clock, PanelLeft, Search, Trash2, Volume2, X } from "lucide-react";
 import { LayoutGroup, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -190,18 +190,75 @@ function SideLink({
           layoutId={pill}
           layoutDependency={href}
           transition={spring.thumb}
-          className="absolute inset-0 -z-10 rounded-[8px] bg-[var(--fill-3)]"
+          className="side-pill absolute inset-0 -z-10"
           aria-hidden
         />
       )}
       <Icon
         size={18}
         strokeWidth={1.75}
-        className={on ? "text-[var(--tint)]" : "text-[var(--label-2)]"}
+        className={`side-row-icon ${on ? "text-[var(--tint)]" : "text-[var(--label-2)]"}`}
         aria-hidden
       />
       <span className="min-w-0 truncate">{label}</span>
     </Link>
+  );
+}
+
+/**
+ * The sidebar's search field (2026-12, the first-party sidebars: Music, Notes): Return searches the Library with the
+ * words typed (its own field takes them from the address, lib/usePageQuery.ts); Esc clears, then leaves the field.
+ * Nothing is searched while typing and nothing leaves the device from here.
+ */
+function SideSearch() {
+  const router = useRouter();
+  const path = usePathname();
+  const [q, setQ] = useState("");
+  const go = () => {
+    const words = q.trim();
+    if (!words) return;
+    const url = `/library?q=${encodeURIComponent(words)}`;
+    setQ("");
+    if (path === "/library") {
+      // already there: the address changes in place and the page's field reads it (it listens for popstate)
+      history.replaceState(history.state, "", url);
+      window.dispatchEvent(new PopStateEvent("popstate", { state: history.state }));
+      document.getElementById("library-search")?.focus();
+    } else router.push(url);
+  };
+  return (
+    <search className="side-search" aria-label={tx("sidebar.search_library")} data-testid="sidebar-search">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          go();
+        }}
+      >
+        <label className="side-search-field">
+          <Search size={15} strokeWidth={2} aria-hidden />
+          <span className="sr-only">{tx("sidebar.search_library")}</span>
+          <input
+            type="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder={tx("sidebar.search")}
+            enterKeyHint="search"
+            autoCapitalize="none"
+            autoComplete="off"
+            spellCheck={false}
+            data-testid="sidebar-search-input"
+            onKeyDown={(e) => {
+              if (e.key !== "Escape") return;
+              if (q) {
+                e.preventDefault();
+                e.stopPropagation();
+                setQ("");
+              } else e.currentTarget.blur();
+            }}
+          />
+        </label>
+      </form>
+    </search>
   );
 }
 
@@ -449,10 +506,10 @@ export function Sidebar() {
           data-tauri-drag-region
           aria-hidden
         />
-        <div className="flex shrink-0 items-center gap-2 px-3 pt-2 pb-1" data-tauri-drag-region>
+        <div className="side-brand flex shrink-0 items-center gap-2 px-3 pt-2 pb-1" data-tauri-drag-region>
           <Link
             href="/"
-            className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 px-2"
+            className="side-brand-link flex min-h-11 min-w-0 flex-1 items-center gap-2.5 px-2"
             aria-label={tx("sidebar.t_dj_home")}
           >
             <Logo size={28} />
@@ -461,7 +518,7 @@ export function Sidebar() {
           <Tip text={tx("sidebar.hide_sidebar_s")}>
             <button
               type="button"
-              className="icon-btn icon-btn-bare text-[var(--label-2)]"
+              className="side-hide icon-btn icon-btn-bare text-[var(--label-2)]"
               aria-label={tx("sidebar.hide_sidebar")}
               onClick={() => setCollapsed(true)}
               data-testid="sidebar-hide"
@@ -470,8 +527,13 @@ export function Sidebar() {
             </button>
           </Tip>
         </div>
+        <SideSearch />
 
-        <div ref={scrollRef} className="side-scroll min-h-0 flex-1 overflow-y-auto px-3 pb-3">
+        <div
+          ref={scrollRef}
+          className="side-scroll min-h-0 flex-1 overflow-y-auto px-3 pb-3"
+          data-testid="sidebar-scroll"
+        >
           <nav aria-label={tx("sidebar.primary_sidebar")}>
             <h2 className="side-head">{NAV_MAIN_TITLE()}</h2>
             <LayoutGroup id="sidebar-nav">
@@ -593,7 +655,7 @@ export function Sidebar() {
           )}
         </div>
 
-        <div className="side-foot shrink-0 border-t border-[var(--separator)] px-3 pt-2 pb-[calc(env(safe-area-inset-bottom)+0.75rem)]">
+        <div className="side-foot shrink-0 px-3 pt-2 pb-[calc(env(safe-area-inset-bottom)+0.75rem)]">
           {/* the handle between the nav and the docked player: drag (or arrow keys) to share the height, double-click
               for the compact row or the whole player */}
           {docked && (

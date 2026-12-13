@@ -1,0 +1,466 @@
+/* 2026-12 (the owner: "the mobile or macOS UI doesn't feel as native Apple"): the wide layout against macOS 26 /
+   iPadOS 26 (Music, Settings). Everything here is paint and size on top of globals.css: the sidebar's box, the
+   `--sidebar-w` maths, its compositor slide and the one-layout drag are untouched (e2e/sidebar-perf.spec.ts,
+   e2e/sidebar-resize.spec.ts). No transform moves here, so nothing to still under Reduce Motion or Battery saver
+   (components/power.css drops every backdrop blur while saving; Reduce Transparency is handled per rule below).
+
+   Contents: 1 the sidebar (panel, title row, search, rows, scroll edges, foot, docked player) · 2 the toolbar ·
+   3 Settings. Sizes follow the pointer: a mouse or trackpad (`hover: hover` and `pointer: fine`) gets the Mac's
+   28–32 px rows, a finger keeps 44 px. */
+
+/* the glass of this layer, per theme: a card lifted off the panel, a capsule over the page, their lit upper edge */
+:root {
+  --mac-rim: inset 0 1px 0 rgb(255 255 255 / 0.55), inset 0 0 0 0.5px rgb(255 255 255 / 0.18);
+  --mac-rim-line: rgb(var(--text) / 0.08);
+  --mac-card: rgb(var(--bg-cell) / 0.62);
+  --mac-card-shadow:
+    inset 0 0 0 0.5px rgb(var(--text) / 0.08), inset 0 1px 0 rgb(255 255 255 / 0.4),
+    0 1px 2px rgb(0 0 0 / 0.05), 0 6px 16px rgb(0 0 0 / 0.07);
+  --mac-capsule: rgb(var(--bg-cell) / 0.7);
+  --mac-capsule-hover: rgb(var(--bg-cell) / 0.94);
+  --mac-capsule-shadow:
+    inset 0 0 0 0.5px rgb(var(--text) / 0.08), inset 0 1px 0 rgb(255 255 255 / 0.6),
+    0 1px 2px rgb(0 0 0 / 0.06), 0 4px 14px rgb(0 0 0 / 0.07);
+}
+.dark,
+:root[data-theme="dark"] {
+  --mac-rim: inset 0 1px 0 rgb(255 255 255 / 0.12), inset 0 0 0 0.5px rgb(255 255 255 / 0.04);
+  --mac-rim-line: rgb(255 255 255 / 0.1);
+  --mac-card: rgb(255 255 255 / 0.07);
+  --mac-card-shadow:
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.1), inset 0 1px 0 rgb(255 255 255 / 0.1),
+    0 6px 16px rgb(0 0 0 / 0.22);
+  --mac-capsule: rgb(255 255 255 / 0.09);
+  --mac-capsule-hover: rgb(255 255 255 / 0.15);
+  --mac-capsule-shadow:
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.12), inset 0 1px 0 rgb(255 255 255 / 0.12),
+    0 4px 14px rgb(0 0 0 / 0.28);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --mac-rim: inset 0 1px 0 rgb(255 255 255 / 0.12), inset 0 0 0 0.5px rgb(255 255 255 / 0.04);
+    --mac-rim-line: rgb(255 255 255 / 0.1);
+    --mac-card: rgb(255 255 255 / 0.07);
+    --mac-card-shadow:
+      inset 0 0 0 0.5px rgb(255 255 255 / 0.1), inset 0 1px 0 rgb(255 255 255 / 0.1),
+      0 6px 16px rgb(0 0 0 / 0.22);
+    --mac-capsule: rgb(255 255 255 / 0.09);
+    --mac-capsule-hover: rgb(255 255 255 / 0.15);
+    --mac-capsule-shadow:
+      inset 0 0 0 0.5px rgb(255 255 255 / 0.12), inset 0 1px 0 rgb(255 255 255 / 0.12),
+      0 4px 14px rgb(0 0 0 / 0.28);
+  }
+}
+
+/* ───────────────────────── 1. The sidebar ───────────────────────── */
+
+/* The panel: glass needs something to bend. A quiet wash of the tint sits in the material (top leading corner, and
+   the foot where the player docks), and the rim catches light on its upper edge as Liquid Glass does. */
+.side-aside {
+  --side-pad: 12px;
+  background-image:
+    radial-gradient(120% 46% at 0% 0%, rgb(var(--tint-rgb) / 0.09), transparent 70%),
+    radial-gradient(130% 34% at 50% 100%, rgb(var(--tint-rgb) / 0.07), transparent 72%);
+}
+@media (min-width: 1024px) {
+  .side-aside::after {
+    border-color: var(--mac-rim-line);
+    box-shadow: var(--mac-rim);
+  }
+}
+@media (prefers-contrast: more) {
+  .side-aside {
+    background-image: none;
+  }
+  .side-aside::after {
+    border-color: var(--separator);
+    box-shadow: none;
+  }
+}
+
+/* The title row: the app's name and the Hide button on one line (under the Mac window's title strip, which stays
+   the drag region: its lights sit above this row, never on it). */
+.side-brand {
+  padding: 6px var(--side-pad) 2px;
+}
+.side-brand-link {
+  border-radius: 10px;
+}
+.side-brand-link:focus-visible,
+.side-hide:focus-visible {
+  outline-offset: -2px;
+}
+
+/* The search field: a capsule at the top of the sidebar. 17 px text under a finger (iOS never zooms the page). */
+.side-search {
+  flex: none;
+  padding: 4px var(--side-pad) 6px;
+}
+.side-search-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--fill-4);
+  box-shadow: inset 0 0 0 0.5px rgb(var(--text) / 0.06);
+  color: var(--label-2);
+  cursor: text;
+  transition: background var(--dur-xs) var(--ease-settle);
+}
+.side-search-field svg {
+  flex: none;
+}
+.side-search-field input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  background: transparent;
+  color: var(--label);
+  font-size: 17px;
+  outline: 0;
+}
+.side-search-field input::placeholder {
+  color: var(--label-2);
+}
+.side-search-field input::-webkit-search-cancel-button {
+  display: none;
+}
+.side-search-field:has(input:focus-visible) {
+  background: rgb(var(--bg-cell) / 0.72);
+  outline: 2px solid var(--tint);
+  outline-offset: -1px;
+}
+
+/* The list scrolls under the title and the foot through a soft edge: no hairline at either end. */
+.side-scroll {
+  padding-top: 2px;
+  padding-bottom: 18px;
+  -webkit-mask-image: linear-gradient(transparent, #000 10px, #000 calc(100% - 18px), transparent);
+  mask-image: linear-gradient(transparent, #000 10px, #000 calc(100% - 18px), transparent);
+}
+.side-scroll > nav > .side-head:first-child {
+  margin-top: 10px;
+}
+@media (prefers-contrast: more) {
+  .side-scroll {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .side-foot {
+    border-top: var(--separator-w) solid var(--separator);
+  }
+}
+
+/* Rows: the selection is one rounded, continuous-corner fill that glides between rows (Sidebar.tsx `layoutId`);
+   the chosen row's icon takes the tint. */
+.side-pill {
+  border-radius: 9px;
+  background: var(--fill-3);
+}
+.side-row {
+  border-radius: 9px;
+}
+@supports (corner-shape: superellipse(1.5)) {
+  .side-pill,
+  .side-row,
+  .settings-nav-row,
+  .settings-page .group-inset {
+    corner-shape: superellipse(1.5);
+  }
+}
+.side-row:focus-visible {
+  outline-offset: -2px;
+}
+.side-row[aria-current="page"] {
+  font-weight: 600;
+}
+/* section headers: small, secondary, title case */
+.side-head {
+  font-size: var(--text-caption1);
+  line-height: var(--text-caption1--line-height);
+}
+.side-head-btn {
+  border-radius: 8px;
+}
+.side-head-btn:focus-visible {
+  outline-offset: -2px;
+}
+
+/* A mouse or trackpad: the Mac's source-list density. The destinations are 30 px rows of 13 px text with 16 px
+   glyphs; rows that carry artwork or two lines (Tonight's tandas, Recent nights) keep their 44 px. */
+@media (hover: hover) and (pointer: fine) {
+  .side-aside {
+    --side-pad: 10px;
+  }
+  .side-scroll,
+  .side-foot {
+    padding-inline: var(--side-pad);
+  }
+  .side-brand-link {
+    min-height: 36px;
+    gap: 8px;
+  }
+  .side-brand-link > svg,
+  .side-brand-link > img {
+    width: 24px;
+    height: 24px;
+  }
+  .side-hide {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+  }
+  .side-hide:hover {
+    background: rgb(var(--text) / 0.06);
+    color: var(--label);
+  }
+  .side-search-field {
+    height: 30px;
+    padding: 0 9px;
+  }
+  .side-search-field:hover {
+    background: var(--fill-3);
+  }
+  .side-search-field input {
+    font-size: 13px;
+  }
+  .side-row {
+    min-height: 30px;
+    padding: 0 8px;
+    gap: 8px;
+    font-size: 13px;
+    line-height: 16px;
+    border-radius: 8px;
+  }
+  .side-pill {
+    border-radius: 8px;
+  }
+  .side-row-icon {
+    width: 16px;
+    height: 16px;
+  }
+  .side-row:not([aria-current="page"]):hover {
+    background: rgb(var(--text) / 0.055);
+  }
+  .side-row.side-tanda,
+  .side-recent .side-row {
+    min-height: 44px;
+  }
+  .side-recent .side-row .text-caption1,
+  .side-tanda-type {
+    font-size: var(--text-caption2);
+    line-height: 1.3;
+  }
+  .side-head {
+    margin: 16px 8px 4px;
+    font-size: var(--text-caption2);
+    line-height: var(--text-caption2--line-height);
+  }
+  .side-head:has(.side-head-btn) {
+    margin-inline: 0;
+  }
+  .side-head-btn {
+    min-height: 36px;
+    padding-inline: 4px;
+  }
+  .side-head-btn:hover {
+    background: rgb(var(--text) / 0.04);
+  }
+  .side-foot {
+    padding-top: 4px;
+    padding-bottom: 8px;
+  }
+}
+
+/* The docked player (components/player/PlayerDock.tsx portals in): a card lifted off the glass, with the panel's
+   continuous corner and its lit upper edge. Paint only. */
+.side-aside .dock[data-place="side"] {
+  border-radius: 16px;
+  background: var(--mac-card);
+  box-shadow: var(--mac-card-shadow);
+}
+@supports (corner-shape: superellipse(1.5)) {
+  .side-aside .dock[data-place="side"] {
+    corner-shape: superellipse(1.5);
+  }
+}
+@media (prefers-contrast: more) {
+  .side-aside .dock[data-place="side"] {
+    background: rgb(var(--surface));
+    box-shadow: inset 0 0 0 1px var(--separator);
+  }
+}
+
+/* ───────────────────────── 2. The toolbar (the page's title row, wide) ───────────────────────── */
+
+@media (min-width: 900px) {
+  /* no bar: at rest the row is the page; once content scrolls under it, a soft edge takes it (the bar's material
+     dissolving over its lower half), never a line */
+  .toolbar-row.bar-edge::before {
+    inset-block: 0 -22px;
+    -webkit-mask-image: linear-gradient(#000 52%, transparent);
+    mask-image: linear-gradient(#000 52%, transparent);
+  }
+  /* the actions are glass capsules floating over the content: the secondary buttons and the round ones take the
+     material, a lit upper edge and a soft shadow; the page's filled primary keeps its tint. Never in the Booth
+     (its buttons keep the opaque fills chosen for the room). */
+  :root:not(:has(.booth)) .toolbar-row .btn-ghost,
+  :root:not(:has(.booth)) .toolbar-row .icon-btn:not(.icon-btn-bare)::before {
+    background: var(--mac-capsule);
+    -webkit-backdrop-filter: blur(14px) saturate(180%);
+    backdrop-filter: blur(14px) saturate(180%);
+    box-shadow: var(--mac-capsule-shadow);
+    transition: background var(--dur-xs) var(--ease-settle);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :root:not(:has(.booth)) .toolbar-row .btn-ghost:not(:disabled):hover,
+    :root:not(:has(.booth)) .toolbar-row .icon-btn:not(.icon-btn-bare):not(:disabled):hover::before {
+      background: var(--mac-capsule-hover);
+    }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    :root:not(:has(.booth)) .toolbar-row .btn-ghost,
+    :root:not(:has(.booth)) .toolbar-row .icon-btn:not(.icon-btn-bare)::before {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      background: rgb(var(--surface));
+    }
+  }
+  :root.reduce-glass:not(:has(.booth)) .toolbar-row .btn-ghost,
+  :root.reduce-glass:not(:has(.booth)) .toolbar-row .icon-btn:not(.icon-btn-bare)::before,
+  :root.power-saver:not(:has(.booth)) .toolbar-row .btn-ghost,
+  :root.power-saver:not(:has(.booth)) .toolbar-row .icon-btn:not(.icon-btn-bare)::before {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgb(var(--surface));
+  }
+}
+@media (min-width: 900px) and (prefers-contrast: more) {
+  .toolbar-row.bar-edge::before {
+    inset-block: 0;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  :root:not(:has(.booth)) .toolbar-row .btn-ghost,
+  :root:not(:has(.booth)) .toolbar-row .icon-btn:not(.icon-btn-bare)::before {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgb(var(--surface));
+    box-shadow: inset 0 0 0 1px var(--separator);
+  }
+}
+
+/* ───────────────────────── 3. Settings ───────────────────────── */
+
+/* the categories keep the selection's rounded fill at every size */
+.settings-nav-row:focus-visible {
+  outline-offset: -2px;
+}
+@container settings (min-width: 640px) {
+  .settings-nav-row[aria-current="page"],
+  .settings-nav-row[aria-current="true"] {
+    border-radius: 10px;
+  }
+}
+
+/* A mouse or trackpad, categories beside the pane: System Settings' source list. A plain list (no cards, no
+   separators) of 32 px rows with 22 px colour tiles, the groups set apart by space alone; the search is the Mac's
+   30 px capsule. The pane's rows keep 44 px. */
+@media (hover: hover) and (pointer: fine) {
+  @container settings (min-width: 640px) {
+    .settings-split {
+      grid-template-columns: minmax(200px, 232px) minmax(0, 1fr);
+      gap: var(--space-6);
+    }
+    .settings-search {
+      margin-bottom: var(--space-3);
+    }
+    .settings-search .search-field {
+      min-height: 30px;
+      padding: 0 9px;
+      border-radius: 999px;
+      background: var(--fill-4);
+      box-shadow: inset 0 0 0 0.5px rgb(var(--text) / 0.06);
+      font-size: 13px;
+    }
+    .settings-search .search-field:hover {
+      background: var(--fill-3);
+    }
+    .settings-search .search-field:has(input:focus-visible) {
+      background: rgb(var(--bg-cell));
+      outline: 2px solid var(--tint);
+      outline-offset: -1px;
+    }
+    .settings-search .search-field input {
+      min-height: 30px;
+      font-size: 13px;
+    }
+    .settings-search .search-field input:focus-visible {
+      outline: 0;
+    }
+    .settings-search .search-field svg {
+      width: 14px;
+      height: 14px;
+    }
+    .settings-nav {
+      gap: 10px;
+    }
+    .settings-nav-group {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      overflow: visible;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+    .settings-nav-row {
+      --tile: 22px;
+      min-height: 32px;
+      padding: 0 8px;
+      gap: 8px;
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 16px;
+    }
+    .settings-nav-row[aria-current="page"],
+    .settings-nav-row[aria-current="true"] {
+      border-radius: 8px;
+    }
+    .settings-nav-row::before {
+      display: none;
+    }
+    .settings-nav-row .tile {
+      border-radius: 6px;
+      box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.35);
+    }
+    .settings-nav-row .tile svg {
+      width: 14px;
+      height: 14px;
+    }
+    .settings-nav-row:not([aria-current]):hover {
+      background: rgb(var(--text) / 0.055);
+    }
+  }
+}
+/* the pane's title tile: the category's colour with the same lit edge as its row's */
+.settings-pane-tile {
+  box-shadow:
+    inset 0 0.5px 0 rgb(255 255 255 / 0.35),
+    0 1px 2px rgb(0 0 0 / 0.12);
+}
+@supports (corner-shape: superellipse(1.5)) {
+  .settings-pane-tile,
+  .settings-nav-row .tile {
+    corner-shape: superellipse(1.5);
+  }
+}
+/* beside the pane, the search is a capsule like the sidebar's (a finger keeps its 44 px field) */
+@container settings (min-width: 640px) {
+  .settings-search .search-field {
+    padding-inline: 12px;
+    border-radius: 999px;
+  }
+}

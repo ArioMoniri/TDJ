@@ -55,9 +55,33 @@ async function quiet(page: Page) {
 }
 const report = (list: SmallTarget[]) => list.map((s) => `${s.what} ${s.w}×${s.h}`);
 
+/**
+ * 2026-12 (the macOS pass, app/redesign-mac.css): with a mouse or trackpad (`hover: hover` and `pointer: fine`) the
+ * sidebar and Settings' category list are the Mac's source lists: 30–36 px rows and a 30 px search capsule, never
+ * under 28 px. Under a finger they are 44 px like everything else (the phone and iPad sizes here; the sidebar under
+ * a coarse pointer in tr-text.spec.ts). Every other control keeps its 44 px on a desktop too.
+ */
+const MAC_LISTS = [
+  ".side-aside a.side-row",
+  ".side-aside .side-brand-link",
+  ".side-aside .side-hide",
+  ".side-aside .side-head-btn",
+  ".side-aside .side-search-field input",
+  ".settings-nav .settings-nav-row",
+  ".settings-search .search-field input",
+];
+
 async function check(page: Page, name: string, scope = "body") {
-  const small = await smallTargets(page, { allow: ELSEWHERE });
+  const fine = await page.evaluate(() => matchMedia("(hover: hover) and (pointer: fine)").matches);
+  const small = await smallTargets(page, { allow: fine ? [...ELSEWHERE, ...MAC_LISTS] : ELSEWHERE });
   expect.soft(report(small), `${name}: controls under 44 px`).toEqual([]);
+  if (fine)
+    expect
+      .soft(
+        report(await smallTargets(page, { allow: ELSEWHERE, min: 28 })),
+        `${name}: controls under 28 px with a mouse`,
+      )
+      .toEqual([]);
   expect.soft(await cutText(page, scope), `${name}: text cut without sliding`).toEqual([]);
 }
 
