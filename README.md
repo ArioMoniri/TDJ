@@ -97,7 +97,7 @@ of it. A favourite never overrides a tanda rule.
 
 Every feature, at length: [docs/FEATURES.md](docs/FEATURES.md).
 
-## Keys and services
+## Connectors
 
 Deezer, MusicBrainz and LRCLIB need nothing. Spotify, YouTube, Dropbox, Google Drive and the AI features are set
 up in Settings → Connections with a guided setup and a test button. Keys are your own and stay on your device.
