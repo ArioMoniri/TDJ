@@ -457,7 +457,7 @@ test("no raw credit anywhere: the Library's orchestra lists, a tap on one, the c
   // the Database's Orchestras tab: the card, the mark, the detail's title; the full name finds it
   await page.goto("/database");
   await page.getByRole("radio", { name: "Orchestras" }).click();
-  const dbField = page.locator("input[type=search]:visible").first();
+  const dbField = page.locator("main input[type=search]:visible").first();
   await dbField.fill("guillermo barbieri");
   const card = page.locator('[data-orchestra="j-ricardo-g-barbieri"]').first();
   await expect(card).toContainText("José Ricardo, Guillermo Barbieri (guitars)", { timeout: 20_000 });
