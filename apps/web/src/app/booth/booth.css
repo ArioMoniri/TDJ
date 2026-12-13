@@ -3188,29 +3188,30 @@ html[data-booth]:has([data-testid="booth-empty"]) {
 @keyframes booth-flash {
   0% {
     opacity: 0;
-    transform: translate(-50%, -50%) scale(0.92);
+    transform: translate(-50%, 0) scale(0.92);
   }
   12%,
   62% {
     opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
+    transform: translate(-50%, 0) scale(1);
   }
   100% {
     opacity: 0;
-    transform: translate(-50%, -50%) scale(1);
+    transform: translate(-50%, 0) scale(1);
   }
 }
 .booth-flash {
   position: fixed;
   left: 50%;
-  top: 38%;
+  /* over the header row: never over the countdown, the timers or the control strip */
+  top: calc(env(safe-area-inset-top, 0px) + 12px);
   z-index: 60;
   display: grid;
   gap: 4px;
   justify-items: center;
   min-width: 96px;
   max-width: min(80vw, 420px);
-  padding: 16px 24px;
+  padding: 10px 20px;
   border-radius: var(--radius-m);
   background: rgb(var(--surface));
   color: var(--label);
@@ -3218,7 +3219,7 @@ html[data-booth]:has([data-testid="booth-empty"]) {
     0 0 0 1px var(--separator),
     0 12px 40px rgb(0 0 0 / 0.35);
   pointer-events: none;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, 0);
   animation: booth-flash 900ms var(--ease-settle) both;
 }
 .booth-flash[data-armed] {
@@ -3227,7 +3228,7 @@ html[data-booth]:has([data-testid="booth-empty"]) {
     0 12px 40px rgb(0 0 0 / 0.35);
 }
 .booth-flash-text {
-  font-size: 28px;
+  font-size: 22px;
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.01em;
