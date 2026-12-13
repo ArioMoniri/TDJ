@@ -10,6 +10,7 @@
  * - the sheet's Cancel wears no focus ring when it opens (it opens on its title).
  */
 import { type BrowserContextOptions, devices, expect, type Page, test } from "@playwright/test";
+import { openFold } from "./settingsFolds";
 
 function wav(sec = 20): Buffer {
   const rate = 22050;
@@ -169,6 +170,8 @@ for (const [name, view] of VIEWS) {
       // Settings (another tab, the same store on this device) shows k
       const settings = await context.newPage();
       await settings.goto("/settings#settings-keyboard");
+      // (2026-12: the Booth's keys fold under "Booth shortcuts")
+      await openFold(settings, "booth-keys");
       const sPause = settings.getByTestId("key-row-booth.pause");
       await expect(sPause.getByTestId("key-binding")).toHaveText("k");
       await expect(settings.getByTestId("key-row-booth.hold").getByTestId("key-binding")).toHaveText("x");

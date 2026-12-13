@@ -56,6 +56,7 @@ import { OwnerContributions } from "@/components/OwnerContributions";
 import { PowerSaverGroup } from "@/components/PowerSaver";
 import { Sheet } from "@/components/Sheet";
 import { SyncSettings } from "@/components/SyncSettings";
+import { ResetSection } from "@/components/settings/ResetSection";
 import { SettingsShell } from "@/components/settings/SettingsShell";
 import { LyricsConnections } from "@/components/song/LyricsConnections";
 import { TandaRulesGroup } from "@/components/TandaRules";
@@ -67,12 +68,15 @@ import { KEY_PLACEHOLDER, MODEL_SUGGESTIONS } from "@/lib/ai/models";
 import { chooseKeyProvider, keyOf, withKey } from "@/lib/ai/settings";
 import { saveAiKey } from "@/lib/app/boot";
 import { APP, KEYCHAIN_KEY } from "@/lib/app/target";
+import { indicatorDefaults } from "@/lib/booth/indicatorList";
+import { useIndicatorPrefs } from "@/lib/booth/indicatorPrefs";
 import { LINKS } from "@/lib/connections/guides";
 import { whenIdle } from "@/lib/hooks";
 import { LOCALE_NAME, lazy, t as tx } from "@/lib/i18n";
 import { fade, t as tw } from "@/lib/motion";
 import { askNotify, notifySupported } from "@/lib/notify";
-import { type SectionId, sectionOf } from "@/lib/settingsIndex";
+import { usePower } from "@/lib/power";
+import { LEGACY_SECTIONS, type LegacySectionId, type SectionId, sectionOf } from "@/lib/settingsIndex";
 import { useStore } from "@/lib/store";
 import { toast } from "@/lib/toast";
 import {
@@ -82,6 +86,7 @@ import {
   CORTINA_STOP_RANGE,
   cortinaStopSec,
   DEFAULT_NAMING,
+  DEFAULT_SETTINGS,
   DJ_APPS,
   type DjApp,
   type KeyProvider,
@@ -126,6 +131,18 @@ const AI_KEY_PAGE: Record<KeyProvider, string> = {
   gemini: LINKS.geminiKeys,
   openrouter: LINKS.openrouterKeys,
 };
+
+/**
+ * 2026-12: a category that became part of another pane (Appearance and Battery in General, Rooms in Connections). It
+ * keeps the old pane's test id and is what an old address (`?section=battery`) scrolls to and lights up.
+ */
+function Part({ was, children }: { was: LegacySectionId; children: React.ReactNode }) {
+  return (
+    <div id={LEGACY_SECTIONS[was].anchor} data-settings-part={was} data-testid={`settings-pane-${was}`}>
+      {children}
+    </div>
+  );
+}
 
 function WhenIdle({ children }: { children: React.ReactNode }) {
   const [on, setOn] = useState(false);
@@ -223,7 +240,8 @@ export default function Settings({ searchParams }: { searchParams: Promise<Searc
   // apps are a static export, which cannot read the query on the server: there SettingsShell reads the address
   // on mount (reading it here stops `next build` with output: "export").
   const sp = APP ? {} : use(searchParams);
-  const { settings, setSettings, storageMode, memory, options, setOptions, updateMemory } = useStore();
+  const { settings, setSettings, storageMode, memory, options, setOptions, presetOptions, updateMemory } =
+    useStore();
   const learnedLines = describeLearned(memory.learned);
   const router = useRouter();
   const [showKey, setShowKey] = useState(false);
@@ -357,6 +375,52 @@ export default function Settings({ searchParams }: { searchParams: Promise<Searc
             }
           />
         </Group>
+        {/* 2026-12: Appearance is part of General (it was a category of two rows and a list of switches) */}
+        <Part was="appearance">
+          <Group
+            header={tx("settings.appearance")}
+            footer={tx("settings.reduce_transparency_makes_navigation_and_sheets")}
+          >
+            <SegmentedRow
+              label={tx("settings.theme")}
+              setting="theme"
+              tips={{
+                auto: tx("settings.follow_this_device_light_by_day"),
+                light: tx("settings.always_light"),
+                dark: tx("settings.always_dark_easier_on_the_eyes"),
+              }}
+              value={settings.theme}
+              items={THEMES}
+              onChange={(t) => setSettings({ theme: t })}
+              tile={
+                <Tile color="#636366">
+                  <Palette size={16} strokeWidth={2} />
+                </Tile>
+              }
+            />
+            <SwitchRow
+              label={tx("settings.reduce_transparency")}
+              setting="reduce-transparency"
+              tip={tx("settings.makes_the_bars_and_sheets_solid")}
+              checked={settings.reduceGlass}
+              onChange={(v) => setSettings({ reduceGlass: v })}
+            />
+          </Group>
+          {/*
+            round 22: the song indicators (energy, BPM, key, era, artwork), the same switches as the player's Show.
+            2026-12: folded — they are set once, and the player's Show sheet changes them where they are seen.
+          */}
+          <FoldGroup
+            bare
+            persist="indicators"
+            tip={tx("settings.fold.indicators_tip")}
+            data-testid="settings-fold-indicators"
+            header={tx("booth.indicatorSwitches.indicators")}
+            summary={tx("settings.fold.indicators_summary")}
+          >
+            <IndicatorSwitches />
+          </FoldGroup>
+        </Part>
         <Group header={tx("settings.sounds_header")}>
           <SwitchRow
             label={tx("settings.sound_effects")}
@@ -372,41 +436,28 @@ export default function Settings({ searchParams }: { searchParams: Promise<Searc
             }
           />
         </Group>
-      </>
-    ),
-    appearance: (
-      <>
-        <Group
-          header={tx("settings.appearance")}
-          footer={tx("settings.reduce_transparency_makes_navigation_and_sheets")}
-        >
-          <SegmentedRow
-            label={tx("settings.theme")}
-            setting="theme"
-            tips={{
-              auto: tx("settings.follow_this_device_light_by_day"),
-              light: tx("settings.always_light"),
-              dark: tx("settings.always_dark_easier_on_the_eyes"),
-            }}
-            value={settings.theme}
-            items={THEMES}
-            onChange={(t) => setSettings({ theme: t })}
-            tile={
-              <Tile color="#636366">
-                <Palette size={16} strokeWidth={2} />
-              </Tile>
-            }
-          />
-          <SwitchRow
-            label={tx("settings.reduce_transparency")}
-            setting="reduce-transparency"
-            tip={tx("settings.makes_the_bars_and_sheets_solid")}
-            checked={settings.reduceGlass}
-            onChange={(v) => setSettings({ reduceGlass: v })}
-          />
-        </Group>
-        {/* round 22: the song indicators (energy, BPM, key, era, artwork), the same switches as the player's Show */}
-        <IndicatorSwitches />
+        {/* 2026-11: Battery saver (lib/power.ts); 2026-12: part of General */}
+        <Part was="battery">
+          <PowerSaverGroup />
+        </Part>
+        <ResetSection
+          section="general"
+          body={tx("settings.reset.general_body")}
+          onReset={() => {
+            setSettings({
+              language: DEFAULT_SETTINGS.language,
+              region: DEFAULT_SETTINGS.region,
+              sounds: DEFAULT_SETTINGS.sounds,
+              theme: DEFAULT_SETTINGS.theme,
+              reduceGlass: DEFAULT_SETTINGS.reduceGlass,
+              eraBadges: DEFAULT_SETTINGS.eraBadges,
+            });
+            const d = indicatorDefaults();
+            for (const id of Object.keys(d) as Array<keyof typeof d>)
+              useIndicatorPrefs.getState().set(id, d[id]);
+            usePower.getState().setMode("auto");
+          }}
+        />
       </>
     ),
     booth: (
@@ -493,26 +544,65 @@ export default function Settings({ searchParams }: { searchParams: Promise<Searc
         </Group>
         {/* 2026-11: Booth → Gaps — a song's own silence and the gap (lib/booth/engine.ts, core silenceJoin) */}
         <SilenceGroup header={tx("settings.gaps.short")} />
-        {/* 2026-11: Booth → Transitions — the DJ's transition templates and the defaults per join and rhythm */}
-        <TransitionTemplatesGroup />
         {/* 2026-11: what can play the night on this device, and which one plays on Automatic */}
         <WhenIdle>
           <DeviceSourcesGroup />
         </WhenIdle>
+        {/*
+          2026-11: Booth → Transitions — the DJ's transition templates and the defaults per join and rhythm.
+          2026-12: folded — made once, and the Booth's Mix sheet changes the transition of the join at hand.
+        */}
+        <FoldGroup
+          bare
+          persist="transitions"
+          tip={tx("settings.fold.transitions_tip")}
+          data-testid="settings-fold-transitions"
+          header={tx("settings.fold.transitions")}
+          summary={tx("settings.fold.transitions_summary")}
+        >
+          <TransitionTemplatesGroup />
+        </FoldGroup>
+        <ResetSection
+          section="booth"
+          body={tx("settings.reset.booth_body")}
+          onReset={() =>
+            setSettings({
+              tapPlay: undefined,
+              boothConfirm: undefined,
+              boothDark: undefined,
+              boothScale: undefined,
+              boothAlerts: undefined,
+              boothSilence: undefined,
+              boothSilenceEstimate: undefined,
+            })
+          }
+        />
       </>
     ),
     audio: (
       <WhenIdle>
         {/* 2026-11: Booth → Audio — outputs, the chain, a controller's pairs, two speaker sets, Before the night */}
         <BoothAudioSettings />
-        {/* 2026-11: Booth → Controller — a DJ controller over MIDI, its mapping and MIDI Learn (lib/controller) */}
-        <Group
+        {/*
+          2026-11: Booth → Controller — a DJ controller over MIDI, its mapping and MIDI Learn (lib/controller).
+          2026-12: folded — only a DJ with a controller opens it, and its 26 Learn buttons were half of this pane.
+        */}
+        <FoldGroup
+          bare
+          persist="controller"
+          tip={tx("settings.fold.controller_tip")}
+          data-testid="settings-fold-controller"
           header={tx("controller.settings.header")}
-          footer={tx("controller.settings.footer")}
-          data-testid="settings-booth-controller"
+          summary={tx("settings.fold.controller_summary")}
         >
-          <ControllerSettingsBody />
-        </Group>
+          <Group
+            header={tx("controller.settings.header")}
+            footer={tx("controller.settings.footer")}
+            data-testid="settings-booth-controller"
+          >
+            <ControllerSettingsBody />
+          </Group>
+        </FoldGroup>
       </WhenIdle>
     ),
     keyboard: (
@@ -624,29 +714,59 @@ export default function Settings({ searchParams }: { searchParams: Promise<Searc
 
         {/* 2026-11: the night's closing format and the opening La Cumparsita (components/NightClosing.tsx) */}
         <NightClosingGroup />
-        <Group
-          header={tx("settings.what_t_dj_learned_from_your")}
-          footer={tx("settings.every_swap_search_and_swap_ai")}
-          data-testid="learned-edits"
+        {/*
+          2026-12: what T-DJ learned is a record more than a setting (one row per orchestra, song and tanda of the
+          featured night: 90 of this pane's 108 rows). Folded under one row; the three switches and lists are inside.
+        */}
+        <FoldGroup
+          bare
+          persist="learned"
+          tip={tx("settings.fold.learned_tip")}
+          data-testid="settings-fold-learned"
+          header={tx("settings.fold.learned")}
+          summary={tx("settings.fold.learned_summary")}
         >
-          {learnedLines.length ? (
-            learnedLines.slice(0, 12).map((l) => <Row key={l} label={l} />)
-          ) : (
-            <Row label={tx("settings.nothing_yet")} sub={tx("settings.swap_a_side_or_keep_a")} />
-          )}
-          {learnedLines.length > 0 && (
-            <ActionRow
-              label={tx("settings.forget_what_t_dj_learned_from")}
-              tip={tx("settings.clears_what_your_swaps_and_pinned")}
-              destructive
-              onClick={() => updateMemory((m) => ({ ...m, learned: undefined }))}
-            />
-          )}
-        </Group>
-        {/* 2026-11: what the Booth's floor reactions taught (core floor.ts), with its switch */}
-        <FloorLearning />
-        {/* the featured night's edits: the repo-level store every night composes with (weigh, delete, switch off) */}
-        <FeaturedLearned />
+          {/* (a plain wrapper: the first group keeps its own header under the fold's) */}
+          <div>
+            <Group
+              header={tx("settings.what_t_dj_learned_from_your")}
+              footer={tx("settings.every_swap_search_and_swap_ai")}
+              data-testid="learned-edits"
+            >
+              {learnedLines.length ? (
+                learnedLines.slice(0, 12).map((l) => <Row key={l} label={l} />)
+              ) : (
+                <Row label={tx("settings.nothing_yet")} sub={tx("settings.swap_a_side_or_keep_a")} />
+              )}
+              {learnedLines.length > 0 && (
+                <ActionRow
+                  label={tx("settings.forget_what_t_dj_learned_from")}
+                  tip={tx("settings.clears_what_your_swaps_and_pinned")}
+                  destructive
+                  onClick={() => updateMemory((m) => ({ ...m, learned: undefined }))}
+                />
+              )}
+            </Group>
+            {/* 2026-11: what the Booth's floor reactions taught (core floor.ts), with its switch */}
+            <FloorLearning />
+            {/* the featured night's edits: the repo-level store every night composes with (weigh, delete, switch off) */}
+            <FeaturedLearned />
+          </div>
+        </FoldGroup>
+        <ResetSection
+          section="night"
+          body={tx("settings.reset.night_body")}
+          onReset={() => {
+            setSettings({
+              autoImprove: DEFAULT_SETTINGS.autoImprove,
+              askBeforeRuleBreak: undefined,
+              cortinaHookStart: undefined,
+              cortinaStopSec: DEFAULT_SETTINGS.cortinaStopSec,
+            });
+            // (a reset, not the DJ's own choice: the key is not marked as touched)
+            presetOptions({ tandaRules: undefined });
+          }}
+        />
       </>
     ),
     connections: (
@@ -660,6 +780,7 @@ export default function Settings({ searchParams }: { searchParams: Promise<Searc
         */}
         <FoldGroup
           bare
+          persist="connections-legacy"
           id="connections-legacy"
           header={tx("guide.legacy")}
           summary={tx("guide.legacy_summary")}
@@ -683,6 +804,38 @@ export default function Settings({ searchParams }: { searchParams: Promise<Searc
             id="settings-import"
           />
         </Group>
+        {/* 2026-12: Rooms is part of Connections (it was a category of one row) */}
+        <Part was="rooms">
+          <Group header={tx("rooms.rooms")} footer={tx("settings.rooms.footer")}>
+            <Row
+              tile={
+                <Tile color="#30b0c7">
+                  <Users size={16} strokeWidth={2} />
+                </Tile>
+              }
+              label={tx("settings.rooms.open")}
+              sub={tx("settings.rooms.open_sub")}
+              chevron
+              onClick={() => router.push("/rooms")}
+              id="settings-rooms-open"
+            />
+            {/* the apps: a room goes through a linked TDJ server (Connections) */}
+            {APP && (
+              <Row
+                tile={
+                  <Tile color="#636366">
+                    <Server size={16} strokeWidth={2} />
+                  </Tile>
+                }
+                label={tx("appConnections.tdj_server")}
+                sub={tx("settings.rooms.server_sub")}
+                chevron
+                onClick={() => router.push("/settings?section=connections#app-connections")}
+                id="settings-rooms-server"
+              />
+            )}
+          </Group>
+        </Part>
       </>
     ),
     ai: (
@@ -987,75 +1140,52 @@ export default function Settings({ searchParams }: { searchParams: Promise<Searc
           <PopularitySwitch />
         </Group>
 
-        {/* round 22: where missing BPM, key, level, artwork and dates come from, and "Add a source" */}
-        <DataSources />
-        <Group
-          header={tx("settings.storage")}
-          data-setting="storage"
-          footer={
-            APP
-              ? tx("settings.your_database_memory_settings_and_the")
-              : storageMode === "server"
-                ? tx("settings.your_database_and_memory_are_kept")
-                : tx("settings.your_database_and_memory_stay_in")
-          }
+        {/*
+          round 22: where missing BPM, key, level, artwork and dates come from, and "Add a source".
+          2026-12: folded with Storage — set once; Sync, the files and the memory are what a DJ comes here for.
+        */}
+        <FoldGroup
+          bare
+          persist="data"
+          tip={tx("settings.fold.data_tip")}
+          data-testid="settings-fold-data"
+          header={tx("settings.fold.data")}
+          summary={tx("settings.fold.data_summary")}
         >
-          <Row
-            tile={
-              <Tile color="#636366">
-                <HardDrive size={16} strokeWidth={2} />
-              </Tile>
-            }
-            label={tx("settings.database")}
-            value={
-              APP
-                ? tx("settings.this_device")
-                : storageMode === "server"
-                  ? tx("settings.this_site")
-                  : tx("settings.this_browser")
-            }
-          />
-        </Group>
+          <div>
+            <DataSources />
+            <Group
+              header={tx("settings.storage")}
+              data-setting="storage"
+              footer={
+                APP
+                  ? tx("settings.your_database_memory_settings_and_the")
+                  : storageMode === "server"
+                    ? tx("settings.your_database_and_memory_are_kept")
+                    : tx("settings.your_database_and_memory_stay_in")
+              }
+            >
+              <Row
+                tile={
+                  <Tile color="#636366">
+                    <HardDrive size={16} strokeWidth={2} />
+                  </Tile>
+                }
+                label={tx("settings.database")}
+                value={
+                  APP
+                    ? tx("settings.this_device")
+                    : storageMode === "server"
+                      ? tx("settings.this_site")
+                      : tx("settings.this_browser")
+                }
+              />
+            </Group>
 
-        {/* 2026-11: the deployment owner only: catalogue edits to the shared repo data (lib/contrib/owner.ts) */}
-        <OwnerContributions />
-      </>
-    ),
-    rooms: (
-      <Group header={tx("rooms.rooms")} footer={tx("settings.rooms.footer")}>
-        <Row
-          tile={
-            <Tile color="#30b0c7">
-              <Users size={16} strokeWidth={2} />
-            </Tile>
-          }
-          label={tx("settings.rooms.open")}
-          sub={tx("settings.rooms.open_sub")}
-          chevron
-          onClick={() => router.push("/rooms")}
-          id="settings-rooms-open"
-        />
-        {/* the apps: a room goes through a linked TDJ server (Connections) */}
-        {APP && (
-          <Row
-            tile={
-              <Tile color="#636366">
-                <Server size={16} strokeWidth={2} />
-              </Tile>
-            }
-            label={tx("appConnections.tdj_server")}
-            sub={tx("settings.rooms.server_sub")}
-            chevron
-            onClick={() => router.push("/settings?section=connections#app-connections")}
-            id="settings-rooms-server"
-          />
-        )}
-      </Group>
-    ),
-    battery: (
-      <>
-        {/* 2026-11: Battery saver (lib/power.ts) */}
-        <PowerSaverGroup />
+            {/* 2026-11: the deployment owner only: catalogue edits to the shared repo data (lib/contrib/owner.ts) */}
+            <OwnerContributions />
+          </div>
+        </FoldGroup>
       </>
     ),
     about: (

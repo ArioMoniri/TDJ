@@ -18,24 +18,40 @@ import { en } from "@/lib/i18n/en";
 import { tr } from "@/lib/i18n/tr";
 import { ACTIONS } from "@/lib/keymap";
 
+/*
+ * 2026-12 (owner: "make sure settings categorization and ux is better and less overwhelming") — nine categories, each
+ * the answer to one question a DJ has, instead of twelve: Appearance and Battery are part of General (how T-DJ looks
+ * and behaves on this device), Rooms is part of Connections (who and what T-DJ talks to). No setting went away: the
+ * three old categories are parts of their new pane, and every old address still lands on them (LEGACY_SECTIONS).
+ */
 export const SECTIONS = [
   "general",
-  "appearance",
   "booth",
   "audio",
   "keyboard",
   "night",
+  "library",
   "connections",
   "ai",
-  "library",
-  "rooms",
-  "battery",
   "about",
 ] as const;
 export type SectionId = (typeof SECTIONS)[number];
 
 export const isSection = (s: string | null | undefined): s is SectionId =>
   !!s && (SECTIONS as readonly string[]).includes(s);
+
+/**
+ * The categories that became part of another one: where each lives now, and the id of that part of the pane. An old
+ * link (`/settings?section=battery`, `/settings#rooms`) opens the pane, scrolls to the part and lights it up.
+ */
+export const LEGACY_SECTIONS = {
+  appearance: { section: "general", anchor: "settings-appearance" },
+  battery: { section: "general", anchor: "settings-battery" },
+  rooms: { section: "connections", anchor: "settings-rooms" },
+} as const satisfies Record<string, { section: SectionId; anchor: string }>;
+export type LegacySectionId = keyof typeof LEGACY_SECTIONS;
+export const isLegacySection = (s: string | null | undefined): s is LegacySectionId =>
+  !!s && Object.hasOwn(LEGACY_SECTIONS, s);
 
 export interface SectionMeta {
   title: MsgKey;
@@ -51,13 +67,7 @@ export const SECTION_META: Record<SectionId, SectionMeta> = {
     title: "settings.cat.general",
     blurb: "settings.cat.general_blurb",
     color: "#8e8e93",
-    syn: "general genel",
-  },
-  appearance: {
-    title: "settings.cat.appearance",
-    blurb: "settings.cat.appearance_blurb",
-    color: "#007aff",
-    syn: "appearance look display görünüm ekran",
+    syn: "general appearance look display battery power genel görünüm ekran pil batarya güç",
   },
   booth: {
     title: "settings.cat.booth",
@@ -83,35 +93,23 @@ export const SECTION_META: Record<SectionId, SectionMeta> = {
     color: "#af52de",
     syn: "night rules compose composer gece kural oluştur",
   },
-  connections: {
-    title: "settings.cat.connections",
-    blurb: "settings.cat.connections_blurb",
-    color: "#34c759",
-    syn: "connections accounts services bağlantı hesap servis",
-  },
-  ai: {
-    title: "settings.cat.ai",
-    blurb: "settings.cat.ai_blurb",
-    color: "#5856d6",
-    syn: "ai artificial intelligence assistant yapay zeka zekâ asistan",
-  },
   library: {
     title: "settings.cat.library",
     blurb: "settings.cat.library_blurb",
     color: "#a2845e",
     syn: "library data files storage sync devices icloud code export import kütüphane veri dosya depolama eşitleme cihaz kod dışa içe aktar",
   },
-  rooms: {
-    title: "settings.cat.rooms",
-    blurb: "settings.cat.rooms_blurb",
-    color: "#30b0c7",
-    syn: "rooms room share oda odalar paylaş",
+  connections: {
+    title: "settings.cat.connections",
+    blurb: "settings.cat.connections_blurb",
+    color: "#34c759",
+    syn: "connections accounts services rooms room share bağlantı hesap servis oda odalar paylaş",
   },
-  battery: {
-    title: "settings.cat.battery",
-    blurb: "settings.cat.battery_blurb",
-    color: "#30d158",
-    syn: "battery power pil batarya güç",
+  ai: {
+    title: "settings.cat.ai",
+    blurb: "settings.cat.ai_blurb",
+    color: "#5856d6",
+    syn: "ai artificial intelligence assistant yapay zeka zekâ asistan",
   },
   about: {
     title: "settings.cat.about",
@@ -123,9 +121,9 @@ export const SECTION_META: Record<SectionId, SectionMeta> = {
 
 /** the grouped list on phones (iOS Settings): related categories share a group */
 export const SECTION_GROUPS: SectionId[][] = [
-  ["general", "appearance", "battery"],
+  ["general"],
   ["booth", "audio", "keyboard"],
-  ["night", "library", "rooms"],
+  ["night", "library"],
   ["connections", "ai"],
   ["about"],
 ];
@@ -186,7 +184,7 @@ export const SETTINGS: SettingEntry[] = [
   // Appearance
   {
     id: "theme",
-    section: "appearance",
+    section: "general",
     label: "settings.theme",
     help: "settings.follow_this_device_light_by_day",
     target: [ds("theme")],
@@ -194,7 +192,7 @@ export const SETTINGS: SettingEntry[] = [
   },
   {
     id: "reduce-transparency",
-    section: "appearance",
+    section: "general",
     label: "settings.reduce_transparency",
     help: "settings.makes_the_bars_and_sheets_solid",
     target: [ds("reduce-transparency")],
@@ -202,7 +200,7 @@ export const SETTINGS: SettingEntry[] = [
   },
   {
     id: "indicators",
-    section: "appearance",
+    section: "general",
     label: "booth.indicatorSwitches.indicators",
     help: "booth.indicatorSwitches.hover_or_long_press_any_indicator",
     target: [tid("indicator-switches")],
@@ -210,7 +208,7 @@ export const SETTINGS: SettingEntry[] = [
   },
   {
     id: "indicator-energy",
-    section: "appearance",
+    section: "general",
     label: "booth.indicatorList.energy",
     help: "booth.indicatorList.how_lively_each_song_and_tanda",
     target: [ds("indicator-energy")],
@@ -218,7 +216,7 @@ export const SETTINGS: SettingEntry[] = [
   },
   {
     id: "indicator-bpm",
-    section: "appearance",
+    section: "general",
     label: "booth.indicatorList.bpm",
     help: "booth.indicatorList.the_tempo_in_beats_per_minute",
     target: [ds("indicator-bpm")],
@@ -226,7 +224,7 @@ export const SETTINGS: SettingEntry[] = [
   },
   {
     id: "indicator-key",
-    section: "appearance",
+    section: "general",
     label: "booth.indicatorList.key",
     help: "booth.indicatorList.the_musical_key_camelot_and_name",
     target: [ds("indicator-key")],
@@ -234,7 +232,7 @@ export const SETTINGS: SettingEntry[] = [
   },
   {
     id: "indicator-era",
-    section: "appearance",
+    section: "general",
     label: "booth.indicatorSwitches.era_badges",
     help: "booth.indicatorList.where_each_side_sits_in_its",
     target: [ds("indicator-era")],
@@ -242,7 +240,7 @@ export const SETTINGS: SettingEntry[] = [
   },
   {
     id: "indicator-artwork",
-    section: "appearance",
+    section: "general",
     label: "booth.indicatorList.artwork",
     help: "booth.indicatorList.album_covers_on_every_row_a",
     target: [ds("indicator-artwork")],
@@ -250,7 +248,7 @@ export const SETTINGS: SettingEntry[] = [
   },
   {
     id: "era-badge",
-    section: "appearance",
+    section: "general",
     label: "booth.indicatorSwitches.era_badge",
     help: "booth.indicatorSwitches.grades_from_your_orchestra_heatmap",
     target: [tid("indicator-switches")],
@@ -1102,7 +1100,7 @@ export const SETTINGS: SettingEntry[] = [
   // Rooms
   {
     id: "rooms",
-    section: "rooms",
+    section: "connections",
     label: "settings.rooms.open",
     help: "settings.rooms.footer",
     target: ["#settings-rooms-open"],
@@ -1110,16 +1108,62 @@ export const SETTINGS: SettingEntry[] = [
   },
   {
     id: "rooms-server",
-    section: "rooms",
+    section: "connections",
     label: "appConnections.tdj_server",
     target: ["#settings-rooms-server"],
     syn: "rooms server link sunucu oda bağla",
     only: "app",
   },
+  // 2026-12: the rows that fold, and each pane's reset
+  {
+    id: "fold-transitions",
+    section: "booth",
+    label: "settings.fold.transitions",
+    help: "settings.fold.transitions_summary",
+    target: [tid("settings-fold-transitions")],
+    syn: "transition templates fade crossfade geçiş şablon",
+    minor: true,
+  },
+  {
+    id: "fold-booth-keys",
+    section: "keyboard",
+    label: "settings.fold.booth_keys",
+    target: [tid("settings-fold-booth-keys")],
+    syn: "booth shortcuts keys kabin kısayol tuş",
+    minor: true,
+  },
+  {
+    id: "fold-learned",
+    section: "night",
+    label: "settings.fold.learned",
+    help: "settings.fold.learned_summary",
+    target: [tid("settings-fold-learned")],
+    syn: "learned learning memory edits floor featured öğren hafıza düzenleme pist",
+    minor: true,
+  },
+  {
+    id: "fold-data",
+    section: "library",
+    label: "settings.fold.data",
+    help: "settings.fold.data_summary",
+    target: [tid("settings-fold-data")],
+    syn: "data sources storage veri kaynak depolama",
+    minor: true,
+  },
+  ...(["general", "booth", "night"] as const).map(
+    (s): SettingEntry => ({
+      id: `reset-${s}`,
+      section: s,
+      label: `settings.reset.${s}`,
+      help: "settings.reset.tip",
+      target: [ds(`reset-${s}`)],
+      syn: "reset defaults restore factory sıfırla varsayılan geri yükle",
+    }),
+  ),
   // Battery
   {
     id: "battery-saver",
-    section: "battery",
+    section: "general",
     label: "power.label",
     help: "power.footer",
     target: [ds("battery-saver"), tid("settings-power")],
@@ -1198,17 +1242,30 @@ export const SETTINGS: SettingEntry[] = [
   ),
 ];
 
-/** the category an address's query names: `?section=<id>`; a service's sign-in coming back (`?error=`, `?connected=`) */
+/**
+ * the category an address's query names: `?section=<id>` (an old category opens the pane it became part of); a
+ * service's sign-in coming back (`?error=`, `?connected=`)
+ */
 export function sectionOf(q: Record<string, string | string[] | undefined>): SectionId | null {
   const s = q.section;
   if (typeof s === "string" && isSection(s)) return s;
+  if (typeof s === "string" && isLegacySection(s)) return LEGACY_SECTIONS[s].section;
   return q.error !== undefined || q.connected !== undefined ? "connections" : null;
+}
+
+/** the part of a pane an old category's address names (`?section=battery` → General's Battery saver), else null */
+export function legacyAnchor(q: Record<string, string | string[] | undefined>): string | null {
+  const s = q.section;
+  return typeof s === "string" && isLegacySection(s) ? LEGACY_SECTIONS[s].anchor : null;
 }
 
 /** the setting (or category) a deep-link hash names: a target id, or an older anchor that moved */
 const HASH_ALIASES: Record<string, string> = {};
 /** anchors of whole groups that no single setting targets */
-const ANCHORS: Record<string, SectionId> = { connectors: "connections" };
+const ANCHORS: Record<string, SectionId> = {
+  connectors: "connections",
+  ...Object.fromEntries(Object.values(LEGACY_SECTIONS).map((l) => [l.anchor, l.section])),
+};
 export function hashTarget(hash: string): { id: string; section: SectionId | null } {
   let raw = hash.replace(/^#/, "");
   try {
@@ -1219,6 +1276,8 @@ export function hashTarget(hash: string): { id: string; section: SectionId | nul
   if (/^sync=/.test(raw)) return { id: "settings-sync", section: "library" };
   const id = HASH_ALIASES[raw] ?? raw;
   if (isSection(id)) return { id: "", section: id };
+  // an old category as a hash (`#battery`): the part of the pane it became
+  if (isLegacySection(id)) return { id: LEGACY_SECTIONS[id].anchor, section: LEGACY_SECTIONS[id].section };
   const hit = SETTINGS.find((e) => e.target.includes(`#${id}`));
   return { id, section: hit?.section ?? ANCHORS[id] ?? null };
 }

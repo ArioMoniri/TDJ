@@ -1,6 +1,7 @@
 import { mkdirSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
 import { englishSentences } from "./lang";
+import { openAllFolds } from "./settingsFolds";
 
 /**
  * Wave 3 — Turkish on every screen. The DJ switches Settings › Language to Türkçe; Compose, Booth, Database, Settings
@@ -72,7 +73,8 @@ test("Settings › Language › Türkçe: Compose, Booth, Database, Settings and
   await expect(
     page.getByRole("radiogroup", { name: "Dil" }).getByRole("radio", { name: "Türkçe" }),
   ).toBeChecked();
-  await expect(page.getByTestId("settings-cat-appearance")).toHaveText("Görünüm");
+  // (2026-12: Appearance is part of General; the list has nine categories)
+  await expect(page.getByTestId("settings-cat-keyboard")).toHaveText("Klavye ve hareketler");
   await settle(page);
   await scan("/settings");
   // every Settings category, one pane at a time
@@ -88,6 +90,8 @@ test("Settings › Language › Türkçe: Compose, Booth, Database, Settings and
   ]) {
     await page.goto(`/settings?section=${section}`);
     await settle(page);
+    // (2026-12: what a pane folds away is read too)
+    await openAllFolds(page);
     await scan(`/settings?section=${section}`);
   }
 

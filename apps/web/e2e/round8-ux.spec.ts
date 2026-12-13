@@ -336,7 +336,9 @@ test("settings: the DJ's own preferences first, accounts after Library & Data, s
   // 2026-11: Settings in categories — General (Language first), Appearance, … Library & Data before Connections and AI
   await page.goto("/settings");
   const names = (await page.getByTestId("settings-nav").locator("a").allInnerTexts()).map((t) => t.trim());
-  expect(names.slice(0, 2)).toEqual(["General", "Appearance"]);
+  // (2026-12: nine categories; Appearance is part of General, then how the night plays)
+  expect(names.slice(0, 2)).toEqual(["General", "Booth & Playback"]);
+  expect(names).toHaveLength(9);
   expect(names.indexOf("Library & Data")).toBeLessThan(names.indexOf("Connections"));
   expect(names.indexOf("Connections")).toBeLessThan(names.indexOf("AI"));
   await expect(page.getByTestId("settings-pane-general").locator("h2.section-head").first()).toHaveText(

@@ -1,7 +1,7 @@
 "use client";
 import { Cloud, KeyRound, QrCode as QrIcon, RefreshCw } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActionRow, FieldRow, Group, Row, SegmentedRow, SwitchRow, Tile } from "@/components/Form";
+import { ActionRow, FieldRow, FoldGroup, Group, Row, SegmentedRow, SwitchRow, Tile } from "@/components/Form";
 import {
   DeviceSheet,
   DeviceTile,
@@ -379,68 +379,81 @@ export function SyncSettings() {
         </Group>
       )}
 
-      <Group
+      {/*
+        2026-12: which server carries the sync is a choice for a DJ who runs their own: folded, with the server in use
+        as the row's summary
+      */}
+      <FoldGroup
+        bare
+        persist="sync-server"
+        tip={t("settings.fold.sync_server_tip")}
+        data-testid="settings-fold-sync-server"
         header={t("devsync.server")}
-        footer={
-          <>
-            {t("devsync.server_foot")}{" "}
-            <a
-              href={SELF_DEPLOY_GUIDE}
-              target="_blank"
-              rel="noreferrer"
-              className="text-[var(--tint)] underline"
-              data-testid="sync-server-guide"
-            >
-              {t("devsync.server_guide")}
-            </a>
-          </>
-        }
+        summary={serverItems.find(([k]) => k === serverMode)?.[1]}
       >
-        <SegmentedRow
-          label={t("devsync.server")}
-          sub={serverMode === "default" ? defaultServer || t("devsync.server_none") : undefined}
-          value={serverMode}
-          items={serverItems}
-          onChange={(m) => {
-            // "Your own" waits for an address; the others apply at once
-            setModeUI(m);
-            if (m !== "custom") void s.setServer(m);
-          }}
-        />
-        {serverMode === "custom" && (
-          <FieldRow
-            label={t("devsync.server_url")}
-            id="sync-server-url"
-            sub={
-              urlError ? (
-                <span className="text-[var(--destructive)]">{t("devsync.server_url_bad")}</span>
-              ) : undefined
-            }
-          >
-            <input
+        <Group
+          header={t("devsync.server")}
+          footer={
+            <>
+              {t("devsync.server_foot")}{" "}
+              <a
+                href={SELF_DEPLOY_GUIDE}
+                target="_blank"
+                rel="noreferrer"
+                className="text-[var(--tint)] underline"
+                data-testid="sync-server-guide"
+              >
+                {t("devsync.server_guide")}
+              </a>
+            </>
+          }
+        >
+          <SegmentedRow
+            label={t("devsync.server")}
+            sub={serverMode === "default" ? defaultServer || t("devsync.server_none") : undefined}
+            value={serverMode}
+            items={serverItems}
+            onChange={(m) => {
+              // "Your own" waits for an address; the others apply at once
+              setModeUI(m);
+              if (m !== "custom") void s.setServer(m);
+            }}
+          />
+          {serverMode === "custom" && (
+            <FieldRow
+              label={t("devsync.server_url")}
               id="sync-server-url"
-              className="field field-value min-w-0 flex-1 font-mono"
-              placeholder="https://"
-              value={url}
-              inputMode="url"
-              onChange={(e) => {
-                setUrl(e.target.value);
-                setUrlError(false);
-              }}
-              autoComplete="off"
-              autoCapitalize="none"
-              spellCheck={false}
-            />
-            <button
-              type="button"
-              className="btn-plain -mr-2 min-h-11"
-              onClick={() => void s.setServer("custom", url).then((ok) => setUrlError(!ok))}
+              sub={
+                urlError ? (
+                  <span className="text-[var(--destructive)]">{t("devsync.server_url_bad")}</span>
+                ) : undefined
+              }
             >
-              {t("devsync.server_save")}
-            </button>
-          </FieldRow>
-        )}
-      </Group>
+              <input
+                id="sync-server-url"
+                className="field field-value min-w-0 flex-1 font-mono"
+                placeholder="https://"
+                value={url}
+                inputMode="url"
+                onChange={(e) => {
+                  setUrl(e.target.value);
+                  setUrlError(false);
+                }}
+                autoComplete="off"
+                autoCapitalize="none"
+                spellCheck={false}
+              />
+              <button
+                type="button"
+                className="btn-plain -mr-2 min-h-11"
+                onClick={() => void s.setServer("custom", url).then((ok) => setUrlError(!ok))}
+              >
+                {t("devsync.server_save")}
+              </button>
+            </FieldRow>
+          )}
+        </Group>
+      </FoldGroup>
 
       {APP && c && (
         <Group>

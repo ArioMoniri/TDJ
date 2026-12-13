@@ -5,6 +5,7 @@
  */
 import { devices, expect, type Page, test } from "@playwright/test";
 import { clickHydrated } from "./hydration";
+import { openFold } from "./settingsFolds";
 
 async function openFeatured(page: Page) {
   await page.goto("/?featured=golden-double-peak");
@@ -172,6 +173,8 @@ test("orchestras: grouped, best years and singers, the era heatmap and editable 
 
 test("settings: add a source; Discogs takes the DJ's token and stays in this browser", async ({ page }) => {
   await page.goto("/settings?section=library");
+  // (2026-12: folded in Settings: open the fold, as a DJ does)
+  await openFold(page, "data");
   const group = page.locator("#data-sources");
   await expect(group.getByTestId("source-deezer")).toContainText("On");
   // (a click before the page hydrates is lost: wait until React owns the button)
@@ -184,6 +187,7 @@ test("settings: add a source; Discogs takes the DJ's token and stays in this bro
   await expect(group.getByTestId("source-discogs")).toContainText("On");
   // (the indicators live under Settings → Appearance)
   await page.goto("/settings?section=appearance");
+  await openFold(page, "indicators");
   await expect(page.getByRole("switch", { name: "Era badges" })).toBeVisible();
 });
 

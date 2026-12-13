@@ -1,6 +1,5 @@
 "use client";
 import {
-  BatteryCharging,
   Bot,
   ChevronLeft,
   ChevronRight,
@@ -9,10 +8,8 @@ import {
   Library,
   Link2,
   Moon,
-  Palette,
   Settings2,
   Speaker,
-  Users,
   Waves,
 } from "lucide-react";
 import { useReducedMotion } from "motion/react";
@@ -27,6 +24,7 @@ import {
   entryLabel,
   hashTarget,
   isSection,
+  legacyAnchor,
   SECTION_GROUPS,
   SECTION_META,
   SECTIONS,
@@ -38,7 +36,6 @@ import {
 
 const ICONS: Record<SectionId, ReactNode> = {
   general: <Settings2 size={16} strokeWidth={2} />,
-  appearance: <Palette size={16} strokeWidth={2} />,
   booth: <Waves size={16} strokeWidth={2} />,
   audio: <Speaker size={16} strokeWidth={2} />,
   keyboard: <Keyboard size={16} strokeWidth={2} />,
@@ -46,8 +43,6 @@ const ICONS: Record<SectionId, ReactNode> = {
   connections: <Link2 size={16} strokeWidth={2} />,
   ai: <Bot size={16} strokeWidth={2} />,
   library: <Library size={16} strokeWidth={2} />,
-  rooms: <Users size={16} strokeWidth={2} />,
-  battery: <BatteryCharging size={16} strokeWidth={2} />,
   about: <Info size={16} strokeWidth={2} />,
 };
 
@@ -109,14 +104,17 @@ function find(root: HTMLElement, selectors: string[]): HTMLElement | null {
   return null;
 }
 
-/** what a landed setting lights up: its row, else its group's body, else itself */
+/** what a landed setting lights up: its row, else its group's (or its part's first group's) body, else itself */
 function flashTarget(el: HTMLElement): HTMLElement {
   if (el.matches("section")) return el.querySelector<HTMLElement>(":scope > .group-inset") ?? el;
+  // a category that became part of a pane (General's Appearance): its first group
+  if (el.matches("[data-settings-part]")) return el.querySelector<HTMLElement>(".group-inset") ?? el;
   return el.closest<HTMLElement>(".cell") ?? el;
 }
 
 /**
- * Settings in categories (2026-11, owner: "too overwhelming"): the macOS System Settings / iPadOS Settings split —
+ * Settings in categories (2026-11, owner: "too overwhelming"; 2026-12: nine categories, the rarely touched settings
+ * of each folded under a named row, components/Form.tsx FoldGroup `persist`): the macOS System Settings / iPadOS Settings split —
  * the categories on the left, one category's pane on the right — from a 640 px content width, and the iOS drill-down
  * below it (the grouped list of categories, a category as its own page with a back button). The search at the top
  * finds any setting by its label, its help text or a synonym, in English and Turkish (lib/settingsIndex.ts); a result
@@ -193,8 +191,11 @@ export function SettingsShell({
         const el = find(host, selectors);
         if (el) {
           if (el.getClientRects().length > 0) return land(el, true);
-          // 2026-12: a target inside a closed fold (Connections → the server's accounts): open the fold
-          const shut = el.closest<HTMLElement>(".fold:not([data-open])");
+          // 2026-12: a target inside a closed fold (Night rules → What T-DJ has learned, Connections → the server's
+          // accounts): open the fold, the outer one first when one holds another
+          const shut = [...host.querySelectorAll<HTMLElement>(".fold:not([data-open])")].find((f) =>
+            f.contains(el),
+          );
           shut?.querySelector<HTMLElement>(":scope > .fold-head")?.click();
           const pane = el.closest<HTMLElement>("[data-settings-section]")?.dataset.settingsSection;
           if (isSection(pane) && pane !== sectionRef.current) setSection(pane);
@@ -216,12 +217,16 @@ export function SettingsShell({
   /** the category (and the setting) the address names */
   const fromUrl = useCallback(() => {
     const u = new URL(location.href);
-    let s = sectionOf(Object.fromEntries(u.searchParams));
+    const q = Object.fromEntries(u.searchParams);
+    let s = sectionOf(q);
+    // an old category that is now part of a pane (`?section=battery`): the pane, then that part of it
+    const part = legacyAnchor(q);
     const h = u.hash.length > 1 ? hashTarget(u.hash) : null;
     if (h?.section && !s) s = h.section;
     setSection(s);
     setQuery("");
     if (h?.id) reveal([`#${CSS.escape(h.id)}`], s);
+    else if (part) reveal([`#${part}`], s);
     // a service's sign-in coming back: its message is with the server's accounts, which are folded
     else if (u.searchParams.has("error") || u.searchParams.has("connected")) {
       // (2026-12: each service has one row, in the guided list; the message is a toast)

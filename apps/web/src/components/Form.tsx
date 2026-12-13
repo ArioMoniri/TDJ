@@ -1,6 +1,14 @@
 "use client";
 import { Check, ChevronRight, ChevronsUpDown, LoaderCircle, Music } from "lucide-react";
-import { type HTMLAttributes, type ReactNode, useId, useState } from "react";
+import {
+  type HTMLAttributes,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useState,
+} from "react";
 import { haptic } from "@/lib/haptics";
 import { useMediaQuery } from "@/lib/hooks";
 import { fmtNumber, fmtSec, t as tx } from "@/lib/i18n";
@@ -530,9 +538,48 @@ export function SegmentedRow<K extends string>({
 }
 
 /**
+ * Which folds of Settings the DJ left open, remembered on this device (`persist` on a FoldGroup). It is how the page is
+ * laid out, not a setting: it stays in this browser's localStorage, is never synced and never sent anywhere.
+ */
+const FOLDS_KEY = "tdj-settings-folds-v1";
+const readFolds = (): Record<string, boolean> => {
+  try {
+    const v = JSON.parse(localStorage.getItem(FOLDS_KEY) ?? "{}");
+    return v && typeof v === "object" ? (v as Record<string, boolean>) : {};
+  } catch {
+    return {};
+  }
+};
+const useIsoLayout = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
+/** a fold's open state; with a `persist` name it is read back after mount (the server renders it closed) */
+function useFold(defaultOpen: boolean, persist?: string): [boolean, (next: boolean) => void] {
+  const [open, setOpen] = useState(defaultOpen);
+  // before the first paint (and before Settings looks for a deep link's target): no flash, no double toggle
+  useIsoLayout(() => {
+    if (!persist) return;
+    const saved = readFolds()[persist];
+    if (typeof saved === "boolean") setOpen(saved);
+  }, [persist]);
+  const set = useCallback(
+    (next: boolean) => {
+      setOpen(next);
+      if (!persist) return;
+      try {
+        localStorage.setItem(FOLDS_KEY, JSON.stringify({ ...readFolds(), [persist]: next }));
+      } catch {}
+    },
+    [persist],
+  );
+  return [open, set];
+}
+
+/**
  * A form section that folds (Mac preferences / iPad Settings disclosure): the header is a 44 pt button with the
  * section's current values as a one-line summary, so a DJ can compose without opening it and see what it holds.
  * `bare`: the children bring their own groups (Tanda rules, Tonight).
+ * `persist` (Settings, 2026-12): the fold stays as the DJ left it on this device. What is folded stays in the page
+ * (`hidden`), so a search result or a deep link finds it and opens the fold (components/settings/SettingsShell.tsx).
  */
 export function FoldGroup({
   header,
@@ -543,6 +590,8 @@ export function FoldGroup({
   bare = false,
   defaultOpen = false,
   tip,
+  persist,
+  "data-testid": testId,
 }: {
   header: string;
   summary?: ReactNode;
@@ -553,12 +602,15 @@ export function FoldGroup({
   defaultOpen?: boolean;
   /** what the section holds, on hover and long-press of its header */
   tip?: string;
+  /** a name under which this device remembers whether the fold is open */
+  persist?: string;
+  "data-testid"?: string;
 }) {
-  const [open, setOpen] = useState(defaultOpen);
+  const [open, setOpen] = useFold(defaultOpen, persist);
   const body = useId();
   const t = useTip(tip);
   return (
-    <section className="fold min-w-0" id={id} data-open={open || undefined}>
+    <section className="fold min-w-0" id={id} data-open={open || undefined} data-testid={testId}>
       <button
         type="button"
         className="fold-head"
@@ -567,7 +619,7 @@ export function FoldGroup({
         aria-controls={body}
         onClick={() => {
           haptic(4);
-          setOpen((v) => !v);
+          setOpen(!open);
         }}
       >
         {t.tag}

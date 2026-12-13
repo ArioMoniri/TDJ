@@ -7,6 +7,7 @@
  */
 import { expect, type Page, test } from "@playwright/test";
 import { clickHydrated } from "./hydration";
+import { openFold } from "./settingsFolds";
 
 function wav(sec = 20): Buffer {
   const rate = 22050;
@@ -123,6 +124,8 @@ test("Settings → Keyboard: rebind Skip next, a conflict is named, the Booth an
 }) => {
   test.setTimeout(150_000);
   await page.goto("/settings#settings-keyboard");
+  // (2026-12: the Booth's keys fold under "Booth shortcuts"; the fold stays open on this device)
+  await openFold(page, "booth-keys");
   const row = page.getByTestId("key-row-booth.skipNext");
   // 2026-11: the key itself is the button that records (components/KeyChips.tsx)
   await clickHydrated(row.getByTestId("key-chip"));

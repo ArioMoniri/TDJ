@@ -9,6 +9,7 @@
  */
 import { type BrowserContextOptions, devices, expect, type Page, test } from "@playwright/test";
 import { cutText, type SmallTarget, smallTargets } from "./hit";
+import { openAllFolds } from "./settingsFolds";
 
 const dev = (name: string): BrowserContextOptions => {
   const { defaultBrowserType: _b, ...rest } = devices[name]!;
@@ -23,20 +24,8 @@ const SIZES: Array<[string, BrowserContextOptions]> = [
 /** owned and measured elsewhere (see the header) */
 const ELSEWHERE = ['[data-testid="booth-scrub-toggle"]', "button.chip"];
 
-const SETTINGS = [
-  "general",
-  "appearance",
-  "booth",
-  "audio",
-  "keyboard",
-  "night",
-  "connections",
-  "ai",
-  "library",
-  "rooms",
-  "battery",
-  "about",
-];
+// (2026-12: nine categories; Appearance and Battery are part of General, Rooms of Connections)
+const SETTINGS = ["general", "booth", "audio", "keyboard", "night", "library", "connections", "ai", "about"];
 
 async function quiet(page: Page) {
   // the dev overlay is not the app
@@ -138,6 +127,8 @@ for (const [size, use] of SIZES)
         await page.goto(`/settings?section=${s}`);
         await expect(page.getByTestId("settings")).toBeVisible();
         await page.waitForTimeout(700);
+        // (2026-12: what the pane folds away is measured too)
+        await openAllFolds(page);
         await check(page, `settings/${s}`);
       }
     });

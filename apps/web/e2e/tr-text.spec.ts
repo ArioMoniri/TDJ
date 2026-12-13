@@ -1,6 +1,7 @@
 import { mkdirSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
 import { ENGLISH_UI_WORDS_LIST } from "../src/lib/i18n/englishWords";
+import { openFold } from "./settingsFolds";
 
 /**
  * 2026-11 (QA: English words on Turkish screens; the tab bar on an iPhone SE; 36 px sidebar rows and 28 px Settings
@@ -254,6 +255,8 @@ test.describe("desktop touch targets", () => {
     }
     // the controller's Learn buttons, disabled with no controller connected
     await page.goto("/settings?section=audio");
+    // (2026-12: folded in Settings: open the fold, as a DJ does)
+    await openFold(page, "controller");
     const learn = page.getByTestId("controller-learn-btn").first();
     if (!(await learn.isVisible())) {
       await page.getByText("MIDI Learn", { exact: true }).first().click();

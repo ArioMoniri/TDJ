@@ -6,6 +6,7 @@
  */
 import { expect, type Page, test } from "@playwright/test";
 import { boothAction } from "./confirm";
+import { openFold } from "./settingsFolds";
 
 function wav(sec = 12): Buffer {
   const rate = 22050;
@@ -186,7 +187,9 @@ test("hover explains an indicator; Show and Settings turn indicators off everywh
   await expect(page.getByTestId("booth-era")).toHaveCount(0);
   await expect(page.getByTestId("booth-art")).toHaveCount(0);
   // the same switches in Settings, with their one-line explanations
+  // (2026-12: Appearance is part of General, the indicators fold under its Theme)
   await page.goto("/settings?section=appearance");
+  await openFold(page, "indicators");
   const group = page.getByTestId("indicator-switches");
   await expect(group).toContainText("best years");
   await expect(group.getByRole("switch", { name: "Era badge" })).not.toBeChecked();

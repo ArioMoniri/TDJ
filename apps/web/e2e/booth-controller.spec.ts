@@ -12,6 +12,7 @@
  * Screenshots go to $OUTPUT_SHOTS when it is set.
  */
 import { expect, type Page, test } from "@playwright/test";
+import { openFold } from "./settingsFolds";
 
 const SHOTS = process.env.OUTPUT_SHOTS;
 
@@ -369,6 +370,8 @@ test("Settings → Booth → Controller: connect, the controller and its mapping
   await page.setViewportSize({ width: 1280, height: 900 });
   await fakeMidi(page, { name: "DDJ-FLX4" });
   await page.goto("/settings?section=audio");
+  // (2026-12: folded in Settings: open the fold, as a DJ does)
+  await openFold(page, "controller");
   const g = page.getByTestId("settings-booth-controller");
   await g.scrollIntoViewIfNeeded();
   await g.getByTestId("controller-connect").click();

@@ -7,6 +7,7 @@ import { createHash } from "node:crypto";
 import http from "node:http";
 import type { Socket } from "node:net";
 import { expect, type Page, test } from "@playwright/test";
+import { openFold } from "./settingsFolds";
 
 /** a minimal WebSocket server (text frames) speaking ACP: the answer comes from `answer(prompt)` */
 function mockAcpAgent(answer: (prompt: string) => string) {
@@ -260,6 +261,8 @@ test("a fresh profile sees what the featured night's edits taught: Settings and 
   page,
 }) => {
   await page.goto("/settings?section=night");
+  // (2026-12: folded in Settings: open the fold, as a DJ does)
+  await openFold(page, "learned");
   const group = page.getByTestId("featured-learned");
   await group.scrollIntoViewIfNeeded();
   await expect(group).toContainText("Learned from your edits to the featured night", { timeout: 30000 });

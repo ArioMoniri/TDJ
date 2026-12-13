@@ -3234,6 +3234,10 @@ html.theming *::after {
 .settings-results .section-head {
   margin-top: var(--space-6);
 }
+/* a pane's "Reset…" row (components/settings/ResetSection.tsx) stands apart from the settings above it */
+.settings-pane .settings-reset {
+  margin-top: var(--space-6);
+}
 .settings-results > section:first-child > .section-head {
   margin-top: 0;
 }

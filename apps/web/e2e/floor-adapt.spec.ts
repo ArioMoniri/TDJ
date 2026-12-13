@@ -6,6 +6,7 @@
  * the toast's Undo restores the night. Settings → learning lists what the floor taught, with its switch.
  */
 import { expect, type Page, test } from "@playwright/test";
+import { openFold } from "./settingsFolds";
 
 function wav(sec = 30): Buffer {
   const rate = 22050;
@@ -146,6 +147,8 @@ test("the inspector's flow line; Floor emptied → a suggestion for the next tan
   await expect.poll(() => tandaIds(page), { timeout: 20000 }).toEqual(before);
   // Settings → learning: the floor's lesson, with the source and the switch
   await page.goto("/settings?section=night");
+  // (2026-12: folded in Settings: open the fold, as a DJ does)
+  await openFold(page, "learned");
   const g = page.getByTestId("floor-learning");
   await g.scrollIntoViewIfNeeded();
   await expect(g.getByTestId("floor-lesson").first()).toContainText(/From floor reactions/);

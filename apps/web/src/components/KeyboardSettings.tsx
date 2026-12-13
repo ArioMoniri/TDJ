@@ -5,7 +5,7 @@ import { t } from "@/lib/i18n";
 import { ACTIONS, type ActionDef, resetAllBindings, useKeymap } from "@/lib/keymap";
 import { isTouchDevice, needsMotionPermission, setShakeUndo, shakeOn, useShakePref } from "@/lib/shake";
 import { toast } from "@/lib/toast";
-import { ActionRow, Group, Row, SwitchRow, Tile } from "./Form";
+import { ActionRow, FoldGroup, Group, Row, SwitchRow, Tile } from "./Form";
 import { KeyRow } from "./KeyChips";
 
 /**
@@ -42,7 +42,22 @@ export function KeyboardSettings() {
       </Group>
       {group("edit", t("keys.group_edit"))}
       {ready && <ShakeGroup />}
-      {group("booth", t("keys.group_booth"))}
+      {/*
+        2026-12: the Booth's keys are the long list (and the Booth's own Keyboard sheet shows and changes them where
+        they are used): folded under one row, kept open on this device once the DJ opens it
+      */}
+      <FoldGroup
+        bare
+        persist="booth-keys"
+        tip={t("settings.fold.booth_keys_tip")}
+        data-testid="settings-fold-booth-keys"
+        header={t("settings.fold.booth_keys")}
+        summary={t("settings.fold.booth_keys_summary", {
+          n: ACTIONS.filter((a) => a.group === "booth").length,
+        })}
+      >
+        {group("booth", t("keys.group_booth"))}
+      </FoldGroup>
       <Group>
         <ActionRow
           label={t("keys.reset_all")}

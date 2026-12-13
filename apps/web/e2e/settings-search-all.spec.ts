@@ -136,20 +136,8 @@ test("every row rendered in Settings is found by its own label, first", async ({
   const found = await rows(page);
   // the page really is all there: every category has rows, and the ones the function check named are among them
   const sections = new Set(found.map((r) => r.section));
-  for (const s of [
-    "general",
-    "appearance",
-    "booth",
-    "audio",
-    "keyboard",
-    "night",
-    "connections",
-    "ai",
-    "library",
-    "rooms",
-    "battery",
-    "about",
-  ])
+  // (2026-12: nine categories; Appearance and Battery are part of General, Rooms of Connections)
+  for (const s of ["general", "booth", "audio", "keyboard", "night", "connections", "ai", "library", "about"])
     expect(sections.has(s), `no rows collected in ${s}`).toBe(true);
   const labels = found.map((r) => r.label);
   for (const l of [

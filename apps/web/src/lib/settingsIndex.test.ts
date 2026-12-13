@@ -4,7 +4,9 @@ import { tr } from "./i18n/tr";
 import {
   fold,
   hashTarget,
+  LEGACY_SECTIONS,
   labelsOf,
+  legacyAnchor,
   SECTION_GROUPS,
   SECTION_META,
   SECTIONS,
@@ -106,13 +108,24 @@ describe("deep links", () => {
     expect(hashTarget("#lyrics-sources")).toEqual({ id: "lyrics-sources", section: "connections" });
     expect(hashTarget("#connections")).toEqual({ id: "", section: "connections" });
     expect(hashTarget("#connectors")).toEqual({ id: "connectors", section: "connections" });
-    expect(hashTarget("#battery")).toEqual({ id: "", section: "battery" });
+    // 2026-12: Battery is part of General; the old hash lands on that part
+    expect(hashTarget("#battery")).toEqual({ id: "settings-battery", section: "general" });
+    expect(hashTarget("#settings-rooms")).toEqual({ id: "settings-rooms", section: "connections" });
     expect(hashTarget("#something-else")).toEqual({ id: "something-else", section: null });
   });
 
   it("a query names a category; a sign-in coming back opens Connections", () => {
     expect(sectionOf({ section: "ai" })).toBe("ai");
     expect(sectionOf({ section: "nope" })).toBeNull();
+    // 2026-12: the three categories that became part of another still open: their pane, and the part to land on
+    expect(sectionOf({ section: "appearance" })).toBe("general");
+    expect(legacyAnchor({ section: "appearance" })).toBe("settings-appearance");
+    expect(sectionOf({ section: "battery" })).toBe("general");
+    expect(legacyAnchor({ section: "battery" })).toBe("settings-battery");
+    expect(sectionOf({ section: "rooms" })).toBe("connections");
+    expect(legacyAnchor({ section: "rooms" })).toBe("settings-rooms");
+    expect(legacyAnchor({ section: "ai" })).toBeNull();
+    for (const l of Object.values(LEGACY_SECTIONS)) expect(SECTIONS).toContain(l.section);
     expect(sectionOf({ error: "spotify_denied" })).toBe("connections");
     expect(sectionOf({ connected: "dropbox" })).toBe("connections");
     expect(sectionOf({})).toBeNull();

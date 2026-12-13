@@ -13,6 +13,7 @@ import { type ChildProcess, spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, type Page, test } from "@playwright/test";
+import { openFold } from "./settingsFolds";
 
 const SETUP_CODE = "fedcba9876543210fedcba9876543210";
 const PORT = 3104;
@@ -100,6 +101,8 @@ test("the owner sends existing changes after a preview, then exports a contribut
   const unlock = await page.request.post("/api/admin/unlock", { data: { secret: SETUP_CODE } });
   expect(unlock.status()).toBe(200);
   await page.reload();
+  // (2026-12: folded in Settings: open the fold, as a DJ does)
+  await openFold(page, "data");
   const owner = page.getByTestId("settings-owner");
   await expect(owner).toBeVisible({ timeout: 30_000 });
   // what was on the device before is the baseline: nothing goes out by itself
