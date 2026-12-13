@@ -1,8 +1,12 @@
-- Booth: Hold after this tanda. The tanda plays to its last song, then the Booth waits for Play.
-- Spotify: when Spotify refuses your account, T-DJ now says what to check in your own Spotify app, shows Spotify's answer and offers Try again.
-- Changing your Spotify app now signs out the old one, so a stale login can no longer be refused in its place.
-- Mac: the Keychain question no longer comes back on every action.
-- Lyrics: the lines near the sung one stay readable, the rest step back.
-- The seek bar thickens while you drag, and the transport buttons answer a press.
-- Drag a row to the top or bottom edge and the list scrolls with it. Tap the tab you are on to go back to the top.
-- Increase Contrast (system setting) now also lifts secondary text and lines.
+A new look, closer to Apple Music and the system's glass.
+
+- iPhone: the mini player is a glass capsule above a floating tab bar. Scroll and the bar shrinks to one tab with the player beside it. Tap the title for the seek bar and Previous / Next.
+- Compose opens like an album: a large cover, Play the night and Export side by side.
+- Library opens with shelves: orchestras by recordings and your recent nights.
+- Mac and iPad: a floating glass sidebar with search, tighter rows with a mouse, Settings laid out like System Settings.
+- Sheets follow your finger and can be flicked away; pages rise in; menus grow from their button.
+- Now Playing follows your finger: drag it down to put it away. The title rises in when the song changes.
+- Booth: a Reading size setting (Standard, Large, Largest) for the titles and clocks, and a short plate that names the key you pressed.
+- Booth: a "This file" block for your own files: format, sample rate, bitrate, loudness and peaks, with one warning when a file is poor.
+- Rows glide after a reorder, and lists show their shape while loading.
+- Continuous corners, title-case labels, and everything stays still under Reduce Motion and Battery saver.

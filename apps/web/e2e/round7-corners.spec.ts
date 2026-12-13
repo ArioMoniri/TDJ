@@ -243,12 +243,16 @@ test("bars, mini player, menu and sheets with a composed set", async ({ page }) 
     const sheet = page.getByRole("dialog");
     await expect(sheet).toBeVisible();
     await page.waitForTimeout(900);
-    // the sheet spans the viewport (not the card it was opened from) and its rows are inside it
+    // the sheet spans the viewport (not the card it was opened from) and its rows are inside it. 2026-12: at half
+    // height it is an inset glass card, 8 px in from the edges, round on all four corners
     const box = (await sheet.boundingBox())!;
-    expect(box.x, "menu sheet starts at the viewport edge").toBeLessThanOrEqual(1);
-    expect(box.width, "menu sheet spans the viewport").toBeGreaterThanOrEqual(page.viewportSize()!.width - 2);
+    expect(box.x, "menu sheet sits 8 px in from the viewport edge").toBeLessThanOrEqual(9);
+    expect(box.width, "menu sheet spans the viewport less its inset").toBeGreaterThanOrEqual(
+      page.viewportSize()!.width - 18,
+    );
     await expect(sheet.getByRole("menuitem").first()).toBeInViewport();
-    await corners(page, sheet, "menu sheet", TOP);
+    const inset = (await sheet.getAttribute("data-detent")) === "medium";
+    await corners(page, sheet, "menu sheet", inset ? ALL : TOP);
     await hasMaterial(sheet, "menu sheet");
   } else {
     const menu = page.getByRole("menu");

@@ -1,8 +1,12 @@
-- Kabin: Bu tandadan sonra beklet. Tanda son şarkısına kadar çalar, sonra Kabin Çal'ı bekler.
-- Spotify: Spotify hesabınızı kabul etmediğinde T-DJ artık kendi Spotify uygulamanızda neye bakmanız gerektiğini söyler, Spotify'ın yanıtını gösterir ve Yeniden dene seçeneği sunar.
-- Spotify uygulamanızı değiştirmek artık eskisinin oturumunu kapatır; eski bir giriş onun yerine reddedilmez.
-- Mac: Anahtar Zinciri sorusu artık her işlemde yeniden gelmez.
-- Şarkı sözleri: söylenen satıra yakın satırlar okunaklı kalır, diğerleri geri çekilir.
-- İlerleme çubuğu sürüklerken kalınlaşır, oynatma düğmeleri basışa yanıt verir.
-- Bir satırı üst ya da alt kenara sürükleyin, liste onunla birlikte kayar. Bulunduğunuz sekmeye dokunun, sayfanın başına dönün.
-- Kontrastı Artır (sistem ayarı) artık ikincil metni ve çizgileri de belirginleştirir.
+Apple Music'e ve sistemin camına daha yakın, yeni bir görünüm.
+
+- iPhone: mini oynatıcı, yüzen sekme çubuğunun üstünde cam bir kapsül. Kaydırınca çubuk tek sekmeye küçülür, oynatıcı yanına iner. Başlığa dokununca ilerleme çubuğu ve Önceki / Sonraki açılır.
+- Oluştur bir albüm gibi açılır: büyük kapak, yan yana Geceyi çal ve Dışa aktar.
+- Kütüphane raflarla açılır: kayıt sayısına göre orkestralar ve son geceleriniz.
+- Mac ve iPad: aramalı, yüzen cam kenar çubuğu; fareyle daha sık satırlar; Sistem Ayarları düzeninde Ayarlar.
+- Sayfalar parmağınızı izler ve fırlatılarak kapanır; sayfalar yükselerek gelir; menüler düğmesinden büyür.
+- Şimdi Çalıyor parmağınızı izler: aşağı sürükleyip kaldırın. Şarkı değişince başlık yükselerek gelir.
+- Kabin: başlıklar ve saatler için Okuma boyutu ayarı (Standart, Büyük, En büyük) ve bastığınız tuşu adlandıran kısa bir etiket.
+- Kabin: kendi dosyalarınız için "Bu dosya" bölümü: biçim, örnekleme hızı, bit hızı, ses yüksekliği ve tepeler; dosya zayıfsa tek bir uyarı.
+- Yeniden sıralamadan sonra satırlar kayarak yerleşir, listeler yüklenirken biçimini gösterir.
+- Sürekli köşeler, normal yazımlı etiketler; Hareketi Azalt ve Pil tasarrufunda her şey yerinde durur.
