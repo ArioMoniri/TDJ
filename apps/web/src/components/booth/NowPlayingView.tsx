@@ -341,10 +341,21 @@ function Body({
                   </div>
                 </div>
                 <div className="now-meta">
-                  <h1 className="now-title" lang="es" data-testid="now-view-title">
+                  {/* keyed by the song: the next title arrives (a short rise) instead of swapping in place */}
+                  <h1
+                    className="now-title now-handoff"
+                    lang="es"
+                    data-testid="now-view-title"
+                    key={`t:${item.title}`}
+                  >
                     {item.title}
                   </h1>
-                  <p className="now-artist" lang="es" data-testid="now-view-artist">
+                  <p
+                    className="now-artist now-handoff"
+                    lang="es"
+                    data-testid="now-view-artist"
+                    key={`a:${item.title}:${who.orchestra}`}
+                  >
                     {who.orchestra}
                     {who.singer ? <span className="now-artist-singer"> · {who.singer}</span> : null}
                   </p>

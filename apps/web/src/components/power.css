@@ -71,6 +71,7 @@
 :root.power-saver .seekbar-track {
   transition: none !important;
 }
-:root.power-saver .booth-flash {
+:root.power-saver .booth-flash,
+:root.power-saver .now-handoff {
   animation: none !important;
 }

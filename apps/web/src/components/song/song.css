@@ -1027,3 +1027,22 @@ html:has(.dna-overlay) #tdj-youtube-dock {
     corner-shape: superellipse(1.5);
   }
 }
+
+/* 2026-12: a song change is seen: the new title and orchestra rise in (250 ms); still under Reduce motion */
+@keyframes now-handoff {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.now-handoff {
+  animation: now-handoff var(--dur-s, 250ms) var(--ease-settle, ease) both;
+}
+.now-artist.now-handoff {
+  animation-delay: 40ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .now-handoff {
+    animation: none;
+  }
+}
