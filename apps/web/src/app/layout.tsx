@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { NavTrail } from "@/components/NavTrail";
 import "./globals.css";
 import "./motion.css";
+import "./redesign-phone.css";
 import { UpdateWatch } from "@/components/About";
 import { Boot } from "@/components/Boot";
 import { CrashReporter } from "@/components/CrashReports";

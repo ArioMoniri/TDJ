@@ -204,11 +204,12 @@ test("bars, mini player, menu and sheets with a composed set", async ({ page }) 
   await compose(page);
   await shade(page);
   await bars(page, "set, top");
+  // (2026-12: the phone's tab bar travels to one tab and back over 350 ms — the box is measured once it has settled)
   await page.evaluate(() => window.scrollBy(0, 900));
-  await page.waitForTimeout(700);
+  await page.waitForTimeout(1200);
   await bars(page, "set, scrolled down");
   await page.evaluate(() => window.scrollBy(0, -120));
-  await page.waitForTimeout(700);
+  await page.waitForTimeout(1200);
   await bars(page, "set, scrolled up");
 
   // mini player: a transform-animated glass card
@@ -226,8 +227,9 @@ test("bars, mini player, menu and sheets with a composed set", async ({ page }) 
     await expect(page.getByTestId("sidebar").getByTestId("mini-player")).toBeVisible();
     await corners(page, dock, "mini player (docked in the sidebar)", ALL);
   } else {
-    // phones: the player docks onto the tab bar (round8-ux.md §1.12): only its top corners are rounded
-    await corners(page, player, "mini player", k === "phone" ? TOP : ALL);
+    // phones (2026-12, the iPhone shell redesign): the player is its own glass capsule by the tab bar, all four
+    // corners round (it was fused onto the bar, round8-ux.md §1.12, with only its top corners rounded)
+    await corners(page, player, "mini player", ALL);
     await hasMaterial(player, "mini player");
   }
   await page.getByRole("button", { name: "Close player" }).click();

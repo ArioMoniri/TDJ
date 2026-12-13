@@ -1,0 +1,575 @@
+/* 2026-12 — the iPhone shell (the owner: "the mobile ui doesn't feel as native apple nor as smooth"): the floating tab
+   capsule, the mini player above it, the collapsing large title, the toast. Loaded after globals.css and motion.css
+   (app/layout.tsx). Everything here is the control layer of a phone (< 600 px); wider windows keep their own chrome.
+
+   Liquid Glass, as Apple describes it: glass on the control layer only and never glass on glass; a capsule tab bar
+   inset from the edges that becomes one tab while the page scrolls down; the mini player as its own glass accessory
+   just above it; a glass lens that slides between tabs; quick presses (≈100 ms in, ≈220 ms out on the spring).
+
+   Calm modes (Reduce Motion, Battery saver): every duration here is a token that is 0 ms in both, the keyframes are
+   off, and nothing is transformed under a finger. Blur: only the capsule's material, dropped with Reduce
+   Transparency, `.reduce-glass` and Battery saver (components/power.css stills every backdrop filter). */
+
+:root {
+  --press-in: 100ms;
+  --press-out: 220ms;
+  /* the selection lens: a clear drop of glass on the bar's own glass (a fill of the text colour at 6 %, a sheen, a rim) */
+  --lens-fill: rgb(var(--text) / 0.06);
+  --lens-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.16) 62%);
+  --lens-rim:
+    inset 0 0.5px 0 rgb(255 255 255 / 0.95), inset 0 -0.5px 0 rgb(0 0 0 / 0.05),
+    0 0 0 0.5px rgb(0 0 0 / 0.04), 0 1px 5px rgb(0 0 0 / 0.08);
+  --shell-shadow: 0 10px 30px rgb(0 0 0 / 0.12), 0 1px 3px rgb(0 0 0 / 0.08);
+}
+.dark,
+:root[data-theme="dark"] {
+  --lens-fill: rgb(var(--text) / 0.1);
+  --lens-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.03) 62%);
+  --lens-rim:
+    inset 0 0.5px 0 rgb(255 255 255 / 0.26), 0 0 0 0.5px rgb(255 255 255 / 0.05), 0 1px 6px rgb(0 0 0 / 0.3);
+  --shell-shadow: 0 10px 30px rgb(0 0 0 / 0.42), 0 1px 3px rgb(0 0 0 / 0.3);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --lens-fill: rgb(var(--text) / 0.1);
+    --lens-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.03) 62%);
+    --lens-rim:
+      inset 0 0.5px 0 rgb(255 255 255 / 0.26), 0 0 0 0.5px rgb(255 255 255 / 0.05), 0 1px 6px rgb(0 0 0 / 0.3);
+    --shell-shadow: 0 10px 30px rgb(0 0 0 / 0.42), 0 1px 3px rgb(0 0 0 / 0.3);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --press-in: 0ms;
+    --press-out: 0ms;
+  }
+}
+:root.power-saver {
+  --press-in: 0ms;
+  --press-out: 0ms;
+}
+
+/* ───────────────────────────────────────────── The tab capsule ───────────────────────────────────────────── */
+
+/* It floats: a deeper, softer shadow than a card's. Scrolling down, its trailing edge comes in to one round tab at
+   the leading edge and the other tabs give up their share of the width on the same spring (Nav.tsx sets `right` to a
+   length and marks the tabs that leave with `data-gone`); scrolling up it opens again. */
+.tabbar {
+  box-shadow: var(--shell-shadow);
+  transition:
+    right var(--dur-m) var(--ease-spring),
+    transform var(--dur-s) var(--ease-settle),
+    opacity var(--dur-s) var(--ease-settle);
+}
+.tab-item {
+  transition:
+    flex-grow var(--dur-m) var(--ease-spring),
+    opacity var(--dur-xs) var(--ease-settle),
+    color var(--dur-xs) var(--ease-settle);
+}
+.tab-item[data-gone] {
+  flex-grow: 0;
+  min-width: 0;
+  padding-inline: 0;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+/* (the one tab left fills the circle: 62 − 2 × 4) */
+.tabbar[data-min] .tab-item:not([data-gone]) {
+  padding-inline: 0;
+}
+
+/* the lens: concentric with the capsule (31 − 4 = 27 at its ends), a capsule itself */
+.tab-lens,
+.dark .tab-lens,
+:root[data-theme="dark"] .tab-lens {
+  background-color: var(--lens-fill);
+  background-image: var(--lens-sheen);
+  box-shadow: var(--lens-rim);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .tab-lens {
+    background-color: var(--lens-fill);
+    background-image: var(--lens-sheen);
+    box-shadow: var(--lens-rim);
+  }
+}
+
+/* the selected tab's glyph is the filled one: the heavier stroke Nav.tsx cross-fades to, with its shapes tinted in */
+.tab-ico-on {
+  fill: currentColor;
+  fill-opacity: 0;
+}
+.tab-item[aria-current="page"] .tab-ico-on,
+.tab-item[data-on] .tab-ico-on {
+  fill-opacity: 0.24;
+}
+.tab-label {
+  font-size: clamp(10px, 0.65rem, 11px);
+  letter-spacing: 0.005em;
+}
+.tab-item[aria-current="page"] .tab-label,
+.tab-item[data-on] .tab-label {
+  font-weight: 600;
+}
+
+/* press: the glyph and its name dip under the finger and come back on the spring; a tab that becomes the selected
+   one lands with a small overshoot */
+.tab-ico,
+.tab-label {
+  transition:
+    transform var(--press-out) var(--ease-spring),
+    opacity var(--press-out) var(--ease-settle);
+}
+.tab-item:active .tab-ico,
+.tab-item:active .tab-label {
+  transition-duration: var(--press-in);
+  opacity: 0.62;
+}
+.tab-item:active .tab-ico {
+  transform: scale(0.86);
+}
+@keyframes tab-land {
+  0% {
+    scale: 0.84;
+  }
+  55% {
+    scale: 1.08;
+  }
+  100% {
+    scale: 1;
+  }
+}
+.tab-item[aria-current="page"] .tab-ico {
+  animation: tab-land var(--dur-m) var(--ease-settle) 1;
+}
+
+/* the detached search circle leaves by shrinking into its own centre while the bar is one tab or the keyboard is up */
+.tab-search {
+  box-shadow: var(--shell-shadow);
+  transition:
+    transform var(--dur-s) var(--ease-spring),
+    opacity var(--dur-xs) var(--ease-settle);
+}
+.tab-search:active {
+  transform: scale(0.92);
+  transition-duration: var(--press-in);
+}
+.tab-search[data-away] {
+  transform: scale(0.6);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ───────────────────────────────── The mini player: a glass capsule above the tab bar ─────────────────────────────────
+   MiniPlayer.tsx marks the card `data-capsule` on a phone's bar. Folded it is Apple Music's accessory: cover, title
+   and artist, play / pause, next, close, with a hairline of progress along its foot. A tap on the title opens it
+   (`data-open`): the badge and where it plays from, the seek bar, and the transport on a row of its own with
+   Previous. Every control is the one it was; only its place changes. The rows are fixed heights, so the card opens
+   and folds on the spring (grid rows interpolate) and its 28 px corner is a capsule folded and a concentric card open. */
+@media (max-width: 599.98px) {
+  html:has([data-testid="mini-player"][data-capsule]):not([data-booth-mini]) {
+    --mini-reserve: calc(var(--mini-h, 0px) + 8px);
+  }
+  [data-testid="mini-player"][data-capsule] {
+    --mini-bottom: calc(var(--tabbar-bottom) + var(--tabbar-h) + 8px);
+    left: max(16px, env(safe-area-inset-left, 0px));
+    right: max(16px, env(safe-area-inset-right, 0px));
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto auto auto;
+    grid-template-rows: 44px 0px 0px 0px;
+    grid-template-areas:
+      "cover meta toggle next close"
+      "row2 row2 row2 row2 row2"
+      "row3 row3 row3 row3 row3"
+      ". . . . .";
+    align-items: center;
+    column-gap: 2px;
+    padding: 6px 6px 6px 8px;
+    border-radius: 28px;
+    corner-shape: round;
+    box-shadow: var(--shell-shadow);
+    transition:
+      grid-template-rows var(--dur-m) var(--ease-spring),
+      left var(--dur-m) var(--ease-spring),
+      bottom var(--dur-m) var(--ease-spring);
+  }
+  [data-testid="mini-player"][data-capsule]::before,
+  [data-testid="mini-player"][data-capsule]::after {
+    corner-shape: round;
+  }
+  /* glass again on the phone (globals.css makes the card opaque for an iPad and a desktop, where it sits on lists):
+     the thick material, so the title and artist keep their contrast over anything scrolling under it */
+  [data-testid="mini-player"][data-capsule].glass::after {
+    background: var(--material-thick);
+    backdrop-filter: blur(var(--blur-regular)) saturate(180%);
+  }
+  :root.reduce-glass [data-testid="mini-player"][data-capsule].glass::after {
+    background: rgb(var(--surface) / 0.98);
+    backdrop-filter: none;
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    [data-testid="mini-player"][data-capsule].glass::after {
+      background: rgb(var(--surface) / 0.98);
+      backdrop-filter: none;
+    }
+  }
+
+  [data-capsule] > .mini-row1 {
+    display: contents;
+  }
+  [data-capsule] .mini-cover {
+    grid-area: cover;
+  }
+  [data-capsule] .mini-cover .booth-art,
+  [data-capsule] .mini-cover .art {
+    border-radius: 10px;
+  }
+  /* the cover rests a little smaller while paused and comes up to size when it plays (Now Playing's artwork) */
+  [data-capsule] .mini-cover > * {
+    transition: transform var(--dur-m) var(--ease-spring);
+  }
+  [data-capsule]:has([data-testid="mini-toggle"]:not([data-playing])) .mini-cover > * {
+    transform: scale(0.88);
+  }
+  [data-capsule] .mini-meta {
+    grid-area: meta;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 44px;
+    padding-inline: 6px 2px;
+    border-radius: 12px;
+    -webkit-tap-highlight-color: transparent;
+    transition: opacity var(--press-out) var(--ease-settle);
+  }
+  [data-capsule] .mini-more-btn:active {
+    opacity: 0.55;
+    transition-duration: var(--press-in);
+  }
+  [data-capsule] .mini-meta .text-subhead {
+    letter-spacing: -0.01em;
+  }
+
+  /* the transport: plain glyphs in the label colour while folded (no fill circles on the glass) */
+  [data-capsule] .mini-ctl {
+    color: var(--label);
+    transition:
+      transform var(--press-out) var(--ease-spring),
+      opacity var(--press-out) var(--ease-settle);
+    animation: mini-ctl-in var(--dur-s) var(--ease-settle) 1;
+  }
+  [data-capsule] .mini-ctl::before {
+    display: none;
+  }
+  [data-capsule] .mini-ctl:active:not(:disabled),
+  [data-capsule] .mini-close:active {
+    transform: scale(0.84);
+    opacity: 0.6;
+    transition-duration: var(--press-in);
+  }
+  [data-capsule] [data-testid="mini-toggle"] {
+    grid-area: toggle;
+  }
+  [data-capsule] [data-testid="mini-toggle"] > svg {
+    animation: mini-glyph var(--dur-s) var(--ease-spring) 1;
+  }
+  [data-capsule] [data-testid="mini-next"] {
+    grid-area: next;
+  }
+  /* Previous / Next are skip glyphs here (bar and triangle): filled alone, the bar has no area and they read as Play */
+  [data-capsule] [data-testid="mini-next"] > svg,
+  [data-capsule] [data-testid="mini-prev"] > svg {
+    stroke: currentColor;
+    stroke-width: 2.25;
+  }
+  [data-capsule] [data-testid="mini-prev"] {
+    display: none;
+  }
+  [data-capsule] .mini-close {
+    grid-area: close;
+    color: var(--label-2);
+    transition:
+      transform var(--press-out) var(--ease-spring),
+      opacity var(--press-out) var(--ease-settle);
+  }
+
+  /* the rows that wait folded: no height, not seen, not reachable */
+  [data-capsule] > .mini-row2,
+  [data-capsule] > .mini-row3 {
+    align-self: stretch;
+    min-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity var(--dur-s) var(--ease-settle),
+      visibility 0s linear var(--dur-s);
+  }
+  [data-capsule] > .mini-row2 {
+    grid-area: row2;
+    padding-inline: 6px;
+  }
+  [data-capsule] > .mini-row3 {
+    grid-area: row3;
+    padding: 0 10px 0 6px;
+  }
+  /* an error line or a Spotify embed takes a row of its own, across the card */
+  [data-capsule] > p,
+  [data-capsule] > div:not(.mini-row1):not(.mini-row2):not(.mini-row3) {
+    grid-column: 1 / -1;
+  }
+
+  /* the hairline of progress along the folded capsule's foot (on its straight part) */
+  .mini-line {
+    position: absolute;
+    inset: auto 28px 3px;
+    height: 2px;
+    border-radius: 1px;
+    overflow: hidden;
+    background: var(--fill-3);
+    pointer-events: none;
+    transition: opacity var(--dur-xs) var(--ease-settle);
+  }
+  .mini-line > span {
+    display: block;
+    height: 100%;
+    border-radius: 1px;
+    background: var(--tint);
+    transform-origin: 0 50%;
+  }
+
+  /* the grabber that floats the player: above the capsule, its 44 px target clear of the title under it */
+  [data-capsule] .dock-grip {
+    top: -38px;
+    place-items: end center;
+    padding-bottom: 10px;
+  }
+  [data-capsule] .dock-grip-bar {
+    width: 32px;
+    height: 4px;
+    opacity: 0.8;
+  }
+
+  /* —— open —— */
+  [data-testid="mini-player"][data-capsule][data-open] {
+    grid-template-columns: 44px minmax(0, 1fr) 60px minmax(0, 1fr) 44px;
+    grid-template-rows: 44px 28px 44px 60px;
+    grid-template-areas:
+      "cover meta meta meta close"
+      "row2 row2 row2 row2 row2"
+      "row3 row3 row3 row3 row3"
+      "prev prev toggle next next";
+  }
+  [data-capsule][data-open] > .mini-row2,
+  [data-capsule][data-open] > .mini-row3 {
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity var(--dur-s) var(--ease-settle) 60ms,
+      visibility 0s;
+  }
+  [data-capsule][data-open] .mini-line {
+    opacity: 0;
+  }
+  [data-capsule][data-open] .mini-ctl {
+    animation: mini-ctl-drop var(--dur-m) var(--ease-settle) 1;
+  }
+  [data-capsule][data-open] [data-testid="mini-prev"] {
+    display: inline-flex;
+    grid-area: prev;
+    justify-self: end;
+    margin-inline-end: 14px;
+  }
+  [data-capsule][data-open] [data-testid="mini-next"] {
+    justify-self: start;
+    margin-inline-start: 14px;
+  }
+  /* play / pause is the one filled control of the open card */
+  [data-capsule][data-open] [data-testid="mini-toggle"] {
+    justify-self: center;
+    width: 52px;
+    height: 52px;
+  }
+  [data-capsule][data-open] [data-testid="mini-toggle"]::before {
+    display: block;
+    inset: 0;
+    background: var(--fill-4);
+  }
+  [data-capsule][data-open] [data-testid="mini-toggle"] > svg {
+    width: 24px;
+    height: 24px;
+  }
+  [data-capsule][data-open] [data-testid="mini-prev"] > svg,
+  [data-capsule][data-open] [data-testid="mini-next"] > svg {
+    width: 22px;
+    height: 22px;
+  }
+  /* a Spotify embed is the player: its row is as tall as the embed, and it never folds */
+  [data-testid="mini-player"][data-capsule][data-source="spotify"] {
+    grid-template-rows: 44px 28px auto auto;
+    transition: none;
+  }
+
+  @keyframes mini-ctl-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes mini-ctl-drop {
+    from {
+      opacity: 0;
+      translate: 0 -12px;
+      scale: 0.9;
+    }
+  }
+  @keyframes mini-glyph {
+    from {
+      opacity: 0;
+      scale: 0.6;
+    }
+  }
+}
+
+/* While the tab bar is one tab, the capsule comes down beside it on the same row (not on an iPhone SE's 320 px, where
+   the row would leave the title no room: there it stays above the tab) */
+@media (min-width: 360px) and (max-width: 599.98px) {
+  html[data-tab-min] [data-testid="mini-player"][data-capsule] {
+    --mini-bottom: calc(var(--tabbar-bottom) + 2px);
+    left: calc(max(16px, env(safe-area-inset-left, 0px)) + var(--tabbar-h) + 8px);
+  }
+}
+
+/* ───────────────────────────────────────── The large title and its bar ─────────────────────────────────────────
+   The large title is the page: bold, at the leading edge. As content scrolls it gives way (a little smaller and
+   fainter over its last 56 px, where the engine can tie that to the scroll position), and the small centred title
+   rises the last few px into the bar under the scroll-edge fade. A page arriving brings its title up 10 px on the
+   spring while it fades in (components/PageTransition.tsx). */
+@media (max-width: 599.98px) {
+  .bar-inline {
+    transform: translateY(5px);
+    transition:
+      opacity var(--dur-s) var(--ease-settle),
+      transform var(--dur-m) var(--ease-spring);
+  }
+  .bar-inline[data-on] {
+    transform: none;
+  }
+  .page-large-title {
+    letter-spacing: -0.012em;
+    transform-origin: 0 60%;
+    animation: large-title-in var(--dur-m) var(--ease-spring) 1 backwards;
+  }
+  @keyframes large-title-in {
+    from {
+      translate: 0 10px;
+    }
+  }
+  @keyframes large-title-out {
+    to {
+      opacity: 0;
+      transform: scale(0.94);
+    }
+  }
+  /* the phone's bar: a taller, softer dissolve at its foot (24 px), still no hairline */
+  [data-testid="collapsed-bar"].bar-edge::before {
+    inset-block: 0 -24px;
+    mask-image: linear-gradient(#000 calc(100% - 24px), transparent);
+  }
+}
+@supports (animation-timeline: scroll()) {
+  @media (max-width: 599.98px) and (prefers-reduced-motion: no-preference) {
+    .page-large-title {
+      animation:
+        large-title-in var(--dur-m) var(--ease-spring) 1 backwards,
+        large-title-out linear both;
+      animation-timeline: auto, scroll(root block);
+      animation-range:
+        normal,
+        4px 60px;
+    }
+  }
+}
+@media (prefers-contrast: more) {
+  [data-testid="collapsed-bar"].bar-edge::before {
+    inset-block: 0;
+    mask-image: none;
+  }
+}
+
+/* ────────────────────────────────────────────────── The toast ──────────────────────────────────────────────────
+   A capsule on the control layer's shadow (a card once its text takes more than a line: globals.css keeps the 22 px
+   corner for that), its words at the subhead weight the system's banners use. */
+@media (max-width: 599.98px) {
+  .app-toast {
+    box-shadow: var(--shell-shadow);
+    font-weight: 500;
+    letter-spacing: -0.005em;
+  }
+  .app-toast .btn-plain:active,
+  .app-toast .toast-close:active {
+    opacity: 0.55;
+  }
+}
+
+/* ───────────────────────────────────────────────── Calm modes ─────────────────────────────────────────────────
+   Reduce Motion and Battery saver: the durations above are already 0 ms; the keyframes are off and nothing scales
+   under a finger (a press still dims). */
+@media (prefers-reduced-motion: reduce) {
+  .tab-item[aria-current="page"] .tab-ico,
+  .page-large-title,
+  [data-capsule] .mini-ctl,
+  [data-capsule][data-open] .mini-ctl,
+  [data-capsule] [data-testid="mini-toggle"] > svg {
+    animation: none;
+  }
+  .tab-item:active .tab-ico,
+  .tab-search:active,
+  [data-capsule] .mini-ctl:active:not(:disabled),
+  [data-capsule] .mini-close:active,
+  [data-capsule]:has([data-testid="mini-toggle"]:not([data-playing])) .mini-cover > *,
+  .bar-inline {
+    transform: none;
+  }
+  .tabbar,
+  .tab-item,
+  .tab-ico,
+  .tab-label,
+  .tab-search,
+  .bar-inline,
+  [data-testid="mini-player"][data-capsule],
+  [data-capsule] .mini-ctl,
+  [data-capsule] .mini-close,
+  [data-capsule] .mini-cover > * {
+    transition-property: opacity, color;
+  }
+}
+:root.power-saver .tab-item[aria-current="page"] .tab-ico,
+:root.power-saver .page-large-title,
+:root.power-saver [data-capsule] .mini-ctl,
+:root.power-saver [data-capsule][data-open] .mini-ctl,
+:root.power-saver [data-capsule] [data-testid="mini-toggle"] > svg {
+  animation: none;
+}
+:root.power-saver .tab-item:active .tab-ico,
+:root.power-saver .tab-search:active,
+:root.power-saver [data-capsule] .mini-ctl:active:not(:disabled),
+:root.power-saver [data-capsule] .mini-close:active,
+:root.power-saver [data-capsule]:has([data-testid="mini-toggle"]:not([data-playing])) .mini-cover > *,
+:root.power-saver .bar-inline {
+  transform: none;
+}
+:root.power-saver .tabbar,
+:root.power-saver .tab-item,
+:root.power-saver .tab-ico,
+:root.power-saver .tab-label,
+:root.power-saver .tab-search,
+:root.power-saver .bar-inline,
+:root.power-saver [data-testid="mini-player"][data-capsule],
+:root.power-saver [data-capsule] .mini-ctl,
+:root.power-saver [data-capsule] .mini-close,
+:root.power-saver [data-capsule] .mini-cover > * {
+  transition-property: opacity, color;
+}

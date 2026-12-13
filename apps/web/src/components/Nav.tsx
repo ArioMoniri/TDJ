@@ -17,6 +17,13 @@ import { useTip } from "./ui/Tip";
 
 const SEARCH_ID: Record<string, string> = { "/library": "library-search", "/database": "db-search" };
 
+/**
+ * 2026-12 (the iPhone shell redesign): the tab bar's glass lens. A little under critically damped, so it leans into
+ * the tab it lands on (about 3 % of the travel) and settles in ~320 ms; motion/react holds it still under Reduce
+ * Motion and Battery saver (components/Motion.tsx).
+ */
+const LENS = { type: "spring", stiffness: 430, damping: 31, mass: 0.85 } as const;
+
 /** Fired by `SearchField` on phones so the tab bar can make room for the keyboard. */
 export const SEARCH_FOCUS_EVENT = "tdj:search-focus";
 
@@ -56,7 +63,8 @@ function MobileTab({
   const tip = useTip<HTMLElement>(it.label);
   // the tab's shown name: its short one where it has one (the full name stays its accessible name)
   const name = it.short ?? it.label;
-  const cls = `tab-item ${hidden ? "!w-0 !flex-none overflow-hidden !px-0 opacity-0" : min ? "!flex-none w-[54px]" : "px-1"}`;
+  // (the bar's morph to one tab and back is CSS: redesign-phone.css `.tab-item[data-gone]`, `.tabbar[data-min]`)
+  const cls = `tab-item ${hidden || min ? "" : "px-1"}`;
   const style = minWidth && !hidden && !min ? { minWidth } : undefined;
   const inner = (
     <>
@@ -65,11 +73,11 @@ function MobileTab({
           layoutId="tab-pill"
           layoutDependency={on}
           className="tab-lens"
-          transition={spring.thumb}
+          transition={LENS}
           aria-hidden
         />
       )}
-      <span className="relative grid h-6 w-6 place-items-center">
+      <span className="tab-ico relative grid h-6 w-6 place-items-center">
         {/* two stacked weights, cross-faded: stroke-width is not animatable via CSS on SVG in all engines */}
         <it.icon
           size={24}
@@ -81,7 +89,7 @@ function MobileTab({
         <it.icon
           size={24}
           strokeWidth={2.25}
-          className="col-start-1 row-start-1"
+          className="tab-ico-on col-start-1 row-start-1"
           style={{ opacity: on ? 1 : 0, transition: "opacity var(--dur-xs)" }}
           aria-hidden
         />
@@ -103,6 +111,7 @@ function MobileTab({
         aria-haspopup="dialog"
         data-testid="tab-more"
         data-on={on || undefined}
+        data-gone={hidden || undefined}
         {...(tip.props as object)}
         aria-hidden={hidden || undefined}
         tabIndex={hidden ? -1 : undefined}
@@ -121,6 +130,7 @@ function MobileTab({
     <Link
       href={it.href}
       aria-current={on ? "page" : undefined}
+      data-gone={hidden || undefined}
       {...(tip.props as object)}
       aria-hidden={hidden || undefined}
       tabIndex={hidden ? -1 : undefined}
@@ -241,6 +251,15 @@ export function Nav() {
   }, []);
   const searchId = SEARCH_ID[path];
   const hidden = searchFocused;
+  // 2026-12: while the bar is one tab, the mini player comes down beside it (redesign-phone.css reads the flag)
+  useEffect(() => {
+    const root = document.documentElement;
+    if (minimised && !hidden) root.dataset.tabMin = "";
+    else delete root.dataset.tabMin;
+    return () => {
+      delete root.dataset.tabMin;
+    };
+  }, [minimised, hidden]);
   const pill = useRef<HTMLDivElement>(null);
   // re-measure when the pill's content changes: the page's actions arrive with `collapsed`, the tab set with the path
   const fit = useFitLevel(pill, 3, `${path}|${bar.collapsed}|${!!bar.trailing}|${!!bar.primary}`);
@@ -316,14 +335,14 @@ export function Nav() {
             // 16 px, not 1rem: the control layer keeps its insets at a larger text size, as its height does (QA, 200 %
             // text: 32 px edges left the Library's five names no room)
             left: "max(16px, env(safe-area-inset-left, 0px))",
+            // one tab: the capsule's trailing edge comes in to a circle (a length, so it can travel)
             right: minimised
-              ? "auto"
+              ? "calc(100% - max(16px, env(safe-area-inset-left, 0px)) - var(--tabbar-h))"
               : searchId
                 ? "calc(max(16px, env(safe-area-inset-right, 0px)) + var(--tab-search-w) + var(--tab-search-gap))"
                 : "max(16px, env(safe-area-inset-right, 0px))",
             marginInline: minimised || searchId ? undefined : "auto",
             maxWidth: 440,
-            transition: "transform var(--dur-s) var(--ease-settle), opacity var(--dur-s) var(--ease-settle)",
             transform: hidden ? "translateY(120%)" : "none",
             opacity: hidden ? 0 : 1,
           }}
@@ -376,12 +395,8 @@ export function Nav() {
             type="button"
             className="glass tab-search fixed bottom-[var(--tabbar-bottom)] right-[max(16px,env(safe-area-inset-right,0px))] z-40 grid place-items-center rounded-full text-[var(--label)] sm:hidden"
             aria-label={t("nav.search")}
-            style={{
-              transition:
-                "transform var(--dur-s) var(--ease-settle), opacity var(--dur-s) var(--ease-settle)",
-              transform: hidden || minimised ? "translateY(120%)" : "none",
-              opacity: hidden || minimised ? 0 : 1,
-            }}
+            data-away={hidden || minimised || undefined}
+            tabIndex={hidden || minimised ? -1 : undefined}
             onClick={() => {
               document.getElementById(searchId)?.focus();
               document.getElementById(searchId)?.scrollIntoView({ block: "center", behavior: "smooth" });

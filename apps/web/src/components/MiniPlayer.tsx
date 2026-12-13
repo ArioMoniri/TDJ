@@ -2,11 +2,12 @@
 import { Pause, Play, SkipBack, SkipForward, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import dynamic from "next/dynamic";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { mediaUrl } from "@/lib/app/media";
 import { APP } from "@/lib/app/target";
 import { useDock } from "@/lib/dock/store";
 import { haptic } from "@/lib/haptics";
+import { useMediaQuery } from "@/lib/hooks";
 import { t } from "@/lib/i18n";
 import { sheetUp } from "@/lib/motion";
 import { openSong } from "@/lib/openSong";
@@ -186,23 +187,55 @@ export function MiniPlayerCard() {
     }
     const put = () => root.style.setProperty("--mini-h", `${Math.ceil(el.offsetHeight)}px`);
     put();
-    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(put) : null;
+    // (2026-12: while the phone's capsule opens or folds, the page takes its new height once, when it has settled,
+    // not on every frame of the way)
+    let settle = 0;
+    const later = () => {
+      window.clearTimeout(settle);
+      settle = window.setTimeout(put, 160);
+    };
+    const ro =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(() => (el.dataset.capsule !== undefined ? later() : put()))
+        : null;
     ro?.observe(el);
     return () => {
+      window.clearTimeout(settle);
       ro?.disconnect();
       root.style.removeProperty("--mini-h");
     };
   }, [track, place]);
-  // the tab bar squares its top corners while the player is docked on it
+  // 2026-12 (the iPhone shell redesign): on a phone's bar the player is a capsule above the tab bar (cover, title,
+  // play / pause, next, close: Apple Music's accessory); a tap on the title opens the rest (Previous, what is
+  // playing from where, the seek bar) and a second tap folds it. Everywhere else the whole card shows, as before.
+  const phone = useMediaQuery("(max-width: 599.98px)");
+  const capsule = phone && place === "bar";
+  const [open, setOpen] = useState(false);
+  const trackId = track?.id;
+  // a Spotify embed is the player itself: it always shows
+  const shown = open || track?.source.kind === "spotify";
+  // the next preview starts folded only when the player itself went away in between
   useEffect(() => {
-    const nav = document.querySelector<HTMLElement>('[data-testid="tab-bar"]');
-    if (!nav) return;
-    if (track && place === "bar") nav.dataset.docked = "1";
-    else delete nav.dataset.docked;
-    return () => {
-      delete nav.dataset.docked;
-    };
-  }, [track, place]);
+    if (!trackId) setOpen(false);
+  }, [trackId]);
+  const meta = (
+    <>
+      <Marquee
+        text={track?.title ?? ""}
+        className="text-subhead block font-semibold"
+        testId="mini-title-marquee"
+      >
+        <span data-testid="mini-title">{track?.title}</span>
+      </Marquee>
+      <Marquee
+        text={artistLine}
+        className="text-footnote block text-[var(--label-2)]"
+        testId="mini-artist-marquee"
+      >
+        {artistLine}
+      </Marquee>
+    </>
+  );
 
   return (
     <AnimatePresence>
@@ -220,6 +253,8 @@ export function MiniPlayerCard() {
           data-source={track.source.kind}
           data-kind={track.kind ?? "song"}
           data-place={place ?? undefined}
+          data-capsule={capsule || undefined}
+          data-open={(capsule && shown) || undefined}
           className="glass mini-docked fixed inset-x-4 z-30 mx-auto max-w-[440px] sm:max-w-none rounded-[var(--radius-m)] p-2 sm:inset-x-auto sm:bottom-6 sm:w-[400px] lg:bottom-6"
           style={{ bottom: `var(--mini-bottom, ${offset})` }}
         >
@@ -279,22 +314,23 @@ export function MiniPlayerCard() {
             <MiniCover id={track.id} title={track.title} orchestra={track.orchestra} />
             {/* 2026-11 (the owner: "name won't slide to show all"): the title and artist have the row's room (the
                   source badge moved under them) and slide when they still do not fit (components/ui/Marquee.tsx) */}
-            <span className="mini-meta min-w-0 flex-1 px-1">
-              <Marquee
-                text={track.title}
-                className="text-subhead block font-semibold"
-                testId="mini-title-marquee"
+            {capsule && track.source.kind !== "spotify" ? (
+              <button
+                type="button"
+                className="mini-meta mini-more-btn min-w-0 flex-1 px-1 text-left"
+                data-testid="mini-more"
+                aria-expanded={open}
+                aria-label={`${track.title}. ${t(open ? "miniPlayer.fewer_controls" : "miniPlayer.more_controls")}`}
+                onClick={() => {
+                  haptic(4);
+                  setOpen((v) => !v);
+                }}
               >
-                <span data-testid="mini-title">{track.title}</span>
-              </Marquee>
-              <Marquee
-                text={artistLine}
-                className="text-footnote block text-[var(--label-2)]"
-                testId="mini-artist-marquee"
-              >
-                {artistLine}
-              </Marquee>
-            </span>
+                {meta}
+              </button>
+            ) : (
+              <span className="mini-meta min-w-0 flex-1 px-1">{meta}</span>
+            )}
             <button
               type="button"
               className="mini-close icon-btn icon-btn-bare"
@@ -304,6 +340,13 @@ export function MiniPlayerCard() {
               <X size={18} strokeWidth={2} />
             </button>
           </div>
+          {capsule && track.source.kind !== "spotify" && (
+            <span className="mini-line" aria-hidden data-testid="mini-line">
+              <span
+                style={{ transform: `scaleX(${total > 0 ? Math.min(1, Math.max(0, position / total)) : 0})` }}
+              />
+            </span>
+          )}
           <div className="mini-row2 flex items-center gap-2 px-3">
             <span
               className="text-caption2 shrink-0 rounded-full bg-[var(--fill-3)] px-2 py-0.5 font-medium text-[var(--label-2)]"

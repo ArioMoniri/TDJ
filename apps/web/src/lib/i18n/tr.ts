@@ -3527,6 +3527,8 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "memory.traditional_floor": "geleneksel pist",
   "miniPlayer.30_s_preview": "30 sn'lik önizleme",
   "miniPlayer.close_player": "Oynatıcıyı kapat",
+  "miniPlayer.more_controls": "Tüm oynatıcı denetimlerini göster",
+  "miniPlayer.fewer_controls": "Daha az oynatıcı denetimi göster",
   "miniPlayer.cortina_s": "kortina · {stopSec} sn",
   "miniPlayer.could_not_load_this_preview": "Bu önizleme yüklenemedi",
   "miniPlayer.could_not_play_this_preview": "Bu önizleme çalınamadı",

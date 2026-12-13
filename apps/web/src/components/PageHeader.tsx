@@ -181,7 +181,9 @@ export function PageHeader({
           data-collapsed={collapsed || undefined}
           data-scrolled={collapsed || undefined}
         >
-          <div style={{ opacity: collapsed ? 1 : 0, transition: "opacity var(--dur-s) var(--ease-settle)" }}>
+          {/* 2026-12: the inline title rises the last few px into place as the large one goes under the bar
+              (redesign-phone.css `.bar-inline`); the fade is the same token-driven one */}
+          <div className="bar-inline" data-on={collapsed || undefined} style={{ opacity: collapsed ? 1 : 0 }}>
             <div className="relative mx-auto flex h-11 max-w-[720px] items-center justify-center px-4">
               {/* the centred title keeps clear of the trailing buttons on both sides (three icon buttons are 132 px:
                   a fixed 80 px inset let a Turkish title run under them) */}
@@ -214,7 +216,7 @@ export function PageHeader({
         data-tauri-drag-region
       >
         <h1
-          className="text-large-title lg:text-title1 flex min-w-0"
+          className="page-large-title text-large-title lg:text-title1 flex min-w-0"
           data-testid="page-title"
           id={id}
           data-tauri-drag-region

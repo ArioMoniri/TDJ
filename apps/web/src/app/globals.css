@@ -469,26 +469,8 @@ a {
     display: none;
   }
 }
-/* the mini-player docked onto the phone tab bar: one glass unit (round8-ux.md §1.12) */
-@media (max-width: 599.98px) {
-  .mini-docked {
-    border-radius: 22px 22px 0 0;
-    border-bottom-width: 0;
-    box-shadow: 0 -8px 24px rgb(0 0 0 / 0.14);
-  }
-  [data-testid="tab-bar"][data-docked] {
-    border-radius: 0 0 var(--radius-l) var(--radius-l);
-    /* biome-ignore lint/complexity/noImportantStyles: the tab bar's position is an inline style (Nav.tsx) */
-    right: max(16px, env(safe-area-inset-right, 0px)) !important;
-    /* biome-ignore lint/complexity/noImportantStyles: as above */
-    margin-inline: auto !important;
-    justify-content: space-evenly;
-  }
-  [data-testid="tab-bar"][data-docked]::before,
-  [data-testid="tab-bar"][data-docked]::after {
-    border-radius: 0 0 var(--radius-l) var(--radius-l);
-  }
-}
+/* (2026-12: the phone's mini player is no longer fused onto the tab bar: it is its own glass capsule above it,
+   app/redesign-phone.css) */
 
 /* Continuous (superellipse) corners where supported; no-op elsewhere. */
 @utility rounded-continuous {

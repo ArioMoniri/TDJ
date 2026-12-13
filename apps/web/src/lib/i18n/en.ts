@@ -3333,6 +3333,8 @@ export const en = {
   "memory.traditional_floor": "traditional floor",
   "miniPlayer.30_s_preview": "30 s preview",
   "miniPlayer.close_player": "Close player",
+  "miniPlayer.more_controls": "Show all player controls",
+  "miniPlayer.fewer_controls": "Show fewer player controls",
   "miniPlayer.cortina_s": "cortina · {stopSec} s",
   "miniPlayer.could_not_load_this_preview": "Could not load this preview",
   "miniPlayer.could_not_play_this_preview": "Could not play this preview",

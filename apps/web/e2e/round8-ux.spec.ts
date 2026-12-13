@@ -117,7 +117,7 @@ test("compose narrative: one step label at a time", async ({ page }) => {
   await expect(page.locator("#result")).toBeVisible({ timeout: 60000 });
 });
 
-test("phone: an icon-only Booth button in the result header, one disclosure on the Listen row, the actions in the navigation bar, the mini-player docked on the tab bar", async ({
+test("phone: an icon-only Booth button in the result header, one disclosure on the Listen row, the actions in the navigation bar, the mini-player a capsule by the tab bar", async ({
   browser,
 }) => {
   const { ctx, page } = await phone(browser);
@@ -162,7 +162,9 @@ test("phone: an icon-only Booth button in the result header, one disclosure on t
   await expect(page.getByTestId("tab-bar")).toHaveAttribute("data-min", "true");
   await expect(page.getByTestId("primary-bar")).toHaveCount(0);
   await expect(page.getByTestId("collapsed-bar").getByTestId("bar-export")).toBeVisible();
-  // the mini-player: one glass unit with the tab bar; the primary bar leaves meanwhile
+  // the mini-player: its own glass capsule by the tab bar (2026-12, the iPhone shell redesign: it was fused onto the
+  // bar as one unit) — 8 px above the capsule, or beside it on its row while the bar is one tab; never over it; the
+  // primary bar leaves meanwhile
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(500);
   // (2026-12: the opening La Cumparsita row comes first and may have no preview; and "Play tanda 1" opens a sheet; the first song's own row)
@@ -181,16 +183,24 @@ test("phone: an icon-only Booth button in the result header, one disclosure on t
     const p = document.querySelector('[data-testid="mini-player"]')!.getBoundingClientRect();
     const t = document.querySelector('[data-testid="tab-bar"]')!;
     const tr = t.getBoundingClientRect();
+    const beside = p.left >= tr.right;
     return {
-      gap: tr.top - p.bottom,
-      docked: t.hasAttribute("data-docked"),
-      radius: getComputedStyle(document.querySelector('[data-testid="mini-player"]')!).borderBottomLeftRadius,
+      beside,
+      gap: beside ? p.left - tr.right : tr.top - p.bottom,
+      sameRow: p.top >= tr.top - 1 && p.bottom <= tr.bottom + 1,
+      capsule: document.querySelector('[data-testid="mini-player"]')!.hasAttribute("data-capsule"),
+      radius: parseFloat(
+        getComputedStyle(document.querySelector('[data-testid="mini-player"]')!).borderBottomLeftRadius,
+      ),
+      height: p.height,
       floating: document.querySelectorAll('[data-testid="primary-bar"]').length,
     };
   });
-  expect(Math.abs(geo.gap)).toBeLessThanOrEqual(2);
-  expect(geo.docked).toBe(true);
-  expect(geo.radius).toBe("0px");
+  expect(Math.abs(geo.gap - 8)).toBeLessThanOrEqual(1);
+  if (geo.beside) expect(geo.sameRow).toBe(true);
+  expect(geo.capsule).toBe(true);
+  // a capsule: its corner is at least half its height
+  expect(geo.radius).toBeGreaterThanOrEqual(geo.height / 2 - 1);
   expect(geo.floating).toBe(0);
   await page.getByRole("button", { name: "Close player" }).click();
   await expect(player).toBeHidden();
