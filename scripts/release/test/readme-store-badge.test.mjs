@@ -6,15 +6,26 @@ import { readRelease } from "../version.mjs";
 
 const README = readFileSync(new URL("../../../README.md", import.meta.url), "utf8");
 
-test("the README's App Store badges are marked coming soon, and the flip makes them live once", () => {
+const SOON =
+  '<!-- app-store:coming-soon (Mac App Store only) -->\n<p align="center" data-store-status="coming-soon"><sub><b>Mac App Store: coming soon.</b></sub></p>\n';
+
+test("the README's App Store badges are live (2026-12: both stores approved), and the flip clears a coming-soon note once", () => {
   const { appStoreUrl, macAppStoreUrl } = readRelease();
-  assert.match(README, /<!-- app-store:coming-soon/);
+  assert.doesNotMatch(README, /coming-soon|coming soon|yakında/i);
   assert.ok(README.includes(appStoreUrl), "links the App Store listing from the root package.json's ID");
   assert.ok(README.includes(macAppStoreUrl));
-  const live = flipStoreBadge(README);
+  // a README that still carries the note (a new platform in review) is flipped once, and a live one is left alone
+  const marked =
+    README.replace(
+      'alt="Download on the Mac App Store"',
+      'alt="Download on the Mac App Store (coming soon)"',
+    ) + SOON;
+  assert.match(marked, /coming soon\)/);
+  const live = flipStoreBadge(marked);
   assert.doesNotMatch(live, /coming-soon|coming soon|yakında/i);
   assert.ok(live.includes(appStoreUrl));
   assert.equal(flipStoreBadge(live), live);
+  assert.equal(flipStoreBadge(README), README);
 });
 
 test("Apple's official badges, unmodified files, English and Turkish, black with a white one for dark mode", () => {
