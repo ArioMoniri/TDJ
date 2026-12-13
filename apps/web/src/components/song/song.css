@@ -1013,3 +1013,17 @@ html:has(.dna-overlay) #tdj-youtube-dock {
 :root.power-saver .now-cover-glow {
   display: none;
 }
+
+/* 2026-12 (design audit): one corner on the cover. The art inside took its own radius from its size (60 px inside a
+   12 px frame) and showed a second, rounder corner; it follows the frame now. Continuous corners where supported. */
+.now-cover > .booth-art,
+.now-upnext-art > .booth-art {
+  border-radius: inherit;
+}
+@supports (corner-shape: superellipse(1.5)) {
+  .now-cover,
+  .now-upnext-art,
+  .now-dancer {
+    corner-shape: superellipse(1.5);
+  }
+}

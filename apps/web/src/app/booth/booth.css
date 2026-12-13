@@ -759,8 +759,6 @@
 .booth-ctl-title {
   font-size: 12px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: var(--label-2);
   margin: 4px 0 0;
 }
@@ -1197,8 +1195,6 @@ html[data-booth] {
   margin-bottom: 6px;
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--label-2);
 }
 .booth-night-group > .booth-night-actions {
@@ -3241,5 +3237,31 @@ html[data-booth]:has([data-testid="booth-empty"]) {
 @media (prefers-reduced-motion: reduce) {
   .booth-flash {
     animation: none;
+  }
+}
+
+/* 2026-12 (design audit against Liquid Glass): continuous corners on the Booth's cards and controls, and the strip's
+   buttons concentric with the strip (its radius less its padding). Paint only: nothing in the transport moves or
+   changes size. */
+@supports (corner-shape: superellipse(1.5)) {
+  .booth-card,
+  .booth-night,
+  .booth-set,
+  .booth-next-tanda,
+  .booth-tool,
+  .booth-floor-btn,
+  .booth-strip .booth-tbtn,
+  .booth .booth-strip .booth-primary {
+    corner-shape: superellipse(1.5);
+  }
+}
+.booth .booth-strip .booth-tbtn,
+.booth .booth-strip .booth-primary {
+  border-radius: calc(var(--radius-l) - 6px);
+}
+@media (max-width: 599.98px) {
+  .booth .booth-strip .booth-tbtn,
+  .booth .booth-strip .booth-primary {
+    border-radius: 14px;
   }
 }

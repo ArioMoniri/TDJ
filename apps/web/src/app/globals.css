@@ -4051,3 +4051,30 @@ html:has([data-testid="now-view"]) .app-toast {
 .tanda-tone {
   font-weight: 400;
 }
+
+/* 2026-12 (design audit against Liquid Glass): a capsule is a capsule. The glass utility's continuous corner squared
+   the ends of the tab bar and made the round search button a squircle around the round lens inside it. */
+.tabbar,
+.tab-search,
+.glass-pill {
+  corner-shape: round;
+}
+/* continuous corners on content too (cards, artwork, fields), not only on the glass: paint only, no size changes */
+@supports (corner-shape: superellipse(1.5)) {
+  .booth-art,
+  .art,
+  .search-field,
+  .tile {
+    corner-shape: superellipse(1.5);
+  }
+}
+/* no glass on glass: inside the scrolled bar the round buttons are a plain fill; a badge on a content row never blurs */
+.bar-edge[data-scrolled] .nav-btn::before {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: var(--fill-4);
+}
+.inspector-track-n {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
