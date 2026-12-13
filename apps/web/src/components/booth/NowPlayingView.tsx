@@ -12,16 +12,7 @@ import {
   SkipForward,
   X,
 } from "lucide-react";
-import {
-  type KeyboardEvent,
-  type ReactNode,
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { type KeyboardEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { create } from "zustand";
 import { FitText } from "@/components/ui/FitText";
 import { durationLabel } from "@/lib/booth/plan";
@@ -31,7 +22,7 @@ import { haptic } from "@/lib/haptics";
 import { t } from "@/lib/i18n";
 import type { Lyrics } from "@/lib/lyrics";
 import { calm } from "@/lib/motion";
-import { growNowCover, NOW_EXIT_MS, rememberNowSource, shrinkNowCover } from "@/lib/nowMorph";
+import { rememberNowSource } from "@/lib/nowMorph";
 import { motionOff, useNowPrefs, watchNowPrefs } from "@/lib/nowPrefs";
 import { orchestraName } from "@/lib/orchestraName";
 import { readPlaying } from "@/lib/playingPosition";
@@ -51,6 +42,7 @@ import { BpmKey } from "../ui/BpmKey";
 import { SeekBar } from "../ui/SeekBar";
 import { rhythmWord, TandaTypeBadge } from "../ui/TandaTypeBadge";
 import { ConfirmHint, ConfirmRing, useHoldConfirm } from "./Confirm";
+import { useNowDrag } from "./useNowDrag";
 import "../song/song.css";
 import "../floor/floor.css";
 
@@ -124,23 +116,22 @@ export function NowPlayingView({ onInfo }: { onInfo?: (planIndex: number) => voi
   useEffect(() => {
     if (!open) setFloor(false);
   }, [open]);
-  // 2026-12: closed, the view stays for its way out (motion.css: it fades and drops, its cover goes back to the mini
-  // player's), inert meanwhile; no wait when calm (Reduce Motion, Battery saver). Opened again meanwhile, it stays.
+  // 2026-12: closed, the view stays for its way out (useNowDrag.ts: it travels down on a spring, its cover back to the
+  // mini player's, and tells us when it is gone); a press meanwhile takes it back. No wait when calm (Reduce Motion,
+  // Battery saver). Opened again meanwhile, it stays.
   const [closing, setClosing] = useState(false);
   const [was, setWas] = useState(open);
   if (was !== open) {
     setWas(open);
     setClosing(was && !open && !calm());
   }
-  useEffect(() => {
-    if (!closing) return;
-    const id = setTimeout(() => setClosing(false), NOW_EXIT_MS);
-    return () => clearTimeout(id);
-  }, [closing]);
+  const gone = useCallback(() => {
+    if (!useNowView.getState().open) setClosing(false);
+  }, []);
   if (!open && !closing) return null;
   return (
     <>
-      <Body close={close} onInfo={onInfo} onFloor={() => setFloor(true)} closing={closing} />
+      <Body close={close} onInfo={onInfo} onFloor={() => setFloor(true)} closing={closing} onGone={gone} />
       {floor && (
         <div className="now-floor-mode" data-testid="now-floor-mode">
           <FloorScreen />
@@ -187,23 +178,21 @@ function Body({
   onInfo,
   onFloor,
   closing,
+  onGone,
 }: {
   close: () => void;
   onInfo?: (i: number) => void;
   onFloor: () => void;
   closing: boolean;
+  onGone: () => void;
 }) {
-  // the cover travels from, and back to, the mini player's cover (lib/nowMorph.ts), in step with the view
+  // the view follows the finger and settles on a spring; its cover travels from, and back to, the mini player's cover
+  // on the same progress (useNowDrag.ts, lib/nowMorph.ts). The drag only moves or closes the view: nothing of the Booth
   const view = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const a = view.current ? growNowCover(view.current) : null;
-    return () => a?.cancel();
-  }, []);
-  useLayoutEffect(() => {
-    if (!closing || !view.current) return;
-    const a = shrinkNowCover(view.current);
-    return () => a?.cancel();
-  }, [closing]);
+  const scrim = useRef<HTMLDivElement>(null);
+  const ghost = useRef<HTMLDivElement>(null);
+  const reopen = useCallback(() => useNowView.getState().set(true), []);
+  const drag = useNowDrag({ view, scrim, ghost, closing, close, reopen, onGone });
   const planIndex = useBooth((s) => s.planIndex);
   const item = useBooth((s) => s.plan?.items[s.planIndex] ?? null);
   const entity = useBooth((s) => s.entities[s.planIndex] ?? null);
@@ -280,188 +269,196 @@ function Body({
   const playing = live && !paused;
   const who = song ? whoOf(orchestraName(song), song.singer) : { orchestra: item?.artist ?? "", singer: "" };
   return (
-    <div
-      ref={view}
-      className="now-view now-view-v2 now-view-v3"
-      data-closing={closing || undefined}
-      inert={closing}
-      role="dialog"
-      aria-modal="true"
-      aria-label={t("song.now_playing")}
-      data-testid="now-view"
-      data-tab={tab}
-    >
-      <div className="now-bg" aria-hidden>
-        {entity && <Artwork entity={entity} orchestra={song?.orchestra ?? item?.artist ?? ""} size={320} />}
-      </div>
-      <div className="now-view-bar" data-tauri-drag-region>
-        <button
-          type="button"
-          className="icon-btn h-11 w-11"
-          aria-label={t("song.close")}
-          onClick={close}
-          data-testid="now-view-close"
-        >
-          <ChevronDown size={22} strokeWidth={2.25} aria-hidden />
-        </button>
-        <span className="now-bar-title text-headline min-w-0 flex-1 truncate">{t("song.now_playing")}</span>
-        <button
-          type="button"
-          className="btn-plain now-bar-btn"
-          onClick={onFloor}
-          aria-label={t("now.floor_mode")}
-          data-testid="now-floor"
-        >
-          <MonitorUp size={17} strokeWidth={2} aria-hidden />
-          <span className="now-hide-narrow">{t("now.floor_mode")}</span>
-        </button>
-        {onInfo && item && item.kind !== "break" && (
+    <>
+      {/* what lies behind dims as the view comes over it (opacity only, written by useNowDrag) */}
+      <div ref={scrim} className="now-scrim" aria-hidden />
+      <div
+        ref={view}
+        className="now-view now-view-v2 now-view-v3"
+        data-closing={closing || undefined}
+        // on its way out: nothing in it can be pressed or focused (its content is inert), the view itself can be caught
+        aria-hidden={closing || undefined}
+        {...drag}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t("song.now_playing")}
+        data-testid="now-view"
+        data-tab={tab}
+      >
+        <div className="now-bg" aria-hidden>
+          {entity && <Artwork entity={entity} orchestra={song?.orchestra ?? item?.artist ?? ""} size={320} />}
+        </div>
+        <div className="now-view-bar" data-tauri-drag-region inert={closing}>
+          <button
+            type="button"
+            className="icon-btn h-11 w-11"
+            aria-label={t("song.close")}
+            onClick={close}
+            data-testid="now-view-close"
+          >
+            <ChevronDown size={22} strokeWidth={2.25} aria-hidden />
+          </button>
+          <span className="now-bar-title text-headline min-w-0 flex-1 truncate">{t("song.now_playing")}</span>
           <button
             type="button"
             className="btn-plain now-bar-btn"
-            // 2026-11 (the owner): Song info opens over this view, which stays open and where it was
-            onClick={() => onInfo(planIndex)}
-            aria-label={t("now.song_info")}
-            data-testid="now-song-info"
+            onClick={onFloor}
+            aria-label={t("now.floor_mode")}
+            data-testid="now-floor"
           >
-            <Info size={17} strokeWidth={2} aria-hidden />
-            <span className="now-hide-narrow">{t("now.song_info")}</span>
+            <MonitorUp size={17} strokeWidth={2} aria-hidden />
+            <span className="now-hide-narrow">{t("now.floor_mode")}</span>
           </button>
-        )}
-      </div>
-      <div className="now-view-body">
-        {!item || !entity ? (
-          <p className="text-body mt-8 text-center text-[var(--label-2)]">{t("song.nothing_playing")}</p>
-        ) : (
-          <div className="now-grid">
-            <section className="now-player" aria-label={t("song.now_playing")}>
-              <div
-                className="now-cover-wrap"
-                ref={wrap}
-                data-beat={beatOn ? "on" : "off"}
-                data-testid="now-cover-wrap"
-              >
-                {beatOn && <div className="now-cover-glow" aria-hidden data-testid="now-beat-glow" />}
-                <div className="now-cover" data-testid="now-cover">
-                  <Artwork entity={entity} orchestra={song?.orchestra ?? item.artist} size={480} />
-                </div>
-              </div>
-              <div className="now-meta">
-                <h1 className="now-title" lang="es" data-testid="now-view-title">
-                  {item.title}
-                </h1>
-                <p className="now-artist" lang="es" data-testid="now-view-artist">
-                  {who.orchestra}
-                  {who.singer ? <span className="now-artist-singer"> · {who.singer}</span> : null}
-                </p>
-                <div className="now-chips">
-                  {song && <TandaTypeBadge rhythm={song.rhythm} vocal={song.vocal} compact />}
-                  {item.year ? <span className="now-year">{item.year}</span> : null}
-                  {song && <BpmKey e={song} />}
-                </div>
-              </div>
-              <div className="now-progress">
-                <SeekBar
-                  value={Math.min(position, len)}
-                  max={len}
-                  onSeek={(sec) => void useBooth.getState().seek(sec)}
-                  disabled={!started || item.kind === "break" || !(live || state === "paused")}
-                  confirmTap={live}
-                  label={t("booth.nowCard.seek_label")}
-                  testId="now-seek"
-                />
-                <div className="now-times">
-                  <span data-testid="now-view-clock">{durationLabel(Math.min(position, len))}</span>
-                  <span>-{durationLabel(Math.max(0, len - position))}</span>
-                </div>
-              </div>
-              <div className="now-transport">
-                <HoldBtn
-                  label={t("booth.controlStrip.previous")}
-                  confirmKey="now-prev"
-                  disabled={!ready}
-                  onRun={() => void useBooth.getState().previous()}
-                  testId="now-prev"
+          {onInfo && item && item.kind !== "break" && (
+            <button
+              type="button"
+              className="btn-plain now-bar-btn"
+              // 2026-11 (the owner): Song info opens over this view, which stays open and where it was
+              onClick={() => onInfo(planIndex)}
+              aria-label={t("now.song_info")}
+              data-testid="now-song-info"
+            >
+              <Info size={17} strokeWidth={2} aria-hidden />
+              <span className="now-hide-narrow">{t("now.song_info")}</span>
+            </button>
+          )}
+        </div>
+        <div className="now-view-body" inert={closing}>
+          {!item || !entity ? (
+            <p className="text-body mt-8 text-center text-[var(--label-2)]">{t("song.nothing_playing")}</p>
+          ) : (
+            <div className="now-grid">
+              <section className="now-player" aria-label={t("song.now_playing")}>
+                <div
+                  className="now-cover-wrap"
+                  ref={wrap}
+                  data-beat={beatOn ? "on" : "off"}
+                  data-testid="now-cover-wrap"
                 >
-                  <SkipBack size={26} fill="currentColor" strokeWidth={1.5} aria-hidden />
-                </HoldBtn>
-                <button
-                  type="button"
-                  className="now-play"
-                  aria-label={playing ? t("booth.controlStrip.pause") : t("booth.controlStrip.play")}
-                  data-testid="now-play"
-                  data-playing={playing || undefined}
-                  disabled={!ready}
-                  onClick={() => {
-                    haptic(8);
-                    if (!started) void b.start();
-                    else if (playing) b.pause();
-                    else void b.play();
-                  }}
-                >
-                  {playing ? (
-                    <Pause size={30} fill="currentColor" strokeWidth={0} aria-hidden />
+                  {beatOn && <div className="now-cover-glow" aria-hidden data-testid="now-beat-glow" />}
+                  <div className="now-cover" data-testid="now-cover">
+                    <Artwork entity={entity} orchestra={song?.orchestra ?? item.artist} size={480} />
+                  </div>
+                </div>
+                <div className="now-meta">
+                  <h1 className="now-title" lang="es" data-testid="now-view-title">
+                    {item.title}
+                  </h1>
+                  <p className="now-artist" lang="es" data-testid="now-view-artist">
+                    {who.orchestra}
+                    {who.singer ? <span className="now-artist-singer"> · {who.singer}</span> : null}
+                  </p>
+                  <div className="now-chips">
+                    {song && <TandaTypeBadge rhythm={song.rhythm} vocal={song.vocal} compact />}
+                    {item.year ? <span className="now-year">{item.year}</span> : null}
+                    {song && <BpmKey e={song} />}
+                  </div>
+                </div>
+                <div className="now-progress">
+                  <SeekBar
+                    value={Math.min(position, len)}
+                    max={len}
+                    onSeek={(sec) => void useBooth.getState().seek(sec)}
+                    disabled={!started || item.kind === "break" || !(live || state === "paused")}
+                    confirmTap={live}
+                    label={t("booth.nowCard.seek_label")}
+                    testId="now-seek"
+                  />
+                  <div className="now-times">
+                    <span data-testid="now-view-clock">{durationLabel(Math.min(position, len))}</span>
+                    <span>-{durationLabel(Math.max(0, len - position))}</span>
+                  </div>
+                </div>
+                <div className="now-transport">
+                  <HoldBtn
+                    label={t("booth.controlStrip.previous")}
+                    confirmKey="now-prev"
+                    disabled={!ready}
+                    onRun={() => void useBooth.getState().previous()}
+                    testId="now-prev"
+                  >
+                    <SkipBack size={26} fill="currentColor" strokeWidth={1.5} aria-hidden />
+                  </HoldBtn>
+                  <button
+                    type="button"
+                    className="now-play"
+                    aria-label={playing ? t("booth.controlStrip.pause") : t("booth.controlStrip.play")}
+                    data-testid="now-play"
+                    data-playing={playing || undefined}
+                    disabled={!ready}
+                    onClick={() => {
+                      haptic(8);
+                      if (!started) void b.start();
+                      else if (playing) b.pause();
+                      else void b.play();
+                    }}
+                  >
+                    {playing ? (
+                      <Pause size={30} fill="currentColor" strokeWidth={0} aria-hidden />
+                    ) : (
+                      <Play size={30} fill="currentColor" strokeWidth={0} aria-hidden />
+                    )}
+                  </button>
+                  <HoldBtn
+                    label={t("booth.controlStrip.next_now")}
+                    confirmKey="now-next"
+                    disabled={!ready}
+                    onRun={() => void useBooth.getState().nextNow()}
+                    testId="now-next"
+                  >
+                    <SkipForward size={26} fill="currentColor" strokeWidth={1.5} aria-hidden />
+                  </HoldBtn>
+                </div>
+              </section>
+              <DancerCard />
+              <section className="now-right">
+                <Segmented tab={tab} onTab={setTab} />
+                {/* every panel stays mounted (hidden when not chosen): the lyrics keep their scroll, the video its player */}
+                <Panel id="lyrics" tab={tab}>
+                  {song ? (
+                    <LyricsGroup song={song} big onLyrics={setLyrics} />
                   ) : (
-                    <Play size={30} fill="currentColor" strokeWidth={0} aria-hidden />
+                    <p className="section-foot">{t("floor.cortina")}</p>
                   )}
-                </button>
-                <HoldBtn
-                  label={t("booth.controlStrip.next_now")}
-                  confirmKey="now-next"
-                  disabled={!ready}
-                  onRun={() => void useBooth.getState().nextNow()}
-                  testId="now-next"
-                >
-                  <SkipForward size={26} fill="currentColor" strokeWidth={1.5} aria-hidden />
-                </HoldBtn>
-              </div>
-            </section>
-            <DancerCard />
-            <section className="now-right">
-              <Segmented tab={tab} onTab={setTab} />
-              {/* every panel stays mounted (hidden when not chosen): the lyrics keep their scroll, the video its player */}
-              <Panel id="lyrics" tab={tab}>
-                {song ? (
-                  <LyricsGroup song={song} big onLyrics={setLyrics} />
-                ) : (
-                  <p className="section-foot">{t("floor.cortina")}</p>
-                )}
-                {clip && <p className="section-foot">{t("song.clip_not_synced")}</p>}
-              </Panel>
-              <Panel id="video" tab={tab}>
-                {song && <NowVideo song={song} position={boothPos} roomVideo={src === "youtube"} />}
-              </Panel>
-              <Panel id="rhythm" tab={tab}>
-                {song && (
-                  <>
-                    <RhythmLane
-                      song={song}
-                      durationSec={len}
-                      position={clip ? undefined : boothPos}
-                      lines={lyrics?.lines}
-                      headSec={item.headSilenceSec ?? 0}
-                    />
-                    <BeatTools song={song} position={clip ? undefined : boothPos} beat={beat} />
-                    <div className="group-inset mt-4" data-testid="now-beat-glow-row">
-                      <SwitchRow
-                        label={t("now.beat_glow")}
-                        sub={still ? t("now.beat_glow_off_motion") : t("now.beat_glow_sub")}
-                        checked={glowOn}
-                        onChange={(v) => useNowPrefs.getState().set({ beatGlow: v })}
+                  {clip && <p className="section-foot">{t("song.clip_not_synced")}</p>}
+                </Panel>
+                <Panel id="video" tab={tab}>
+                  {song && <NowVideo song={song} position={boothPos} roomVideo={src === "youtube"} />}
+                </Panel>
+                <Panel id="rhythm" tab={tab}>
+                  {song && (
+                    <>
+                      <RhythmLane
+                        song={song}
+                        durationSec={len}
+                        position={clip ? undefined : boothPos}
+                        lines={lyrics?.lines}
+                        headSec={item.headSilenceSec ?? 0}
                       />
-                    </div>
-                  </>
-                )}
-              </Panel>
-              <Panel id="about" tab={tab}>
-                {/* the Lyrics and Rhythm tabs already show the lyrics and the lane: About never draws them twice */}
-                {song && <SongDetails song={song} header={false} shownLyrics={lyrics} />}
-              </Panel>
-            </section>
-          </div>
-        )}
+                      <BeatTools song={song} position={clip ? undefined : boothPos} beat={beat} />
+                      <div className="group-inset mt-4" data-testid="now-beat-glow-row">
+                        <SwitchRow
+                          label={t("now.beat_glow")}
+                          sub={still ? t("now.beat_glow_off_motion") : t("now.beat_glow_sub")}
+                          checked={glowOn}
+                          onChange={(v) => useNowPrefs.getState().set({ beatGlow: v })}
+                        />
+                      </div>
+                    </>
+                  )}
+                </Panel>
+                <Panel id="about" tab={tab}>
+                  {/* the Lyrics and Rhythm tabs already show the lyrics and the lane: About never draws them twice */}
+                  {song && <SongDetails song={song} header={false} shownLyrics={lyrics} />}
+                </Panel>
+              </section>
+            </div>
+          )}
+        </div>
       </div>
-    </div>
+      {/* the cover on its way between the view and the mini player (lib/nowMorph.ts fills it while the view moves) */}
+      <div ref={ghost} className="now-ghost" aria-hidden />
+    </>
   );
 }
 

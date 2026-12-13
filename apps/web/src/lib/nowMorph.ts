@@ -1,19 +1,20 @@
 import { calm } from "./motion";
+import { type Box, morphTransform } from "./nowDrag";
 
 /**
- * 2026-12 — the mini player growing into Now playing (Apple Music's move), with what the app already has: the view
- * rises and fades in CSS (motion.css `.now-view`), and its cover travels from the cover the DJ was looking at (the
- * mini player's, the Booth card's: `[data-now-source]`) with the same duration and curve, so the two read as one
- * element. Transform only, on the compositor; nothing is measured again after the first frame, nothing is animated
- * when calm (Reduce Motion, Battery saver) or when no source cover is on screen (the view then just rises).
+ * 2026-12 — the mini player growing into Now playing (Apple Music's move). The view travels on one progress value
+ * (0 open … 1 away: components/booth/useNowDrag.ts, a spring or the finger), and its cover travels between its place
+ * in the view and the cover the DJ was looking at (the mini player's, the Booth card's: `[data-now-source]`) on that
+ * same value, so the two read as one element. The travelling cover is a copy outside the view (the view's scroller
+ * would clip the real one, which only hides meanwhile): transform only, on the compositor; both places are measured
+ * once, when the travel begins. Nothing travels when calm (Reduce Motion, Battery saver) or when no source cover is on
+ * screen (the view then just slides).
  */
-
-type Box = { left: number; top: number; width: number; height: number };
 
 let from: (Box & { at: number }) | null = null;
 
 /** the first source cover on screen right now */
-function sourceBox(): Box | null {
+export function nowSourceBox(): Box | null {
   if (typeof document === "undefined") return null;
   for (const el of document.querySelectorAll<HTMLElement>("[data-now-source]")) {
     const r = el.getBoundingClientRect();
@@ -29,68 +30,53 @@ function sourceBox(): Box | null {
 
 /** called as Now playing is asked for: the cover to grow from may be gone by the time the view mounts (a page change) */
 export function rememberNowSource() {
-  const b = calm() ? null : sourceBox();
+  const b = calm() ? null : nowSourceBox();
   from = b ? { ...b, at: Date.now() } : null;
 }
 
-const coverOf = (view: HTMLElement) => view.querySelector<HTMLElement>(".now-cover");
-
-function travel(
-  cover: HTMLElement,
-  to: Box,
-  at: Box,
-  timing: KeyframeAnimationOptions,
-  back: boolean,
-  drop = 0,
-): Animation | null {
-  const moved = `translate(${to.left - at.left}px, ${to.top - at.top - drop}px) scale(${to.width / Math.max(1, at.width)})`;
-  const frames: Keyframe[] = (back ? ["none", moved] : [moved, "none"]).map((transform) => ({
-    transform,
-    transformOrigin: "0 0",
-  }));
-  try {
-    return cover.animate(frames, timing);
-  } catch {
-    // (an engine without `linear()` in the Web Animations API: the view still rises, the cover stays with it)
-    return null;
-  }
-}
-
-/** the view's own CSS animation, read back so the cover keeps its time and curve */
-function timingOf(view: HTMLElement): KeyframeAnimationOptions | null {
-  const cs = getComputedStyle(view);
-  const ms = Number.parseFloat(cs.animationDuration) * 1000;
-  if (!(ms > 20) || cs.animationName === "none") return null;
-  return { duration: ms, easing: cs.animationTimingFunction || "ease" };
-}
-
-/** on mount: the cover comes from the remembered source (within the last second), in step with the rising view */
-export function growNowCover(view: HTMLElement): Animation | null {
+/** on mount: the source remembered within the last second, once */
+export function takeNowSource(): Box | null {
   const src = from;
   from = null;
   if (!src || Date.now() - src.at > 1000 || calm()) return null;
-  const cover = coverOf(view);
-  const timing = timingOf(view);
-  if (!cover || !timing) return null;
-  // both rects carry the view's first-frame offset, so their difference is the cover's own way to go
-  const at = cover.getBoundingClientRect();
-  if (at.width < 8) return null;
-  return travel(cover, src, at, { ...timing, fill: "backwards" }, false);
+  return { left: src.left, top: src.top, width: src.width, height: src.height };
 }
 
-/** on the way out: the cover goes back to the source cover, if one is on screen */
-export function shrinkNowCover(view: HTMLElement): Animation | null {
-  if (calm()) return null;
-  const cover = coverOf(view);
-  const to = sourceBox();
-  if (!cover || !to) return null;
-  const at = cover.getBoundingClientRect();
-  const timing = timingOf(view);
-  if (at.width < 8 || !timing) return null;
-  // the view drops by --now-rise while it fades: the cover's travel takes that off, to land on the source
-  const drop = Number.parseFloat(getComputedStyle(view).getPropertyValue("--now-rise")) || 0;
-  return travel(cover, to, at, { ...timing, fill: "forwards" }, true, drop);
-}
+export type CoverGhost = { set: (progress: number) => void; remove: () => void };
 
-/** how long Now playing stays mounted after it is closed (the CSS exit: motion.css `now-view-out`, --motion-pop) */
-export const NOW_EXIT_MS = 250;
+/**
+ * The travelling cover: a copy of the view's cover in `host` (a fixed, empty element beside the view), from the
+ * cover's own place (the view is `y` px below its open place right now) to `to`. The real cover hides until `remove`.
+ * Null when the cover is not on screen in the open view (scrolled away): the view then travels without it.
+ */
+export function coverGhost(view: HTMLElement, host: HTMLElement, to: Box, y: number): CoverGhost | null {
+  const cover = view.querySelector<HTMLElement>(".now-cover");
+  if (!cover) return null;
+  const r = cover.getBoundingClientRect();
+  const at: Box = { left: r.left, top: r.top - y, width: r.width, height: r.height };
+  if (at.width < 8 || at.top + at.height <= 0 || at.top >= innerHeight) return null;
+  const copy = cover.cloneNode(true) as HTMLElement;
+  copy.removeAttribute("data-testid");
+  copy.style.width = "100%";
+  copy.style.height = "100%";
+  host.replaceChildren(copy);
+  Object.assign(host.style, {
+    display: "block",
+    left: `${at.left}px`,
+    top: `${at.top}px`,
+    width: `${at.width}px`,
+    height: `${at.height}px`,
+  });
+  cover.style.opacity = "0";
+  return {
+    set: (p) => {
+      host.style.transform = morphTransform(at, to, p);
+    },
+    remove: () => {
+      host.replaceChildren();
+      host.style.display = "";
+      host.style.transform = "";
+      cover.style.opacity = "";
+    },
+  };
+}

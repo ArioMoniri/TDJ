@@ -82,9 +82,13 @@ Springs (motion/react), used only on glass controls:
 | `spring.sheet` | `{ type: "spring", stiffness: 380, damping: 38, mass: 1 }` | Sheets (up from the bottom edge on a phone, a popping panel on a wider window), the mini player and the toast rising. |
 | `spring.pop` | `{ type: "spring", stiffness: 560, damping: 38, mass: 0.8 }` | A menu or popover growing from its anchor (`transform-origin` at the trigger's corner). |
 
-Now playing (2026-12): the view fades up 48 px (`--now-rise`) on `--ease-spring` in `--motion-nav`, and its cover
-travels from the cover it was opened from (`[data-now-source]`: the mini player's, the Booth card's) with the same
-time and curve (`lib/nowMorph.ts`), so the two read as one element; closing plays it back in `--motion-pop`.
+Now playing (2026-12): the view follows the finger, as Apple Music's player does (`components/booth/useNowDrag.ts`,
+maths in `lib/nowDrag.ts`). One value, the view's offset from its open place, is set by the finger 1:1 (a rubber band
+above the top) or by a critically damped spring (response 0.45 s, no overshoot) that can be taken over at any moment;
+a release dismisses past 25 % of the height or above 500 px/s. The backdrop's dim and the cover's travel to the cover
+it was opened from (`[data-now-source]`, `lib/nowMorph.ts`) are read off the same value. A drag starts on the bar, or
+on the cover while the content is at its top, never on a control; it only moves or closes the view. Reduce Motion: no
+follow, a long enough drag closes on a 150 ms fade.
 
 Press states: rows tint (`.cell-tap`, `.side-row`), text buttons dim, and round controls, tab items and covers that act
 as buttons also give a little (`--press-scale` 0.96, `--press-scale-s` 0.92), released on the spring. Content cards

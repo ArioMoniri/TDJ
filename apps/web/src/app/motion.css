@@ -21,8 +21,6 @@
   /* press: a row tints (.cell-tap), a button dims, a round control and a picture also give a little */
   --press-scale: 0.96;
   --press-scale-s: 0.92;
-  /* how far Now playing rises as it fades in (lib/nowMorph.ts reads it) */
-  --now-rise: 48px;
   /* Tailwind's own transition utilities (`transition-transform`, `transition-opacity` …) follow the tokens, so a
      bare utility is never a 150 ms ease-in-out of its own and goes still with the calm modes */
   --default-transition-duration: var(--dur-xs);
@@ -113,43 +111,41 @@
 }
 
 /* ---------------------------------------------------------------------------------------------------------------
-   Now playing. The mini player grows into it: the view fades up from just below its place while its cover travels
-   from the mini player's cover (lib/nowMorph.ts measures the two and drives the cover with the same duration and
-   curve). Closing plays it back, shorter, and the view takes no taps on its way out. */
-.now-view {
-  animation: now-view-in var(--motion-nav) var(--ease-spring) backwards;
+   Now playing. The mini player grows into it, and it follows the finger (components/booth/useNowDrag.ts): one value,
+   the view's offset from its open place, set by the finger or by a critically damped spring (lib/nowDrag.ts) and
+   written as a transform; the backdrop's dim and the cover's travel to the mini player's cover (lib/nowMorph.ts) are
+   read off the same value in the same frame. Transform and opacity only; the layers are promoted only while it moves
+   (`data-moving`). On its way out its content is inert and the view itself can be caught again. Nothing travels in
+   the calm modes (the script never starts). */
+.now-view-bar {
+  /* the bar is the grabber: a touch on it belongs to the view, not to a scroll */
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
-.now-view[data-closing] {
+.now-view[data-moving] {
+  will-change: transform;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.now-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 49;
+  background: rgb(0 0 0 / 0.4);
+  opacity: 0;
+  visibility: hidden;
   pointer-events: none;
-  animation: now-view-out var(--motion-pop) var(--ease-ios) forwards;
 }
-@keyframes now-view-in {
-  from {
-    opacity: 0;
-    transform: translateY(var(--now-rise));
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+.now-scrim[data-moving] {
+  visibility: visible;
+  will-change: opacity;
 }
-@keyframes now-view-out {
-  from {
-    opacity: 1;
-    transform: none;
-  }
-  to {
-    opacity: 0;
-    transform: translateY(var(--now-rise));
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .now-view,
-  .now-view[data-closing] {
-    animation: none;
-  }
-}
-:root.power-saver .now-view,
-:root.power-saver .now-view[data-closing] {
-  animation: none;
+.now-ghost {
+  position: fixed;
+  z-index: 49;
+  display: none;
+  pointer-events: none;
+  transform-origin: 0 0;
+  will-change: transform;
 }
