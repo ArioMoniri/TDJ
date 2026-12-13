@@ -194,6 +194,15 @@
     --separator-w: 1px;
   }
 }
+/* 2026-12: "Increase contrast" (macOS, iOS): secondary text and hairlines come up, in both themes */
+@media (prefers-contrast: more) {
+  :root {
+    --label-2: rgb(var(--text) / 0.9);
+    --label-3: rgb(var(--text) / 0.8);
+    --separator: rgb(var(--text) / 0.4);
+    --separator-w: 1px;
+  }
+}
 .dark,
 :root[data-theme="dark"] {
   --surface: 24 22 34;
@@ -591,6 +600,16 @@ a {
 .wave[data-on] > i:nth-child(3),
 .cell-tap:focus-visible .wave > i:nth-child(3) {
   animation-delay: -0.6s;
+}
+/* 2026-12: each bar keeps its own time, so the figure never repeats in step */
+.wave > i:nth-child(1) {
+  animation-duration: calc(var(--dur-loop) * 0.87) !important;
+}
+.wave > i:nth-child(3) {
+  animation-duration: calc(var(--dur-loop) * 1.3) !important;
+}
+.wave > i:nth-child(4) {
+  animation-duration: calc(var(--dur-loop) * 1.12) !important;
 }
 @media (hover: hover) {
   .cell-tap:hover .wave > i {

@@ -32,6 +32,8 @@ interface Gesture {
   /** the panel's translate when the finger landed */
   from: number;
   axis: "x" | "y" | null;
+  /** the full swipe is armed: the tick was given */
+  armed: boolean;
 }
 
 /**
@@ -96,7 +98,14 @@ export function SwipeRow({
   };
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.pointerType === "mouse" && e.button !== 0) return;
-    gesture.current = { id: e.pointerId, x0: e.clientX, y0: e.clientY, from: x.current, axis: null };
+    gesture.current = {
+      id: e.pointerId,
+      x0: e.clientX,
+      y0: e.clientY,
+      from: x.current,
+      axis: null,
+      armed: false,
+    };
   };
   const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
     const g = gesture.current;
@@ -116,6 +125,14 @@ export function SwipeRow({
     let next = g.from + dx;
     if (next > 0) next *= ELASTIC;
     else if (next < -max) next = -max + (next + max) * ELASTIC;
+    // 2026-12: one tick when the full swipe arms (a release now runs the first action), none again until the
+    // finger has come back a little, so a hand resting on the edge does not buzz
+    const travel = g.from + dx;
+    const first = actions[0];
+    if (!g.armed && travel < -FULL_SWIPE && first && !first.disabled) {
+      g.armed = true;
+      haptic(10);
+    } else if (g.armed && travel > -FULL_SWIPE * 0.8) g.armed = false;
     moveTo(next, false);
   };
   const onPointerEnd = (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -127,7 +144,7 @@ export function SwipeRow({
     const travelled = g.from + (e.clientX - g.x0);
     const first = actions[0];
     if (travelled < -FULL_SWIPE && first && !first.disabled) {
-      haptic(10);
+      if (!g.armed) haptic(10);
       snap(0);
       first.onClick();
       return;

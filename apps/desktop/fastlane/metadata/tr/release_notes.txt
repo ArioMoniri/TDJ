@@ -1,5 +1,8 @@
 - Kabin: Bu tandadan sonra beklet. Tanda son şarkısına kadar çalar, sonra Kabin Çal'ı bekler.
 - Spotify: Spotify hesabınızı kabul etmediğinde T-DJ artık kendi Spotify uygulamanızda neye bakmanız gerektiğini söyler, Spotify'ın yanıtını gösterir ve Yeniden dene seçeneği sunar.
+- Spotify uygulamanızı değiştirmek artık eskisinin oturumunu kapatır; eski bir giriş onun yerine reddedilmez.
 - Mac: Anahtar Zinciri sorusu artık her işlemde yeniden gelmez.
 - Şarkı sözleri: söylenen satıra yakın satırlar okunaklı kalır, diğerleri geri çekilir.
 - İlerleme çubuğu sürüklerken kalınlaşır, oynatma düğmeleri basışa yanıt verir.
+- Bir satırı üst ya da alt kenara sürükleyin, liste onunla birlikte kayar. Bulunduğunuz sekmeye dokunun, sayfanın başına dönün.
+- Kontrastı Artır (sistem ayarı) artık ikincil metni ve çizgileri de belirginleştirir.

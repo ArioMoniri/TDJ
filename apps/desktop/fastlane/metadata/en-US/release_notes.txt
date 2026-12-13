@@ -1,5 +1,8 @@
 - Booth: Hold after this tanda. The tanda plays to its last song, then the Booth waits for Play.
 - Spotify: when Spotify refuses your account, T-DJ now says what to check in your own Spotify app, shows Spotify's answer and offers Try again.
+- Changing your Spotify app now signs out the old one, so a stale login can no longer be refused in its place.
 - Mac: the Keychain question no longer comes back on every action.
 - Lyrics: the lines near the sung one stay readable, the rest step back.
 - The seek bar thickens while you drag, and the transport buttons answer a press.
+- Drag a row to the top or bottom edge and the list scrolls with it. Tap the tab you are on to go back to the top.
+- Increase Contrast (system setting) now also lifts secondary text and lines.

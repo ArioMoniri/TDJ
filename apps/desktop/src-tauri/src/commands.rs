@@ -83,7 +83,28 @@ pub fn unlink_server(app: AppHandle) -> Res<()> {
 
 #[tauri::command]
 pub fn secret_set(state: State<'_, AppState>, name: String, value: String) -> Res<()> {
-    secrets::page_set(state.secrets.as_ref(), &name, &value)
+    let before = own_client(&state, &name);
+    secrets::page_set(state.secrets.as_ref(), &name, &value)?;
+    forget_spotify_if_app_changed(&state, &name, before);
+    Ok(())
+}
+
+fn own_client(state: &AppState, name: &str) -> Option<String> {
+    (name == secrets::SPOTIFY_OWN_CLIENT)
+        .then(|| state.secrets.get(secrets::SPOTIFY_OWN_CLIENT))
+        .flatten()
+}
+
+/// 2026-12: another Spotify app (the DJ saved or removed their own Client ID) ends the session the previous app
+/// made. Its access token kept answering for up to an hour, and Spotify refuses it for a DJ that app does not list,
+/// so "Spotify did not let you in" stayed on screen although the DJ's own app was set up correctly.
+fn forget_spotify_if_app_changed(state: &AppState, name: &str, before: Option<String>) {
+    if name != secrets::SPOTIFY_OWN_CLIENT || before == state.secrets.get(secrets::SPOTIFY_OWN_CLIENT) {
+        return;
+    }
+    *state.spotify.lock().unwrap() = None;
+    *state.spotify_pending.lock().unwrap() = None;
+    let _ = state.secrets.delete(secrets::SPOTIFY_REFRESH);
 }
 
 /// Whether a key is saved; the page never reads one back.
@@ -97,7 +118,10 @@ pub fn secret_delete(state: State<'_, AppState>, name: String) -> Res<()> {
     if !secrets::page_may_write(&name) {
         return Err("Unknown key.".into());
     }
-    state.secrets.delete(&name)
+    let before = own_client(&state, &name);
+    state.secrets.delete(&name)?;
+    forget_spotify_if_app_changed(&state, &name, before);
+    Ok(())
 }
 
 // ---------------------------------------------------------------- network (no TDJ server involved)

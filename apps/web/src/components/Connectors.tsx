@@ -6,6 +6,7 @@ import { nativeInfo, spotifyClient } from "@/lib/app/native";
 import { APP } from "@/lib/app/target";
 import { t } from "@/lib/i18n";
 import { directLogout, type GoogleFeature, googleLoginUrl, useConnectors } from "@/lib/spotify";
+import { spotifySaid } from "@/lib/spotifySaid";
 import { useStore } from "@/lib/store";
 import { toast } from "@/lib/toast";
 import { OPEN_GUIDE } from "./Connections";
@@ -104,8 +105,13 @@ export function Connectors() {
   const showDirect = !APP || linked;
   /** apps: whether the DJ signs in through their own Spotify app (the refusal sheet words it for that) */
   const [ownApp, setOwnApp] = useState(false);
+  const [appTail, setAppTail] = useState("");
   useEffect(() => {
-    if (APP && open === "notlisted") void spotifyClient().then((c) => setOwnApp(c.own));
+    if (APP && open === "notlisted")
+      void spotifyClient().then((c) => {
+        setOwnApp(c.own);
+        setAppTail(c.id.slice(-4));
+      });
   }, [open]);
   const [retrying, setRetrying] = useState(false);
   const retrySpotify = async () => {
@@ -334,11 +340,20 @@ export function Connectors() {
                 {t(ownApp ? "connectors.app_refused_own" : "connectors.app_refused_built_in")}
               </span>
             </div>
+            {appTail && (
+              <Row
+                label={t("connectors.spotify_app_used")}
+                value={t(ownApp ? "connectors.app_yours_ending" : "connectors.app_built_in_ending", {
+                  tail: appTail,
+                })}
+                id="not-listed-app-used"
+              />
+            )}
             {spotify?.refusal && (
               <div className="cell" id="not-listed-said">
                 <span className="whitespace-normal">
                   <span className="text-ink-muted">{t("connectors.spotify_said")}</span>{" "}
-                  <span className="select-text">{spotify.refusal}</span>
+                  <span className="select-text">{spotifySaid(spotify.refusal)}</span>
                 </span>
               </div>
             )}

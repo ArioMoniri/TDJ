@@ -25,6 +25,14 @@ export const SEARCH_FOCUS_EVENT = "tdj:search-focus";
  * glass lens that slides between tabs (never a filled block). `compact` drops the label (search pages make room for
  * the detached search button); `hidden` collapses the link while the bar is minimised but keeps it in the DOM.
  */
+/** 2026-12: a tap on the tab of the page you are on brings its top back (the bar's own "scroll to top"). */
+function scrollPageToTop() {
+  if (typeof window === "undefined" || window.scrollY < 8) return;
+  const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  haptic(4);
+  window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+}
+
 function MobileTab({
   it,
   on,
@@ -116,7 +124,7 @@ function MobileTab({
       {...(tip.props as object)}
       aria-hidden={hidden || undefined}
       tabIndex={hidden ? -1 : undefined}
-      onClick={() => !on && haptic(4)}
+      onClick={() => (on ? scrollPageToTop() : haptic(4))}
       className={cls}
       style={style}
     >
@@ -197,7 +205,7 @@ function PillLink({ it, on, icon, path }: { it: NavItem; on: boolean; icon: bool
       aria-current={on ? "page" : undefined}
       aria-label={icon ? it.label : undefined}
       {...(tip.props as object)}
-      onClick={() => !on && haptic(4)}
+      onClick={() => (on ? scrollPageToTop() : haptic(4))}
       className={`text-subhead relative isolate inline-flex min-h-11 items-center rounded-full ${
         icon ? "min-w-11 justify-center px-2.5" : "px-3"
       } ${on ? "font-semibold text-[var(--label)]" : "text-[var(--label-2)]"}`}
