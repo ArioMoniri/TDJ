@@ -217,7 +217,8 @@ test("bars, mini player, menu and sheets with a composed set", async ({ page }) 
   await play.scrollIntoViewIfNeeded();
   await play.click();
   const player = page.getByTestId("mini-player");
-  await expect(player).toBeVisible();
+  // (the preview is looked up over the network before the player rises: a slow lookup is not a corner fault)
+  await expect(player).toBeVisible({ timeout: 20_000 });
   await page.waitForTimeout(900);
   // 2026-11 (the one player, PlayerDock): beside a sidebar the player docks IN it — a rounded card on the sidebar's
   // own material, the preview player its content (no glass, no corners of its own). The card's corners must show the
