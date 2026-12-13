@@ -1,5 +1,6 @@
 "use client";
 import { type PointerEvent as ReactPointerEvent, useCallback, useRef } from "react";
+import { calm } from "@/lib/motion";
 
 /**
  * 2026-11 — drag to reorder rows (songs in a tanda, tandas in a hand-built night): mouse drags at once, touch after a
@@ -149,12 +150,11 @@ const rowTops = (rows: HTMLElement[]) =>
 
 /**
  * 2026-12: after a drop the rows slide to their new places (200 ms, no fade) instead of jumping. Each row that the
- * page kept (same element, new position) starts from where it was. Nothing moves under "Reduce motion", and a list
+ * page kept (same element, new position) starts from where it was. Nothing moves under "Reduce motion" or Battery saver, and a list
  * that redraws its rows in place (no element moved) is left as it is.
  */
 function glide(before: Map<HTMLElement, number>) {
-  if (typeof window === "undefined" || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)
-    return;
+  if (calm()) return;
   // two frames: the page commits the new order in the first
   requestAnimationFrame(() =>
     requestAnimationFrame(() => {
