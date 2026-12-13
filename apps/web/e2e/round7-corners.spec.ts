@@ -213,7 +213,8 @@ test("bars, mini player, menu and sheets with a composed set", async ({ page }) 
   await bars(page, "set, scrolled up");
 
   // mini player: a transform-animated glass card
-  const play = page.getByRole("button", { name: /^Play / }).first();
+  // (a song row's Play: the featured song above the tandas is the first "Play …" since 2026-12 and may have no audio)
+  const play = page.getByRole("button", { name: /^Play (?!tanda |the cortina )/ }).nth(1);
   await play.scrollIntoViewIfNeeded();
   await play.click();
   const player = page.getByTestId("mini-player");
