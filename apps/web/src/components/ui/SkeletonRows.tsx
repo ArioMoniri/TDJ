@@ -10,7 +10,18 @@ const SUB = [34, 44, 27, 38, 31];
  * two lines, on the surface, breathing on opacity only (`.skeleton`, globals.css). Nothing is drawn for the first
  * 300 ms, so a list that is ready at once never flashes a placeholder. `label` is what a screen reader hears.
  */
-export function SkeletonRows({ n = 4, label, art = true }: { n?: number; label: string; art?: boolean }) {
+export function SkeletonRows({
+  n = 4,
+  label,
+  art = true,
+  size = 44,
+}: {
+  n?: number;
+  label: string;
+  art?: boolean;
+  /** the cover's side in px (56 where the list's rows carry a night's cover) */
+  size?: number;
+}) {
   const [show, setShow] = useState(false);
   useEffect(() => {
     const id = setTimeout(() => setShow(true), 300);
@@ -21,7 +32,9 @@ export function SkeletonRows({ n = 4, label, art = true }: { n?: number; label: 
       {show &&
         Array.from({ length: n }, (_, i) => (
           <div key={i} className="cell" aria-hidden style={{ gap: 12 }}>
-            {art && <span className="skeleton flex-none" style={{ width: 44, height: 44 }} />}
+            {art && (
+              <span className="skeleton skeleton-art flex-none" style={{ width: size, height: size }} />
+            )}
             <span className="grid min-w-0 flex-1 gap-2">
               <span className="skeleton block" style={{ height: 14, width: `${TITLE[i % TITLE.length]}%` }} />
               <span className="skeleton block" style={{ height: 11, width: `${SUB[i % SUB.length]}%` }} />

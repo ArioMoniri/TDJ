@@ -171,7 +171,7 @@ export default function DatabasePage() {
     );
 
   return (
-    <div className="mx-auto min-w-0 max-w-[720px] lg:max-w-[1100px]">
+    <div className="rc mx-auto min-w-0 max-w-[720px] lg:max-w-[1100px]">
       <PageHeader
         title={t("database.database")}
         subtitle={

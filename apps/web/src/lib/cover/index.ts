@@ -289,6 +289,19 @@ export function coverFamily(seed: string) {
   return { pairing, motif, angle: Math.floor(rand() * 180), density: 0.7 + rand() * 0.7, rand };
 }
 
+/**
+ * 2026-12: the cover's ground colour in a theme (its gradient's far stop): a night's header takes its wash from it,
+ * so the page behind the title is the colour of the cover beside it. The cream family when the night cannot be read.
+ */
+export function coverTone(p: unknown, theme: CoverTheme = "light"): string {
+  try {
+    return coverFamily((isCoverData(p) ? p : coverData(p)).seed).pairing[theme === "dark" ? "dark" : "light"]
+      .bg1;
+  } catch {
+    return PAIRINGS[0]![theme === "dark" ? "dark" : "light"].bg1;
+  }
+}
+
 /** the title: the name's part before " · " (lib/nightName.ts nightTitle), in the cover's language when unnamed */
 export function coverTitle(d: CoverData, locale: Locale = "en"): string {
   return cleanText(d.name.split(" · ")[0]) || tIn(locale, "nightName.tonight_s_milonga");

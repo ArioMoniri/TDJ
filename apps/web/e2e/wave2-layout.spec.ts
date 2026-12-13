@@ -132,13 +132,17 @@ test("Library: orchestras sorted by recordings, counts labelled", async ({ page 
   await page.goto("/library");
   const group = page.locator("main").getByText("Orchestras by recordings");
   await expect(group).toBeVisible({ timeout: 20_000 });
+  // 2026-12 (the redesign of the browsing pages): the orchestras are a shelf of cards, each with its count under
+  // its name (they were rows of one list, the last row "All orchestras"); "See all" opens the whole list
+  await expect(page.getByTestId("library-orchestra").first()).toBeVisible({ timeout: 20_000 });
   const values = await page
-    .locator("main .group-inset")
-    .filter({ has: page.getByTestId("library-all-orchestras") })
-    .locator(".cell-value")
+    .getByTestId("library-orchestras")
+    .getByTestId("library-orchestra")
+    .locator(".shelf-card-sub")
     .allInnerTexts();
-  const counts = values.slice(0, -1).map((v) => Number(v.replace(/\D/g, "")));
+  const counts = values.map((v) => Number(v.replace(/\D/g, "")));
   expect(counts.length).toBeGreaterThan(5);
+  expect(counts.every((n) => n > 0)).toBe(true);
   for (let i = 1; i < counts.length; i++) expect(counts[i]!).toBeLessThanOrEqual(counts[i - 1]!);
   await expect(page.getByTestId("library-all-orchestras")).toContainText(/\d+ orchestras/);
 });

@@ -117,7 +117,7 @@ test("compose narrative: one step label at a time", async ({ page }) => {
   await expect(page.locator("#result")).toBeVisible({ timeout: 60000 });
 });
 
-test("phone: an icon-only Booth button in the result header, one disclosure on the Listen row, the actions in the navigation bar, the mini-player a capsule by the tab bar", async ({
+test("phone: a labelled Play capsule in the result header, one disclosure on the Listen row, the actions in the navigation bar, the mini-player a capsule by the tab bar", async ({
   browser,
 }) => {
   const { ctx, page } = await phone(browser);
@@ -128,9 +128,20 @@ test("phone: an icon-only Booth button in the result header, one disclosure on t
   await page.getByTestId("bar-compose").click();
   await expect(page.locator("#result")).toBeVisible({ timeout: 60000 });
   await page.waitForTimeout(800);
+  // 2026-12 (the redesign of the browsing pages): the header is an album page — Play is the prominent capsule with
+  // its label, paired with Export (it was an icon-only 44 pt button beside the title). Both stay inside the card,
+  // each at least 44 pt tall, and the label is on one line at the default text size.
   const play = (await page.getByTestId("play-the-night").boundingBox())!;
-  expect(play.width).toBeLessThanOrEqual(48);
-  expect(play.height).toBeGreaterThanOrEqual(44);
+  const exportBtn = (await page.getByTestId("head-export").boundingBox())!;
+  const head = (await page.getByTestId("night-head").boundingBox())!;
+  for (const b of [play, exportBtn]) {
+    expect(b.height).toBeGreaterThanOrEqual(44);
+    expect(b.height).toBeLessThanOrEqual(52);
+    expect(b.width).toBeGreaterThanOrEqual(120);
+    expect(b.x).toBeGreaterThanOrEqual(head.x);
+    expect(b.x + b.width).toBeLessThanOrEqual(head.x + head.width + 0.5);
+  }
+  await expect(page.getByTestId("play-the-night")).toContainText("Play the night");
   await expect(page.getByTestId("play-the-night")).toHaveAccessibleName("Booth: play the night");
   // like / dislike are 44 pt
   for (const name of ["Mark as liked", "Mark as disliked"])

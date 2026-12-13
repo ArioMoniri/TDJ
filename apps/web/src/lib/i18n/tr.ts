@@ -3391,15 +3391,18 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "library.library": "Kütüphane",
   "library.nothing_matches_try_a_shorter_spelling":
     "“{q}” ile eşleşen bir şey yok. Daha kısa bir yazım deneyin.",
+  "library.loading_orchestras": "Orkestralar yükleniyor",
   "library.orchestra_singer_title_or_year": "Orkestra, şarkıcı, ad ya da yıl",
   "library.orchestras": "Orkestralar",
   "library.orchestras_2": "{length} orkestra",
   "library.orchestras_by_recordings": "Kayıt sayısına göre orkestralar",
   "library.pause": "{title} duraklat",
   "library.play": "{title} çal",
+  "library.recent_nights": "Son geceler",
   "library.recordings_orchestras_singers": "{songs} kayıt · {orchestras} orkestra · {singers} şarkıcı",
   "library.search_recordings": "{songs} kayıtta ara",
   "library.search_the_library": "Kütüphanede ara",
+  "library.see_all": "Tümünü gör",
   "library.sorted_by_how_many_recordings_the": "Katalogdaki kayıt sayısına göre sıralı.",
   "library.the_number_beside_an_orchestra_is":
     "Bir orkestranın yanındaki sayı, katalogdaki kayıtlarının sayısıdır.",

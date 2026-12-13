@@ -49,6 +49,7 @@ export function NightCover({
   className = "",
   testId,
   alt = "",
+  onTone,
 }: {
   /** a Playlist or a NightFile */
   night: unknown;
@@ -63,6 +64,8 @@ export function NightCover({
   testId?: string;
   /** empty when the row beside it already names the night */
   alt?: string;
+  /** 2026-12: told the cover's ground colour once it is drawn (the wash behind a night's header) */
+  onTone?: (colour: string) => void;
 }) {
   const theme = useCoverTheme();
   const locale = getLocale();
@@ -81,12 +84,14 @@ export function NightCover({
         url = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(m.nightCoverSvg(n, { size, theme, locale }))}`;
         cache.set(key, url);
       }
-      if (alive) setSrc({ key, url });
+      if (!alive) return;
+      setSrc({ key, url });
+      onTone?.(m.coverTone(n, theme));
     });
     return () => {
       alive = false;
     };
-  }, [night, coverSeed, size, theme, locale]);
+  }, [night, coverSeed, size, theme, locale, onTone]);
   return (
     <span
       className={`night-cover relative block flex-none overflow-hidden ${className}`}

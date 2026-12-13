@@ -17,6 +17,9 @@ export function FeaturedCard({ className = "" }: { className?: string }) {
       className={`cell cell-tap group-inset w-[min(420px,calc(100vw-2rem))] max-w-full text-left ${className}`}
       data-leading="tile"
       data-testid="featured-card"
+      // A link is draggable by default: a pointer drag that starts on the player above it (the dock's grip) would
+      // otherwise become a native link drag and cancel the gesture.
+      draggable={false}
     >
       {t.tag}
       <span className="tile" style={{ background: "var(--system-gold)" }} aria-hidden>

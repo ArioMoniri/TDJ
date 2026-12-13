@@ -44,7 +44,15 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import {
+  memo,
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { FitText } from "@/components/ui/FitText";
 import { allowOrchestraAgain, avoidOrchestraAt } from "@/lib/avoid";
 import {
@@ -959,6 +967,13 @@ export function Composer() {
     recordNightEdit,
   } = useStore();
   const [exportOpen, setExportOpen] = useState(false);
+  /** the ground colour of the night's cover: the wash behind the header's title (components/NightCover.tsx) */
+  // The cover's ground colour, written straight to the header as a custom property: a state here would render the
+  // whole composer a second time on every return to the page, for one gradient stop.
+  const nightHeadRef = useRef<HTMLDivElement>(null);
+  const setNightTone = useCallback((colour: string) => {
+    nightHeadRef.current?.style.setProperty("--night-tone", colour);
+  }, []);
   /** the export sheet (and its export code) mounts on the first open only */
   const [exportMounted, setExportMounted] = useState(false);
   const openExport = useCallback(() => {
@@ -2276,40 +2291,97 @@ export function Composer() {
                   initial={fresh ? { opacity: 0, y: reduced ? 0 : 6 } : false}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: DUR.base, ease: EASE.out, delay: 0.04 }}
-                  className="result-head cell flex-col items-stretch gap-2 py-4"
+                  className="night-head cell flex-col items-stretch gap-2"
+                  ref={nightHeadRef}
+                  data-testid="night-head"
                 >
-                  {/* (QA fix 2026-11: at 200 % text the buttons pushed the row 89–134 px past an iPhone's edge: the row wraps,
-                      the title keeps a readable minimum) */}
-                  <div className="result-head-top flex flex-wrap items-center justify-between gap-3">
-                    {/* 2026-11 (the owner: "the image art should be dynamically changed too"): the night's cover,
-                        drawn from the night as it is now — every edit redraws it, and the exported playlists get it */}
+                  {/* 2026-12 (the redesign of the browsing pages): the night's header reads as an album page — the
+                      cover is the hero (drawn from the night as it is now, every edit redraws it), a wash of its
+                      ground colour sits behind the title, and Play / Export are the capsule pair under it. A phone
+                      stacks and centres it; from 600 px the cover sits beside the words. */}
+                  <div className="night-head-hero">
                     <NightCover
                       night={playlist}
-                      size={56}
-                      className="rounded-[10px]"
+                      size={144}
+                      display={wide ? 152 : 168}
+                      className="night-head-cover"
                       testId="compose-cover"
+                      onTone={setNightTone}
                     />
-                    <span className="min-w-[8rem] flex-1">
-                      <h2 className="text-subhead min-w-0 line-clamp-2 font-serif text-[var(--label-2)]">
-                        {nightTitle(playlist)} · {nightSub(playlist, nightMusicSec(playlist, settings))}
+                    <div className="night-head-text">
+                      <h2 className="night-head-title font-serif min-w-0">
+                        <span className="night-head-name">{nightTitle(playlist)}</span>
+                        <span className="sr-only"> · </span>
+                        <span className="night-head-sub">
+                          {nightSub(playlist, nightMusicSec(playlist, settings))}
+                        </span>
                       </h2>
                       {/* 2026-11: the night as it plays (cues, cortinas from their start), ≈ when a length is unknown */}
-                      <NightLength playlist={playlist} className="block truncate" />
-                    </span>
-                    <span className="result-head-actions flex shrink-0 items-center gap-1">
-                      {/* phones: icon-only, 44 pt (the label wrapped to three lines, round8-ux.md §1.4) */}
-                      <Tip text={tx("composer.open_the_booth_and_play_this")}>
-                        <button
-                          type="button"
-                          className="btn btn-ghost -my-2 min-h-11 shrink-0 whitespace-nowrap px-3 max-sm:h-11 max-sm:w-11 max-sm:px-0"
-                          data-testid="play-the-night"
-                          aria-label={tx("composer.booth_play_the_night")}
-                          onClick={playHere}
+                      <NightLength playlist={playlist} className="block" />
+                      <div className="night-head-actions">
+                        <Tip className="night-head-btn" text={tx("composer.open_the_booth_and_play_this")}>
+                          <button
+                            type="button"
+                            className="btn btn-primary w-full"
+                            data-testid="play-the-night"
+                            aria-label={tx("composer.booth_play_the_night")}
+                            onClick={playHere}
+                          >
+                            <Play size={18} fill="currentColor" strokeWidth={0} aria-hidden />
+                            <span>{tx("composer.play_the_night")}</span>
+                          </button>
+                        </Tip>
+                        <Tip className="night-head-btn" text={tx("composer.export_the_night_to_your_dj")}>
+                          <button
+                            type="button"
+                            className="btn btn-ghost w-full"
+                            data-testid="head-export"
+                            onClick={openExport}
+                          >
+                            <Share size={16} strokeWidth={2.25} aria-hidden />
+                            <span>{tx("composer.export")}</span>
+                          </button>
+                        </Tip>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="night-head-meta">
+                    {wide ? (
+                      <div className="flex items-baseline gap-1">
+                        <span
+                          className="score-stat tabular-nums text-[var(--tint)]"
+                          data-testid="score-value"
                         >
-                          <Play size={16} fill="currentColor" strokeWidth={0} aria-hidden />
-                          <span className="max-sm:sr-only">{tx("composer.play_the_night")}</span>
-                        </button>
-                      </Tip>
+                          <ScoreCounter key={setKey} value={playlist.score.total} from={scoreFrom} />
+                        </span>
+                        <span className="text-subhead text-[var(--label-2)]">/100</span>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        className="night-head-score -mx-2 flex min-h-11 items-baseline gap-1 rounded-[var(--radius-xs)] px-2 text-left"
+                        onClick={() => setAdjustOpen(true)}
+                        aria-label={tx("composer.score_of_100_adjust_the_set", {
+                          total: playlist.score.total,
+                        })}
+                        data-testid="score-button"
+                      >
+                        <span
+                          className="score-stat tabular-nums text-[var(--tint)]"
+                          data-testid="score-value"
+                        >
+                          <ScoreCounter key={setKey} value={playlist.score.total} from={scoreFrom} />
+                        </span>
+                        <span className="text-subhead text-[var(--label-2)]">/100</span>
+                        <SlidersHorizontal
+                          size={16}
+                          strokeWidth={2}
+                          className="ml-1 self-center text-[var(--label-3)]"
+                          aria-hidden
+                        />
+                      </button>
+                    )}
+                    <span className="night-head-rate">
                       <Tip
                         text={tx(
                           settings.learn ? "composer.i_like_this_night_t_dj" : "composer.like_help_off",
@@ -2317,7 +2389,7 @@ export function Composer() {
                       >
                         <button
                           type="button"
-                          className={`icon-btn icon-btn-bare -my-2 h-11 w-11 ${liked === true ? "text-[var(--tint)]" : "text-[var(--label-3)]"}`}
+                          className={`icon-btn icon-btn-bare h-11 w-11 ${liked === true ? "text-[var(--tint)]" : "text-[var(--label-3)]"}`}
                           aria-pressed={liked === true}
                           aria-label={tx("composer.mark_as_liked")}
                           onClick={() => rate(true)}
@@ -2336,7 +2408,7 @@ export function Composer() {
                       >
                         <button
                           type="button"
-                          className={`icon-btn icon-btn-bare -my-2 -mr-3 h-11 w-11 ${liked === false ? "text-[var(--tint)]" : "text-[var(--label-3)]"}`}
+                          className={`icon-btn icon-btn-bare -mr-3 h-11 w-11 ${liked === false ? "text-[var(--tint)]" : "text-[var(--label-3)]"}`}
                           aria-pressed={liked === false}
                           aria-label={tx("composer.mark_as_disliked")}
                           onClick={() => rate(false)}
@@ -2350,33 +2422,6 @@ export function Composer() {
                       </Tip>
                     </span>
                   </div>
-                  {wide ? (
-                    <div className="flex items-baseline gap-1">
-                      <span className="score-stat tabular-nums text-[var(--tint)]" data-testid="score-value">
-                        <ScoreCounter key={setKey} value={playlist.score.total} from={scoreFrom} />
-                      </span>
-                      <span className="text-subhead text-[var(--label-2)]">/100</span>
-                    </div>
-                  ) : (
-                    <button
-                      type="button"
-                      className="result-head-score -mx-2 flex min-h-11 items-baseline gap-1 self-start rounded-[var(--radius-xs)] px-2 text-left"
-                      onClick={() => setAdjustOpen(true)}
-                      aria-label={tx("composer.score_of_100_adjust_the_set", { total: playlist.score.total })}
-                      data-testid="score-button"
-                    >
-                      <span className="score-stat tabular-nums text-[var(--tint)]" data-testid="score-value">
-                        <ScoreCounter key={setKey} value={playlist.score.total} from={scoreFrom} />
-                      </span>
-                      <span className="text-subhead text-[var(--label-2)]">/100</span>
-                      <SlidersHorizontal
-                        size={16}
-                        strokeWidth={2}
-                        className="ml-1 self-center text-[var(--label-3)]"
-                        aria-hidden
-                      />
-                    </button>
-                  )}
                   <motion.p
                     key={`verdict-text-${setKey}`}
                     initial={fresh ? { opacity: 0 } : false}

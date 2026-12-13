@@ -1,20 +1,23 @@
 "use client";
 import { favouriteTable, isFavouriteSide, type SongFilters } from "@tdj/core";
-import { History, ListPlus } from "lucide-react";
+import { ChevronRight, History, ListPlus } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { EmptyState } from "@/components/EmptyState";
 import { FeaturedCard } from "@/components/FeaturedCard";
 import { Group, Row } from "@/components/Form";
 import { LibraryRow, libraryItem } from "@/components/library/LibraryRow";
 import { SEARCH_FOCUS_EVENT } from "@/components/Nav";
+import { NightCover } from "@/components/NightCover";
 import { PageHeader } from "@/components/PageHeader";
 import { Sheet } from "@/components/Sheet";
 import { orchestraLabel } from "@/components/search/SearchChips";
+import { SectionAction, Shelf, ShelfSkeleton } from "@/components/ui/Shelf";
 import { SmartSearchField, SmartSearchResults } from "@/components/ui/SmartSearch";
+import { orchestraPlaceholder } from "@/lib/artwork";
 import { favouritesOf } from "@/lib/favourites";
 import { useMediaQuery } from "@/lib/hooks";
 import { fmtNumber, t as tx } from "@/lib/i18n";
+import { nightSub } from "@/lib/nightName";
 import { orchestraQuery } from "@/lib/orchestraName";
 import { PlayListContext, tapPlay } from "@/lib/playback";
 import type { Version } from "@/lib/smartSearch";
@@ -53,6 +56,7 @@ export default function Library() {
   const [recent, setRecent] = useState<string[]>([]);
   const [findAt, setFindAt] = useState<{ i: number; n: number }>({ i: -1, n: 0 });
   const memory = useStore((s) => s.memory);
+  const history = useStore((s) => s.history);
   const desktop = useMediaQuery("(hover: hover) and (pointer: fine)");
   // the DJ's dancer favourites (this device's memory): sent with the query so the ♥ chip counts and filters them
   const favourites = useMemo(() => {
@@ -105,19 +109,34 @@ export default function Library() {
   );
   // 2026-11 ("the search is so slow"): the orchestra lists (~800 rows in the sheet, each number formatted) are built
   // once per catalogue, not on every keystroke; React reuses the same elements while the DJ types
-  const topRows = useMemo(
+  const topCards = useMemo(
     () =>
-      byCount
-        .slice(0, 30)
-        .map((o) => (
-          <Row
-            key={o.id}
-            label={orchestraLabel(o.name)}
-            value={fmtNumber(o.count)}
-            chevron
-            onClick={() => setQ(orchestraQuery(o.name))}
-          />
-        )),
+      byCount.slice(0, 30).map((o) => {
+        const name = orchestraLabel(o.name);
+        const ph = orchestraPlaceholder(o.id, o.name);
+        return (
+          <li key={o.id}>
+            <button
+              type="button"
+              className="shelf-card shelf-card-artist"
+              onClick={() => setQ(orchestraQuery(o.name))}
+              data-testid="library-orchestra"
+            >
+              <span
+                className="shelf-art shelf-art-round shelf-monogram"
+                style={{ background: `linear-gradient(150deg, ${ph.from}, ${ph.to})` }}
+                aria-hidden
+              >
+                {ph.initials}
+              </span>
+              <span className="shelf-card-title" lang="es">
+                {name}
+              </span>
+              <span className="shelf-card-sub tabular-nums">{fmtNumber(o.count)}</span>
+            </button>
+          </li>
+        );
+      }),
     [byCount, setQ],
   );
   const allRows = useMemo(
@@ -179,7 +198,7 @@ export default function Library() {
       ? data?.groups?.find((g) => g.orchestraId === order[i]!.song.orchestraId)
       : undefined;
   return (
-    <div className="mx-auto max-w-[720px]">
+    <div className="rc mx-auto max-w-[720px]">
       <PageHeader
         title={tx("library.library")}
         subtitle={
@@ -256,7 +275,82 @@ export default function Library() {
       </PlayListContext.Provider>
       {!searching && (
         <>
-          <EmptyState action={<FeaturedCard />}>{tx("library.type_an_orchestra_singer_title_or")}</EmptyState>
+          {/* 2026-12 (the redesign of the browsing pages): the Library opens on its peers — the orchestras as a
+              shelf of round monograms (a tap searches the orchestra, as its row did), then the DJ's recent nights
+              by their covers — in place of a 30-row list under an empty-state drawing */}
+          {meta ? (
+            <Shelf
+              title={tx("library.orchestras_by_recordings")}
+              footer={tx("library.the_number_beside_an_orchestra_is")}
+              testId="library-orchestras"
+              action={
+                <SectionAction onClick={() => setShowAll(true)} testId="library-all-orchestras">
+                  {tx("library.see_all")}
+                  <span className="sr-only">
+                    {" "}
+                    {tx("library.orchestras_2", { length: fmtNumber(meta.orchestras.length) })}
+                  </span>
+                </SectionAction>
+              }
+            >
+              {topCards}
+            </Shelf>
+          ) : (
+            <section className="shelf min-w-0">
+              <div className="shelf-head">
+                <h2 className="shelf-title">{tx("library.orchestras_by_recordings")}</h2>
+              </div>
+              <ShelfSkeleton round label={tx("library.loading_orchestras")} />
+            </section>
+          )}
+          {history.length > 0 && (
+            <Shelf
+              title={tx("library.recent_nights")}
+              testId="library-nights"
+              action={
+                <Link
+                  href="/history"
+                  className="shelf-action"
+                  data-testid="library-all-nights"
+                  draggable={false}
+                >
+                  {tx("library.see_all")}
+                  <span className="sr-only"> {tx("history.history")}</span>
+                  <ChevronRight size={16} strokeWidth={2.5} aria-hidden />
+                </Link>
+              }
+            >
+              {history.slice(0, 12).map((h) => (
+                <li key={h.id}>
+                  <Link
+                    href={`/history#night=${h.id}`}
+                    className="shelf-card"
+                    data-testid="library-night"
+                    draggable={false}
+                  >
+                    <NightCover
+                      night={h.playlist}
+                      coverSeed={h.coverSeed}
+                      size={144}
+                      className="shelf-art"
+                      badge={
+                        <span
+                          className="night-cover-score"
+                          role="img"
+                          aria-label={tx("history.score_2", { score: h.score })}
+                        >
+                          {h.score}
+                        </span>
+                      }
+                    />
+                    <span className="shelf-card-title">{h.title}</span>
+                    <span className="shelf-card-sub">{nightSub(h.playlist)}</span>
+                  </Link>
+                </li>
+              ))}
+            </Shelf>
+          )}
+          <FeaturedCard className="library-featured" />
           <Group header={tx("search.try")} footer={tx("search.syntax_tip")}>
             <div className="flex flex-wrap gap-1.5 px-4 py-3" data-testid="library-examples">
               {EXAMPLES.map((x) => (
@@ -296,21 +390,6 @@ export default function Library() {
             </Group>
           )}
         </>
-      )}
-      {!searching && meta && (
-        <Group
-          header={tx("library.orchestras_by_recordings")}
-          footer={tx("library.the_number_beside_an_orchestra_is")}
-        >
-          {topRows}
-          <Row
-            label={tx("library.all_orchestras")}
-            value={tx("library.orchestras_2", { length: fmtNumber(meta.orchestras.length) })}
-            data-testid="library-all-orchestras"
-            chevron
-            onClick={() => setShowAll(true)}
-          />
-        </Group>
       )}
       <Sheet
         open={showAll}

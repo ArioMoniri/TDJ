@@ -266,7 +266,7 @@ export default function HistoryPage() {
     downloadBlob("tdj-history.json", JSON.stringify(history, null, 2), "application/json");
 
   return (
-    <div className="mx-auto max-w-[720px] lg:max-w-[1100px]">
+    <div className="rc mx-auto max-w-[720px] lg:max-w-[1100px]">
       <ImportNightSheet />
       <PageHeader
         title={tx("history.history")}
@@ -338,7 +338,12 @@ export default function HistoryPage() {
           {tx("history.on_this_device")}
         </p>
       )}
-      {!overridesReady && <SkeletonRows n={5} label={tx("history.loading")} art={false} />}
+      {!overridesReady && (
+        // 2026-12: the rows History will show, in the card they will sit in (a cover's square and two lines)
+        <div className="group-inset history-covers mt-2">
+          <SkeletonRows n={5} label={tx("history.loading")} size={56} />
+        </div>
+      )}
       {overridesReady && history.length === 0 && (
         <EmptyState
           action={

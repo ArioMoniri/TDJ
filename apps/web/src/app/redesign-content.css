@@ -1,0 +1,514 @@
+/* 2026-12 — the content of the browsing pages (the Compose result, Library, Database, History), drawn the way a
+   music library draws it: the artwork leads, rows are 56–64 px with the separator inset to the text edge, sections
+   carry a bold title with "See all", peers sit on shelves that scroll sideways, and the night's header is an album
+   page (a large cover, a wash of its ground colour behind the title, Play and Export as a capsule pair).
+
+   Rules of this sheet:
+   - Content sits on the plain surface. Nothing here draws glass, a backdrop filter or a blur.
+   - Nothing here moves: no transform, no keyframes. Colour and opacity change at most (150 ms), so the calm modes
+     (Reduce Motion, Battery saver) have nothing to still.
+   - Every rule is scoped to a content container (`.rc` on a page body, `.result-layout`, `.tanda-card`, `.shelf`,
+     `.night-head`), so the Booth, the bars, the sidebar, the sheets' chrome and Settings keep their own look. */
+
+/* ── Artwork: continuous corners, a hairline and a soft ambient shadow ─────────────────────────────────────── */
+.rc,
+.result-layout,
+.tanda-card,
+.shelf {
+  --art-edge: inset 0 0 0 0.5px rgb(var(--text) / 0.1);
+  --art-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 3px 8px -2px rgb(0 0 0 / 0.14);
+  --art-shadow-l: 0 2px 4px rgb(0 0 0 / 0.06), 0 10px 24px -6px rgb(0 0 0 / 0.22);
+}
+:is(.rc, .result-layout, .tanda-card) .art,
+:is(.rc, .result-layout, .tanda-card) .booth-art {
+  border-radius: 8px;
+  box-shadow: var(--art-shadow);
+}
+/* the hairline sits over the image (an inset shadow would be painted under it) */
+:is(.rc, .result-layout, .tanda-card) .art::after,
+:is(.rc, .result-layout, .tanda-card) .booth-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--art-edge);
+  pointer-events: none;
+}
+:is(.rc, .result-layout, .tanda-card) .booth-art {
+  position: relative;
+}
+:is(.rc, .result-layout, .tanda-card) .tanda-art .booth-art {
+  border-radius: clamp(6px, calc(var(--tanda-art, 32px) * 0.18), 12px);
+}
+:is(.rc, .shelf) .night-cover {
+  border-radius: 8px;
+  box-shadow: var(--art-edge), var(--art-shadow);
+}
+@supports (corner-shape: superellipse(1.5)) {
+  :is(.rc, .result-layout, .tanda-card, .shelf)
+    :is(.art, .booth-art, .night-cover, .shelf-art, .skeleton-art),
+  :is(.rc, .result-layout, .tanda-card) :is(.art, .booth-art)::after {
+    corner-shape: superellipse(1.5);
+  }
+  .shelf .shelf-art.shelf-art-round {
+    corner-shape: round;
+  }
+}
+
+/* ── Sections: a title-3 bold header in the primary colour, with its action on the same line ─────────────── */
+:is(.rc, .result-layout) .section-head,
+#setup-summary > .section-head,
+.shelf-title {
+  font-size: var(--text-title3);
+  line-height: var(--text-title3--line-height);
+  font-weight: 700;
+  letter-spacing: -0.012em;
+  color: var(--label);
+}
+:is(.rc, .result-layout) .section-head,
+#setup-summary > .section-head {
+  margin: var(--space-8) 0 var(--space-2);
+}
+/* a header that carries its own trailing button keeps the button at text size */
+:is(.rc, .result-layout) .section-head .btn-plain {
+  font-size: var(--text-body);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.shelf {
+  margin-top: var(--space-8);
+}
+.shelf-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: 0 var(--cell-px);
+}
+.shelf-title {
+  min-width: 0;
+}
+.shelf-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  min-height: 44px;
+  margin-right: -6px;
+  padding: 0 6px;
+  border-radius: var(--radius-xs);
+  color: var(--tint);
+  font-size: var(--text-subhead);
+  line-height: var(--text-subhead--line-height);
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+.shelf-action:active {
+  opacity: 0.6;
+}
+
+/* ── Shelves: a row of peers that scrolls sideways and snaps to each card ────────────────────────────────── */
+.shelf-row {
+  --shelf-w: 132px;
+  --shelf-bleed: 16px; /* the page's side padding on a phone (layout.tsx: `px-4`) */
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin: 0 calc(-1 * var(--shelf-bleed));
+  padding: 6px calc(var(--shelf-bleed) + var(--cell-px)) 14px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: calc(var(--shelf-bleed) + var(--cell-px));
+  scrollbar-width: none;
+  list-style: none;
+  border-radius: var(--radius-xs);
+}
+.shelf-row::-webkit-scrollbar {
+  display: none;
+}
+.shelf-row > li,
+.shelf-row > .shelf-card {
+  flex: none;
+  scroll-snap-align: start;
+}
+/* from a tablet up the page column has its own edge: the row ends there and its last card fades into it */
+@media (min-width: 600px) {
+  .shelf-row {
+    --shelf-w: 148px;
+    --shelf-bleed: 0px;
+    gap: 18px;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 32px), transparent);
+  }
+}
+.shelf-card {
+  display: flex;
+  flex-direction: column;
+  width: var(--shelf-w);
+  min-height: 44px;
+  text-align: left;
+  border-radius: var(--radius-xs);
+  transition: opacity var(--dur-xs) var(--ease-settle);
+  -webkit-tap-highlight-color: transparent;
+}
+.shelf-card:active {
+  opacity: 0.7;
+}
+.shelf-card-artist {
+  --shelf-w: 108px;
+  align-items: center;
+  text-align: center;
+}
+@media (min-width: 600px) {
+  .shelf-card-artist {
+    --shelf-w: 124px;
+  }
+}
+.shelf-art,
+.shelf-card > .night-cover {
+  display: block;
+  /* biome-ignore lint/complexity/noImportantStyles: the cover's size is an inline style (components/NightCover.tsx) */
+  width: var(--shelf-w) !important;
+  /* biome-ignore lint/complexity/noImportantStyles: as above */
+  height: var(--shelf-w) !important;
+  border-radius: 10px;
+  box-shadow: var(--art-edge), var(--art-shadow-l);
+}
+.shelf-art.skeleton {
+  box-shadow: none;
+}
+.shelf-art-round {
+  border-radius: 999px;
+}
+.shelf-monogram {
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 2rem;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.28);
+}
+@media (hover: hover) {
+  .shelf-card:hover > :is(.shelf-art, .night-cover) {
+    filter: brightness(0.92);
+  }
+}
+.shelf-card-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  max-width: 100%;
+  margin-top: 8px;
+  font-size: var(--text-subhead);
+  line-height: 1.2rem;
+  font-weight: 600;
+  color: var(--label);
+  overflow-wrap: anywhere;
+}
+.shelf-card-sub {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  max-width: 100%;
+  margin-top: 1px;
+  font-size: var(--text-footnote);
+  line-height: var(--text-footnote--line-height);
+  color: var(--label-2);
+}
+.library-featured.library-featured {
+  width: 100%;
+  margin-top: var(--space-6);
+}
+
+/* ── The night's header: an album page ───────────────────────────────────────────────────────────────────── */
+.night-head.night-head {
+  --night-tone: #eedfd3;
+  --wash: 22%;
+  /* where the wash thins and where it has left the card: on a phone the title sits under the cover (the wash runs
+     past it), from 600 px beside it. Either way it is under 8 % (light) / 17 % (dark) where the capsules and the
+     score stand, so their accent-coloured text keeps 4.5:1 on every cover family (measured on the darkest one). */
+  --wash-mid: 270px;
+  --wash-end: 380px;
+  padding: var(--space-5) var(--cell-px) var(--space-4);
+  /* a static gradient of the cover's ground colour, behind the cover and the title: no blur, nothing animated */
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--night-tone) var(--wash), rgb(var(--bg-cell))) 0,
+    color-mix(in srgb, var(--night-tone) calc(var(--wash) * 0.35), rgb(var(--bg-cell))) var(--wash-mid),
+    rgb(var(--bg-cell)) var(--wash-end)
+  );
+  background-repeat: no-repeat;
+}
+:root[data-theme="dark"] .night-head.night-head {
+  --wash: 46%;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .night-head.night-head {
+    --wash: 46%;
+  }
+}
+.night-head-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.night-head .night-head-cover {
+  border-radius: 12px;
+  box-shadow:
+    inset 0 0 0 0.5px rgb(var(--text) / 0.1),
+    0 2px 6px rgb(0 0 0 / 0.08),
+    0 18px 36px -12px color-mix(in srgb, var(--night-tone) 50%, rgb(0 0 0 / 0.5));
+}
+@supports (corner-shape: superellipse(1.5)) {
+  .night-head .night-head-cover {
+    corner-shape: superellipse(1.5);
+  }
+}
+.night-head-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: stretch;
+  min-width: 0;
+  text-align: center;
+}
+.night-head-title {
+  display: flex;
+  flex-direction: column;
+  max-width: 100%;
+}
+.night-head-name {
+  font-size: var(--text-title1);
+  line-height: var(--text-title1--line-height);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--label);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.night-head-sub {
+  margin-top: 2px;
+  font-family: var(--font-sans, inherit);
+  font-size: var(--text-subhead);
+  line-height: var(--text-subhead--line-height);
+  font-weight: 400;
+  color: var(--label-2);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.night-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-self: stretch;
+  margin-top: var(--space-4);
+}
+/* Play is the wider of the pair, so "Play the night" stays on one line beside Export on a 393 px phone; narrower
+   than that (or at a large text size) the two stack */
+.night-head-btn {
+  flex: 1 1 6.5rem;
+  min-width: 0;
+}
+.night-head-btn:first-child {
+  flex: 1.4 1 10.75rem;
+}
+/* (at 200 % text on a 320 px phone a label wraps inside its capsule; it never pushes the row past the edge) */
+.night-head-btn > .btn {
+  min-height: 48px;
+  padding: 6px 16px;
+  line-height: 1.2;
+  text-align: center;
+}
+.night-head-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-width: 0;
+  margin-top: var(--space-1);
+}
+.night-head-rate {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+}
+.night-head .score-stat {
+  font-size: 2.125rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+/* from 600 px the cover sits beside the words, as an album page does on a wide screen */
+@media (min-width: 600px) {
+  .night-head.night-head {
+    --wash-mid: 110px;
+    --wash-end: 240px;
+    padding: var(--space-5) var(--space-5) var(--space-4);
+  }
+  .night-head-hero {
+    flex-direction: row;
+    align-items: stretch;
+    gap: var(--space-5);
+  }
+  .night-head-text {
+    flex: 1;
+    align-items: flex-start;
+    justify-content: flex-end;
+    align-self: stretch;
+    text-align: left;
+  }
+  .night-head-actions {
+    align-self: flex-start;
+    margin-top: var(--space-3);
+  }
+  .night-head-btn,
+  .night-head-btn:first-child {
+    flex: none;
+  }
+  .night-head-btn > .btn {
+    min-height: 44px;
+    padding-inline: 22px;
+  }
+}
+
+/* ── Tanda cards: the cover leads; the sides are a 60 px list with inset separators ──────────────────────── */
+.tanda-card {
+  --row-art: 44px;
+  /* where a side's text starts: the row's padding, the number's slot (44 − 12 px margin), the cover, two gaps */
+  --row-text-edge: calc(var(--cell-px) + 32px + var(--space-3) + var(--row-art) + var(--space-3));
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+}
+.tanda-card .cell[data-leading="art"] {
+  padding-block: 14px 10px;
+}
+/* the cover stays at the top of a tall header (type, picks, tone under the name); the rest centres as it did */
+.tanda-card .cell[data-leading="art"] > .tanda-play {
+  align-self: flex-start;
+}
+.tanda-card .cell[data-leading="art"] h3 {
+  font-size: 1.1875rem;
+  line-height: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.012em;
+}
+.tanda-card ol > li .cell {
+  min-height: 60px;
+  padding-block: 8px;
+}
+.tanda-card ol > li .art[data-size="s"] {
+  width: var(--row-art);
+  height: var(--row-art);
+  font-size: 0.8125rem;
+}
+.tanda-card ol > li + li > .cell {
+  position: relative;
+}
+.tanda-card ol > li + li > .swipe-row::before,
+.tanda-card ol > li + li > .cell::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: var(--row-text-edge);
+  height: var(--separator-w);
+  background: var(--separator);
+  z-index: 1;
+  pointer-events: none;
+}
+.tanda-card .row-title,
+.rc .cell[data-leading="art"] [data-testid="row-play"] > span > .fit:first-child,
+.result-layout .cell[data-leading="art"] [data-testid="row-play"] .text-headline {
+  font-weight: 600;
+}
+.tanda-card [data-testid="row-meta"] {
+  margin-top: 1px;
+}
+/* the playing side: the bars stand in its number's place, its title takes the accent */
+.tanda-card .row-now .row-title,
+:is(.rc, .result-layout) .cell.row-now [data-testid="row-play"] :is(.fit:first-child, .text-headline) {
+  color: var(--tint-text);
+}
+/* the card's own rows under the sides (Add song, Listen, the cortina) read as its footer: one size down, and one
+   full-width hairline parts them from the list */
+.tanda-card ol + div,
+.tanda-card ol + [data-testid="cortina-row"] {
+  position: relative;
+}
+.tanda-card ol + div::before,
+.tanda-card ol + [data-testid="cortina-row"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: var(--cell-px);
+  height: var(--separator-w);
+  background: var(--separator);
+  pointer-events: none;
+}
+.tanda-card [data-testid="cortina-row"] .cell,
+.tanda-card [data-testid="listen-row"],
+.tanda-card [data-testid="tanda-add-song"] {
+  font-size: var(--text-subhead);
+  line-height: var(--text-subhead--line-height);
+}
+
+/* ── List rows on the pages: 60 px, a semibold title, a subhead second line ──────────────────────────────── */
+:is(.rc, .result-layout) .cell[data-leading="art"] {
+  min-height: 60px;
+}
+.rc .history-covers .cell {
+  min-height: 72px;
+}
+.rc .history-covers .cell > .min-w-0 > :first-child {
+  font-weight: 600;
+}
+.rc .history-covers .cell-sub {
+  font-size: var(--text-subhead);
+  line-height: var(--text-subhead--line-height);
+}
+.skeleton-art {
+  border-radius: 8px;
+}
+
+/* ── Empty states: the drawing, one line that reads as a sentence, then the action ───────────────────────── */
+.rc [data-testid="empty-state"] {
+  padding-block: var(--space-8);
+}
+.rc [data-testid="empty-state"] > p {
+  max-width: 34ch;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  text-wrap: balance;
+}
+
+@media (prefers-contrast: more) {
+  .night-head.night-head {
+    background-image: none;
+  }
+}
+@media print {
+  .night-head.night-head {
+    background-image: none;
+  }
+  .shelf {
+    display: none;
+  }
+}
+
+/* Links and cover images are draggable by default; on these pages a native drag would steal a pointer gesture that
+   began on the floating player above them (and a shelf is swiped, never dragged out of the page). */
+:is(.rc, .shelf) :is(a, img) {
+  -webkit-user-drag: none;
+}

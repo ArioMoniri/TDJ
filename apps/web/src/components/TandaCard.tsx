@@ -330,7 +330,7 @@ function TandaCardImpl({
                 it — this tanda only, or from here to the end */}
             <TandaPlayCover list={playList} tanda={i}>
               <span aria-hidden>
-                <TandaArt tanda={t} size={44} badge={i + 1} testId="tanda-card-art" />
+                <TandaArt tanda={t} size={56} badge={i + 1} testId="tanda-card-art" />
               </span>
             </TandaPlayCover>
             <span className="min-w-0 flex-1">
