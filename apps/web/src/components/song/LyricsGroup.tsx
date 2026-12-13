@@ -86,27 +86,37 @@ export function LyricsGroup({
   const credit =
     l?.source === "paste"
       ? t("song.lyrics_yours")
-      : l?.source === "musixmatch"
-        ? `${t("song.lyrics_from", { source: "Musixmatch" })}${l.copyright ? ` ${l.copyright}` : ""}${l.partial ? ` ${t("song.lyrics_partial")}.` : ""}`
-        : l?.match
-          ? t(l.match.kind === "work" ? "song.lyrics_credit_work" : "song.lyrics_credit", {
-              artist: l.match.artist,
-              title: l.match.title,
-            })
-          : null;
+      : // 2026-12: the words came with the DJ's own file (a .lrc beside it, or its tags): nothing was looked up
+        l?.source === "file"
+        ? t("song.lyrics_file")
+        : l?.source === "musixmatch"
+          ? `${t("song.lyrics_from", { source: "Musixmatch" })}${l.copyright ? ` ${l.copyright}` : ""}${l.partial ? ` ${t("song.lyrics_partial")}.` : ""}`
+          : l?.match
+            ? t(l.match.kind === "work" ? "song.lyrics_credit_work" : "song.lyrics_credit", {
+                artist: l.match.artist,
+                title: l.match.title,
+              })
+            : null;
   // 2026-11 (the owner: "the credit line is long") — the play view says the source in one line, the full credits
   // behind an ⓘ; the sheets keep the full footer
   const [credits, setCredits] = useState(false);
-  const sourceName = l?.source === "musixmatch" ? "Musixmatch" : l?.source === "paste" ? null : "LRCLIB";
+  const sourceName =
+    l?.source === "musixmatch"
+      ? "Musixmatch"
+      : l?.source === "paste" || l?.source === "file"
+        ? null
+        : "LRCLIB";
   const sourceLine = !l
     ? null
     : l.source === "paste"
       ? t("song.lyrics_source_yours")
-      : l.match?.kind === "work"
-        ? t("song.lyrics_source_other", { source: sourceName ?? "" })
-        : sourceName
-          ? t("song.lyrics_source", { source: sourceName })
-          : null;
+      : l.source === "file"
+        ? t("song.lyrics_source_file")
+        : l.match?.kind === "work"
+          ? t("song.lyrics_source_other", { source: sourceName ?? "" })
+          : sourceName
+            ? t("song.lyrics_source", { source: sourceName })
+            : null;
   const footer = (
     <>
       {credit && (

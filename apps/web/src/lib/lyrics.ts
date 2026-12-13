@@ -50,7 +50,8 @@ export interface Lyrics {
   partial?: boolean;
   fetchedAt: string;
 }
-export type LyricsSource = "lrclib" | "musixmatch" | "paste";
+/** "file": the DJ's own audio file carries them (a sidecar .lrc, its tags), read on this device (2026-12) */
+export type LyricsSource = "lrclib" | "musixmatch" | "paste" | "file";
 
 /** "[01:02.50] Text" lines → timed lines (several stamps on one line each count; metadata tags dropped) */
 export function parseLrc(text: string): LyricLine[] {
@@ -325,6 +326,66 @@ export function pastedLyrics(text: string, at = new Date()): Lyrics {
     : { state: "none", source: "paste", fetchedAt };
 }
 
+/**
+ * 2026-12 — what the DJ's own file says its lyrics are (lib/booth/sources/local.ts reads a sidecar .lrc or the
+ * tags: ID3 USLT / SYLT, MP4 ©lyr, Vorbis LYRICS): `text` as written, `lines` the tag's own timed lines.
+ */
+export interface FileLyricsText {
+  text?: string;
+  lines?: LyricLine[];
+}
+/**
+ * A file's lyrics, read as a paste is (LRC stamps in the text make them synced); the tag's timed lines serve when
+ * the text has none.
+ */
+export function fileLyrics(x: FileLyricsText, at = new Date()): Lyrics {
+  const fromText = pastedLyrics(x.text ?? "", at);
+  if (fromText.state === "synced") return { ...fromText, source: "file" };
+  const lines = (x.lines ?? []).filter((l) => Number.isFinite(l.at) && typeof l.text === "string");
+  if (lines.length >= 2)
+    return {
+      state: "synced",
+      lines,
+      plain:
+        fromText.plain ??
+        lines
+          .map((l) => l.text)
+          .join("\n")
+          .trim(),
+      source: "file",
+      fetchedAt: fromText.fetchedAt,
+    };
+  return { ...fromText, source: "file" };
+}
+/** asks the DJ's linked folder for a side's lyrics; null: no file matched, or it carries none */
+export type FileLyricsReader = (songId: string) => Promise<FileLyricsText | null>;
+/** how long a file may take to answer before LRCLIB is asked instead (a folder that does not answer) */
+const FILE_LYRICS_WAIT_MS = 8000;
+/** in the browser: the linked music folder (loaded on first use, never on the server or in a test) */
+const linkedFolder: FileLyricsReader | null =
+  typeof window !== "undefined" && typeof indexedDB !== "undefined"
+    ? (id) => import("./booth/sources/local").then((m) => m.localLyricsFor(id))
+    : null;
+/** the file's lyrics for a side, or null. Never throws and never waits for long: lyrics are best-effort. */
+async function fromFile(id: string, read: FileLyricsReader | null): Promise<Lyrics | null> {
+  if (!read) return null;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const x = await Promise.race([
+      read(id),
+      new Promise<null>((r) => {
+        timer = setTimeout(() => r(null), FILE_LYRICS_WAIT_MS);
+      }),
+    ]);
+    const l = x ? fileLyrics(x) : null;
+    return l && l.state !== "none" ? l : null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export type LadderSong = Pick<Song, "id" | "title" | "orchestra" | "singer" | "durationSec"> & {
   altTitles?: string[];
 };
@@ -364,15 +425,24 @@ export function bestLyrics(all: readonly LrclibRecord[], s: LadderSong, at = new
 }
 
 const inflight = new Map<string, Promise<Lyrics>>();
-/** the side's lyrics: the DJ's own, this device's copy, else LRCLIB (the whole ladder), cached either way */
-export function loadLyrics(s: LadderSong, f: typeof fetch = (u, i) => fetch(u, i)): Promise<Lyrics> {
+/**
+ * The side's lyrics: the DJ's own (a pick or a paste), then the DJ's own file (a sidecar .lrc or its tags: no
+ * request is made when it carries them), then this device's copy, else LRCLIB (the whole ladder), cached.
+ */
+export function loadLyrics(
+  s: LadderSong,
+  f: typeof fetch = (u, i) => fetch(u, i),
+  file: FileLyricsReader | null = linkedFolder,
+): Promise<Lyrics> {
   const own = ownLyrics(s.id);
   if (own) return Promise.resolve(own);
-  const hit = cachedLyrics(s.id);
-  if (hit) return Promise.resolve(hit);
   const running = inflight.get(s.id);
   if (running) return running;
   const p = (async () => {
+    const mine = await fromFile(s.id, file);
+    if (mine) return mine;
+    const hit = cachedLyrics(s.id);
+    if (hit) return hit;
     const { all, answered } = await lrclibRecords(s, f);
     if (!answered) throw new Error("lrclib");
     const l = bestLyrics(all, s);

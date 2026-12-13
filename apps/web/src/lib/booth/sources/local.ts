@@ -21,7 +21,7 @@ import {
 } from "../persist";
 import type { BoothRow } from "../plan";
 import { type FolderEntry, isAudioName, matchAll, matchOne } from "./localMatch";
-import { readTags, TAG_HEAD_BYTES } from "./tags";
+import { decodeLyricsText, readTagLyrics, readTags, TAG_HEAD_BYTES, type TagLyrics } from "./tags";
 import type { PlanEntity, PreparedItem, SourceAdapter } from "./types";
 
 interface DecodeCtx {
@@ -47,6 +47,17 @@ type PermHandle = FileSystemDirectoryHandle & {
 const TAG_READ_MAX = 4000;
 /** Decoded buffers held at once (the current, the next and the one being prefetched). */
 const BUFFERS_MAX = 3;
+/** 2026-12, lyrics from the DJ's files: a sidecar .lrc larger than this is not read */
+const LRC_BYTES_MAX = 1024 * 1024;
+/** tags that end past the head (a large cover before the lyrics) are read up to this far, never further */
+const LYRICS_READ_MAX = 8 * 1024 * 1024;
+/** a file's lyrics are kept (the text only) for this many files */
+const LYRICS_KEPT_MAX = 200;
+/** a file's sidecar: "Tangos/Malena.mp3" → "tangos/malena" (the .lrc beside it has the same name, whatever its case) */
+const sidecarKey = (path: string) => path.replace(/\.[^./]+$/, "").toLowerCase();
+const isLrcName = (name: string) => /\.lrc$/i.test(name);
+/** every adapter of this page (the Booth's, the mini player's): the lyrics ask whichever holds the folder */
+const live = new Set<LocalAdapter>();
 
 /**
  * The DJ's own files (round7-booth.md §8.1): a folder linked once (File System Access on Chromium, a persisted
@@ -66,8 +77,13 @@ export class LocalAdapter implements SourceAdapter {
   /** "granted" | "prompt" | "none" */
   permission: "granted" | "prompt" | "none" = "none";
   onChange: (() => void) | null = null;
+  /** 2026-12: the .lrc files of the folder by the audio file they sit beside (`sidecarKey`) */
+  private sidecars = new Map<string, { handle?: FileSystemFileHandle; file?: File }>();
+  private lyrics = new Map<string, Promise<TagLyrics | null>>();
 
-  constructor(private ctx: () => DecodeCtx | null) {}
+  constructor(private ctx: () => DecodeCtx | null) {
+    live.add(this);
+  }
 
   private changed() {
     this.onChange?.();
@@ -131,13 +147,17 @@ export class LocalAdapter implements SourceAdapter {
   /** Any browser: the `FileList` of an `<input type="file" webkitdirectory>`; kept for the session. */
   async useFileList(files: ArrayLike<File>, name = "folder"): Promise<void> {
     const list: Indexed[] = [];
+    const sidecars: LocalAdapter["sidecars"] = new Map();
     for (let i = 0; i < files.length; i++) {
       const f = files[i]!;
-      if (!isAudioName(f.name)) continue;
       const rel = (f as File & { webkitRelativePath?: string }).webkitRelativePath || f.name;
+      if (isLrcName(f.name)) sidecars.set(sidecarKey(rel), { file: f });
+      if (!isAudioName(f.name)) continue;
       list.push({ path: rel, name: f.name, size: f.size, lastModified: f.lastModified, file: f });
     }
     this.entries = list;
+    this.sidecars = sidecars;
+    this.lyrics.clear();
     this.handle = null;
     this.permission = "granted";
     const top = list[0]?.path.split("/")[0];
@@ -152,6 +172,7 @@ export class LocalAdapter implements SourceAdapter {
 
   private async indexHandle(h: FileSystemDirectoryHandle): Promise<void> {
     const list: Indexed[] = [];
+    const sidecars: LocalAdapter["sidecars"] = new Map();
     const walk = async (dir: FileSystemDirectoryHandle, prefix: string, depth: number) => {
       if (depth > 12) return;
       const it = (dir as unknown as { entries(): AsyncIterable<[string, FileSystemHandle]> }).entries();
@@ -169,12 +190,16 @@ export class LocalAdapter implements SourceAdapter {
               lastModified: f.lastModified,
               handle: fh,
             });
-        }
+        } else if (isLrcName(name) && sidecars.size < 50_000)
+          // (only the handle is kept: the text is read when a side's lyrics are asked for)
+          sidecars.set(sidecarKey(`${prefix}${name}`), { handle: entry as FileSystemFileHandle });
         if (list.length >= 50_000) return;
       }
     };
     await walk(h, "", 0);
     this.entries = list;
+    this.sidecars = sidecars;
+    this.lyrics.clear();
     this.info = { name: h.name, files: list.length };
     await saveFolderInfo(this.info);
   }
@@ -182,6 +207,8 @@ export class LocalAdapter implements SourceAdapter {
   async forgetFolder(): Promise<void> {
     this.handle = null;
     this.entries = [];
+    this.sidecars = new Map();
+    this.lyrics.clear();
     this.info = null;
     this.permission = "none";
     await saveFolderHandle(null);
@@ -333,6 +360,51 @@ export class LocalAdapter implements SourceAdapter {
     return e ? this.fileOf(e) : null;
   }
 
+  /**
+   * 2026-12 — the lyrics the matched file of an item carries: the .lrc beside it (same folder, same name), else its
+   * tags (ID3 USLT / SYLT, MP4 ©lyr, Vorbis LYRICS). Null when there is no file or it carries none. Best-effort:
+   * never throws, reads a few hundred KB at most (the tags' own extent, capped), and has no part in `prepare` /
+   * `decode`: the bytes the Booth plays are read there, on their own.
+   */
+  lyricsFor(itemId: string): Promise<TagLyrics | null> {
+    const m = this.matches[itemId];
+    const e = m ? this.entries.find((x) => x.path === m.path) : undefined;
+    if (!e) return Promise.resolve(null);
+    const key = measurementKey(e.path, e.size, e.lastModified);
+    const hit = this.lyrics.get(key);
+    if (hit) return hit;
+    const p = this.readLyrics(e).catch(() => null);
+    this.lyrics.set(key, p);
+    if (this.lyrics.size > LYRICS_KEPT_MAX) this.lyrics.delete(this.lyrics.keys().next().value as string);
+    return p;
+  }
+  private async readLyrics(e: Indexed): Promise<TagLyrics | null> {
+    // 1. the sidecar: "Malena.lrc" beside "Malena.mp3" (some players write "Malena.mp3.lrc")
+    const side = this.sidecars.get(sidecarKey(e.path)) ?? this.sidecars.get(e.path.toLowerCase());
+    if (side) {
+      const f = side.file ?? (await side.handle?.getFile().catch(() => null)) ?? null;
+      if (f && f.size > 0 && f.size <= LRC_BYTES_MAX) {
+        const text = await f
+          .arrayBuffer()
+          .then((b) => decodeLyricsText(new Uint8Array(b)))
+          .catch(() => "");
+        if (text) return { text };
+      }
+    }
+    // 2. the tags: the head first; when they end past it (a cover before the lyrics), as far as they say, capped
+    const f = await this.fileOf(e);
+    if (!f) return null;
+    let upTo = Math.min(f.size, TAG_HEAD_BYTES);
+    for (let read = 0; read < 3; read++) {
+      const r = readTagLyrics(new Uint8Array(await f.slice(0, upTo).arrayBuffer()));
+      if (r.text || r.lines)
+        return { ...(r.text ? { text: r.text } : {}), ...(r.lines ? { lines: r.lines } : {}) };
+      if (!r.need || r.need <= upTo || r.need > LYRICS_READ_MAX || upTo >= f.size) return null;
+      upTo = Math.min(f.size, r.need);
+    }
+    return null;
+  }
+
   release(itemId: string) {
     this.buffers.delete(itemId);
     this.order = this.order.filter((x) => x !== itemId);
@@ -380,6 +452,24 @@ export class LocalAdapter implements SourceAdapter {
     const ids = items.filter((i) => i.kind !== "break").map((i) => i.id ?? String(i.n));
     return { matched: ids.filter((id) => !!this.matches[id]).length, total: ids.length };
   }
+}
+
+/**
+ * 2026-12 — the lyrics of a side from the DJ's linked folder (lib/lyrics.ts asks before it asks LRCLIB). Whichever
+ * adapter of this page holds the folder answers; with none yet (the Booth was not opened), one is made here and
+ * restores the folder as the others do. Never throws.
+ */
+let own: Promise<unknown> | null = null;
+export async function localLyricsFor(itemId: string): Promise<TagLyrics | null> {
+  try {
+    if (!live.size) own ??= new LocalAdapter(() => null).restore().catch(() => {});
+    if (own) await own;
+    for (const a of live) {
+      const l = await a.lyricsFor(itemId).catch(() => null);
+      if (l) return l;
+    }
+  } catch {}
+  return null;
 }
 
 /** The file's header facts; a header that cannot be read costs the decode nothing. */
