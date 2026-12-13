@@ -1884,6 +1884,21 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "connectors.connected_to_dropbox": "Dropbox'a bağlandı",
   "connectors.connected_with_google": "Google ile bağlandı",
   "connectors.connected_you_can_close_the_other": "Bağlandı. Diğer sekmeyi kapatabilirsiniz.",
+  "connectors.app_refused_own":
+    "Spotify, kendi Spotify uygulaman için bu hesabı kabul etmedi. developer.spotify.com/dashboard adresinde, uygulamanda şu üç şeyi kontrol et:",
+  "connectors.app_refused_built_in":
+    "Spotify bu hesabı kabul etmedi. Bu sürümle gelen Spotify uygulaması yalnızca 5 kişiyi listeleyebilir; kendi Spotify uygulamanı kullan: ücretsiz, birkaç dakika.",
+  "connectors.app_check_email":
+    "Settings → User Management içinde, giriş yaptığın Spotify hesabının e-postası yazıyor. Spotify bunu spotify.com/account adresinde Profili düzenle altında gösterir; Apple, Google veya Facebook e-postandan farklı olabilir.",
+  "connectors.app_check_premium": "Uygulamayı oluşturan Spotify hesabında Premium var.",
+  "connectors.app_check_wait": "Bir değişiklikten sonra birkaç dakika bekle, sonra Yeniden dene'ye bas.",
+  "connectors.app_refused_footer":
+    "Spotify küçük bir uygulamanın listelenmiş 5 kişiyi kabul etmesine izin verir ve uygulamanın sahibi olan hesapta Premium gerekir. T-DJ'de bir sorun yok.",
+  "connectors.spotify_said": "Spotify'ın yanıtı:",
+  "connectors.try_again": "Yeniden dene",
+  "connectors.log_in_again": "Spotify ile yeniden giriş yap",
+  "connectors.open_my_spotify_app_steps": "Spotify uygulamamın adımlarını göster",
+  "connectors.spotify_still_refuses": "Spotify bu hesabı hâlâ kabul etmiyor",
   "connectors.copied": "Kopyalandı",
   "connectors.copy_failed_select_the_text_and": "Kopyalanamadı; metni seçip elle kopyalayın",
   "connectors.copy_my_request": "İsteğimi kopyala",

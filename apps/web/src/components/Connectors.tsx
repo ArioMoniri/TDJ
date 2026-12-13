@@ -1,7 +1,8 @@
 "use client";
 import { ArrowRightLeft, HardDrive, KeyRound, ListVideo, UserRound, Webhook } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
-import { nativeInfo } from "@/lib/app/native";
+import { appLogin } from "@/lib/app/login";
+import { nativeInfo, spotifyClient } from "@/lib/app/native";
 import { APP } from "@/lib/app/target";
 import { t } from "@/lib/i18n";
 import { directLogout, type GoogleFeature, googleLoginUrl, useConnectors } from "@/lib/spotify";
@@ -101,6 +102,24 @@ export function Connectors() {
     if (APP) void nativeInfo().then((i) => setLinked(!!i.linkedServer));
   }, []);
   const showDirect = !APP || linked;
+  /** apps: whether the DJ signs in through their own Spotify app (the refusal sheet words it for that) */
+  const [ownApp, setOwnApp] = useState(false);
+  useEffect(() => {
+    if (APP && open === "notlisted") void spotifyClient().then((c) => setOwnApp(c.own));
+  }, [open]);
+  const [retrying, setRetrying] = useState(false);
+  const retrySpotify = async () => {
+    setRetrying(true);
+    try {
+      const s = await reload();
+      if (s?.user) {
+        setOpen(null);
+        toast(arrivalToast("spotify", null));
+      } else toast(t("connectors.spotify_still_refuses"));
+    } finally {
+      setRetrying(false);
+    }
+  };
   // back from a sign-in: say so once, clean the address
   useEffect(() => {
     const q = new URLSearchParams(location.search);
@@ -304,54 +323,118 @@ export function Connectors() {
         detents={["medium", "large"]}
         testId="spotify-not-listed"
       >
-        <Group header={t("connectors.why")} footer={t("connectors.spotify_limits_a_small_app_like")}>
-          <div className="cell">
-            <span className="whitespace-normal">{t("connectors.this_app_can_let_in_5")}</span>
-          </div>
-          {seats && (
-            <Row
-              label={t("connectors.seats_handed_out")}
-              value={t("connectors.of", { used: seats.used, max: seats.max })}
+        {APP ? (
+          <Group
+            header={t("connectors.why")}
+            footer={t("connectors.app_refused_footer")}
+            data-testid="not-listed-app"
+          >
+            <div className="cell">
+              <span className="whitespace-normal">
+                {t(ownApp ? "connectors.app_refused_own" : "connectors.app_refused_built_in")}
+              </span>
+            </div>
+            {spotify?.refusal && (
+              <div className="cell" id="not-listed-said">
+                <span className="whitespace-normal">
+                  <span className="text-ink-muted">{t("connectors.spotify_said")}</span>{" "}
+                  <span className="select-text">{spotify.refusal}</span>
+                </span>
+              </div>
+            )}
+            {ownApp &&
+              (["app_check_email", "app_check_premium", "app_check_wait"] as const).map((k, i) => (
+                <div className="cell" key={k}>
+                  <span className="whitespace-normal">
+                    {i + 1}. {t(`connectors.${k}`)}
+                  </span>
+                </div>
+              ))}
+            {ownApp && (
+              <ActionRow
+                label={t("connectors.try_again")}
+                onClick={retrySpotify}
+                busy={retrying}
+                id="not-listed-retry"
+              />
+            )}
+            {ownApp && (
+              <ActionRow
+                label={t("connectors.log_in_again")}
+                onClick={() => {
+                  setOpen(null);
+                  void appLogin("spotify", "/settings?section=connections");
+                }}
+                id="not-listed-login"
+              />
+            )}
+            <ActionRow
+              label={t(ownApp ? "connectors.open_my_spotify_app_steps" : "guide.spotify_own.title")}
+              onClick={() => {
+                setOtherWays(false);
+                setOpen(null);
+                window.dispatchEvent(
+                  new CustomEvent(OPEN_GUIDE, { detail: { service: "spotify", guide: "spotify_own" } }),
+                );
+              }}
+              id="not-listed-own-app"
             />
-          )}
-          {pub?.ownerContact && (
-            <Row
-              tile={
-                <Tile color="#636366">
-                  <UserRound size={16} strokeWidth={2} />
-                </Tile>
-              }
-              label={t("connectors.organiser")}
-              value={<span className="select-all">{pub.ownerContact}</span>}
-              id="not-listed-contact"
+            <ActionRow
+              label={otherWays ? t("connectors.hide_other_ways") : t("connectors.other_ways")}
+              onClick={() => setOtherWays((v) => !v)}
+              id="not-listed-other"
             />
-          )}
-          <ActionRow
-            label={requestCopied ? t("connectors.copied") : t("connectors.copy_my_request")}
-            onClick={copyRequest}
-            id="not-listed-copy"
-          />
-          <div className="cell">
-            <span className="whitespace-normal">{t("spotify_own.not_listed_own")}</span>
-          </div>
-          <ActionRow
-            label={t("guide.spotify_own.title")}
-            onClick={() => {
-              setOtherWays(false);
-              setOpen(null);
-              // the one guide for a DJ's own Spotify app is in the guided list
-              window.dispatchEvent(
-                new CustomEvent(OPEN_GUIDE, { detail: { service: "spotify", guide: "spotify_own" } }),
-              );
-            }}
-            id="not-listed-own-app"
-          />
-          <ActionRow
-            label={otherWays ? t("connectors.hide_other_ways") : t("connectors.other_ways")}
-            onClick={() => setOtherWays((v) => !v)}
-            id="not-listed-other"
-          />
-        </Group>
+          </Group>
+        ) : (
+          <Group header={t("connectors.why")} footer={t("connectors.spotify_limits_a_small_app_like")}>
+            <div className="cell">
+              <span className="whitespace-normal">{t("connectors.this_app_can_let_in_5")}</span>
+            </div>
+            {seats && (
+              <Row
+                label={t("connectors.seats_handed_out")}
+                value={t("connectors.of", { used: seats.used, max: seats.max })}
+              />
+            )}
+            {pub?.ownerContact && (
+              <Row
+                tile={
+                  <Tile color="#636366">
+                    <UserRound size={16} strokeWidth={2} />
+                  </Tile>
+                }
+                label={t("connectors.organiser")}
+                value={<span className="select-all">{pub.ownerContact}</span>}
+                id="not-listed-contact"
+              />
+            )}
+            <ActionRow
+              label={requestCopied ? t("connectors.copied") : t("connectors.copy_my_request")}
+              onClick={copyRequest}
+              id="not-listed-copy"
+            />
+            <div className="cell">
+              <span className="whitespace-normal">{t("spotify_own.not_listed_own")}</span>
+            </div>
+            <ActionRow
+              label={t("guide.spotify_own.title")}
+              onClick={() => {
+                setOtherWays(false);
+                setOpen(null);
+                // the one guide for a DJ's own Spotify app is in the guided list
+                window.dispatchEvent(
+                  new CustomEvent(OPEN_GUIDE, { detail: { service: "spotify", guide: "spotify_own" } }),
+                );
+              }}
+              id="not-listed-own-app"
+            />
+            <ActionRow
+              label={otherWays ? t("connectors.hide_other_ways") : t("connectors.other_ways")}
+              onClick={() => setOtherWays((v) => !v)}
+              id="not-listed-other"
+            />
+          </Group>
+        )}
         {otherWays && (
           <Group
             header={t("connectors.other_ways")}

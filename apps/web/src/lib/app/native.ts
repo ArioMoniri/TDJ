@@ -74,7 +74,8 @@ export function pickSpotifyClientId(o: {
   return { id: (o.native ?? "").trim() || (o.builtIn ?? "").trim(), own: false };
 }
 
-export async function spotifyClientId(): Promise<string> {
+/** The Spotify app this device signs in with, and whether it is the DJ's own. */
+export async function spotifyClient(): Promise<{ id: string; own: boolean }> {
   const { useStore } = await import("@/lib/store");
   const info = await nativeInfo();
   return pickSpotifyClientId({
@@ -82,7 +83,11 @@ export async function spotifyClientId(): Promise<string> {
     settings: useStore.getState().settings.spotifyClientId,
     native: info.spotifyClientId,
     builtIn: BUILT_IN_SPOTIFY,
-  }).id;
+  });
+}
+
+export async function spotifyClientId(): Promise<string> {
+  return (await spotifyClient()).id;
 }
 
 /** Saves the DJ's own Client ID in this device's Keychain ("" removes it: the built-in app again). */

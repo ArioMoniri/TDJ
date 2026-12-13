@@ -69,10 +69,58 @@ impl SecretStore for Memory {
     }
 }
 
+/// Remembers what the store answered while the app runs. macOS asks for the login keychain password on a read of
+/// an item another build of the app wrote (the DMG after the App Store build, or the other way round) unless the DJ
+/// chose "Always Allow"; `get_native_info` reads on every call, so without this the question came back all the
+/// time. With it: at most once per item per launch. A refused or missing item stays missing until the next launch
+/// or the next write.
+pub struct Cached<S: SecretStore> {
+    inner: S,
+    seen: Mutex<HashMap<String, Option<String>>>,
+}
+
+impl<S: SecretStore> Cached<S> {
+    pub fn new(inner: S) -> Self {
+        Cached {
+            inner,
+            seen: Mutex::new(HashMap::new()),
+        }
+    }
+}
+
+impl<S: SecretStore> SecretStore for Cached<S> {
+    fn get(&self, name: &str) -> Option<String> {
+        if let Some(v) = self.seen.lock().unwrap().get(name) {
+            return v.clone();
+        }
+        // read outside the lock: the keychain question can stay on screen for a long time
+        let v = self.inner.get(name);
+        self.seen
+            .lock()
+            .unwrap()
+            .entry(name.to_string())
+            .or_insert(v)
+            .clone()
+    }
+    fn set(&self, name: &str, value: &str) -> Result<(), String> {
+        self.inner.set(name, value)?;
+        self.seen
+            .lock()
+            .unwrap()
+            .insert(name.to_string(), Some(value.to_string()));
+        Ok(())
+    }
+    fn delete(&self, name: &str) -> Result<(), String> {
+        self.inner.delete(name)?;
+        self.seen.lock().unwrap().insert(name.to_string(), None);
+        Ok(())
+    }
+}
+
 /// The store this build uses: the Keychain on Apple platforms, memory elsewhere (a Linux check run keeps nothing).
 pub fn platform_store() -> Box<dyn SecretStore> {
     if cfg!(any(target_os = "macos", target_os = "ios")) {
-        Box::new(Keychain)
+        Box::new(Cached::new(Keychain))
     } else {
         Box::new(Memory::default())
     }
@@ -102,6 +150,44 @@ pub fn page_set(store: &dyn SecretStore, name: &str, value: &str) -> Result<(), 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    #[derive(Default)]
+    struct Counting {
+        inner: Memory,
+        reads: AtomicUsize,
+    }
+    impl SecretStore for Counting {
+        fn get(&self, name: &str) -> Option<String> {
+            self.reads.fetch_add(1, Ordering::SeqCst);
+            self.inner.get(name)
+        }
+        fn set(&self, name: &str, value: &str) -> Result<(), String> {
+            self.inner.set(name, value)
+        }
+        fn delete(&self, name: &str) -> Result<(), String> {
+            self.inner.delete(name)
+        }
+    }
+
+    #[test]
+    fn the_keychain_is_asked_once_per_item_per_launch() {
+        let c = Cached::new(Counting::default());
+        c.inner.inner.set("spotify.refresh", "r1").unwrap();
+        for _ in 0..5 {
+            assert_eq!(c.get("spotify.refresh").as_deref(), Some("r1"));
+            assert_eq!(c.get(SPOTIFY_OWN_CLIENT), None);
+        }
+        // one read for the item that exists, one for the one that does not
+        assert_eq!(c.inner.reads.load(Ordering::SeqCst), 2);
+        // writes and deletes are seen at once, without another read
+        c.set(SPOTIFY_OWN_CLIENT, "0123456789abcdef0123456789abcdef").unwrap();
+        assert!(c.get(SPOTIFY_OWN_CLIENT).is_some());
+        c.delete("spotify.refresh").unwrap();
+        assert_eq!(c.get("spotify.refresh"), None);
+        assert_eq!(c.inner.inner.get("spotify.refresh"), None);
+        assert_eq!(c.inner.reads.load(Ordering::SeqCst), 2);
+    }
 
     #[test]
     fn the_page_writes_model_keys_only() {

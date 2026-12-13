@@ -1711,6 +1711,21 @@ export const en = {
   "connectors.connected_to_dropbox": "Connected to Dropbox",
   "connectors.connected_with_google": "Connected with Google",
   "connectors.connected_you_can_close_the_other": "Connected. You can close the other tab.",
+  "connectors.app_refused_own":
+    "Spotify refused this account for your Spotify app. Check these three things in your app at developer.spotify.com/dashboard:",
+  "connectors.app_refused_built_in":
+    "Spotify refused this account. The Spotify app this build ships with can list only 5 people, so use your own Spotify app: free, a few minutes.",
+  "connectors.app_check_email":
+    "Settings → User Management lists the e-mail of the Spotify account you log in with. Spotify shows it at spotify.com/account under Edit profile; it can differ from your Apple, Google or Facebook e-mail.",
+  "connectors.app_check_premium": "The Spotify account that created the app has Premium.",
+  "connectors.app_check_wait": "After a change, wait a few minutes, then press Try again.",
+  "connectors.app_refused_footer":
+    "Spotify lets a small app sign in 5 listed people, and the account that owns the app needs Premium. Nothing is wrong with T-DJ.",
+  "connectors.spotify_said": "Spotify said:",
+  "connectors.try_again": "Try again",
+  "connectors.log_in_again": "Log in with Spotify again",
+  "connectors.open_my_spotify_app_steps": "Show the steps for my Spotify app",
+  "connectors.spotify_still_refuses": "Spotify still refuses this account",
   "connectors.copied": "Copied",
   "connectors.copy_failed_select_the_text_and": "Copy failed; select the text and copy it by hand",
   "connectors.copy_my_request": "Copy my request",

@@ -252,17 +252,24 @@ export interface HostedState {
   scopes?: string[];
   /** the apps: signed in, but Spotify refuses this account (a Development Mode app admits 5 listed users) */
   notListed?: boolean;
+  /** what Spotify answered when it refused (shown as it came, so the DJ can tell a missing listing from Premium) */
+  refusal?: string;
 }
 export async function fetchHosted(): Promise<HostedState> {
   try {
     const r = await fetch("/api/spotify/me", { cache: "no-store" });
-    const j = (await r.json()) as HostedState;
+    const j = (await r.json()) as HostedState & { error?: string };
     return {
       hosted: !!j.hosted,
       user: r.ok ? (j.user ?? null) : null,
       token: r.ok ? j.token : undefined,
       scopes: r.ok && Array.isArray(j.scopes) ? j.scopes : undefined,
-      ...(r.ok && j.notListed && !j.user ? { notListed: true } : {}),
+      ...(r.ok && j.notListed && !j.user
+        ? {
+            notListed: true,
+            ...(typeof j.error === "string" && j.error ? { refusal: j.error.slice(0, 300) } : {}),
+          }
+        : {}),
     };
   } catch {
     return { hosted: false, user: null };
