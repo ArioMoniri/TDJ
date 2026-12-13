@@ -2597,6 +2597,11 @@ html.theming *::after {
   }
 }
 
+/* Settings → Booth: the notification switch is in the first paint and hidden where the device has no
+   notifications (layout.tsx marks the root before paint), so no row arrives late and moves the Gaps choices */
+html.no-notify [data-setting="booth-alerts"] {
+  display: none;
+}
 .hide-scrollbar {
   scrollbar-width: none;
 }

@@ -245,8 +245,10 @@ export default function Settings({ searchParams }: { searchParams: Promise<Searc
   const learnedLines = describeLearned(memory.learned);
   const router = useRouter();
   const [showKey, setShowKey] = useState(false);
-  // 2026-12: the notification switch only where the device has notifications (after mount: the server has none)
-  const [canNotify, setCanNotify] = useState(false);
+  // 2026-12: the notification switch only where the device has notifications. The server cannot know, and a row
+  // that arrives after mount pushes Gaps 44 px down under a finger already on its way; so the row is in the first
+  // paint, hidden from the start where the device has none (layout.tsx marks <html class="no-notify">, globals.css)
+  const [canNotify, setCanNotify] = useState(true);
   useEffect(() => setCanNotify(notifySupported()), []);
   const [folderFor, setFolderFor] = useState<DjApp | null>(null);
   const [test, setTest] = useState<{ state: TestState; text?: string }>({ state: "idle" });
