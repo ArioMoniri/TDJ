@@ -126,27 +126,47 @@ const state = (page: Page) =>
     () =>
       (window as unknown as { __tdjBooth?: { getState(): { state: string } } }).__tdjBooth?.getState().state,
   );
-/** the night's clock: the current item and the engine's own position in it */
+/**
+ * the night's clock: the current item, the engine's own position in it, and the room's time relative to the item's
+ * start (2026-12: between two songs the position reads 0 until the next one sounds; a round trip that falls in that
+ * gap — the redesign's page transition made each navigation a little longer and CI's "round 2 fast" landed there —
+ * still sees the room's clock run towards the scheduled start)
+ */
 const clock = (page: Page) =>
   page.evaluate(() => {
     const w = window as unknown as {
       __tdjBooth: { getState(): { planIndex: number } };
-      __tdjBoothEngine: () => { position(): number; planIndex: number } | null;
+      __tdjBoothEngine: () => {
+        position(): number;
+        planIndex: number;
+        ctx?: { currentTime: number };
+        current?: { startedAt?: number } | null;
+      } | null;
     };
     const e = w.__tdjBoothEngine();
-    return { i: e?.planIndex ?? w.__tdjBooth.getState().planIndex, pos: e?.position() ?? -1 };
+    const at = e?.current?.startedAt;
+    return {
+      i: e?.planIndex ?? w.__tdjBooth.getState().planIndex,
+      pos: e?.position() ?? -1,
+      room: e?.ctx && at !== undefined ? e.ctx.currentTime - at : null,
+    };
   });
 const probe = (page: Page) => page.evaluate(() => (window as unknown as { __navProbe: Probe }).__navProbe);
 
 /** Still playing, the position moved on since `before`, and nothing paused the room. */
-async function stillPlaying(page: Page, before: { i: number; pos: number }, where: string) {
+async function stillPlaying(page: Page, before: Awaited<ReturnType<typeof clock>>, where: string) {
   await expect(page).toHaveURL(/\/booth/);
   await expect(page.getByTestId("booth")).toBeVisible();
   // let a mount effect (boot, a re-arm, a focus) land before judging
   await page.waitForTimeout(700);
   expect(["playing", "cortina"], where).toContain(await state(page));
   const after = await clock(page);
-  expect(after.i > before.i || after.pos > before.pos + 0.3, `${where}: the position advanced`).toBe(true);
+  const gap =
+    after.i === before.i && after.room !== null && before.room !== null && after.room > before.room + 0.3;
+  expect(
+    after.i > before.i || after.pos > before.pos + 0.3 || gap,
+    `${where}: the position advanced (${JSON.stringify(before)} → ${JSON.stringify(after)})`,
+  ).toBe(true);
   const p = await probe(page);
   expect(
     p.states.filter((s) => s !== "playing" && s !== "cortina"),
