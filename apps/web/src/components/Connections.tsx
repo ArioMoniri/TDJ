@@ -85,7 +85,12 @@ import {
   hostedLogout,
   useConnectors,
 } from "@/lib/spotify";
-import { BUNDLE_ID, isSpotifyClientId, validSpotifyClientId } from "@/lib/spotifyOwnApp";
+import {
+  BUNDLE_ID,
+  cleanSpotifyClientId,
+  isSpotifyClientId,
+  validSpotifyClientId,
+} from "@/lib/spotifyOwnApp";
 import { useStore } from "@/lib/store";
 import { useSync } from "@/lib/sync/client";
 import { parseCode } from "@/lib/sync/code";
@@ -1034,7 +1039,8 @@ function PasteField({
     }
   };
   const save = async (raw: string) => {
-    const v = raw.trim();
+    // a Client ID pasted with its label, a line break or an invisible space is still the ID
+    const v = kind === "spotify_client_id" ? cleanSpotifyClientId(raw) : raw.trim();
     setError("");
     if (v && invalid(v)) return setError(t(`guide.invalid.${kind}`));
     setBusy(true);

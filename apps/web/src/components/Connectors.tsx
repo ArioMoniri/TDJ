@@ -6,6 +6,7 @@ import { nativeInfo, spotifyClient } from "@/lib/app/native";
 import { APP } from "@/lib/app/target";
 import { t } from "@/lib/i18n";
 import { directLogout, type GoogleFeature, googleLoginUrl, useConnectors } from "@/lib/spotify";
+import { spotifyRefusalText } from "@/lib/spotifyOwnApp";
 import { spotifySaid } from "@/lib/spotifySaid";
 import { useStore } from "@/lib/store";
 import { toast } from "@/lib/toast";
@@ -54,7 +55,7 @@ const withDot = (on: boolean, text: string) => (
 );
 
 /** What a sign-in says in the address when it comes back, as one toast. */
-function arrivalToast(connected: string | null, error: string | null): string {
+function arrivalToast(connected: string | null, error: string | null, said?: string | null): string {
   if (connected === "spotify") return t("connectors.logged_in_with_spotify");
   if (connected === "google") return t("connectors.connected_with_google");
   if (connected === "dropbox") return t("connectors.connected_to_dropbox");
@@ -67,6 +68,8 @@ function arrivalToast(connected: string | null, error: string | null): string {
         : m[1] === "google"
           ? t("connectors.google")
           : t("connectors.dropbox");
+    if (m[1] === "spotify" && (said || /^(redirect|client|premium|not_listed|failed)$/.test(m[2] ?? "")))
+      return spotifyRefusalText(m[2] ?? "failed", said);
     if (m[2] === "denied") return t("connectors.did_not_grant_access", { who });
     if (m[2] === "state") return t("connectors.the_login_expired_try_again");
     return t("connectors.could_not_finish_the_login", { who });
@@ -133,8 +136,11 @@ export function Connectors() {
     const error = q.get("error");
     if (!connected && !error) return;
     // a DJ the site owner has not listed in the Spotify dashboard gets a sheet that says what to do, not a toast
-    if (error === "spotify_not_listed") setOpen("notlisted");
-    else toast(arrivalToast(connected, error));
+    const said = q.get("spotify_said");
+    if (error === "spotify_not_listed") {
+      setOpen("notlisted");
+      if (said) toast(spotifyRefusalText("not_listed", said));
+    } else toast(arrivalToast(connected, error, said));
     history.replaceState(null, "", location.pathname);
   }, []);
   // the apps: signed in, but Spotify refuses the account (Development Mode, not listed): say why, once per view

@@ -360,6 +360,8 @@ pub async fn spotify_token_request(
         let m = j
             .get("error_description")
             .and_then(Value::as_str)
+            .filter(|s| !s.is_empty())
+            .or_else(|| j.get("error").and_then(Value::as_str))
             .unwrap_or("Spotify did not accept the sign-in.");
         return Err(NetError::new(m, if status == 400 { 401 } else { status }));
     }
