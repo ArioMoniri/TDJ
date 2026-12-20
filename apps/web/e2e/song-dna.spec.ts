@@ -215,8 +215,8 @@ test("Database → Orchestras → Miguel Caló: a singer's sides open, play, and
   const detail = page.getByTestId("orchestra-detail");
   await expect(detail.getByTestId("orchestra-open-page")).toBeVisible();
   const iriarte = detail.getByTestId("orchestra-singer-row").filter({ hasText: "Iriarte" });
-  const box = await iriarte.boundingBox();
-  expect(box!.height).toBeGreaterThanOrEqual(43.5);
+  // (read once the detail's entrance has settled: mid-rise its rows are a little smaller)
+  await expect.poll(async () => (await iriarte.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(43.5);
   await iriarte.click();
   const sides = page.getByTestId("sides-sheet");
   await expect(sides.getByTestId("library-row").first()).toBeVisible({ timeout: 20000 });

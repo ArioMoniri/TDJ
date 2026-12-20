@@ -60,7 +60,23 @@ const MAC_LISTS = [
   ".settings-search .search-field input",
 ];
 
+/** Sizes are read at rest: an entrance still running (a toast dropping in, a sheet rising) scales its controls. */
+async function settle(page: Page) {
+  await page.evaluate(() =>
+    Promise.race([
+      Promise.all(
+        document
+          .getAnimations()
+          .filter((a) => Number.isFinite(Number(a.effect?.getComputedTiming().endTime)))
+          .map((a) => a.finished.catch(() => undefined)),
+      ),
+      new Promise((r) => setTimeout(r, 3000)),
+    ]),
+  );
+}
+
 async function check(page: Page, name: string, scope = "body") {
+  await settle(page);
   const fine = await page.evaluate(() => matchMedia("(hover: hover) and (pointer: fine)").matches);
   const small = await smallTargets(page, { allow: fine ? [...ELSEWHERE, ...MAC_LISTS] : ELSEWHERE });
   expect.soft(report(small), `${name}: controls under 44 px`).toEqual([]);
