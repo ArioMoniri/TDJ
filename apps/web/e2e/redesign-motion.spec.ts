@@ -354,7 +354,7 @@ test.describe("a sheet follows the finger", () => {
     await ctx.close();
   });
 
-  test("Reduce Motion: the sheet is there at once and does not follow; a long pull still closes it", async ({
+  test("Reduce Motion: the sheet fades in where it rests and does not follow; a long pull still closes it", async ({
     browser,
   }) => {
     const ctx = await context(browser, PHONE, true);
@@ -367,7 +367,8 @@ test.describe("a sheet follows the finger", () => {
     await expect(sheet).toBeVisible();
     const first = await state(page);
     expect(first.transform).toBe("none");
-    expect(first.dim).toBe(1);
+    // (pass 3: Reduce Motion fades the sheet in over 150 ms, in place; the dim is whole once that fade is over)
+    await expect.poll(async () => (await state(page)).dim, { timeout: 1000 }).toBe(1);
     await dragBy(page, await grip(page), 80, true);
     expect((await state(page)).transform).toBe("none");
     await page.mouse.up();
