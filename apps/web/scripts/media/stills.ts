@@ -1,3 +1,4 @@
+import { openFold } from "../../e2e/settingsFolds";
 /**
  * README stills: a real screenshot (2×, a phone 3×), framed like the clips (the brand background, the 3D-rendered
  * laptop, tablet or phone from apps/video/public/frames, a soft shadow), saved as WebP. The frame is put together
@@ -404,6 +405,8 @@ const DEFS: Record<
     async (page, base) => {
       // the learning section: what the featured night's edits taught, as rules a DJ can weigh or delete
       await page.goto(`${base}/settings?section=night`, { waitUntil: "networkidle" });
+      // (since 2026-12 it sits under the "What T-DJ has learned" fold)
+      await openFold(page, "learned");
       await page.getByTestId("featured-learned").waitFor({ timeout: 20_000 });
       await page.getByTestId("featured-learned").evaluate((el) => el.scrollIntoView({ block: "start" }));
       await page.evaluate(() => window.scrollBy(0, -110));
