@@ -3,7 +3,13 @@ import { DUO, type DuoPosture, duo } from "./e2e/devices";
 
 // CHROMIUM unset: the cloud session's pre-installed browser; CHROMIUM= (empty, as CI sets it): Playwright's own
 const chromium = process.env.CHROMIUM ?? "/opt/pw-browsers/chromium";
-const launchOptions = chromium ? { executablePath: chromium } : {};
+// a UTF-8 locale for the browser: with LANG unset (the cloud container), Chromium cannot map a non-ASCII file name
+// ("Ángel D'Agostino - … .mp3") to the disk, and a file the DJ links arrives as 0 bytes that cannot be read
+// (song-dna's Booth test then sees "Cannot decode"); GitHub's runners already set LANG=C.UTF-8
+const utf8 = /utf-?8/i.test(process.env.LC_ALL || process.env.LANG || "")
+  ? {}
+  : { env: { ...process.env, LANG: "C.UTF-8", LC_ALL: "C.UTF-8" } };
+const launchOptions = { ...(chromium ? { executablePath: chromium } : {}), ...utf8 };
 // wave 3: TDJ_LOCALE=tr runs the specs with a Turkish browser; the app's Auto language follows it (e2e/lang.ts)
 const locale = process.env.TDJ_LOCALE === "tr" ? "tr-TR" : undefined;
 export default defineConfig({
