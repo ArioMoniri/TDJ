@@ -315,8 +315,8 @@
   /* the actions are glass capsules floating over the content: the secondary buttons and the round ones take the
      material, a lit upper edge and a soft shadow; the page's filled primary keeps its tint. Never in the Booth
      (its buttons keep the opaque fills chosen for the room). */
-  :root:not(:has(.booth)) .toolbar-row .btn-ghost,
-  :root:not(:has(.booth)) .toolbar-row .icon-btn:not(.icon-btn-bare)::before {
+  :root:not([data-booth]) .toolbar-row .btn-ghost,
+  :root:not([data-booth]) .toolbar-row .icon-btn:not(.icon-btn-bare)::before {
     background: var(--mac-capsule);
     -webkit-backdrop-filter: blur(14px) saturate(180%);
     backdrop-filter: blur(14px) saturate(180%);
@@ -324,27 +324,27 @@
   }
   /* (the button itself keeps the app's one press transition, redesign-motion.css §2: only the round control's
      painted disc needs its own) */
-  :root:not(:has(.booth)) .toolbar-row .icon-btn:not(.icon-btn-bare)::before {
+  :root:not([data-booth]) .toolbar-row .icon-btn:not(.icon-btn-bare)::before {
     transition: background var(--dur-xs) var(--ease-settle);
   }
   @media (hover: hover) and (pointer: fine) {
-    :root:not(:has(.booth)) .toolbar-row .btn-ghost:not(:disabled):hover,
-    :root:not(:has(.booth)) .toolbar-row .icon-btn:not(.icon-btn-bare):not(:disabled):hover::before {
+    :root:not([data-booth]) .toolbar-row .btn-ghost:not(:disabled):hover,
+    :root:not([data-booth]) .toolbar-row .icon-btn:not(.icon-btn-bare):not(:disabled):hover::before {
       background: var(--mac-capsule-hover);
     }
   }
   @media (prefers-reduced-transparency: reduce) {
-    :root:not(:has(.booth)) .toolbar-row .btn-ghost,
-    :root:not(:has(.booth)) .toolbar-row .icon-btn:not(.icon-btn-bare)::before {
+    :root:not([data-booth]) .toolbar-row .btn-ghost,
+    :root:not([data-booth]) .toolbar-row .icon-btn:not(.icon-btn-bare)::before {
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
       background: rgb(var(--surface));
     }
   }
-  :root.reduce-glass:not(:has(.booth)) .toolbar-row .btn-ghost,
-  :root.reduce-glass:not(:has(.booth)) .toolbar-row .icon-btn:not(.icon-btn-bare)::before,
-  :root.power-saver:not(:has(.booth)) .toolbar-row .btn-ghost,
-  :root.power-saver:not(:has(.booth)) .toolbar-row .icon-btn:not(.icon-btn-bare)::before {
+  :root.reduce-glass:not([data-booth]) .toolbar-row .btn-ghost,
+  :root.reduce-glass:not([data-booth]) .toolbar-row .icon-btn:not(.icon-btn-bare)::before,
+  :root.power-saver:not([data-booth]) .toolbar-row .btn-ghost,
+  :root.power-saver:not([data-booth]) .toolbar-row .icon-btn:not(.icon-btn-bare)::before {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     background: rgb(var(--surface));
@@ -352,8 +352,8 @@
   /* while the sidebar slides or its edge is dragged the page moves under these capsules on every frame: no
      backdrop to filter per frame then (globals.css, `html[data-sidebar-animating] main`), the capsule is the plain
      surface for those 260 ms */
-  html:is([data-sidebar-animating], [data-sidebar-resizing]):not(:has(.booth)) .toolbar-row .btn-ghost,
-  html:is([data-sidebar-animating], [data-sidebar-resizing]):not(:has(.booth))
+  html:is([data-sidebar-animating], [data-sidebar-resizing]):not([data-booth]) .toolbar-row .btn-ghost,
+  html:is([data-sidebar-animating], [data-sidebar-resizing]):not([data-booth])
     .toolbar-row
     .icon-btn:not(.icon-btn-bare)::before {
     -webkit-backdrop-filter: none;
@@ -367,8 +367,8 @@
     -webkit-mask-image: none;
     mask-image: none;
   }
-  :root:not(:has(.booth)) .toolbar-row .btn-ghost,
-  :root:not(:has(.booth)) .toolbar-row .icon-btn:not(.icon-btn-bare)::before {
+  :root:not([data-booth]) .toolbar-row .btn-ghost,
+  :root:not([data-booth]) .toolbar-row .icon-btn:not(.icon-btn-bare)::before {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     background: rgb(var(--surface));
