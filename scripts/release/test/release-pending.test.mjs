@@ -23,5 +23,8 @@ test("a dry run changes nothing", async () => {
     all: async () => [v("a", "1.1.2", "PENDING_DEVELOPER_RELEASE")],
     post: async () => assert.fail("posted in a dry run"),
   };
-  assert.deepEqual(await releasePending({ client, appId: "1", platforms: ["IOS"], dryRun: true, log: () => {} }), []);
+  assert.deepEqual(
+    await releasePending({ client, appId: "1", platforms: ["IOS"], dryRun: true, log: () => {} }),
+    [],
+  );
 });
