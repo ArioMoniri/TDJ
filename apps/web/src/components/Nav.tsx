@@ -216,7 +216,9 @@ function useTabLabelsFit(
             ? { iconsOnly: false, tight: true, minWidths: snug }
             : { iconsOnly: true, tight: false, minWidths: null };
     setFit((f) =>
-      f.iconsOnly === next.iconsOnly && f.tight === next.tight && String(f.minWidths) === String(next.minWidths)
+      f.iconsOnly === next.iconsOnly &&
+      f.tight === next.tight &&
+      String(f.minWidths) === String(next.minWidths)
         ? f
         : next,
     );
