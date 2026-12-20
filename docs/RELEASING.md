@@ -310,7 +310,7 @@ Review** workflow has `replace_approved`, `assets` and `dry_run` inputs for it.
 | `screenshots_ipad129/<locale>/` | iPad 12.9" 2048×2732 | `fastlane ios metadata ipad:129` instead of the 13" set (same App Store Connect slot) |
 | `screenshots_mac/<locale>/` | Mac 2880×1800 | `fastlane mac metadata` |
 | `screenshots_mac2560/<locale>/` | Mac 2560×1600 | `fastlane mac metadata mac:2560` instead of the 2880 set (one Mac slot) |
-| `app_previews/<locale>/` | iPhone 886×1920 (`IPHONE_67`, the 6.9" slot; 6.5" falls back to it), iPad 1200×1600 (`IPAD_PRO_3GEN_129`, 13") | `fastlane ios metadata` (`app_previews_path`, poster frame at 5 s, previous previews replaced) |
+| `app_previews/<locale>/` | iPhone 886×1920 (`IPHONE_67`, the 6.9" slot; 6.5" falls back to it), iPad 1200×1600 (`IPAD_PRO_3GEN_129`, 13") | `scripts/release/app-previews.mjs` after deliver (ffprobe spec check, processing awaited, a FAILED one re-uploaded once, poster frame at 5 s, previous previews deleted only once the new one is COMPLETE; the version must be editable, not in review) |
 | `app_previews_mac/<locale>/` | Mac 1920×1080 (`DESKTOP`) | `fastlane mac metadata` |
 | `app_previews_posters/<locale>/` | the poster frames (5 s), for review | — |
 | `screenshots_duo/<locale>/` | iPhone Duo outer 1398×2034, inner 2853×2007 | `scripts/asset-library.mjs` after deliver (below) |
