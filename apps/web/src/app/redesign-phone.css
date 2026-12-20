@@ -79,6 +79,10 @@
 .tabbar[data-min] .tab-item:not([data-gone]) {
   padding-inline: 0;
 }
+/* names that need it get 2 px each side instead of 4 before the bar gives way to icons (Nav.tsx `useTabLabelsFit`) */
+.tabbar[data-tight] .tab-item:not([data-gone]) {
+  padding-inline: 2px;
+}
 
 /* the lens: concentric with the capsule (31 − 4 = 27 at its ends), a capsule itself */
 .tab-lens,
