@@ -164,17 +164,8 @@
    stacked edge reads, without stacking layers. Static: nothing here is animated, and the sidebar rule below drops it
    while the sidebar moves. */
 .bar-edge::before {
-  inset-block: 0 -28px;
-  --edge-fade: linear-gradient(
-    #000 calc(100% - 36px),
-    rgb(0 0 0 / 0.86) calc(100% - 28px),
-    rgb(0 0 0 / 0.6) calc(100% - 20px),
-    rgb(0 0 0 / 0.32) calc(100% - 12px),
-    rgb(0 0 0 / 0.1) calc(100% - 5px),
-    transparent
-  );
-  -webkit-mask-image: var(--edge-fade);
-  mask-image: var(--edge-fade);
+  inset-block: 0 -18px;
+  mask-image: linear-gradient(#000 calc(100% - 26px), transparent);
 }
 /* the same edge under the phone tab bar: content dissolves into a soft, blurred foot before it meets the capsule.
    One static layer, phone only, gone in the Booth, under Battery saver and Reduce transparency (a plain tint). */
