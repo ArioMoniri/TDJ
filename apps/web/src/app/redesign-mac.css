@@ -184,6 +184,15 @@
 .side-head-btn {
   border-radius: 8px;
 }
+/* the Tonight disclosure: the panel's floating inset (8 px at its leading edge) took the room its count and length
+   need at the 200 px minimum on a touch screen ("25 tandas · 4 h 37 min" cut on an iPad); the button keeps the
+   header's text where it was, by 4 px of its own padding inside 4 px of margin */
+.side-head:has(.side-head-btn) {
+  margin-inline: 4px;
+}
+.side-head:has(.side-head-btn) .side-head-btn {
+  padding-inline: 4px;
+}
 .side-head-btn:focus-visible {
   outline-offset: -2px;
 }
