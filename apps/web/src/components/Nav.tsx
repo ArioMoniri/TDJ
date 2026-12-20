@@ -348,6 +348,8 @@ export function Nav() {
 
       {/* Phone: Liquid Glass tab capsule that minimises on scroll, plus a detached search button on search pages */}
       <LayoutGroup id="mobile-nav">
+        {/* the scroll edge under the tab bar (redesign-glass.css §4, `.tab-edge`) */}
+        <div className="tab-edge" aria-hidden data-testid="tab-edge" />
         {/* One capsule, 16 px from the edges (at most 440 wide, centred); on search pages it leaves room on its
             right for the search circle on the same row; minimised (scrolling down) it shrinks to the current tab at
             the leading edge, as iOS 26 does */}

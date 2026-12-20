@@ -7,6 +7,7 @@ import {
   insetScale,
   LOWER_OFFSET,
   LOWER_VELOCITY,
+  morphStyle,
   popStyle,
   RAISE_OFFSET,
   RAISE_VELOCITY,
@@ -21,6 +22,7 @@ import {
   TOAST_VELOCITY,
   toastFlick,
 } from "./sheetDrag";
+import { originIn } from "./sheetOrigin";
 
 describe("releaseTarget", () => {
   it("keeps the thresholds the sheet had before it followed the finger (a confirmation is no easier to dismiss)", () => {
@@ -136,6 +138,24 @@ describe("popStyle", () => {
     expect(popStyle(1)).toEqual({ opacity: 0, transform: "translate3d(0, 12px, 0) scale(0.96)" });
     expect(popStyle(4).opacity).toBe(0);
     expect(popStyle(-1).opacity).toBe(1);
+  });
+});
+
+describe("morphStyle", () => {
+  it("in place it is whole; away it is clear and half its size, with no travel of its own", () => {
+    expect(morphStyle(0)).toEqual({ opacity: 1, transform: "scale(1)" });
+    expect(morphStyle(1)).toEqual({ opacity: 0, transform: "scale(0.5)" });
+    expect(morphStyle(3).opacity).toBe(0);
+    expect(morphStyle(-1).transform).toBe("scale(1)");
+  });
+});
+
+describe("originIn", () => {
+  it("is the trigger's point inside the panel, kept within it", () => {
+    const box = { left: 100, top: 50, width: 400, height: 300 };
+    expect(originIn({ x: 300, y: 200 }, box)).toBe("200px 150px");
+    expect(originIn({ x: 0, y: 900 }, box)).toBe("0px 300px");
+    expect(originIn({ x: 900, y: 0 }, box)).toBe("400px 0px");
   });
 });
 
