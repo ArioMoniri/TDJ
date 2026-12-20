@@ -77,6 +77,8 @@ pub struct Callback {
     pub code: Option<String>,
     pub state: Option<String>,
     pub error: Option<String>,
+    /// Spotify's own words (`error_description`), shown to the DJ as they are.
+    pub description: Option<String>,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -87,7 +89,12 @@ pub enum Outcome {
     /// The state is not the one this device sent, or the sign-in is older than `PENDING_TTL`: nothing is exchanged.
     Rejected,
     /// Spotify answered with an error or without a code; `why` is the `error=spotify_<why>` Settings explains.
-    Failed { next: String, why: &'static str },
+    Failed {
+        next: String,
+        why: &'static str,
+        /// what Spotify said, word for word, when it said anything
+        said: Option<String>,
+    },
     /// The code of the pending sign-in: `form` goes to accounts.spotify.com/api/token.
     Exchange {
         client_id: String,
@@ -115,7 +122,11 @@ pub fn settle(pending: &mut Option<Pending>, cb: &Callback, now: Instant) -> Out
     if let Some(e) = cb.error.as_deref() {
         return Outcome::Failed {
             next: p.next,
-            why: callback_reason(e),
+            why: callback_reason(e, cb.description.as_deref().unwrap_or("")),
+            said: Some(match cb.description.as_deref() {
+                Some(d) if !d.is_empty() => format!("{e}: {d}"),
+                _ => e.to_string(),
+            }),
         };
     }
     match cb.code.as_deref().filter(|c| !c.is_empty()) {
@@ -127,33 +138,58 @@ pub fn settle(pending: &mut Option<Pending>, cb: &Callback, now: Instant) -> Out
         None => Outcome::Failed {
             next: p.next,
             why: "failed",
+            said: None,
         },
     }
 }
 
-/// Spotify's `error=` on the redirect, as Settings words it. `invalid_client` is what an app in Development Mode
-/// answers a DJ it has not listed (or a Client ID that does not exist): "use your own Spotify app" is the way out.
-pub fn callback_reason(error: &str) -> &'static str {
+/// Spotify's `error=` (and `error_description`) on the redirect, as Settings words it. `invalid_client` alone was
+/// read as "not listed", but Spotify answers it for a wrong redirect URI or an unknown Client ID too, so the
+/// description decides (2026-12: the owner's own Client ID was told "not listed" for a redirect it lacked).
+pub fn callback_reason(error: &str, description: &str) -> &'static str {
     match error {
         "access_denied" => "denied",
-        "invalid_client" | "unauthorized_client" => "not_listed",
-        _ => "failed",
+        "invalid_client" | "unauthorized_client" | "invalid_request" => {
+            match refusal(description) {
+                Some(r) => r,
+                None if error == "invalid_request" => "failed",
+                None => "not_listed",
+            }
+        }
+        _ => refusal(description).unwrap_or("failed"),
     }
 }
 
-/// A failed code exchange, as Settings words it: Spotify's 403 "User not registered in the Developer Dashboard" (a
-/// Development Mode app admits 5 listed users since February 2026) is `not_listed`, anything else `failed`.
-pub fn exchange_reason(status: u16, message: &str) -> &'static str {
+/// What Spotify's own words name, when they name one thing the DJ can fix in the dashboard.
+fn refusal(message: &str) -> Option<&'static str> {
     let m = message.to_ascii_lowercase();
-    if status == 403
-        || m.contains("not registered")
+    if m.contains("redirect") {
+        Some("redirect")
+    } else if m.contains("premium") || m.contains("subscription") {
+        Some("premium")
+    } else if m.contains("not registered")
         || m.contains("not be registered")
         || m.contains("developer dashboard")
         || m.contains("user not allowed")
     {
-        "not_listed"
+        Some("not_listed")
+    } else if m.contains("invalid client")
+        || m.contains("invalid_client")
+        || m.contains("client id")
+    {
+        Some("client")
     } else {
-        "failed"
+        None
+    }
+}
+
+/// A failed code exchange, as Settings words it: Spotify's own words decide; a bare 403 (Development Mode, a DJ the
+/// app has not listed: 5 users since February 2026) is `not_listed`, anything else `failed`.
+pub fn exchange_reason(status: u16, message: &str) -> &'static str {
+    match refusal(message) {
+        Some(r) => r,
+        None if status == 403 => "not_listed",
+        None => "failed",
     }
 }
 
@@ -171,6 +207,11 @@ pub fn exchange_form(client_id: &str, code: &str, verifier: &str) -> String {
 /// Where the window goes once the sign-in is settled: `next` with `connected=spotify`, or `error=spotify_<why>`
 /// (Settings → Connectors says which, components/Connectors.tsx → `arrivalToast`).
 pub fn arrival(next: &str, ok: bool, why: &str) -> String {
+    arrival_said(next, ok, why, None)
+}
+
+/// `arrival`, with Spotify's own words as `spotify_said` (bounded, control characters dropped) for Settings to show.
+pub fn arrival_said(next: &str, ok: bool, why: &str, said: Option<&str>) -> String {
     let next = crate::links::safe_path(next).unwrap_or_else(|| "/settings".into());
     let (path, fragment) = match next.split_once('#') {
         Some((p, f)) => (p.to_string(), Some(f.to_string())),
@@ -179,7 +220,16 @@ pub fn arrival(next: &str, ok: bool, why: &str) -> String {
     let pair = if ok {
         "connected=spotify".to_string()
     } else {
-        format!("error=spotify_{why}")
+        let mut p = format!("error=spotify_{why}");
+        if let Some(said) = said.map(str::trim).filter(|s| !s.is_empty()) {
+            let clean: String = said.chars().filter(|c| !c.is_control()).take(300).collect();
+            let q = url::form_urlencoded::Serializer::new(String::new())
+                .append_pair("spotify_said", &clean)
+                .finish();
+            p.push('&');
+            p.push_str(&q);
+        }
+        p
     };
     let sep = if path.contains('?') { '&' } else { '?' };
     match fragment {
@@ -203,6 +253,7 @@ mod tests {
             code: code.map(String::from),
             state: state.map(String::from),
             error: error.map(String::from),
+            description: None,
         }
     }
 
@@ -275,7 +326,8 @@ mod tests {
             settle(&mut p, &cb(None, Some(STATE), Some("access_denied")), now),
             Outcome::Failed {
                 next: "/booth".into(),
-                why: "denied"
+                why: "denied",
+                said: Some("access_denied".into())
             }
         );
         let mut p = pending(now);
@@ -283,7 +335,8 @@ mod tests {
             settle(&mut p, &cb(None, Some(STATE), Some("invalid_client")), now),
             Outcome::Failed {
                 next: "/booth".into(),
-                why: "not_listed"
+                why: "not_listed",
+                said: Some("invalid_client".into())
             }
         );
         let mut p = pending(now);
@@ -291,7 +344,8 @@ mod tests {
             settle(&mut p, &cb(None, Some(STATE), None), now),
             Outcome::Failed {
                 next: "/booth".into(),
-                why: "failed"
+                why: "failed",
+                said: None
             }
         );
     }
@@ -308,6 +362,56 @@ mod tests {
         );
         assert_eq!(exchange_reason(401, "Invalid authorization code"), "failed");
         assert_eq!(exchange_reason(503, "Can't reach Spotify."), "failed");
+    }
+
+    #[test]
+    fn spotifys_own_words_decide_the_reason() {
+        // what accounts.spotify.com puts on the redirect, and what /api/token answers (real bodies)
+        assert_eq!(
+            callback_reason("invalid_client", "Invalid redirect URI"),
+            "redirect"
+        );
+        assert_eq!(
+            callback_reason("invalid_request", "Invalid redirect URI"),
+            "redirect"
+        );
+        assert_eq!(
+            callback_reason("invalid_client", "Invalid client"),
+            "client"
+        );
+        assert_eq!(callback_reason("invalid_client", ""), "not_listed");
+        assert_eq!(exchange_reason(400, "Invalid redirect URI"), "redirect");
+        assert_eq!(exchange_reason(400, "Invalid client"), "client");
+        assert_eq!(
+            exchange_reason(
+                403,
+                "Active premium subscription required for the owner of the app."
+            ),
+            "premium"
+        );
+        assert_eq!(exchange_reason(403, ""), "not_listed");
+        assert_eq!(exchange_reason(401, "Invalid authorization code"), "failed");
+        let now = Instant::now();
+        let mut p = pending(now);
+        let mut c = cb(None, Some(STATE), Some("invalid_client"));
+        c.description = Some("Invalid redirect URI".into());
+        assert_eq!(
+            settle(&mut p, &c, now),
+            Outcome::Failed {
+                next: "/booth".into(),
+                why: "redirect",
+                said: Some("invalid_client: Invalid redirect URI".into())
+            }
+        );
+        assert_eq!(
+            arrival_said(
+                "/settings#connectors",
+                false,
+                "redirect",
+                Some("Invalid redirect URI")
+            ),
+            "/settings?error=spotify_redirect&spotify_said=Invalid+redirect+URI#connectors"
+        );
     }
 
     #[test]

@@ -133,6 +133,7 @@ pub fn parse(raw: &str) -> Option<DeepLink> {
                 code: field("code"),
                 state: field("state"),
                 error: field("error"),
+                description: field("error_description"),
             };
             if callback.code.is_none() && callback.error.is_none() {
                 return None;
@@ -142,6 +143,7 @@ pub fn parse(raw: &str) -> Option<DeepLink> {
                 ("code", &callback.code),
                 ("state", &callback.state),
                 ("error", &callback.error),
+                ("error_description", &callback.description),
             ] {
                 if let Some(v) = v {
                     q.append_pair(k, v);
@@ -331,6 +333,7 @@ mod tests {
                     code: Some("AQB-_.~9".into()),
                     state: Some("xyz".into()),
                     error: None,
+                    description: None,
                 },
             }
         );

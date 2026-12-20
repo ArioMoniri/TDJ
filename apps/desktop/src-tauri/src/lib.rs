@@ -497,8 +497,12 @@ fn spotify_callback(app: &AppHandle, query: String, callback: spotify::Callback)
             log::warn!("Spotify callback with an unknown or expired state: refused");
             open_path(app, &spotify::arrival("/settings", false, "state"));
         }
-        spotify::Outcome::Failed { next, why } => {
-            open_path(app, &spotify::arrival(&next, false, why))
+        spotify::Outcome::Failed { next, why, said } => {
+            log::warn!("Spotify refused the sign-in: {why} ({said:?})");
+            open_path(
+                app,
+                &spotify::arrival_said(&next, false, why, said.as_deref()),
+            )
         }
         spotify::Outcome::Exchange {
             client_id,
@@ -512,10 +516,11 @@ fn spotify_callback(app: &AppHandle, query: String, callback: spotify::Callback)
                     Ok(_) => spotify::arrival(&next, true, ""),
                     Err(e) => {
                         log::warn!("Spotify code exchange failed: {} ({})", e.message, e.status);
-                        spotify::arrival(
+                        spotify::arrival_said(
                             &next,
                             false,
                             spotify::exchange_reason(e.status, &e.message),
+                            Some(&e.message),
                         )
                     }
                 };

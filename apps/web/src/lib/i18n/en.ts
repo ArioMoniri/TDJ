@@ -2016,6 +2016,18 @@ export const en = {
     "In the app's Settings → User Management, add your name and the email of your Spotify account.",
   "spotify_own.step_copy":
     "Copy the Client ID from Basic Information and paste it below. No client secret is needed: never paste it anywhere.",
+  "spotify_own.spotify_says": "Spotify says: {words}.",
+  "spotify_own.fix_redirect":
+    "In your Spotify app's settings (developer.spotify.com/dashboard → your app → Edit), add exactly {uri} under Redirect URIs and press Save.",
+  "spotify_own.fix_client":
+    "Check the Client ID: copy it again from your app's Basic Information page (32 letters and digits), and make sure the app is not deleted.",
+  "spotify_own.fix_premium":
+    "Since February 2026 a Development Mode app works only while its owner (the account that created it) has Spotify Premium.",
+  "spotify_own.fix_not_listed":
+    "In your Spotify app → User Management, add the name and the exact email of the Spotify account you sign in with (at most 5 users).",
+  "spotify_own.fix_denied": "Spotify was not allowed: sign in again and press Agree.",
+  "spotify_own.fix_failed":
+    "Check that your Spotify app has Web API ticked and {uri} under Redirect URIs, then sign in again.",
   "spotify_own.not_listed_own":
     "Or use your own Spotify app: a few minutes at developer.spotify.com, free, and only you need to be listed in it.",
   "connectors.youtube": "YouTube",

@@ -40,3 +40,51 @@ export const isSpotifyClientId = (s: string) => /^[A-Za-z0-9]{1,64}$/.test(s.tri
  */
 export const validSpotifyClientId = (s: string | null | undefined) =>
   /^[A-Za-z0-9]{16,64}$/.test((s ?? "").trim());
+
+/**
+ * 2026-12 (the owner: "it doesn't accept my own Client ID"): what a DJ pastes from the dashboard, made into the ID.
+ * The dashboard's copy carries the label ("Client ID"), a non-breaking or zero-width space, a line break, or the ID
+ * split by spaces on a phone; the 32 hexadecimal characters inside are the ID. Anything else is left as typed (trimmed)
+ * for `validSpotifyClientId` to judge.
+ */
+export function cleanSpotifyClientId(raw: string | null | undefined): string {
+  const s = (raw ?? "")
+    .replace(/[\u200B-\u200D\u2060\uFEFF]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  const hex = s.match(/(?:^|[^A-Za-z0-9])([0-9a-fA-F]{32})(?![A-Za-z0-9])/);
+  if (hex?.[1]) return hex[1].toLowerCase();
+  const unlabelled = s.replace(/^client\s*id\s*[:=]?\s*/i, "");
+  const joined = unlabelled.replace(/\s/g, "");
+  return /^[0-9a-fA-F]{32}$/.test(joined) ? joined.toLowerCase() : unlabelled;
+}
+
+/** Why Spotify refused a sign-in (the apps' `error=spotify_<why>`, src-tauri spotify.rs), and the one thing to check. */
+export type SpotifyRefusal = "redirect" | "client" | "premium" | "not_listed" | "denied" | "state" | "failed";
+
+/** "Spotify says: <its words>. <the one thing to check>" — what Settings shows for a refused sign-in. */
+export function spotifyRefusalText(why: string, said?: string | null): string {
+  const hint = ((): string => {
+    switch (why) {
+      case "redirect":
+        return t("spotify_own.fix_redirect", { uri: APP_REDIRECT });
+      case "client":
+        return t("spotify_own.fix_client");
+      case "premium":
+        return t("spotify_own.fix_premium");
+      case "not_listed":
+        return t("spotify_own.fix_not_listed");
+      case "denied":
+        return t("spotify_own.fix_denied");
+      case "state":
+        return t("connectors.the_login_expired_try_again");
+      default:
+        return t("spotify_own.fix_failed", { uri: APP_REDIRECT });
+    }
+  })();
+  const words = (said ?? "")
+    .replace(/\p{Cc}/gu, "")
+    .trim()
+    .slice(0, 300);
+  return words ? `${t("spotify_own.spotify_says", { words })} ${hint}` : hint;
+}

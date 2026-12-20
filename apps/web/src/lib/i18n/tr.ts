@@ -2194,6 +2194,18 @@ export const tr: Partial<Record<MsgKey, string>> = {
     "Uygulamanın Settings → User Management bölümüne adınızı ve Spotify hesabınızın e-postasını ekleyin.",
   "spotify_own.step_copy":
     "Basic Information'daki Client ID'yi kopyalayıp aşağıya yapıştırın. İstemci sırrı gerekmez: onu hiçbir yere yapıştırmayın.",
+  "spotify_own.spotify_says": "Spotify diyor ki: {words}.",
+  "spotify_own.fix_redirect":
+    "Spotify uygulamanızın ayarlarında (developer.spotify.com/dashboard → uygulamanız → Edit) Redirect URIs altına tam olarak {uri} ekleyip Save'e basın.",
+  "spotify_own.fix_client":
+    "Client ID'yi kontrol edin: uygulamanızın Basic Information sayfasından yeniden kopyalayın (32 harf ve rakam) ve uygulamanın silinmediğinden emin olun.",
+  "spotify_own.fix_premium":
+    "Şubat 2026'dan beri Development Mode'daki bir uygulama yalnızca sahibinin (onu oluşturan hesabın) Spotify Premium'u varken çalışır.",
+  "spotify_own.fix_not_listed":
+    "Spotify uygulamanızda → User Management bölümüne, giriş yaptığınız Spotify hesabının adını ve tam e-postasını ekleyin (en çok 5 kullanıcı).",
+  "spotify_own.fix_denied": "Spotify'a izin verilmedi: yeniden giriş yapıp Agree'ye basın.",
+  "spotify_own.fix_failed":
+    "Spotify uygulamanızda Web API'nin işaretli ve Redirect URIs altında {uri} olduğunu kontrol edip yeniden giriş yapın.",
   "spotify_own.not_listed_own":
     "Ya da kendi Spotify uygulamanızı kullanın: developer.spotify.com'da birkaç dakika, ücretsiz; listede yalnızca sizin olmanız yeterli.",
   "connectors.youtube": "YouTube",
