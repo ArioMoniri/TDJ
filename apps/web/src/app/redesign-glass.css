@@ -159,9 +159,59 @@
 
 /* 4. The scroll edge: the bar's material fades out over its last 18 px below the bar, so content slides under a
    soft, progressively clearer edge instead of a hard line (the hairline stays). */
+/* Pass 3, the cheap progressive blur: still the one blurred layer the bar already had, but its mask falls off on an
+   eased curve (dense near the bar, a long thin tail), so blur and tint thin out together over 28 px the way iOS 26's
+   stacked edge reads, without stacking layers. Static: nothing here is animated, and the sidebar rule below drops it
+   while the sidebar moves. */
 .bar-edge::before {
-  inset-block: 0 -18px;
-  mask-image: linear-gradient(#000 calc(100% - 26px), transparent);
+  inset-block: 0 -28px;
+  --edge-fade: linear-gradient(
+    #000 calc(100% - 36px),
+    rgb(0 0 0 / 0.86) calc(100% - 28px),
+    rgb(0 0 0 / 0.6) calc(100% - 20px),
+    rgb(0 0 0 / 0.32) calc(100% - 12px),
+    rgb(0 0 0 / 0.1) calc(100% - 5px),
+    transparent
+  );
+  -webkit-mask-image: var(--edge-fade);
+  mask-image: var(--edge-fade);
+}
+/* the same edge under the phone tab bar: content dissolves into a soft, blurred foot before it meets the capsule.
+   One static layer, phone only, gone in the Booth, under Battery saver and Reduce transparency (a plain tint). */
+.tab-edge {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 39;
+  height: calc(var(--tabbar-h, 56px) + var(--tabbar-bottom, 16px) + 20px);
+  pointer-events: none;
+  background: linear-gradient(transparent, rgb(var(--surface) / 0.5));
+  backdrop-filter: blur(var(--blur-thin));
+  --edge-fade: linear-gradient(
+    transparent,
+    rgb(0 0 0 / 0.1) 14%,
+    rgb(0 0 0 / 0.35) 30%,
+    rgb(0 0 0 / 0.7) 52%,
+    #000 72%
+  );
+  -webkit-mask-image: var(--edge-fade);
+  mask-image: var(--edge-fade);
+}
+@media (min-width: 640px) {
+  .tab-edge {
+    display: none;
+  }
+}
+html:is([data-booth], [data-booth-live]) .tab-edge {
+  display: none;
+}
+:root:is(.power-saver, .reduce-glass) .tab-edge {
+  backdrop-filter: none;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .tab-edge {
+    backdrop-filter: none;
+  }
 }
 
 /* 5. Sheets: the iOS 26 grabber (36 × 5, a soft capsule that reads on glass) and the larger corner */
@@ -229,6 +279,7 @@
 /* nothing filters its backdrop per frame while the sidebar slides or resizes (e2e/sidebar-perf.spec.ts) */
 html:is([data-sidebar-animating], [data-sidebar-resizing]) .bar-edge::before {
   inset-block: 0;
+  -webkit-mask-image: none;
   mask-image: none;
 }
 html:is([data-sidebar-animating], [data-sidebar-resizing]) .nav-group-glass::before {

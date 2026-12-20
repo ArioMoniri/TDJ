@@ -27,6 +27,7 @@ import {
   clearOf,
   type Detent,
   insetScale,
+  morphStyle,
   PANEL_RESPONSE,
   popStyle,
   releaseTarget,
@@ -34,6 +35,14 @@ import {
   SLOP,
   type Zone,
 } from "@/lib/sheetDrag";
+import { originIn, recentTrigger, watchTriggers } from "@/lib/sheetOrigin";
+
+/** Reduce Motion without Battery saver: the sheet fades in and out in place (Battery saver: there, then not) */
+const fadeOnly = () =>
+  !document.documentElement.classList.contains("power-saver") &&
+  typeof matchMedia === "function" &&
+  matchMedia("(prefers-reduced-motion: reduce)").matches;
+const FADE_MS = 150;
 
 /**
  * Where a drag of the sheet never starts: anything that takes the finger's travel itself (a field, a slider, a
@@ -110,7 +119,10 @@ export function useSheetDrag({
   const live = useRef({ phone, detent, setDetent, canMedium, present, onClose, onGone });
   live.current = { phone, detent, setDetent, canMedium, present, onClose, onGone };
 
+  watchTriggers();
   const api = useMemo(() => {
+    /** the centred panel grows from the control that opened it (lib/sheetOrigin.ts) */
+    let morph = false;
     let s: Spring = { x: 0, v: 0 };
     let aim: Aim | null = null;
     let raf = 0;
@@ -149,7 +161,7 @@ export function useSheetDrag({
       if (!el) return;
       if (!live.current.phone) {
         const p = y / POP;
-        const st = popStyle(p);
+        const st = morph ? morphStyle(p) : popStyle(p);
         el.style.transform = st.transform;
         el.style.opacity = String(st.opacity);
         if (scrim.current) scrim.current.style.opacity = String(st.opacity);
@@ -234,8 +246,23 @@ export function useSheetDrag({
 
     /** on mount: up from the bottom edge (phone), or popping in (wider) */
     const enter = () => {
-      if (calm() || !panel.current) return;
+      if (!panel.current) return;
+      if (calm()) {
+        if (fadeOnly()) {
+          panel.current.animate([{ opacity: 0 }, { opacity: 1 }], { duration: FADE_MS, easing: "ease-out" });
+          scrim.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: FADE_MS, easing: "ease-out" });
+        }
+        return;
+      }
       measure();
+      if (!live.current.phone) {
+        const p = recentTrigger();
+        if (p) {
+          // (read before the first frame writes a transform: the panel's own place)
+          panel.current.style.transformOrigin = originIn(p, panel.current.getBoundingClientRect());
+          morph = true;
+        }
+      }
       entering = true;
       if (live.current.phone) panel.current.classList.add("glass-settling");
       s = { x: live.current.phone ? room() : POP, v: 0 };
@@ -244,6 +271,14 @@ export function useSheetDrag({
     /** closed by its owner (a button, Escape, the backdrop, a drag): it travels away, then it is gone */
     const leave = () => {
       g = null;
+      if (panel.current && calm() && fadeOnly()) {
+        cancelAnimationFrame(raf);
+        const opts = { duration: FADE_MS, easing: "ease-in", fill: "forwards" } as const;
+        scrim.current?.animate([{ opacity: 1 }, { opacity: 0 }], opts);
+        const a = panel.current.animate([{ opacity: 1 }, { opacity: 0 }], opts);
+        a.onfinish = a.oncancel = () => live.current.onGone();
+        return;
+      }
       if (calm() || !panel.current) {
         cancelAnimationFrame(raf);
         // gone at once (after this commit: AnimatePresence notes the exit in its own layout effect, after ours)
