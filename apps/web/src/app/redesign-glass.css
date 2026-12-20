@@ -1,0 +1,234 @@
+/* 2026-12, second Liquid Glass pass (loaded last). One material, one set of tokens (`--glass-*`) for every piece of
+   the control layer: tab bar, mini player, toolbar capsules, sidebar card, sheets, menus, toasts; the segmented
+   thumb and the tab lens take the same rim and highlight without a backdrop of their own.
+
+   Apple, "Adopting Liquid Glass" (developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass):
+   - Liquid Glass "forms a distinct functional layer for controls and navigation elements": content stays on
+     `surface`, the glass is only on the bars, sheets, menus and toasts (CLAUDE.md).
+   - "Determine which toolbar items to group together. Group items that perform similar actions": the navigation
+     bar's round buttons share one capsule (§3).
+   - Sheets "feature an increased corner radius, and half sheets are inset from the edge of the display … When a half
+     sheet expands to full height, it transitions to a more opaque appearance" (§5; the inset card is globals.css §4).
+   - The scroll edge effect "helps maintain sufficient legibility and contrast for controls by obscuring content that
+     scrolls beneath them": a soft, progressive edge under the bar instead of a hard cut (§4).
+   - People "turn on accessibility settings that reduce transparency or motion": Reduce transparency (Settings and
+     the system setting) and Increase contrast fall back to an opaque, outlined material (§7).
+   HIG Materials: the regular variant "blurs and adjusts the luminosity of background content to maintain legibility";
+   HIG Toolbars: "Minimize the number of groups … aim for a maximum of three"; "Reduce the use of toolbar backgrounds".
+
+   Cost: paint only (backgrounds, inset shadows, one blur per surface that already had one); nothing here animates a
+   filter, and the sidebar/booth rules that drop the backdrop while things move keep their higher specificity. */
+
+:root {
+  --glass-blur: 18px;
+  --glass-sat: 190%;
+  --glass-tint: rgb(var(--surface) / 0.64);
+  --glass-tint-thick: rgb(var(--surface) / 0.8);
+  --glass-edge: rgb(0 0 0 / 0.07);
+  /* the rim light: a bright upper lip, a faint lower one and the sides catching the light */
+  --glass-rim:
+    inset 0 1px 0.5px rgb(255 255 255 / 0.85), inset 0 -0.5px 0.5px rgb(255 255 255 / 0.4),
+    inset 0.75px 0 0.5px rgb(255 255 255 / 0.25), inset -0.75px 0 0.5px rgb(255 255 255 / 0.25);
+  /* the specular highlight: light falling on the top leading edge */
+  --glass-specular:
+    radial-gradient(130% 90% at 18% -12%, rgb(255 255 255 / 0.5), transparent 52%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.2), transparent 34%);
+  --glass-shadow: 0 10px 30px rgb(0 0 0 / 0.12), 0 1px 3px rgb(0 0 0 / 0.08);
+  --glass-lens: rgb(255 255 255 / 0.55);
+  --glass-lens-rim: inset 0 1px 0.5px rgb(255 255 255 / 0.95), inset 0 -0.5px 0.5px rgb(0 0 0 / 0.06);
+}
+:root.dark,
+:root[data-theme="dark"] {
+  --glass-tint: rgb(var(--surface) / 0.56);
+  --glass-tint-thick: rgb(var(--surface) / 0.78);
+  --glass-edge: rgb(255 255 255 / 0.12);
+  --glass-rim:
+    inset 0 1px 0.5px rgb(255 255 255 / 0.22), inset 0 -0.5px 0.5px rgb(255 255 255 / 0.08),
+    inset 0.75px 0 0.5px rgb(255 255 255 / 0.07), inset -0.75px 0 0.5px rgb(255 255 255 / 0.07);
+  --glass-specular:
+    radial-gradient(130% 90% at 18% -12%, rgb(255 255 255 / 0.14), transparent 52%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.05), transparent 34%);
+  --glass-shadow: 0 10px 30px rgb(0 0 0 / 0.4), 0 1px 3px rgb(0 0 0 / 0.3);
+  --glass-lens: rgb(255 255 255 / 0.13);
+  --glass-lens-rim: inset 0 1px 0.5px rgb(255 255 255 / 0.24), inset 0 -0.5px 0.5px rgb(0 0 0 / 0.2);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --glass-tint: rgb(var(--surface) / 0.56);
+    --glass-tint-thick: rgb(var(--surface) / 0.78);
+    --glass-edge: rgb(255 255 255 / 0.12);
+    --glass-rim:
+      inset 0 1px 0.5px rgb(255 255 255 / 0.22), inset 0 -0.5px 0.5px rgb(255 255 255 / 0.08),
+      inset 0.75px 0 0.5px rgb(255 255 255 / 0.07), inset -0.75px 0 0.5px rgb(255 255 255 / 0.07);
+    --glass-specular:
+      radial-gradient(130% 90% at 18% -12%, rgb(255 255 255 / 0.14), transparent 52%),
+      linear-gradient(180deg, rgb(255 255 255 / 0.05), transparent 34%);
+    --glass-shadow: 0 10px 30px rgb(0 0 0 / 0.4), 0 1px 3px rgb(0 0 0 / 0.3);
+    --glass-lens: rgb(255 255 255 / 0.13);
+    --glass-lens-rim: inset 0 1px 0.5px rgb(255 255 255 / 0.24), inset 0 -0.5px 0.5px rgb(0 0 0 / 0.2);
+  }
+}
+
+/* 1. The material: tab bar, mini player, toasts, popovers (`.glass`), sheets (`.sheet-material`) */
+.glass {
+  border-color: var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+}
+.glass::after {
+  background: var(--glass-tint);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)) brightness(1.05);
+  box-shadow: var(--glass-rim);
+}
+.glass::before {
+  background: var(--glass-specular);
+}
+.sheet-material::after {
+  background: var(--glass-tint-thick);
+  backdrop-filter: blur(calc(var(--glass-blur) + 6px)) saturate(var(--glass-sat));
+  box-shadow: var(--glass-rim);
+}
+
+/* 2. The lens: the tab bar's selection and the segmented control's thumb are a lighter drop of glass that glides
+   (motion/react layoutId, spring.thumb) — a highlight and a rim, no blur of their own (no glass on glass). */
+.tab-lens,
+.dark .tab-lens,
+:root[data-theme="dark"] .tab-lens {
+  background: var(--glass-lens);
+  box-shadow: var(--glass-lens-rim), 0 1px 4px rgb(0 0 0 / 0.06);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .tab-lens {
+    background: var(--glass-lens);
+    box-shadow: var(--glass-lens-rim), 0 1px 4px rgb(0 0 0 / 0.06);
+  }
+}
+.seg-thumb {
+  box-shadow:
+    var(--glass-lens-rim),
+    0 3px 8px rgb(0 0 0 / 0.12),
+    0 1px 1px rgb(0 0 0 / 0.04);
+}
+.segmented {
+  box-shadow: inset 0 0.5px 1px rgb(0 0 0 / 0.06);
+}
+
+/* 3. Toolbar groups: the navigation bar's round actions share one glass capsule, as iOS 26 groups bar items. Each
+   button keeps its 44 px target; only the 36 px circles behind them merge into one capsule. */
+.nav-group-glass {
+  position: relative;
+  isolation: isolate;
+}
+.nav-group-glass::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  z-index: -1;
+  border-radius: 999px;
+  background: var(--glass-tint);
+  backdrop-filter: blur(var(--blur-thin)) saturate(var(--glass-sat));
+  box-shadow:
+    var(--glass-rim),
+    0 0 0 0.5px var(--glass-edge),
+    0 2px 8px rgb(0 0 0 / 0.08);
+  mask-image: radial-gradient(#fff, #000);
+  pointer-events: none;
+}
+.nav-group-glass .nav-btn::before {
+  background: transparent;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+/* no glass on glass: under the scrolled bar the capsule is a plain fill, as the single buttons are */
+.bar-edge[data-scrolled] .nav-group-glass::before {
+  backdrop-filter: none;
+  background: var(--fill-4);
+  box-shadow: none;
+}
+.bar-edge[data-scrolled] .nav-group-glass .nav-btn::before {
+  background: transparent;
+}
+
+/* 4. The scroll edge: the bar's material fades out over its last 18 px below the bar, so content slides under a
+   soft, progressively clearer edge instead of a hard line (the hairline stays, lighter). */
+.bar-edge::before {
+  inset-block: 0 -18px;
+  mask-image: linear-gradient(#000 calc(100% - 26px), transparent);
+}
+.bar-edge::after {
+  opacity: 0;
+}
+.bar-edge[data-scrolled]::after {
+  opacity: 0.5;
+}
+
+/* 5. Sheets: the iOS 26 grabber (36 × 5, a soft capsule that reads on glass) and the larger corner */
+.sheet-handle > span:first-child {
+  background: rgb(var(--text) / 0.22);
+}
+@media (max-width: 599.98px) {
+  :root:not([data-booth]) [role="dialog"].sheet-material[data-detent="medium"] {
+    border-radius: 34px;
+    box-shadow: var(--glass-shadow);
+  }
+}
+
+/* 6. The sidebar card takes the same rim */
+@media (min-width: 1024px) {
+  .side-aside::after {
+    box-shadow: var(--glass-rim), var(--mac-rim, 0 0 #0000);
+  }
+}
+
+/* 7. Reduce transparency (Settings, or the system) and Increase contrast: opaque, outlined, no highlight */
+:root.reduce-glass .glass::after,
+:root.reduce-glass .sheet-material::after,
+:root.reduce-glass .nav-group-glass::before {
+  backdrop-filter: none;
+  background: rgb(var(--surface) / 0.98);
+}
+:root.reduce-glass .glass::before {
+  display: none;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass::after,
+  .sheet-material::after,
+  .nav-group-glass::before {
+    backdrop-filter: none;
+    background: rgb(var(--surface) / 0.98);
+  }
+  .glass::before {
+    display: none;
+  }
+}
+@media (prefers-contrast: more) {
+  .glass::after,
+  .sheet-material::after,
+  .nav-group-glass::before {
+    backdrop-filter: none;
+    background: rgb(var(--surface));
+    box-shadow: none;
+  }
+  .glass::before {
+    display: none;
+  }
+  .glass {
+    border-color: var(--separator);
+  }
+  .nav-group-glass::before {
+    box-shadow: 0 0 0 1px var(--separator);
+  }
+  .tab-lens,
+  .seg-thumb {
+    box-shadow: 0 0 0 1px var(--separator);
+  }
+}
+/* sheets on phones take their blur once the spring settles (globals.css `.glass-settling`); keep that order */
+.glass-settling::after {
+  backdrop-filter: none;
+  background: rgb(var(--surface) / 0.96);
+}
+/* nothing filters its backdrop per frame while the sidebar slides or resizes (e2e/sidebar-perf.spec.ts) */
+html:is([data-sidebar-animating], [data-sidebar-resizing]) .nav-group-glass::before {
+  backdrop-filter: none;
+  background: var(--fill-4);
+}

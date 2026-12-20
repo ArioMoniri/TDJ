@@ -2012,7 +2012,7 @@ export function Composer() {
             {/* wave 4, phones: the page's actions are navigation-bar icon buttons, iOS 26 style (Regenerate, the
                 share glyph for Export, •••); nothing floats over the set */}
             {hasPlaylist && !wide && playlist && (
-              <span className="-mr-1 flex items-center" data-testid="nav-actions">
+              <span className="nav-group-glass -mr-1 flex items-center" data-testid="nav-actions">
                 <motion.button
                   type="button"
                   onClick={() => run()}
