@@ -1,4 +1,3 @@
-import { openFold } from "../../e2e/settingsFolds";
 /**
  * README stills: a real screenshot (2×, a phone 3×), framed like the clips (the brand background, the 3D-rendered
  * laptop, tablet or phone from apps/video/public/frames, a soft shadow), saved as WebP. The frame is put together
@@ -15,6 +14,7 @@ import {
   screenRadius,
   screenRect,
 } from "../../../video/src/frames";
+import { openFold } from "../../e2e/settingsFolds";
 import { newCtx, offlineAudio, openBooth, openFeatured, settle } from "./clips";
 
 /** the device picture as a data URL (`pnpm media:frames` renders them; they are committed) */
