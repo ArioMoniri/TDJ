@@ -21,6 +21,10 @@ on:
         description: "Also submit the Mac App Store build"
         type: boolean
         default: true
+      release_pending:
+        description: "First release the approved version waiting for release (as Release This Version does)"
+        type: boolean
+        default: false
       replace_approved:
         description: "First take back the approved, unreleased version and rename it to this version"
         type: boolean
@@ -66,6 +70,11 @@ jobs:
       - name: Wait for App Store Connect to process build ${{ inputs.build }}
         if: ${{ !inputs.dry_run }}
         run: node scripts/release/wait-build.mjs --build "$BUILD" --platforms "$PLATFORMS"
+      - name: Release the approved version that waits for release
+        if: ${{ inputs.release_pending }}
+        run: |
+          # $DRY is "--dry-run" or empty
+          node scripts/release/release-pending.mjs --platforms "$PLATFORMS" $DRY | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Take back the approved version, rename it to ${{ inputs.version }}, attach build ${{ inputs.build }}
         if: ${{ inputs.replace_approved }}
         run: |
