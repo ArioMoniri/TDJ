@@ -4,8 +4,8 @@
  * opened; its rect is read at the press, so a menu item that closes as the sheet opens still counts. One passive
  * capture listener per kind, installed once; nothing per frame.
  */
-type Point = { x: number; y: number; at: number };
-let last: Point | null = null;
+type Press = { el: Element; at: number };
+let last: Press | null = null;
 let installed = false;
 
 const CONTROL = 'button, a[href], [role="button"], [role="menuitem"], [role="tab"], [role="option"], summary';
@@ -13,9 +13,8 @@ const CONTROL = 'button, a[href], [role="button"], [role="menuitem"], [role="tab
 function note(el: Element | null) {
   const c = el?.closest?.(CONTROL);
   if (!c) return;
-  const r = c.getBoundingClientRect();
-  if (r.width === 0 && r.height === 0) return;
-  last = { x: r.left + r.width / 2, y: r.top + r.height / 2, at: performance.now() };
+  // no layout read at the press: a press that starts an animation (the sidebar) must not force a reflow
+  last = { el: c, at: performance.now() };
 }
 
 export function watchTriggers(): void {
@@ -34,7 +33,9 @@ export function watchTriggers(): void {
 /** the centre of the control pressed within `maxAge` ms, or null (a sheet opened by a script, a deep link) */
 export function recentTrigger(maxAge = 1200): { x: number; y: number } | null {
   if (!last || performance.now() - last.at > maxAge) return null;
-  return { x: last.x, y: last.y };
+  const r = last.el.getBoundingClientRect();
+  if (r.width === 0 && r.height === 0) return null;
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
 }
 
 /**
