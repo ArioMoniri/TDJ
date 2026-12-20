@@ -49,7 +49,12 @@ SUBMISSION_INFO = {
 # (DESKTOP). deliver tells the slot from the file name; the poster frame is the frame at 5 s.
 PREVIEW_FRAME = "00:00:05:00"
 
+# Since 1.1.3 the previews go up with scripts/release/app-previews.mjs after deliver (checked with ffprobe, processing
+# awaited with backoff, a FAILED one re-uploaded once, old previews deleted only when the new one is COMPLETE):
+# deliver's own path (fastlane 2.241) left 1.1.2's previews "Asset Not in Complete state" after App Store Connect 500s.
+# TDJ_DELIVER_PREVIEWS=1 brings back deliver's upload.
 def previews_for(platform)
+  return {} unless ENV["TDJ_DELIVER_PREVIEWS"] == "1"
   dir = File.expand_path(platform == "osx" ? "app_previews_mac" : "app_previews", __dir__)
   return {} unless Dir.glob(File.join(dir, "*", "*.{mp4,mov,m4v}")).any?
   { app_previews_path: dir, preview_frame_time_code: PREVIEW_FRAME, overwrite_preview_videos: true }
