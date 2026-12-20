@@ -22,7 +22,7 @@
 :root {
   --glass-blur: var(--blur-regular); /* the blur the material already paid for (16 px) */
   --glass-sat: 190%;
-  --glass-tint: rgb(var(--surface) / 0.64);
+  --glass-tint: rgb(var(--surface) / 0.72);
   --glass-tint-thick: rgb(var(--surface) / 0.8);
   --glass-edge: rgb(0 0 0 / 0.07);
   /* the rim light: a bright upper lip, a faint lower one and the sides catching the light */
@@ -158,16 +158,10 @@
 }
 
 /* 4. The scroll edge: the bar's material fades out over its last 18 px below the bar, so content slides under a
-   soft, progressively clearer edge instead of a hard line (the hairline stays, lighter). */
+   soft, progressively clearer edge instead of a hard line (the hairline stays). */
 .bar-edge::before {
   inset-block: 0 -18px;
   mask-image: linear-gradient(#000 calc(100% - 26px), transparent);
-}
-.bar-edge::after {
-  opacity: 0;
-}
-.bar-edge[data-scrolled]::after {
-  opacity: 0.5;
 }
 
 /* 5. Sheets: the iOS 26 grabber (36 × 5, a soft capsule that reads on glass) and the larger corner */
