@@ -93,6 +93,16 @@ export function popStyle(p: number): { opacity: number; transform: string } {
   return { opacity: 1 - k, transform: `translate3d(0, ${12 * k}px, 0) scale(${1 - 0.04 * k})` };
 }
 
+/**
+ * 2026-12: the centred panel growing out of the control that opened it (`transform-origin` at that control,
+ * lib/sheetOrigin.ts): away it is clear and half its size, so it reads as coming from, and going back into, the
+ * control; no translate (the origin does the travel). Transform and opacity only.
+ */
+export function morphStyle(p: number): { opacity: number; transform: string } {
+  const k = Math.min(1, Math.max(0, p));
+  return { opacity: 1 - k, transform: `scale(${1 - 0.5 * k})` };
+}
+
 /* ---- a toast flicked away ---- */
 
 /** a toast dragged this far (px) or flicked this fast (px/s), up or down, goes */
