@@ -254,6 +254,9 @@ export function MiniPlayerCard() {
           data-kind={track.kind ?? "song"}
           data-place={place ?? undefined}
           data-capsule={capsule || undefined}
+          // the paused cover's rest size (redesign-phone.css): a flag on the capsule itself, not a `:has()` on the toggle,
+          // which made every node React inserted anywhere restyle the whole document (the sidebar's slide, CI)
+          data-paused={(capsule && !playing) || undefined}
           data-open={(capsule && shown) || undefined}
           className="glass mini-docked fixed inset-x-4 z-30 mx-auto max-w-[440px] sm:max-w-none rounded-[var(--radius-m)] p-2 sm:inset-x-auto sm:bottom-6 sm:w-[400px] lg:bottom-6"
           style={{ bottom: `var(--mini-bottom, ${offset})` }}

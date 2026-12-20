@@ -4144,15 +4144,17 @@ html:has([data-testid="now-view"]) .app-toast {
 }
 
 /* 3. Secondary buttons are tinted, not grey (Apple Music's "Play" / "Shuffle" pair). Never in the Booth: its
-      buttons keep the opaque fills chosen for the room. */
-:root:not(:has(.booth)) .btn-ghost {
+      buttons keep the opaque fills chosen for the room. (The Booth's own root flag, `data-booth` from
+      app/booth/page.tsx, not `:root:has(.booth)`: a `:has()` on the root made every node React inserted restyle
+      each button of a long night, ~60 ms in the first frames of a sidebar slide — e2e/sidebar-perf.spec.ts.) */
+:root:not([data-booth]) .btn-ghost {
   background: rgb(var(--tint-rgb) / 0.12);
 }
 
 /* 4. A half-height sheet on a phone is an inset glass card (8 px from the edges, all four corners round); at full
       height it is the opaque edge-to-edge sheet it was. Never in the Booth: its sheets and confirmations stay. */
 @media (max-width: 599.98px) {
-  :root:not(:has(.booth)) [role="dialog"].sheet-material[data-detent="medium"] {
+  :root:not([data-booth]) [role="dialog"].sheet-material[data-detent="medium"] {
     width: calc(100% - 16px);
     margin-bottom: max(8px, env(safe-area-inset-bottom, 0px));
     padding-bottom: 0;

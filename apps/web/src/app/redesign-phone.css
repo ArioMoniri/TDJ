@@ -234,7 +234,7 @@
   [data-capsule] .mini-cover > * {
     transition: transform var(--dur-m) var(--ease-spring);
   }
-  [data-capsule]:has([data-testid="mini-toggle"]:not([data-playing])) .mini-cover > * {
+  [data-capsule][data-paused] .mini-cover > * {
     transform: scale(0.88);
   }
   [data-capsule] .mini-meta {
@@ -533,7 +533,7 @@
   .tab-search:active,
   [data-capsule] .mini-ctl:active:not(:disabled),
   [data-capsule] .mini-close:active,
-  [data-capsule]:has([data-testid="mini-toggle"]:not([data-playing])) .mini-cover > *,
+  [data-capsule][data-paused] .mini-cover > *,
   .bar-inline {
     transform: none;
   }
@@ -561,7 +561,7 @@
 :root.power-saver .tab-search:active,
 :root.power-saver [data-capsule] .mini-ctl:active:not(:disabled),
 :root.power-saver [data-capsule] .mini-close:active,
-:root.power-saver [data-capsule]:has([data-testid="mini-toggle"]:not([data-playing])) .mini-cover > *,
+:root.power-saver [data-capsule][data-paused] .mini-cover > *,
 :root.power-saver .bar-inline {
   transform: none;
 }
