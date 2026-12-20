@@ -94,12 +94,16 @@
 .dark .tab-lens,
 :root[data-theme="dark"] .tab-lens {
   background: var(--glass-lens);
-  box-shadow: var(--glass-lens-rim), 0 1px 4px rgb(0 0 0 / 0.06);
+  box-shadow:
+    var(--glass-lens-rim),
+    0 1px 4px rgb(0 0 0 / 0.06);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .tab-lens {
     background: var(--glass-lens);
-    box-shadow: var(--glass-lens-rim), 0 1px 4px rgb(0 0 0 / 0.06);
+    box-shadow:
+      var(--glass-lens-rim),
+      0 1px 4px rgb(0 0 0 / 0.06);
   }
 }
 .seg-thumb {
