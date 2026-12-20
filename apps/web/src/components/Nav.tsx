@@ -155,9 +155,10 @@ function MobileTab({
 function useTabLabelsFit(
   ref: React.RefObject<HTMLElement | null>,
   key: string,
-): { iconsOnly: boolean; minWidths: number[] | null } {
-  const [fit, setFit] = useState<{ iconsOnly: boolean; minWidths: number[] | null }>({
+): { iconsOnly: boolean; tight: boolean; minWidths: number[] | null } {
+  const [fit, setFit] = useState<{ iconsOnly: boolean; tight: boolean; minWidths: number[] | null }>({
     iconsOnly: false,
+    tight: false,
     minWidths: null,
   });
   const [width, setWidth] = useState(0);
@@ -168,7 +169,23 @@ function useTabLabelsFit(
     ro.observe(el);
     return () => ro.disconnect();
   }, [ref]);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `key` (page, minimised, language) re-measures the names
+  // 2026-12 (CI, Turkish on a 375 px iPhone SE: "Kabin", "Kütüphane", "Geçmiş" cut on the Library): the names are
+  // measured once the web font has swapped in, and again whenever a face loads; measured in the fallback font they
+  // came out narrower than the names drawn a moment later, and nothing measured them again
+  const [fonts, setFonts] = useState(0);
+  useEffect(() => {
+    const set = typeof document !== "undefined" ? document.fonts : undefined;
+    if (!set) return;
+    let live = true;
+    const bump = () => live && setFonts((n) => n + 1);
+    set.ready.then(bump, () => {});
+    set.addEventListener?.("loadingdone", bump);
+    return () => {
+      live = false;
+      set.removeEventListener?.("loadingdone", bump);
+    };
+  }, []);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `key` (page, minimised, language) and `fonts` re-measure the names
   useEffect(() => {
     const el = ref.current;
     if (!el || !width || el.dataset.min !== undefined) return;
@@ -176,25 +193,34 @@ function useTabLabelsFit(
     // bar's own width is set by its edges, never by its tabs, so the measure does not feed back on itself
     const cs = getComputedStyle(el);
     const inner = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-    const need: number[] = [];
+    const text: number[] = [];
     for (const label of el.querySelectorAll<HTMLElement>('[data-testid="tab-label"]')) {
       const tab = label.parentElement;
       if (!tab || tab.getAttribute("aria-hidden") === "true") continue;
-      // 4 px of padding each side: the name never reaches the tab's edge
-      need.push(Math.max(44, Math.ceil(label.scrollWidth) + 8));
+      text.push(Math.ceil(label.scrollWidth));
     }
-    const total = need.reduce((a, b) => a + b, 0);
-    const share = need.length ? inner / need.length : 0;
+    // 4 px of padding each side: the name never reaches the tab's edge; when that does not fit, 2 px each side
+    // (`.tabbar[data-tight]`) before the names give way to icons (2026-12, CI: the runner's fallback faces for
+    // "ü", "ş", "ç" are wider and the 375 px Turkish Library bar lost every name)
+    const needs = (pad: number) => text.map((w) => Math.max(44, w + pad * 2));
+    const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
+    const roomy = needs(4);
+    const snug = needs(2);
+    const share = text.length ? inner / text.length : 0;
     const next =
-      !need.length || need.every((n) => n <= share)
-        ? { iconsOnly: false, minWidths: null }
-        : total <= inner
-          ? { iconsOnly: false, minWidths: need }
-          : { iconsOnly: true, minWidths: null };
+      !text.length || roomy.every((n) => n <= share)
+        ? { iconsOnly: false, tight: false, minWidths: null }
+        : sum(roomy) <= inner
+          ? { iconsOnly: false, tight: false, minWidths: roomy }
+          : sum(snug) <= inner
+            ? { iconsOnly: false, tight: true, minWidths: snug }
+            : { iconsOnly: true, tight: false, minWidths: null };
     setFit((f) =>
-      f.iconsOnly === next.iconsOnly && String(f.minWidths) === String(next.minWidths) ? f : next,
+      f.iconsOnly === next.iconsOnly && f.tight === next.tight && String(f.minWidths) === String(next.minWidths)
+        ? f
+        : next,
     );
-  }, [ref, width, key]);
+  }, [ref, width, key, fonts]);
   return fit;
 }
 
@@ -266,7 +292,7 @@ export function Nav() {
   const [moreOpen, setMoreOpen] = useState(false);
   const inMore = PHONE_MORE.some((i) => i.href === path);
   const tabbar = useRef<HTMLElement>(null);
-  const { iconsOnly, minWidths } = useTabLabelsFit(tabbar, `${path}|${minimised}|${getLocale()}`);
+  const { iconsOnly, tight, minWidths } = useTabLabelsFit(tabbar, `${path}|${minimised}|${getLocale()}`);
   return (
     <>
       {/* Tablet (sm–lg): glass pill as a toolbar. Left: logo (+ page title once the large title scrolled out),
@@ -328,6 +354,7 @@ export function Nav() {
           className="glass tabbar fixed z-40 flex items-center sm:hidden"
           data-min={minimised || undefined}
           data-icons={iconsOnly || undefined}
+          data-tight={tight || undefined}
           data-testid="tab-bar"
           aria-label={t("nav.primary_mobile")}
           style={{
