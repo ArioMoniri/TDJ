@@ -27,7 +27,7 @@ from an index of about 19,000 recordings, then lets me change what I don't like 
 - **Web**: there is no public instance. Run your own ([docs/SELF_DEPLOY.md](docs/SELF_DEPLOY.md)).
 - English and Turkish.
 
-New in 1.1.4: a Liquid Glass look for the bars, sheets and menus, with sheets that open from the button
+New in 1.1.5: a Liquid Glass look for the bars, sheets and menus, with sheets that open from the button
 you pressed; Spotify sign-in restarts cleanly after a Client ID change and says what to check when Spotify refuses.
 
 ## Compose
