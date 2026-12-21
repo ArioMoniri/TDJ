@@ -13,7 +13,12 @@ pub const SERVICE: &str = "com.ariomoniri.tdj";
 pub fn page_may_write(name: &str) -> bool {
     matches!(
         name,
-        "ai.anthropic" | "ai.openai" | "ai.gemini" | "ai.openrouter" | SPOTIFY_OWN_CLIENT | "byo.youtube"
+        "ai.anthropic"
+            | "ai.openai"
+            | "ai.gemini"
+            | "ai.openrouter"
+            | SPOTIFY_OWN_CLIENT
+            | "byo.youtube"
     )
 }
 
@@ -186,7 +191,8 @@ mod tests {
         // one read for the item that exists, one for the one that does not
         assert_eq!(c.inner.reads.load(Ordering::SeqCst), 2);
         // writes and deletes are seen at once, without another read
-        c.set(SPOTIFY_OWN_CLIENT, "0123456789abcdef0123456789abcdef").unwrap();
+        c.set(SPOTIFY_OWN_CLIENT, "0123456789abcdef0123456789abcdef")
+            .unwrap();
         assert!(c.get(SPOTIFY_OWN_CLIENT).is_some());
         c.delete("spotify.refresh").unwrap();
         assert_eq!(c.get("spotify.refresh"), None);

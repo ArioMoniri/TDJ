@@ -99,7 +99,9 @@ fn own_client(state: &AppState, name: &str) -> Option<String> {
 /// made. Its access token kept answering for up to an hour, and Spotify refuses it for a DJ that app does not list,
 /// so "Spotify did not let you in" stayed on screen although the DJ's own app was set up correctly.
 fn forget_spotify_if_app_changed(state: &AppState, name: &str, before: Option<String>) {
-    if name != secrets::SPOTIFY_OWN_CLIENT || before == state.secrets.get(secrets::SPOTIFY_OWN_CLIENT) {
+    if name != secrets::SPOTIFY_OWN_CLIENT
+        || before == state.secrets.get(secrets::SPOTIFY_OWN_CLIENT)
+    {
         return;
     }
     *state.spotify.lock().unwrap() = None;
@@ -218,7 +220,9 @@ pub async fn spotify_exchange(
             .secrets
             .set(secrets::SPOTIFY_REFRESH, r)
             .map_err(|m| net::NetError::new(m, 500))?;
-        let _ = state.secrets.set(secrets::SPOTIFY_REFRESH_CLIENT, client_id);
+        let _ = state
+            .secrets
+            .set(secrets::SPOTIFY_REFRESH_CLIENT, client_id);
     }
     *state.spotify.lock().unwrap() = Some(t.access.clone());
     Ok(t.access)
@@ -686,7 +690,10 @@ mod tests {
         let s = session(Some("refresh-1"));
         let a = block_on(access(s.clone(), rotated)).unwrap().unwrap();
         assert_eq!(a.access, "access-2");
-        assert_eq!(s.secrets.get(SPOTIFY_REFRESH_CLIENT).as_deref(), Some(CLIENT));
+        assert_eq!(
+            s.secrets.get(SPOTIFY_REFRESH_CLIENT).as_deref(),
+            Some(CLIENT)
+        );
         // and the same Client ID keeps using it
         s.secrets.set(SPOTIFY_REFRESH_CLIENT, CLIENT).unwrap();
         assert!(block_on(access(s.clone(), rotated)).unwrap().is_some());
@@ -697,11 +704,18 @@ mod tests {
         answer: fn(&str) -> Result<Value, net::RefreshError>,
     ) -> Result<Option<net::SpotifyAccess>, net::NetError> {
         let counted = s.clone();
-        spotify_access_once(&s.cache, &s.gate, &s.secrets, CLIENT, now, |refresh| async move {
-            counted.requests.fetch_add(1, Ordering::SeqCst);
-            Turn(8).await;
-            answer(&refresh)
-        })
+        spotify_access_once(
+            &s.cache,
+            &s.gate,
+            &s.secrets,
+            CLIENT,
+            now,
+            |refresh| async move {
+                counted.requests.fetch_add(1, Ordering::SeqCst);
+                Turn(8).await;
+                answer(&refresh)
+            },
+        )
         .await
     }
     fn rotated(refresh: &str) -> Result<Value, net::RefreshError> {

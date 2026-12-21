@@ -430,7 +430,10 @@ mod tests {
         assert!(session_belongs(Some(""), CLIENT));
         assert!(session_belongs(Some(CLIENT), CLIENT));
         assert!(session_belongs(Some(&CLIENT.to_uppercase()), CLIENT));
-        assert!(!session_belongs(Some("fedcba9876543210fedcba9876543210"), CLIENT));
+        assert!(!session_belongs(
+            Some("fedcba9876543210fedcba9876543210"),
+            CLIENT
+        ));
     }
 
     #[test]
