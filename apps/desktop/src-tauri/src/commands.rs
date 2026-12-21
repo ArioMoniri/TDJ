@@ -105,6 +105,7 @@ fn forget_spotify_if_app_changed(state: &AppState, name: &str, before: Option<St
     *state.spotify.lock().unwrap() = None;
     *state.spotify_pending.lock().unwrap() = None;
     let _ = state.secrets.delete(secrets::SPOTIFY_REFRESH);
+    let _ = state.secrets.delete(secrets::SPOTIFY_REFRESH_CLIENT);
 }
 
 /// Whether a key is saved; the page never reads one back.
@@ -217,6 +218,7 @@ pub async fn spotify_exchange(
             .secrets
             .set(secrets::SPOTIFY_REFRESH, r)
             .map_err(|m| net::NetError::new(m, 500))?;
+        let _ = state.secrets.set(secrets::SPOTIFY_REFRESH_CLIENT, client_id);
     }
     *state.spotify.lock().unwrap() = Some(t.access.clone());
     Ok(t.access)
@@ -240,13 +242,15 @@ pub async fn spotify_access(
     client_id: String,
 ) -> Result<Option<net::SpotifyAccess>, net::NetError> {
     let http = state.http.clone();
+    let refresh_client = client_id.clone();
     spotify_access_once(
         &state.spotify,
         &state.spotify_refreshing,
         state.secrets.as_ref(),
+        &client_id,
         net::now_ms,
         |refresh| async move {
-            net::spotify_refresh_request(&http, net::refresh_form(&client_id, &refresh)).await
+            net::spotify_refresh_request(&http, net::refresh_form(&refresh_client, &refresh)).await
         },
     )
     .await
@@ -257,10 +261,15 @@ pub async fn spotify_access(
 /// refused, which used to sign the DJ out). The Keychain's token is deleted only when Spotify says the grant is
 /// gone (`RefreshError::Gone`); a lost connection, a 5xx or a generic 400 is an error for this call and nothing
 /// more. `request` makes the refresh with the stored token.
+///
+/// The session belongs to the Client ID that made it (`SPOTIFY_REFRESH_CLIENT`): asked for with another one, it is
+/// ended (signed out), never refreshed or handed out, so the DJ signs in again with the app they now use. A session
+/// from a build before 1.1.5 carries no Client ID; it is kept and gets the caller's on its next good refresh.
 pub async fn spotify_access_once<F, Fut>(
     cache: &std::sync::Mutex<Option<net::SpotifyAccess>>,
     gate: &tauri::async_runtime::Mutex<()>,
     secrets: &dyn secrets::SecretStore,
+    client_id: &str,
     now_ms: fn() -> u64,
     request: F,
 ) -> Result<Option<net::SpotifyAccess>, net::NetError>
@@ -268,6 +277,15 @@ where
     F: FnOnce(String) -> Fut,
     Fut: std::future::Future<Output = Result<serde_json::Value, net::RefreshError>>,
 {
+    if !spotify::session_belongs(
+        secrets.get(secrets::SPOTIFY_REFRESH_CLIENT).as_deref(),
+        client_id,
+    ) {
+        *cache.lock().unwrap() = None;
+        let _ = secrets.delete(secrets::SPOTIFY_REFRESH);
+        let _ = secrets.delete(secrets::SPOTIFY_REFRESH_CLIENT);
+        return Ok(None);
+    }
     let held = || {
         let cached = cache.lock().unwrap().clone();
         cached.filter(|a| a.expires > now_ms() + 60_000)
@@ -294,12 +312,14 @@ where
             if let Some(r) = t.refresh.as_deref().filter(|r| *r != refresh) {
                 let _ = secrets.set(secrets::SPOTIFY_REFRESH, r);
             }
+            let _ = secrets.set(secrets::SPOTIFY_REFRESH_CLIENT, client_id);
             *cache.lock().unwrap() = Some(t.access.clone());
             Ok(Some(t.access))
         }
         // the grant is gone (revoked, or another Client ID): signed out, not an error
         Err(net::RefreshError::Gone) => {
             let _ = secrets.delete(secrets::SPOTIFY_REFRESH);
+            let _ = secrets.delete(secrets::SPOTIFY_REFRESH_CLIENT);
             *cache.lock().unwrap() = None;
             Ok(None)
         }
@@ -311,6 +331,7 @@ where
 pub fn spotify_logout(state: State<'_, AppState>) -> Res<()> {
     *state.spotify.lock().unwrap() = None;
     *state.spotify_pending.lock().unwrap() = None;
+    let _ = state.secrets.delete(secrets::SPOTIFY_REFRESH_CLIENT);
     state.secrets.delete(secrets::SPOTIFY_REFRESH)
 }
 
@@ -594,7 +615,7 @@ pub fn floor_window(app: AppHandle, path: String) -> Res<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::secrets::{Memory, SecretStore, SPOTIFY_REFRESH};
+    use crate::secrets::{Memory, SecretStore, SPOTIFY_REFRESH, SPOTIFY_REFRESH_CLIENT};
     use serde_json::{json, Value};
     use std::future::Future;
     use std::pin::Pin;
@@ -638,13 +659,45 @@ mod tests {
     fn now() -> u64 {
         1_000_000
     }
+    const CLIENT: &str = "0123456789abcdef0123456789abcdef";
+    const OTHER: &str = "fedcba9876543210fedcba9876543210";
+
+    #[test]
+    fn a_session_another_client_id_made_is_ended_not_refreshed() {
+        // 2026-12 (the owner, 1.1.4: "Spotify still refuses me"): the Keychain kept the built-in app's session
+        // after the DJ's own Client ID was saved (or the build's ID changed); it was refreshed with the new ID
+        let s = session(Some("refresh-1"));
+        s.secrets.set(SPOTIFY_REFRESH_CLIENT, OTHER).unwrap();
+        *s.cache.lock().unwrap() = Some(net::SpotifyAccess {
+            access: "old-app".into(),
+            expires: now() + 600_000,
+            scopes: vec![],
+        });
+        assert_eq!(block_on(access(s.clone(), rotated)), Ok(None));
+        assert_eq!(s.requests.load(Ordering::SeqCst), 0);
+        assert_eq!(s.secrets.get(SPOTIFY_REFRESH), None);
+        assert_eq!(s.secrets.get(SPOTIFY_REFRESH_CLIENT), None);
+        assert_eq!(*s.cache.lock().unwrap(), None);
+    }
+
+    #[test]
+    fn a_session_without_its_client_id_is_kept_and_learns_it() {
+        // a session from 1.1.4 or older: no Client ID next to it
+        let s = session(Some("refresh-1"));
+        let a = block_on(access(s.clone(), rotated)).unwrap().unwrap();
+        assert_eq!(a.access, "access-2");
+        assert_eq!(s.secrets.get(SPOTIFY_REFRESH_CLIENT).as_deref(), Some(CLIENT));
+        // and the same Client ID keeps using it
+        s.secrets.set(SPOTIFY_REFRESH_CLIENT, CLIENT).unwrap();
+        assert!(block_on(access(s.clone(), rotated)).unwrap().is_some());
+    }
     /// one call of `spotify_access_once` whose refresh answers `answer` (given the refresh token it was sent)
     async fn access(
         s: Arc<Session>,
         answer: fn(&str) -> Result<Value, net::RefreshError>,
     ) -> Result<Option<net::SpotifyAccess>, net::NetError> {
         let counted = s.clone();
-        spotify_access_once(&s.cache, &s.gate, &s.secrets, now, |refresh| async move {
+        spotify_access_once(&s.cache, &s.gate, &s.secrets, CLIENT, now, |refresh| async move {
             counted.requests.fetch_add(1, Ordering::SeqCst);
             Turn(8).await;
             answer(&refresh)
@@ -731,6 +784,7 @@ mod tests {
             &s.cache,
             &s.gate,
             &s.secrets,
+            CLIENT,
             now,
             |refresh| async move {
                 at.secrets.delete(SPOTIFY_REFRESH).unwrap();
@@ -748,6 +802,7 @@ mod tests {
             &s.cache,
             &s.gate,
             &s.secrets,
+            CLIENT,
             now,
             |_| async move {
                 at.secrets.set(SPOTIFY_REFRESH, "refresh-9").unwrap();

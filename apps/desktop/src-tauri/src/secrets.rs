@@ -18,6 +18,11 @@ pub fn page_may_write(name: &str) -> bool {
 }
 
 pub const SPOTIFY_REFRESH: &str = "spotify.refresh";
+/// 2026-12: the Client ID that made the refresh token above. A refresh token belongs to one Spotify app; refreshed
+/// with another (the DJ's own ID saved, removed, or a build with another built-in ID) Spotify answers
+/// `invalid_client` (kept as an error, never a sign-out) or hands back a token of the old app, which /v1/me refuses
+/// with 403 for a DJ that app does not list. Native-only: the page can neither read nor write it.
+pub const SPOTIFY_REFRESH_CLIENT: &str = "spotify.refresh_client";
 /// "Use my own Spotify app" (Settings → Connections → Spotify): the DJ's own Client ID, kept on this device. Public
 /// (PKCE needs no secret), so the page may read it back through `get_native_info`; the tokens stay native-only.
 pub const SPOTIFY_OWN_CLIENT: &str = "spotify.client_id";
