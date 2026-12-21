@@ -1724,9 +1724,13 @@ export const en = {
     "Spotify refused this account for your Spotify app. Check these three things in your app at developer.spotify.com/dashboard:",
   "connectors.app_refused_built_in":
     "Spotify refused this account. The Spotify app this build ships with can list only 5 people, so use your own Spotify app: free, a few minutes.",
+  "connectors.app_check_redirect":
+    "Under Redirect URIs the app lists exactly {uri} (no slash at the end, nothing else around it), and Save was pressed.",
   "connectors.app_check_email":
     "Settings → User Management lists the e-mail of the Spotify account you log in with. Spotify shows it at spotify.com/account under Edit profile; it can differ from your Apple, Google or Facebook e-mail.",
   "connectors.app_check_premium": "The Spotify account that created the app has Premium.",
+  "connectors.app_check_one_app":
+    "Development Mode allows one app per Spotify developer account: the Client ID saved here is that one app's, copied from its Basic Information.",
   "connectors.app_check_wait": "After a change, wait a few minutes, then press Try again.",
   "connectors.app_refused_footer":
     "Spotify lets a small app sign in 5 listed people, and the account that owns the app needs Premium. Nothing is wrong with T-DJ.",

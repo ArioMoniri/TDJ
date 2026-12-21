@@ -6,7 +6,7 @@ import { nativeInfo, spotifyClient } from "@/lib/app/native";
 import { APP } from "@/lib/app/target";
 import { t } from "@/lib/i18n";
 import { directLogout, type GoogleFeature, googleLoginUrl, useConnectors } from "@/lib/spotify";
-import { spotifyRefusalText } from "@/lib/spotifyOwnApp";
+import { refusalChecklist, spotifyRefusalText } from "@/lib/spotifyOwnApp";
 import { spotifySaid } from "@/lib/spotifySaid";
 import { useStore } from "@/lib/store";
 import { toast } from "@/lib/toast";
@@ -364,10 +364,10 @@ export function Connectors() {
               </div>
             )}
             {ownApp &&
-              (["app_check_email", "app_check_premium", "app_check_wait"] as const).map((k, i) => (
-                <div className="cell" key={k}>
-                  <span className="whitespace-normal">
-                    {i + 1}. {t(`connectors.${k}`)}
+              refusalChecklist({ app: true }).map((line, i) => (
+                <div className="cell" key={line} data-testid="not-listed-check">
+                  <span className="whitespace-normal select-text">
+                    {i + 1}. {line}
                   </span>
                 </div>
               ))}

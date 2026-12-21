@@ -42,6 +42,16 @@ pub fn valid_client_id(c: &str) -> bool {
     (1..=64).contains(&c.len()) && c.bytes().all(|b| b.is_ascii_alphanumeric())
 }
 
+/// Whether the session in the Keychain may be used with `client_id`: one made by that Client ID, or one from an
+/// older build that did not note which (commands.rs `spotify_access_once`). IDs are compared case-insensitively
+/// (the dashboard shows lower-case hex; a DJ may have typed it in capitals).
+pub fn session_belongs(made_by: Option<&str>, client_id: &str) -> bool {
+    match made_by.map(str::trim).filter(|m| !m.is_empty()) {
+        None => true,
+        Some(m) => m.eq_ignore_ascii_case(client_id.trim()),
+    }
+}
+
 impl Pending {
     pub fn new(
         client_id: &str,
@@ -412,6 +422,15 @@ mod tests {
             ),
             "/settings?error=spotify_redirect&spotify_said=Invalid+redirect+URI#connectors"
         );
+    }
+
+    #[test]
+    fn a_session_is_used_only_with_the_client_id_that_made_it() {
+        assert!(session_belongs(None, CLIENT));
+        assert!(session_belongs(Some(""), CLIENT));
+        assert!(session_belongs(Some(CLIENT), CLIENT));
+        assert!(session_belongs(Some(&CLIENT.to_uppercase()), CLIENT));
+        assert!(!session_belongs(Some("fedcba9876543210fedcba9876543210"), CLIENT));
     }
 
     #[test]

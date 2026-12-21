@@ -88,3 +88,20 @@ export function spotifyRefusalText(why: string, said?: string | null): string {
     .slice(0, 300);
   return words ? `${t("spotify_own.spotify_says", { words })} ${hint}` : hint;
 }
+
+/**
+ * 2026-12 (the owner, 1.1.4: listed in their own app and still refused): what to check in the dashboard when Spotify
+ * refuses an account signed in through the DJ's own app, in order, as the refusal sheet numbers it. Spotify's 2026
+ * rules: the exact redirect URI, users added by their Spotify account e-mail, a Premium owner, one Development Mode
+ * app per developer account.
+ */
+export function refusalChecklist(o: { app: boolean; origin?: string }): string[] {
+  const uri = ownAppRedirects(o).uris.join(", ");
+  return [
+    t("connectors.app_check_redirect", { uri }),
+    t("connectors.app_check_email"),
+    t("connectors.app_check_premium"),
+    t("connectors.app_check_one_app"),
+    t("connectors.app_check_wait"),
+  ];
+}

@@ -1896,9 +1896,13 @@ export const tr: Partial<Record<MsgKey, string>> = {
     "Spotify, kendi Spotify uygulaman için bu hesabı kabul etmedi. developer.spotify.com/dashboard adresinde, uygulamanda şu üç şeyi kontrol et:",
   "connectors.app_refused_built_in":
     "Spotify bu hesabı kabul etmedi. Bu sürümle gelen Spotify uygulaması yalnızca 5 kişiyi listeleyebilir; kendi Spotify uygulamanı kullan: ücretsiz, birkaç dakika.",
+  "connectors.app_check_redirect":
+    "Redirect URIs bölümünde tam olarak {uri} yazıyor (sonunda eğik çizgi yok, başka bir şey yok) ve Save'e basıldı.",
   "connectors.app_check_email":
     "Settings → User Management içinde, giriş yaptığın Spotify hesabının e-postası yazıyor. Spotify bunu spotify.com/account adresinde Profili düzenle altında gösterir; Apple, Google veya Facebook e-postandan farklı olabilir.",
   "connectors.app_check_premium": "Uygulamayı oluşturan Spotify hesabında Premium var.",
+  "connectors.app_check_one_app":
+    "Development Mode, bir Spotify geliştirici hesabına tek uygulama izin verir: burada kayıtlı Client ID o uygulamanın, Basic Information'dan kopyalanmış olanı.",
   "connectors.app_check_wait": "Bir değişiklikten sonra birkaç dakika bekle, sonra Yeniden dene'ye bas.",
   "connectors.app_refused_footer":
     "Spotify küçük bir uygulamanın listelenmiş 5 kişiyi kabul etmesine izin verir ve uygulamanın sahibi olan hesapta Premium gerekir. T-DJ'de bir sorun yok.",
