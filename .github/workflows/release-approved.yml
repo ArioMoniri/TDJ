@@ -1,0 +1,36 @@
+name: Release approved version
+# Releases the version Apple approved that waits for a manual release (Pending Developer Release), as "Release This
+# Version" does in App Store Connect. Does nothing when no version waits. Read-and-release only: no upload, no submit.
+on:
+  workflow_dispatch:
+    inputs:
+      mac:
+        description: "Also release the Mac version"
+        type: boolean
+        default: true
+      dry_run:
+        description: "Print what would be done; change nothing"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency: release-approved
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+      APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+      APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+      APPLE_APP_ID: ${{ vars.APPLE_APP_ID }}
+      PLATFORMS: ${{ inputs.mac && 'IOS,MAC_OS' || 'IOS' }}
+      DRY: ${{ inputs.dry_run && '--dry-run' || '' }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, package-manager-cache: false }
+      - name: Release what waits for release
+        run: node scripts/release/release-pending.mjs --platforms "$PLATFORMS" $DRY | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: What App Store Connect holds now
+        run: node scripts/release/store-status.mjs | grep -E "^(IOS|MAC_OS) " | tee -a "$GITHUB_STEP_SUMMARY"
