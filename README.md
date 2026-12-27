@@ -135,6 +135,8 @@ Musical rules change test first ([docs/TDD.md](docs/TDD.md)). The screens above 
 The index starts from *Listado Total de canciones* (2008) and the *All orchestras* heatmap, both in
 `data/sources`. Previews come from Deezer and Spotify, recording dates from MusicBrainz, cortina choruses from
 LRCLIB. The published sets I benchmark against are in [docs/reviews](docs/reviews). Built with Claude Code.
+The tab bar and toolbar glass uses [Glisse](https://github.com/0kzh/glisse) by Kelvin Zhang (MIT, copyright (c) 2026
+Kelvin Zhang; licence text in `node_modules/glisse/LICENSE`).
 Developed by Ariorad Moniri.
 
 Bug reports and corrections to the musical data are welcome: [CONTRIBUTING.md](CONTRIBUTING.md),
