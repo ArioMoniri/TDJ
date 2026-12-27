@@ -1,7 +1,7 @@
 "use client";
 import { plural, t } from "@/lib/i18n";
-import { nightMusicSec } from "./lengths";
 import { asExampleNight } from "./exampleNight";
+import { nightMusicSec } from "./lengths";
 import { lengthText, nightEraLabel } from "./nightName";
 import type { Playlist } from "./types";
 

@@ -10,17 +10,16 @@ import { useTip } from "./ui/Tip";
 /** 2026-12: the featured night's label, read from the night itself once it is here (length, tandas, era); the
  * shipped words until then. The owner's songs are never changed, only described. */
 export function useFeaturedLabel(): string {
-  const f = FEATURED[0];
-  const [sub, setSub] = useState<string>(f.sub);
+  const [sub, setSub] = useState<string>(FEATURED[0].sub);
   useEffect(() => {
     let live = true;
-    loadFeatured(f.id)
+    loadFeatured(FEATURED[0].id)
       .then((p) => live && setSub(featuredLabel(p)))
       .catch(() => {});
     return () => {
       live = false;
     };
-  }, [f.id]);
+  }, []);
   return sub;
 }
 
