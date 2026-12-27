@@ -1,0 +1,204 @@
+/* 2026-12 — the pages outside the Booth, drawn as the native music and settings apps draw them (the owner: "all pages
+   need redesign with the BitChord one and Apple native"). Ideas only; nothing here is copied.
+
+   - Form pages (Compose's setup, Rooms, Import, Build by hand, the DNA pages) are inset grouped lists: white cells on
+     systemGroupedBackground (#F2F2F7) in light, as iOS Settings; dark keeps its values.
+   - The Library opens on its categories (a tinted glyph, the name, a chevron), as a music library does.
+   - Search's suggestions are browse tiles: squircle cards with a colour wash, two to a row.
+   - An artist (orchestra / singer) page leads with its artwork, centred over a wash, the name large under it, then
+     Play and Shuffle as an equal pair.
+
+   Rules of this sheet: content on the surface (no glass, no backdrop filter here); nothing moves (no transform
+   transitions, no keyframes), so Reduce Motion and Battery saver have nothing to still; `:has()` only in static
+   page-ground rules, never in a rule that animates. */
+
+/* ── Grouped ground ────────────────────────────────────────────────────────────────────────────────────────── */
+html:has(#setup.setup-form, [data-rooms-page], .import-drop, .build-page, .dna-page-bar),
+html:has(#setup.setup-form, [data-rooms-page], .import-drop, .build-page, .dna-page-bar) body,
+html:has(#setup.setup-form, [data-rooms-page], .import-drop, .build-page, .dna-page-bar) .ambient {
+  background: rgb(var(--bg-system-grouped));
+}
+/* inset grouped lists on those pages: the continuous (squircle) corner of a grouped table */
+:is(#setup, [data-rooms-page], .import-drop, .build-page, [data-testid$="-dna"]) .group-inset {
+  border-radius: 12px;
+}
+@supports (corner-shape: superellipse(1.5)) {
+  :is(#setup, [data-rooms-page], .import-drop, .build-page, [data-testid$="-dna"]) .group-inset,
+  .library-cats .group-inset,
+  [data-testid="library-examples"] .search-chip,
+  .dna-hero-btn {
+    corner-shape: superellipse(1.5);
+  }
+}
+
+/* ── Library: categories ───────────────────────────────────────────────────────────────────────────────────── */
+.library-cats {
+  margin-top: var(--space-4);
+}
+.library-cats .group-inset {
+  background: transparent;
+  border-radius: 0;
+}
+.library-cats .cell {
+  min-height: 48px;
+  padding-inline: 0;
+  font-size: var(--text-title3);
+  line-height: var(--text-title3--line-height);
+}
+.library-cats .cell-label {
+  font-size: inherit;
+}
+.library-cats .library-cat-glyph {
+  color: var(--tint);
+  flex: none;
+  width: 28px;
+}
+/* the separator runs from the label, past the glyph, as the music library draws it */
+.library-cats .cell + .cell::before {
+  left: 44px;
+  right: 0;
+}
+
+/* ── Search: browse tiles ──────────────────────────────────────────────────────────────────────────────────── */
+[data-testid="library-examples"] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (min-width: 900px) {
+  [data-testid="library-examples"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+[data-testid="library-examples"] .search-chip {
+  --tile: var(--tint);
+  display: flex;
+  align-items: flex-end;
+  min-height: 88px;
+  height: auto;
+  padding: 12px 14px;
+  border-radius: 14px;
+  text-align: left;
+  font-size: var(--text-subhead);
+  font-weight: 600;
+  line-height: 1.25;
+  color: #fff;
+  background: linear-gradient(140deg, color-mix(in srgb, var(--tile) 78%, #fff), var(--tile));
+  transition: opacity var(--dur-xs) var(--ease-settle);
+}
+[data-testid="library-examples"] .search-chip:nth-child(6n + 2) {
+  --tile: #2f7d6b;
+}
+[data-testid="library-examples"] .search-chip:nth-child(6n + 3) {
+  --tile: #4b5bb8;
+}
+[data-testid="library-examples"] .search-chip:nth-child(6n + 4) {
+  --tile: #b4632c;
+}
+[data-testid="library-examples"] .search-chip:nth-child(6n + 5) {
+  --tile: #7a4bb0;
+}
+[data-testid="library-examples"] .search-chip:nth-child(6n) {
+  --tile: #3d7fa6;
+}
+[data-testid="library-examples"] .search-chip:active {
+  opacity: 0.7;
+}
+
+/* ── Search: result rows — one-line title, ellipsis, room for it on a phone ────────────────────────────────── */
+.search-row [data-testid="library-row-title"] {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+@media (max-width: 480px) {
+  .search-row {
+    gap: 8px;
+    padding-inline: 12px;
+  }
+}
+
+/* ── Artist and song pages ─────────────────────────────────────────────────────────────────────────────────── */
+.dna-hero {
+  position: relative;
+  isolation: isolate;
+  padding: var(--space-4) 0 var(--space-2);
+}
+.dna-hero::before {
+  content: "";
+  position: absolute;
+  inset: -96px -50vw 0;
+  z-index: -1;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--hero, var(--tint)) 30%, transparent),
+    color-mix(in srgb, var(--hero, var(--tint)) 10%, transparent) 60%,
+    transparent
+  );
+  pointer-events: none;
+}
+.dna-hero h1 {
+  font-size: var(--text-large-title);
+  line-height: var(--text-large-title--line-height);
+  font-weight: 700;
+  letter-spacing: 0.011em;
+}
+/* the artist page: the artwork centred and large, the name under it */
+.dna-hero:not(.dna-hero-song) {
+  flex-direction: column;
+  text-align: center;
+}
+.dna-hero .art.dna-hero-art {
+  width: min(200px, 52vw);
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  font-size: clamp(2rem, 10vw, 3.5rem);
+  box-shadow:
+    0 2px 4px rgb(0 0 0 / 0.06),
+    0 12px 28px -8px rgb(0 0 0 / 0.3);
+}
+@supports (corner-shape: round) {
+  .dna-hero .art.dna-hero-art {
+    corner-shape: round;
+  }
+}
+.dna-hero:not(.dna-hero-song) > .min-w-0 {
+  width: 100%;
+}
+.dna-hero-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: var(--space-2) 0 var(--space-4);
+}
+@media (min-width: 600px) {
+  .dna-hero-actions {
+    grid-template-columns: repeat(2, minmax(0, 180px));
+    justify-content: center;
+  }
+}
+.dna-hero-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  border-radius: 12px;
+  background: var(--fill-4);
+  color: var(--tint);
+  font-size: var(--text-body);
+  font-weight: 600;
+  transition: opacity var(--dur-xs) var(--ease-settle);
+}
+.dna-hero-btn:active {
+  opacity: 0.6;
+}
+.dna-hero-btn:focus-visible {
+  outline: 2px solid var(--tint);
+  outline-offset: 2px;
+}
+:is(.reduce-glass, .power-saver) .dna-hero::before {
+  background: color-mix(in srgb, var(--hero, var(--tint)) 12%, transparent);
+}

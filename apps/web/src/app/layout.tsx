@@ -9,6 +9,7 @@ import "./redesign-content.css";
 import "./redesign-mac.css";
 import "./redesign-motion.css";
 import "./redesign-glass.css";
+import "./redesign-pages.css";
 import { UpdateWatch } from "@/components/About";
 import { Boot } from "@/components/Boot";
 import { CrashReporter } from "@/components/CrashReports";
