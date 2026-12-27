@@ -6,16 +6,16 @@ import {
   ChevronDown,
   ChevronRight,
   ExternalLink,
+  FastForward,
   Info,
   ListMusic,
   MessageSquareQuote,
   MoreHorizontal,
   Pause,
   Play,
+  Rewind,
   Search,
   Share2,
-  SkipBack,
-  SkipForward,
   Star,
   Volume1,
   Volume2,
@@ -41,10 +41,9 @@ import { useStore } from "@/lib/store";
 import { toast } from "@/lib/toast";
 import { LyricsGroup } from "../song/LyricsGroup";
 import { Artwork } from "../ui/Artwork";
-import { BpmKey } from "../ui/BpmKey";
 import { SeekBar } from "../ui/SeekBar";
 import { usePlayingEntity } from "../ui/TandaArt";
-import { TandaTypeBadge } from "../ui/TandaTypeBadge";
+import { rhythmWord } from "../ui/TandaTypeBadge";
 
 /** the morph between the mini player's cover and the big artwork (motion's shared layout) */
 export const NP_ART_LAYOUT = "np-artwork";
@@ -70,6 +69,7 @@ const hueRgb = (hue: number): RGB => {
  */
 function useArtColor(key: string | null, entity: ReturnType<typeof usePlayingEntity>, orchestra: string) {
   const [rgb, setRgb] = useState<RGB | null>(() => (key ? (artColors.peek(key) ?? null) : null));
+  const [url, setUrl] = useState<string | null>(null);
   useEffect(() => {
     if (!key) return;
     const fallback = hueRgb(placeholderFor(orchestra).hue);
@@ -78,7 +78,8 @@ function useArtColor(key: string | null, entity: ReturnType<typeof usePlayingEnt
       return;
     }
     setRgb(fallback);
-    const url = artworkSources({ src: null, entity, shipped: null, device: artworkCache() })[0]?.url;
+    const url = artworkSources({ src: null, entity, shipped: null, device: artworkCache() })[0]?.url ?? null;
+    setUrl(url);
     if (!url || typeof document === "undefined") {
       artColors.get(key, () => fallback);
       return;
@@ -111,7 +112,7 @@ function useArtColor(key: string | null, entity: ReturnType<typeof usePlayingEnt
       live = false;
     };
   }, [key, entity, orchestra]);
-  return rgb;
+  return { rgb, url };
 }
 
 /**
@@ -168,7 +169,7 @@ function Screen() {
   };
   const root = useRef<HTMLDivElement>(null);
   const close = () => setOpen(false);
-  const rgb = useArtColor(track?.id ?? null, entity, track?.orchestra ?? "");
+  const { rgb, url: coverUrl } = useArtColor(track?.id ?? null, entity, track?.orchestra ?? "");
   const playlist = useStore((s) => s.playlist);
   const memory = useStore((s) => s.memory);
   const dragY = useMotionValue(0);
@@ -234,7 +235,8 @@ function Screen() {
   const song = entity && "rhythm" in entity ? (entity as Song) : null;
   const artist = orchestraName({ orchestra: track.orchestra, singer: track.singer });
   const cortina = track.kind === "cortina";
-  const bg = onColour(rgb ?? [60, 60, 70]);
+  // the tint under the blurred cover (and the whole backdrop without one): the artwork colour, deep and dark
+  const bg = onColour(rgb ?? [60, 60, 70]).map((c) => Math.round(c * 0.45)) as RGB;
   const bgCss = `rgb(${bg[0]} ${bg[1]} ${bg[2]})`;
   const from = list?.label ?? queue?.label ?? track.where ?? null;
   const sourceLabel = queue
@@ -305,6 +307,12 @@ function Screen() {
       exit={reduced ? { opacity: 0 } : { opacity: 0, y: 120 }}
       transition={reduced ? { duration: 0.18 } : { type: "spring", stiffness: 380, damping: 38 }}
     >
+      <div className="np-backdrop" aria-hidden data-testid="np-backdrop">
+        {coverUrl && !saving ? (
+          // biome-ignore lint/performance/noImgElement: the cover, blurred once by the compositor as the backdrop
+          <img src={coverUrl} alt="" referrerPolicy="no-referrer" decoding="async" />
+        ) : null}
+      </div>
       <div className="np-scroll">
         {/* biome-ignore lint/a11y/noStaticElementInteractions: a drag / long-press surface; its actions are buttons too ((i), the chevron) */}
         <div
@@ -375,15 +383,6 @@ function Screen() {
             <button
               type="button"
               className="np-ctl np-glass"
-              aria-label={t("build.song_details")}
-              data-testid="np-info"
-              onClick={details}
-            >
-              <Info size={20} />
-            </button>
-            <button
-              type="button"
-              className="np-ctl np-glass"
               aria-pressed={fav}
               aria-label={t("nowPlaying.favourite")}
               data-testid="np-fav"
@@ -440,34 +439,39 @@ function Screen() {
             </div>
           </div>
 
-          <div className="np-chips" data-testid="np-chips">
-            {song && <TandaTypeBadge rhythm={song.rhythm} vocal={song.vocal} compact />}
-            {track.year ? <span className="np-chip">{track.year}</span> : null}
-            {song && <BpmKey e={song} />}
-            <span className="np-chip" data-testid="np-source">
+          <p className="np-status" data-testid="np-status">
+            {(
+              [
+                ["np-rhythm", song ? rhythmWord(song.rhythm) : null],
+                ["np-year", track.year ? String(track.year) : null],
+                [
+                  "np-place",
+                  up.position
+                    ? t("nowPlaying.place", {
+                        tanda: up.position.tanda + 1,
+                        n: up.position.n,
+                        of: up.position.of,
+                      })
+                    : (track.where ?? null),
+                ],
+                [
+                  "np-cortina-left",
+                  cortina ? t("nowPlaying.cortina_left", { left: fmt(Math.max(0, total - position)) }) : null,
+                ],
+                ["np-source-shown", track.source.kind !== "preview" ? sourceLabel : null],
+              ] as const
+            )
+              .filter(([, x]) => !!x)
+              .map(([id, x], i) => (
+                <span key={id} data-testid={id}>
+                  {i ? " · " : ""}
+                  {x}
+                </span>
+              ))}
+            <span className="sr-only" data-testid="np-source">
               {sourceLabel}
             </span>
-            {up.position && (
-              <span className="np-chip" data-testid="np-place">
-                {t("nowPlaying.place", {
-                  tanda: up.position.tanda + 1,
-                  n: up.position.n,
-                  of: up.position.of,
-                })}
-              </span>
-            )}
-            {!up.position && track.where && (
-              <span className="np-chip" data-testid="np-place">
-                {track.where}
-              </span>
-            )}
-            {list?.scopeLabel && <span className="np-chip">{list.scopeLabel}</span>}
-            {cortina && (
-              <span className="np-chip" data-testid="np-cortina-left">
-                {t("nowPlaying.cortina_left", { left: fmt(Math.max(0, total - position)) })}
-              </span>
-            )}
-          </div>
+          </p>
 
           <button
             type="button"
@@ -509,7 +513,7 @@ function Screen() {
                 void stepList(-1);
               }}
             >
-              <SkipBack size={34} fill="currentColor" strokeWidth={0} />
+              <Rewind size={46} fill="currentColor" strokeWidth={0} />
             </button>
             <button
               type="button"
@@ -523,9 +527,9 @@ function Screen() {
               }}
             >
               {playing ? (
-                <Pause size={44} fill="currentColor" strokeWidth={0} />
+                <Pause size={58} fill="currentColor" strokeWidth={0} />
               ) : (
-                <Play size={44} fill="currentColor" strokeWidth={0} />
+                <Play size={58} fill="currentColor" strokeWidth={0} />
               )}
             </button>
             <button
@@ -539,7 +543,7 @@ function Screen() {
                 void stepList(1);
               }}
             >
-              <SkipForward size={34} fill="currentColor" strokeWidth={0} />
+              <FastForward size={46} fill="currentColor" strokeWidth={0} />
             </button>
           </div>
 
@@ -652,6 +656,12 @@ function Screen() {
 
       {/* the lyrics: mounted all along (the preview line reads them), shown full screen on demand */}
       <div className="np-lyrics" data-testid="np-lyrics" hidden={view !== "lyrics"}>
+        <div className="np-backdrop" aria-hidden>
+          {coverUrl && !saving ? (
+            // biome-ignore lint/performance/noImgElement: the same blurred cover behind the lyrics
+            <img src={coverUrl} alt="" referrerPolicy="no-referrer" decoding="async" />
+          ) : null}
+        </div>
         <div className="np-lyrics-head">
           <span className="np-lyrics-art">
             <Artwork entity={entity} orchestra={track.orchestra} size={44} />

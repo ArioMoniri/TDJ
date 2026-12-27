@@ -3,16 +3,15 @@
    on the round controls. One colour per track, painted once: no filter, no per-frame work. */
 .np-screen {
   --np-fg: #fff;
-  --np-fg-2: rgb(255 255 255 / 0.72);
-  --np-fg-3: rgb(255 255 255 / 0.5);
+  --np-fg-2: rgb(255 255 255 / 0.55);
+  --np-fg-3: rgb(255 255 255 / 0.35);
   position: fixed;
   inset: 0;
   z-index: 70;
-  background: var(--np-bg, #333);
+  background: radial-gradient(120% 80% at 50% 10%, var(--np-bg, #222), #0b0b0d 85%);
   color: var(--np-fg);
   overscroll-behavior: contain;
   will-change: transform;
-  transition: background 0.6s ease;
 }
 .np-screen[data-saving],
 :root.power-saver .np-screen {
@@ -27,9 +26,11 @@
 }
 .np-hero {
   position: relative;
-  height: min(60vh, 100vw);
+  height: min(62vh, 108vw);
   overflow: hidden;
   touch-action: pan-x;
+  -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 62%, transparent 100%);
 }
 .np-art {
   position: absolute;
@@ -39,7 +40,7 @@
   transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.1);
 }
 .np-art[data-paused] {
-  transform: scale(0.94);
+  transform: none;
 }
 .np-art > *,
 .np-art img {
@@ -55,8 +56,15 @@
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(to bottom, rgb(0 0 0 / 0.35) 0%, transparent 22%),
-    linear-gradient(to bottom, transparent 45%, var(--np-bg) 100%);
+    linear-gradient(to bottom, rgb(0 0 0 / 0.35) 0%, transparent 18%),
+    linear-gradient(
+      to bottom,
+      transparent 62%,
+      rgb(0 0 0 / 0.08) 72%,
+      rgb(0 0 0 / 0.3) 86%,
+      rgb(0 0 0 / 0) 100%
+    );
+  -webkit-mask-image: none;
 }
 .np-top {
   position: absolute;
@@ -89,7 +97,7 @@
 }
 .np-from {
   margin-top: -6px;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--np-fg);
 }
@@ -111,16 +119,16 @@
   flex: 1;
 }
 .np-title {
-  font-size: 24px;
-  line-height: 1.15;
+  font-size: 29px;
+  line-height: 1.12;
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .np-artist {
-  font-size: 18px;
+  font-size: 20px;
   color: var(--np-fg-2);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -139,10 +147,10 @@
   opacity: 0.35;
 }
 .np-glass {
-  background: rgb(255 255 255 / 0.16);
-  -webkit-backdrop-filter: blur(16px) saturate(1.5);
-  backdrop-filter: blur(16px) saturate(1.5);
-  box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.35);
+  background: rgb(255 255 255 / 0.15);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  backdrop-filter: blur(20px) saturate(1.4);
+  box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.25);
 }
 .np-glass[aria-pressed="true"] {
   color: #ffd60a;
@@ -174,21 +182,6 @@
 .np-menu button:hover {
   background: rgb(255 255 255 / 0.1);
 }
-.np-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  color: var(--np-fg-2);
-}
-.np-chip,
-.np-chips > * {
-  font-size: 12px;
-  font-weight: 600;
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.14);
-  color: var(--np-fg);
-}
 .np-lyricline {
   display: flex;
   align-items: center;
@@ -196,7 +189,7 @@
   min-height: 44px;
   font-size: 17px;
   font-weight: 600;
-  color: var(--np-fg-2);
+  color: rgb(255 255 255 / 0.6);
   text-align: left;
 }
 .np-seek {
@@ -208,15 +201,16 @@
 .np-times {
   display: flex;
   justify-content: space-between;
-  margin-top: -6px;
-  font-size: 12px;
+  margin-top: -8px;
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
-  color: var(--np-fg-2);
+  color: rgb(255 255 255 / 0.5);
 }
 .np-transport {
   display: flex;
   align-items: center;
-  justify-content: space-evenly;
+  justify-content: space-between;
+  padding: 0 6%;
 }
 .np-big {
   min-width: 72px;
@@ -230,7 +224,7 @@
   align-items: center;
   gap: 10px;
   min-height: 44px;
-  color: var(--np-fg-2);
+  color: rgb(255 255 255 / 0.5);
 }
 .np-volume input {
   flex: 1;
@@ -281,6 +275,9 @@
 }
 .np-queue {
   display: grid;
+  padding: 4px 14px 8px;
+  border-radius: 20px;
+  background: rgb(255 255 255 / 0.08);
 }
 .np-tanda-mark {
   margin: 10px 0 2px;
@@ -335,7 +332,7 @@
   z-index: 3;
   display: flex;
   flex-direction: column;
-  background: var(--np-bg);
+  background: radial-gradient(120% 80% at 50% 10%, var(--np-bg, #222), #0b0b0d 85%);
 }
 .np-lyrics[hidden] {
   display: none;
@@ -356,10 +353,11 @@
   margin: 0 auto;
 }
 .np-lyrics-body :is(li, p, button) {
-  color: var(--np-fg-3);
-  font-size: 30px;
-  line-height: 1.22;
+  color: rgb(255 255 255 / 0.35);
+  font-size: 33px;
+  line-height: 1.2;
   font-weight: 800;
+  letter-spacing: -0.01em;
   text-align: left;
 }
 .np-lyrics-body :is([aria-current], [data-current], .is-current, [data-on]) {
@@ -368,6 +366,94 @@
 .np-lyrics-body :is(.section-foot, small, a) {
   font-size: 13px;
   font-weight: 500;
+}
+/* the backdrop: the cover itself, blurred, zoomed and darkened, painted once per track (a static image the
+   compositor blurs once; nothing moves in it). Battery saver: the dark tint alone. */
+.np-backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.np-backdrop img {
+  position: absolute;
+  inset: -12%;
+  width: 124%;
+  height: 124%;
+  object-fit: cover;
+  filter: blur(70px) saturate(0.85) brightness(0.9);
+  transform: scale(1.15);
+}
+.np-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 0.5);
+}
+.np-scroll,
+.np-lyrics-head,
+.np-lyrics-body {
+  z-index: 1;
+}
+.np-lyrics-head,
+.np-lyrics-body {
+  position: relative;
+}
+.np-status {
+  margin-top: 4px;
+  font-size: 13px;
+  color: rgb(255 255 255 / 0.55);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* the scrubber: a 4 px track, white at 25 %, a white fill, the knob only while touched */
+.np-seek .seekbar-track {
+  height: 4px !important;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.25) !important;
+}
+.np-seek .seekbar-fill {
+  background: #fff !important;
+  border-radius: 2px;
+}
+.np-seek .seekbar-thumb {
+  opacity: 0;
+  background: #fff !important;
+  transition: opacity 0.15s ease;
+}
+.np-seek .seekbar[data-dragging] .seekbar-thumb,
+.np-seek .seekbar:focus-visible .seekbar-thumb {
+  opacity: 1;
+}
+.np-volume input::-webkit-slider-runnable-track {
+  height: 4px;
+}
+.np-volume input::-webkit-slider-thumb {
+  margin-top: -8px;
+}
+.np-volume svg,
+.np-bottom svg {
+  width: 18px;
+  height: 18px;
+}
+.np-lyrics-art {
+  border-radius: 10px;
+}
+@supports (corner-shape: superellipse(1.5)) {
+  .np-queue,
+  .np-lyrics-art {
+    corner-shape: superellipse(1.5);
+  }
+  .np-queue {
+    border-radius: 26px;
+  }
+  .np-lyrics-art {
+    border-radius: 13px;
+  }
+}
+.np-row:last-child {
+  border-bottom: 0;
 }
 @media (prefers-reduced-motion: reduce) {
   .np-art,
@@ -385,22 +471,22 @@
     position: sticky;
     top: 0;
     height: 100vh;
+    -webkit-mask-image: linear-gradient(to right, #000 60%, transparent 100%);
+    mask-image: linear-gradient(to right, #000 60%, transparent 100%);
   }
   .np-fade {
-    background:
-      linear-gradient(to bottom, rgb(0 0 0 / 0.35) 0%, transparent 20%),
-      linear-gradient(to right, transparent 55%, var(--np-bg) 100%);
+    background: linear-gradient(to bottom, rgb(0 0 0 / 0.35) 0%, transparent 20%);
   }
   .np-content {
     margin: 0;
     padding: calc(env(safe-area-inset-top, 0px) + 72px) 36px 40px;
   }
 }
-/* the bottom row (Apple Music's lyrics · AirPlay · queue), with the sleep timer */
+/* the bottom row (Apple Music's lyrics · AirPlay · queue) */
 .np-bottom {
   display: flex;
   justify-content: space-around;
-  color: var(--np-fg-2);
+  color: rgb(255 255 255 / 0.5);
 }
 .np-bottom [aria-pressed="true"] {
   color: var(--np-fg);

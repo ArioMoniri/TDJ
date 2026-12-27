@@ -100,8 +100,7 @@ test("Now Playing shows every feature the earlier views had", async ({ page }) =
     "np-from", // playing from (the set / tanda)
     "np-title",
     "np-artist",
-    "np-chips", // rhythm, year, BPM / key
-    "np-source", // preview / full track / Spotify / file
+    "np-status", // rhythm · year · tanda place (BPM / key in Song details)
     "np-place", // Tanda 3 · Song 2 of 4
     "np-lyric-preview", // the current lyric line
     "np-seek",
@@ -114,7 +113,6 @@ test("Now Playing shows every feature the earlier views had", async ({ page }) =
     "np-queue-btn",
     "np-fav",
     "np-more",
-    "np-info", // Song details (DNA, credits, transitions) in one tap
   ])
     await expect(np.getByTestId(id), id).toBeVisible();
   expect(await np.getByTestId("np-upnext-row").count()).toBeGreaterThan(0);
@@ -135,8 +133,11 @@ test("Now Playing shows every feature the earlier views had", async ({ page }) =
   await expect(np.getByTestId("np-fav")).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByTestId("mini-toggle")).toHaveAttribute("data-playing", "true");
 
-  // Song details in one tap: the (i) button
-  await np.getByTestId("np-info").click();
+  // the source is named (to assistive tech always; on screen unless it is the 30 s preview)
+  await expect(np.getByTestId("np-source")).toHaveText(/preview|file|track|Spotify|headphones/i);
+  // Song details (DNA, credits, transitions): the first item of •••
+  await np.getByTestId("np-more").click();
+  await np.getByRole("menuitem").first().click();
   await expect(page.getByTestId("now-playing")).toHaveCount(0);
   await expect(page.getByTestId("mini-toggle")).toHaveAttribute("data-playing", "true");
 });
