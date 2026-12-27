@@ -28,7 +28,7 @@ export type ResolvedAi =
   | { ok: true; ai: AiCreds; shared: boolean; setCookie?: string }
   | { ok: false; status: 401 | 429; error: string; setCookie?: string };
 
-const NO_KEY = "No API key. Add one in Settings → Models.";
+const NO_KEY = "No API key. Add one in Settings → AI → Models.";
 
 /** the DJ's model as the page's headers name it (lib/ai/client.ts → aiHeaders) */
 export async function resolveAi(
