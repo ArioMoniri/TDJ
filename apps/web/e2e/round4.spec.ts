@@ -403,6 +403,10 @@ test("mobile: no horizontal overflow after compose, cards fill the column, tab b
     over: [...document.querySelectorAll("#result *")].filter((el) => {
       const cs = getComputedStyle(el);
       if (cs.position === "fixed" || cs.opacity === "0" || cs.display === "none") return false;
+      // (2026-12: a row that scrolls sideways on purpose — Edit with AI's examples — holds the rest past the edge)
+      for (let p = el.parentElement; p; p = p.parentElement)
+        if (getComputedStyle(p).overflowX === "auto" || getComputedStyle(p).overflowX === "scroll")
+          return false;
       return el.getBoundingClientRect().right > window.innerWidth + 1;
     }).length,
   }));
