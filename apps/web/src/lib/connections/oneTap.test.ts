@@ -248,6 +248,16 @@ describe("Google Drive one tap in the apps: PKCE begin and finish", () => {
     expect(readByo().google).toMatchObject({ clientId: GOOGLE_ID, connected: true, builtIn: true });
   });
 
+  it("YouTube is asked for only when the DJ allows it, and remembered after the sign-in", async () => {
+    const d = app();
+    expect(await beginOwnLogin("google", d, "/settings", { youtube: true })).toBe("wait");
+    const u = new URL(d.opened[0] as string);
+    expect(u.searchParams.get("scope")).toBe(`${DRIVE_SCOPE} https://www.googleapis.com/auth/youtube`);
+    const state = u.searchParams.get("state");
+    await finishOwnLogin({ query: `?code=4%2F0Acode-1234&state=${state}` }, d);
+    expect(readByo().google).toMatchObject({ connected: true, youtube: true });
+  });
+
   it("a refusal at Google does not sign in", async () => {
     const d = app();
     await beginOwnLogin("google", d);

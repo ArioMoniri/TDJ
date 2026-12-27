@@ -357,6 +357,9 @@ describe("YouTube search: own key → the site's key → Google, and the key nev
     expect(youtubeWays({ app: false, ownKey: true })).toEqual(["own", "server", "google"]);
     expect(youtubeWays({ app: true, ownKey: false })).toEqual([]);
     expect(youtubeWays({ app: true, ownKey: true })).toEqual(["own"]);
+    // 2026-12: an app never uses a server's YouTube key, even a linked one: the DJ's own key only
+    expect(youtubeWays({ app: true, ownKey: true, linkedServer: true })).toEqual(["own"]);
+    expect(youtubeWays({ app: true, ownKey: false, linkedServer: true })).toEqual([]);
   });
   it("your own key: one request, straight to Google, no cookies, nothing to /api", async () => {
     const { f, calls } = fakeFetch([["https://www.googleapis.com/", () => json(ITEMS)]]);

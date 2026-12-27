@@ -299,17 +299,19 @@ If it does not work:
 ### Use my own Google client (the apps)
 
 <!-- guide:google_drive_own -->
-**What it gives:** The same Drive export, through a free Google client that is yours.
+**What it gives:** Drive export, YouTube playlists of your nights and YouTube import, through a free Google client that is yours.
 
-**Who needs it:** A DJ in the Mac, iPhone or iPad app on a build without Google set up.
+**Who needs it:** Any DJ in the Mac, iPhone or iPad app. Nothing of T-DJ's author is needed.
 
 **Limits:** Free. While your consent screen is in testing, Google asks you to sign in again every 7 days. No client secret exists for this kind of client.
 
-1. Pick or create a project, then press Enable on Google Drive API.
+1. Pick or create a project, then press Enable on Google Drive API and on YouTube Data API v3.
    - [Open Google Drive API](https://console.cloud.google.com/apis/library/drive.googleapis.com)
-2. Set up the consent screen: Audience External, add your own Google e-mail under Test users, and under Data access add the scope below.
+   - [Open YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com)
+2. Set up the consent screen: Audience External, publishing status Testing, add your own Google e-mail under Test users, and under Data access add the two scopes below.
    - [Open Audience](https://console.cloud.google.com/auth/audience)
    - Scope: `https://www.googleapis.com/auth/drive.file`
+   - YouTube scope: `https://www.googleapis.com/auth/youtube`
 3. Press Create credentials → OAuth client ID. Application type: iOS. Paste the bundle ID below.
    - [Open Credentials](https://console.cloud.google.com/apis/credentials)
    - Bundle ID (under iOS): `<bundle id>`

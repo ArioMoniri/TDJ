@@ -418,7 +418,8 @@ export function Connections() {
       location.assign(provider === "dropbox" ? dropboxLoginUrl(back) : googleLoginUrl("drive", back));
       return "left";
     }
-    const r = await beginOwnLogin(provider, deps, back);
+    // the apps: one Google consent for Drive and YouTube (playlists, import: lib/connections/ownYoutube.ts)
+    const r = await beginOwnLogin(provider, deps, back, { youtube: APP && provider === "google" });
     return r === "no_client" ? "none" : r;
   };
   const signOut = async (service: ServiceId) => {

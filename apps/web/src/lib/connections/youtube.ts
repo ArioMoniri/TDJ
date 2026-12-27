@@ -5,8 +5,8 @@ import type { ByoState, Invoke } from "./byo";
  * 2026-11 — "Find a video" (the Now playing view) without a Google sign-in. Three ways, tried in this order:
  *   1. `own`: the DJ's own YouTube Data API key, from this browser straight to Google (the apps: from the native
  *      side, the key read from the Keychain, src-tauri/src/byo.rs). The key never reaches a TDJ server.
- *   2. `server`: the deployment's `YOUTUBE_API_KEY` (GET /api/youtube/search), when the owner set one.
- *   3. `google`: the DJ's Google sign-in with the YouTube permission (POST /api/google/youtube `{ search }`).
+ *   2. `server` (web only): the deployment's `YOUTUBE_API_KEY` (GET /api/youtube/search), when its owner set one.
+ *   3. `google` (web only): the DJ's Google sign-in with the YouTube permission (POST /api/google/youtube `{ search }`).
  * A search costs 100 of the key's 10,000 daily units, whichever way it goes.
  */
 export const YOUTUBE_SEARCH_API = "https://www.googleapis.com/youtube/v3/search";
@@ -75,8 +75,8 @@ export interface SearchDeps {
 export function youtubeWays(o: { app: boolean; ownKey: boolean; linkedServer?: boolean }): YoutubeWay[] {
   const ways: YoutubeWay[] = [];
   if (o.ownKey) ways.push("own");
-  // the standalone apps have no server: /api/* is answered on the device, which has neither of the others
-  if (!o.app || o.linkedServer) ways.push("server", "google");
+  // the apps search with the DJ's own key only (Keychain → Google): never a server's key, linked or not
+  if (!o.app) ways.push("server", "google");
   return ways;
 }
 
