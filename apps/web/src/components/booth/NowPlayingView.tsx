@@ -276,11 +276,12 @@ function Body({
   }, [song, beat, beatOn]);
 
   // the artwork's colour, read once per track (lib/nowPlaying's cache, shared with the simple Now Playing)
-  const art = useArtColor(
+  const artC = useArtColor(
     entity ? (song?.id ?? `${planIndex}:${item?.title ?? ""}`) : null,
     entity as never,
     song?.orchestra ?? item?.artist ?? "",
   );
+  const art = artC.rgb;
   const b = useBooth.getState();
   const playing = live && !paused;
   const who = song ? whoOf(orchestraName(song), song.singer) : { orchestra: item?.artist ?? "", singer: "" };
