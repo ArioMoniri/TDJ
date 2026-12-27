@@ -5,12 +5,14 @@ import { arcShapeWord } from "@/lib/engineText";
 import { lazy, lower, t as tx } from "@/lib/i18n";
 import { DUR, EASE, SPRING, STAGGER } from "@/lib/motion";
 import { useSaving } from "@/lib/power";
+import { RHYTHM_TOKENS } from "@/lib/rhythmColors";
 import type { Playlist } from "@/lib/types";
 
+/** the rhythm colours of the curve's markers: the shared tokens (lib/rhythmColors.ts, app/colour-tokens.css) */
 export const RHYTHM_COLORS: Record<string, string> = {
-  tango: "#e0557a",
-  vals: "#4fd1c5",
-  milonga: "#8b7cf6",
+  tango: RHYTHM_TOKENS.tango.solid,
+  vals: RHYTHM_TOKENS.vals.solid,
+  milonga: RHYTHM_TOKENS.milonga.solid,
 };
 const PHASES = ["warmup", "build", "peak", "cooldown"] as const;
 const PHASE_LABEL: Record<string, string> = lazy(() => ({
@@ -313,7 +315,7 @@ export function EnergyCurve({
                 animate={{ cx, cy }}
                 transition={morphT}
                 r={r}
-                fill={RHYTHM_COLORS[t.rhythm]}
+                style={{ fill: RHYTHM_COLORS[t.rhythm] }}
                 stroke="rgb(var(--bg-cell))"
                 strokeWidth="2"
               />
