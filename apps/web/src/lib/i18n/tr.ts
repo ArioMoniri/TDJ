@@ -6006,6 +6006,8 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "song.orchestra_page_sub": "Şarkıcıları, yılları, eserleri ve en bilinen kayıtları",
   "song.other_versions": "Diğer kayıtlar",
   "song.phrase": "{n}. cümle",
+  "song.hero_play": "Çal",
+  "song.hero_shuffle": "Karıştır",
   "song.play_all": "{n} kaydın hepsini çal",
   "song.play_version": "{orchestra}, {year}, {voice} çal",
   "song.prelisten_all": "{n} kaydın hepsini kulaklıkta ön dinle",

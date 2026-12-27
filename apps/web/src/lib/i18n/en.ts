@@ -5791,6 +5791,8 @@ export const en = {
   "song.orchestra_page_sub": "Its singers, years, works and best-known sides",
   "song.other_versions": "Other versions",
   "song.phrase": "Phrase {n}",
+  "song.hero_play": "Play",
+  "song.hero_shuffle": "Shuffle",
   "song.play_all": "Play all {n}",
   "song.play_version": "Play {orchestra}, {year}, {voice}",
   "song.prelisten_all": "Pre-listen to all {n} in the headphones",
