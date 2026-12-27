@@ -195,7 +195,7 @@ test("Compose: the details sheet behaves the same", async ({ page }) => {
   await page.goto("/?featured=golden-double-peak");
   await expect(page.locator("#result")).toBeVisible({ timeout: 120000 });
   await page
-    .getByRole("button", { name: /^Track \d+ actions$/ })
+    .getByRole("button", { name: /^More for / })
     .first()
     .click();
   await page.getByRole("menuitem", { name: "Song details" }).click();

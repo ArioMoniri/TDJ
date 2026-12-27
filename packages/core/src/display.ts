@@ -13,17 +13,25 @@ const KEYS = (SINGERS as { keys: Record<string, string> }).keys;
 const titleCase = (s: string) =>
   s.replace(/(^|[\s'-])(\p{L})/gu, (_m, a: string, c: string) => a + c.toUpperCase());
 
+/**
+ * 2026-12 (the testers: "Angel Vargas" under "Ángel D'Agostino"): the Spanish given name keeps its accent wherever a
+ * singer is printed — the discography often drops it. Display only; the data and the search keep the spelling.
+ */
+const accentNames = (s: string) => s.replace(/(^|[\s&,])Angel(?=\s)/gu, "$1Ángel");
+
 /** a singer (or a duet) as printed: "C. Dante - J. Martel" → "Carlos Dante & Julio Martel"; null stays null */
 export function singerDisplay<T extends string | null | undefined>(raw: T): T | string {
   if (!raw) return raw;
   const hit = DUETS[raw];
-  if (hit) return hit;
+  if (hit) return accentNames(hit);
   // a duet the table does not hold: its voices joined the same way
   if (/\s+-\s+/.test(raw)) {
     const parts = raw.split(/\s+-\s+/).map((p) => p.trim());
-    return parts.length > 2 ? `${parts.slice(0, -1).join(", ")} & ${parts.at(-1)}` : parts.join(" & ");
+    return accentNames(
+      parts.length > 2 ? `${parts.slice(0, -1).join(", ")} & ${parts.at(-1)}` : parts.join(" & "),
+    );
   }
-  return raw;
+  return accentNames(raw);
 }
 
 /** a stored singer key ("alberto podesta", "lita morales h lagos") as printed ("Alberto Podestá", "Lita Morales & Horacio Lagos") */

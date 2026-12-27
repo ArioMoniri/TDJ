@@ -70,7 +70,7 @@ test("the Swap sheet: valid suggestions, search with reasons, AI pick falls back
   const card = page.locator("#result [data-tanda]").first();
   const row = card.locator("li[data-song]").nth(1);
   const before = await row.getAttribute("data-song");
-  await row.getByRole("button", { name: "Track 2 actions" }).click();
+  await row.getByRole("button", { name: /^More for / }).click();
   await page.getByRole("menuitem", { name: "Swap…" }).click();
   const sheet = page.getByTestId("swap-sheet");
   await expect(sheet).toBeVisible();
