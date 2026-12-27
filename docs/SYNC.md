@@ -5,13 +5,14 @@ T-DJ learned are the same on their iPhone, iPad, Mac and in the web app. There a
 no email**: a **sync code** is the only key, and everything is **end-to-end encrypted** with it. Sync works with
 iCloud off and in any browser.
 
-Three layers, each enough on its own:
+Four layers, each enough on its own:
 
 | Layer | Where | Needs |
 |---|---|---|
 | 1. Sync code | everywhere (web, Mac, iPhone, iPad) | a T-DJ sync server: this web app's own, the build's default, or your own |
 | 2. iCloud | the App Store apps (Mac, iPhone, iPad) when iCloud Drive is on | nothing more: Apple devices sync with no server reachable |
-| 3. Library file | everywhere | moving one file (encrypted with the code, or plain JSON) |
+| 3. Sync folder | the Mac apps (the DMG included) | a folder you pick that iCloud Drive, Dropbox, Google Drive for desktop or Syncthing copies between your Macs; no server |
+| 4. Library file | everywhere | moving one file (encrypted with the code, or plain JSON) |
 
 Settings → **Sync**: turn sync on, **Link another device** (a QR code, a link, or the code to type), join with a
 link or a code after a look at the library, the status with what is waiting to be sent, the devices (rename this
@@ -160,6 +161,15 @@ ciphertext; the key is never put there). With iCloud Drive off, Settings says so
 | Mac App Store | yes (`entitlements/mac-appstore.plist`) |
 | iOS: iPhone and iPad | yes (`entitlements/ios.plist`, merged into the Xcode project by `mac-build.sh`) |
 | Developer ID DMG | no: a Developer ID app reaches a container only through an embedded profile listing it, which the DMG and its updater do not carry; `icloud_status` answers `unsupported` and the DMG syncs with a code |
+
+### Sync folder (the Mac apps, `src-tauri/src/syncfolder.rs`)
+
+Settings → Sync → **Sync folder → Choose…** opens the folder picker. T-DJ writes the same sealed records as for
+iCloud, one file each, to `<your folder>/T-DJ Sync/<space>/<record id>.tdjsync` (`<space>` a hash of the space id,
+never the code); choose the same folder on your other Macs and enter the code once. The choice (and a
+security-scoped bookmark, so a sandboxed build can open it again) is kept in the app's data folder; **Stop** forgets
+it and leaves the files. The folder holds ciphertext only, and nothing goes to T-DJ's author. This is how the
+Developer ID DMG, which has no iCloud container, syncs without a server. iPhone and iPad use iCloud.
 
 ### The library file (`lib/sync/file.ts`)
 
