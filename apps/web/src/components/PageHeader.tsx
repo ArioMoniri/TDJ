@@ -99,15 +99,25 @@ export function PageHeader({
   const isPhone = useMediaQuery("(max-width: 599.98px)");
   useEffect(() => {
     const el = sentinel.current;
-    if (!el) return;
-    // One rAF-throttled scroll read: `scrolled` once anything has moved under the bars, `collapsed` once the large
-    // title has gone under the top bar (its bottom edge, status-bar inset included, measured, not assumed: a fixed
-    // 56 px margin ignored the inset). State changes only on a flip.
-    let raf = 0;
-    let c = false;
-    let s = false;
-    const read = () => {
-      raf = 0;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    // 2026-12 (no per-frame JS on scroll): two IntersectionObservers, no scroll listener. `scrolled` once a 1 px probe
+    // at the document's top has moved at all; `collapsed` once the large title's sentinel has gone under the bar the
+    // title goes under (its bottom edge, status-bar inset included, measured once per resize, not per frame).
+    const probe = document.createElement("div");
+    probe.setAttribute("aria-hidden", "true");
+    probe.style.cssText =
+      "position:absolute;top:0;left:0;width:1px;height:1px;pointer-events:none;visibility:hidden";
+    document.body.prepend(probe);
+    const top = new IntersectionObserver(
+      ([e]) => {
+        if (e) setScrolled(e.intersectionRatio < 1);
+      },
+      { threshold: [1] },
+    );
+    top.observe(probe);
+    let io: IntersectionObserver | null = null;
+    const watch = () => {
+      io?.disconnect();
       // the bar the title goes under: the phone's own bar, the tablet's pill band, or this sticky toolbar (lg)
       const w = window.innerWidth;
       const over =
@@ -116,31 +126,31 @@ export function PageHeader({
           : w < WIDE_PX
             ? document.querySelector<HTMLElement>('[data-testid="nav-pill-band"]')
             : header.current;
-      const edge = over ? over.getBoundingClientRect().bottom : 56;
-      const y = el.getBoundingClientRect().top;
-      const nextC = y < edge - 0.5;
-      const nextS = window.scrollY > 0;
-      if (nextC !== c) {
-        c = nextC;
-        setCollapsed(nextC);
-      }
-      if (nextS !== s) {
-        s = nextS;
-        setScrolled(nextS);
-      }
+      const edge = Math.max(1, Math.round(over ? over.getBoundingClientRect().bottom : 56));
+      io = new IntersectionObserver(
+        ([e]) => {
+          if (e) setCollapsed(!e.isIntersecting && e.boundingClientRect.top < edge);
+        },
+        { rootMargin: `-${edge}px 0px 0px 0px`, threshold: [0] },
+      );
+      io.observe(el);
     };
-    const on = () => {
-      if (!raf) raf = requestAnimationFrame(read);
+    // the first measure waits for the next frame (wave 2): read at mount it forced a synchronous layout of the whole
+    // incoming page inside the navigation's commit (returning to Compose froze for one ~0.5 s frame)
+    const raf = requestAnimationFrame(watch);
+    let t = 0;
+    const onResize = () => {
+      clearTimeout(t);
+      t = window.setTimeout(watch, 120);
     };
-    // the first read waits for the next frame too (wave 2): read at mount it forced a synchronous layout of the
-    // whole incoming page inside the navigation's commit (returning to Compose froze for one ~0.5 s frame)
-    on();
-    window.addEventListener("scroll", on, { passive: true });
-    window.addEventListener("resize", on);
+    window.addEventListener("resize", onResize);
     return () => {
-      window.removeEventListener("scroll", on);
-      window.removeEventListener("resize", on);
-      if (raf) cancelAnimationFrame(raf);
+      cancelAnimationFrame(raf);
+      clearTimeout(t);
+      window.removeEventListener("resize", onResize);
+      io?.disconnect();
+      top.disconnect();
+      probe.remove();
     };
   }, []);
   useIso(() => {

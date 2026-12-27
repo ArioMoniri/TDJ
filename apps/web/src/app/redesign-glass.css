@@ -501,3 +501,31 @@ html .bar-edge[data-scrolled] .nav-group-glass[data-refracts]::before {
     transition: none;
   }
 }
+
+/* 2026-12 — Search's field pinned under the large title (a control bar: the one piece of glass on the page). It
+   sticks under the phone's bar, the tablet's pill band or the Mac's toolbar; no transition, nothing to still. */
+.library-search-pin {
+  position: sticky;
+  top: calc(var(--chrome-top) + 44px);
+  z-index: 25;
+  margin: var(--space-3) -16px 0;
+  padding: 8px 16px;
+  background: var(--glass-tint);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+}
+@media (min-width: 600px) {
+  .library-search-pin {
+    top: calc(var(--chrome-top) + 84px);
+  }
+}
+@media (min-width: 900px) {
+  .library-search-pin {
+    top: calc(var(--chrome-top) + 60px);
+  }
+}
+:is(.reduce-glass, .power-saver) .library-search-pin {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: rgb(var(--surface));
+}

@@ -3422,6 +3422,9 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "library.search_recordings": "{songs} kayıtta ara",
   "library.search_the_library": "Kütüphanede ara",
   "library.see_all": "Tümünü gör",
+  "library.top_results": "En İyi Sonuçlar",
+  "library.songs": "Şarkılar",
+  "library.singers": "Şarkıcılar",
   "library.sorted_by_how_many_recordings_the": "Katalogdaki kayıt sayısına göre sıralı.",
   "library.the_number_beside_an_orchestra_is":
     "Bir orkestranın yanındaki sayı, katalogdaki kayıtlarının sayısıdır.",

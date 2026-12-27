@@ -144,8 +144,8 @@ html:has([data-rooms-page], .import-drop, .build-page, .dna-page-bar) .ambient {
   font-weight: 700;
   letter-spacing: 0.011em;
 }
-/* the artist page: the artwork centred and large, the name under it */
-.dna-hero:not(.dna-hero-song) {
+/* the artist page (and, 2026-12, the song page): the artwork centred and large, the name under it */
+.dna-hero {
   flex-direction: column;
   text-align: center;
 }
@@ -159,12 +159,21 @@ html:has([data-rooms-page], .import-drop, .build-page, .dna-page-bar) .ambient {
     0 2px 4px rgb(0 0 0 / 0.06),
     0 12px 28px -8px rgb(0 0 0 / 0.3);
 }
+/* a recording's cover is a squircle, an artist's round */
+.dna-hero-song .art.dna-hero-art {
+  border-radius: 22%;
+}
+@supports (corner-shape: superellipse(1.5)) {
+  .dna-hero-song .art.dna-hero-art {
+    corner-shape: superellipse(1.5);
+  }
+}
 @supports (corner-shape: round) {
-  .dna-hero .art.dna-hero-art {
+  .dna-hero:not(.dna-hero-song) .art.dna-hero-art {
     corner-shape: round;
   }
 }
-.dna-hero:not(.dna-hero-song) > .min-w-0 {
+.dna-hero > .min-w-0 {
   width: 100%;
 }
 .dna-hero-actions {
@@ -201,4 +210,19 @@ html:has([data-rooms-page], .import-drop, .build-page, .dna-page-bar) .ambient {
 }
 :is(.reduce-glass, .power-saver) .dna-hero::before {
   background: color-mix(in srgb, var(--hero, var(--tint)) 12%, transparent);
+}
+
+/* ── Search: grouped results ───────────────────────────────────────────────────────────────────────────────── */
+.search-section-head {
+  padding: var(--space-3) var(--cell-px) var(--space-1);
+  font-size: var(--text-title3);
+  line-height: var(--text-title3--line-height);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.library-section .section-head {
+  font-size: var(--text-title3);
+  line-height: var(--text-title3--line-height);
+  font-weight: 700;
+  color: var(--label);
 }
