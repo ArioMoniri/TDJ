@@ -5,12 +5,14 @@ import { APP } from "@/lib/app/target";
 import { artworkCache } from "@/lib/artwork";
 import { templatesNow } from "@/lib/booth/transitionTemplates";
 import { downloadBlob } from "@/lib/download";
+import { REPO, VERSION } from "@/lib/release";
 import { useStore } from "@/lib/store";
 import { loadMatches } from "@/lib/youtubeMatches";
 import {
   chunkItems,
   collectItems,
   contributionFile,
+  contributionIssueUrl,
   countByGroup,
   type DeviceState,
   diffItems,
@@ -254,18 +256,20 @@ export async function sendPending(
 }
 
 /** Everything this device would contribute (acknowledged or not), as a file `pnpm data:apply-contributions` reads. */
-export async function exportContributionFile(): Promise<number> {
+export async function exportContributionFile(): Promise<{ count: number; fileName: string; url: string }> {
   const st = deviceState();
-  if (!st) return 0;
   const at = nowIso();
-  const items = collectItems(st, loadPrefs().personal, at);
+  const fileName = `tdj-owner-contribution-${at.slice(0, 10)}.json`;
+  const items = st ? collectItems(st, loadPrefs().personal, at) : [];
+  const url = contributionIssueUrl(REPO, countByGroup(items), {
+    version: VERSION,
+    source: APP ? "app" : "web",
+    fileName,
+  });
+  if (!st) return { count: 0, fileName, url };
   const file = contributionFile(items, at, APP ? "app" : "web");
-  await downloadBlob(
-    `tdj-owner-contribution-${at.slice(0, 10)}.json`,
-    `${JSON.stringify(file, null, 1)}\n`,
-    "application/json",
-  );
-  return items.length;
+  await downloadBlob(fileName, `${JSON.stringify(file, null, 1)}\n`, "application/json");
+  return { count: items.length, fileName, url };
 }
 
 /** This device stops being the owner's: nothing is sent any more (the acknowledged map goes too). */

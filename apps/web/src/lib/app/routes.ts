@@ -232,6 +232,8 @@ const LOCAL: Record<string, Partial<Record<Method, Handler>>> = {
   "/api/night/resolve": { POST: nightResolve },
   // 2026-11: "Import a playlist" matches on the device too (lib/api/importMatch.ts)
   "/api/import/match": { POST: importMatch },
+  // 2026-12: Pipedream Connect needs a server's client secret; the apps never offer it, linked or not
+  "/api/connect/accounts": { GET: async () => jsonNoStore({ enabled: false, accounts: [], reason: "app" }) },
 };
 
 /**
@@ -244,18 +246,18 @@ const LOCAL: Record<string, Partial<Record<Method, Handler>>> = {
 const VIA_LINKED_SERVER = [
   "/api/google/",
   "/api/dropbox/",
-  "/api/connect/",
   "/api/rooms",
   "/api/night",
   "/api/admin/",
   "/api/owner/",
 ];
 function offline(path: string, method: string): Response {
+  if (path.startsWith("/api/connect/"))
+    return jsonNoStore({ error: t("routes.pipedream_needs_server") }, { status: 404 });
   // what /api/rooms says on a server that keeps no rooms
   if (path === "/api/rooms" && method === "GET") return jsonNoStore({ available: false, shortLinks: false });
   if (path === "/api/google/me" || path === "/api/dropbox/me")
     return jsonNoStore({ hosted: false, user: null });
-  if (path === "/api/connect/accounts") return jsonNoStore({ enabled: false, accounts: [] });
   return jsonNoStore({ error: t("routes.link_your_tdj_server_under_settings") }, { status: 404 });
 }
 
@@ -286,6 +288,7 @@ export async function dispatch(req: Request, d: AppDeps): Promise<Response> {
     }
   }
   if (LOCAL[path] || device) return json({ error: t("routes.method_not_allowed") }, { status: 405 });
+  if (path.startsWith("/api/connect/")) return offline(path, req.method);
   if (VIA_LINKED_SERVER.some((p) => path.startsWith(p))) {
     if (await d.host.linked().catch(() => false)) {
       const r = await d.host.remote(await toWire(req));

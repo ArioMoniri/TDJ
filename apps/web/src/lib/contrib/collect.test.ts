@@ -152,3 +152,24 @@ describe("the owner status answer", () => {
     expect(ownerStatusOf(200, {})).toBe("unavailable");
   });
 });
+
+describe("a contribution without a server", () => {
+  it("is a pre-filled GitHub issue on the build's own repository, holding counts only", async () => {
+    const { contributionIssueUrl } = await import("./collect");
+    const u = new URL(
+      contributionIssueUrl(
+        "someone/TDJ-fork",
+        { songs: 3, cortinas: 1 },
+        { version: "1.2.0", fileName: "x.json" },
+      ),
+    );
+    expect(u.origin + u.pathname).toBe("https://github.com/someone/TDJ-fork/issues/new");
+    expect(u.searchParams.get("title")).toBe("Contribution: 4 catalogue changes");
+    expect(u.searchParams.get("labels")).toBe("contribution");
+    const body = u.searchParams.get("body") ?? "";
+    expect(body).toContain("- songs: 3");
+    expect(body).toContain("`x.json`");
+    // never the changes themselves, never anything personal: those are in the file the DJ attaches
+    expect(body.length).toBeLessThan(600);
+  });
+});
