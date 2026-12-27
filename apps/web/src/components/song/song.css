@@ -1046,3 +1046,201 @@ html:has(.dna-overlay) #tdj-youtube-dock {
     animation: none;
   }
 }
+
+/* 2026-12 — the Booth's Now Playing, Apple Music × BitChord: artwork-led, calm and dark.
+   The backdrop is the artwork's own colour (read once per track, lib/nowPlaying's cache) as a still gradient — no
+   blur, no backdrop-filter, nothing per frame. SF-like hierarchy: the title large and bold, everything secondary a
+   step dimmer. The dancers' card reads as a grouped list: the place in the tanda with a segmented stage track, the
+   facts as quiet rows, the night as a thin scrubber with tanda ticks, and Up Next as a row with its small artwork. */
+.now-view-v3 .now-bg {
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgb(var(--now-art, var(--bg-grouped)) / 0.55), transparent 70%),
+    linear-gradient(180deg, rgb(var(--now-art, var(--bg-grouped)) / 0.28), transparent 60%);
+}
+.now-view-v3 .now-bg::after {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, rgb(var(--bg-grouped)) 30%, transparent) 0%,
+    color-mix(in srgb, rgb(var(--bg-grouped)) 70%, transparent) 55%,
+    rgb(var(--bg-grouped)) 100%
+  );
+}
+:root.dark .now-view-v3 .now-bg::after,
+:root[data-theme="dark"] .now-view-v3 .now-bg::after {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, rgb(var(--bg-grouped)) 45%, transparent) 0%,
+    color-mix(in srgb, rgb(var(--bg-grouped)) 82%, transparent) 55%,
+    rgb(var(--bg-grouped)) 100%
+  );
+}
+.now-view-v3 .now-cover {
+  border-radius: 14px;
+  box-shadow:
+    0 24px 60px rgb(0 0 0 / 0.32),
+    0 0 0 0.5px rgb(0 0 0 / 0.08);
+}
+.now-view-v3 .now-title {
+  font-size: clamp(26px, 2.8vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.now-view-v3 .now-artist {
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--label-2);
+}
+.now-view-v3 .now-artist-singer {
+  font-weight: 500;
+}
+.now-view-v3 .now-times {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+/* the dancers' card: a grouped list on the surface */
+.now-view-v3 .now-dancer {
+  padding: 18px 20px 14px;
+  border-radius: 18px;
+  background: color-mix(in srgb, rgb(var(--bg-cell)) 92%, transparent);
+  box-shadow: 0 0 0 0.5px var(--separator);
+}
+.now-view-v3 .now-dancer-rhythm {
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+.now-view-v3 .now-dancer-tanda {
+  font-size: 15px;
+  color: var(--label-2);
+}
+.now-view-v3 .now-dancer-who {
+  margin-top: 10px;
+  font-size: clamp(22px, 2.2vw, 28px);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+.now-view-v3 .now-dancer-singer {
+  font-weight: 600;
+}
+.now-view-v3 .now-dancer-place {
+  margin-top: 12px;
+}
+.now-view-v3 .now-dancer-advice {
+  flex-basis: 100%;
+  order: 3;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--label);
+}
+/* the stages as one squircle track: to come quiet, gone by fainter, now the one solid segment */
+.now-stages {
+  --seg: var(--system-green);
+  flex-basis: 100%;
+  order: 2;
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--fill-3, color-mix(in srgb, var(--label) 8%, transparent));
+}
+.now-stage {
+  --seg: #34c759;
+  flex: 1;
+  min-width: 0;
+  min-height: 30px;
+  display: grid;
+  place-items: center;
+  padding-inline: 4px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--label-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition:
+    background-color 0.4s ease,
+    color 0.4s ease;
+}
+.now-stage[data-stage="start"] {
+  --seg: #8fd14f;
+}
+.now-stage[data-stage="fine"] {
+  --seg: #e3c84a;
+}
+.now-stage[data-stage="last"] {
+  --seg: #f5a524;
+}
+.now-stage[data-past] {
+  color: var(--label-2);
+  background: color-mix(in srgb, var(--label) 6%, transparent);
+}
+.now-stage[data-on] {
+  color: #0b0b10;
+  font-weight: 700;
+  background: var(--seg);
+}
+.now-view-v3 .now-dancer-facts {
+  gap: 0;
+  margin-top: 12px;
+  font-size: 15px;
+}
+.now-view-v3 .now-dancer-facts > li {
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  border-top: 0.5px solid var(--separator);
+}
+.now-view-v3 .now-dancer-facts > li:first-child {
+  border-top: 0;
+}
+/* the night as Apple's scrubber: a thin line, each tanda a tick, played ones filled, now the bright one */
+.now-view-v3 .now-dancer .night-strip {
+  height: 4px;
+  gap: 2px;
+  margin-top: 12px;
+}
+.now-view-v3 .now-dancer .night-strip i {
+  opacity: 0.35;
+}
+.now-view-v3 .now-dancer .night-strip i[data-done] {
+  opacity: 0.85;
+  background: var(--label-2);
+}
+.now-view-v3 .now-dancer .night-strip i[data-on] {
+  opacity: 1;
+  transform: scaleY(2);
+}
+.now-view-v3 .now-upnext {
+  margin-top: 14px;
+  padding-top: 12px;
+  min-height: 44px;
+}
+.now-view-v3 .now-upnext-art {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+}
+.now-upnext-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--label-2);
+}
+@supports (corner-shape: superellipse(1.5)) {
+  .now-stages,
+  .now-stage,
+  .now-view-v3 .now-dancer-rhythm {
+    corner-shape: superellipse(1.5);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .now-stage,
+  .now-view-v3 .now-dancer .night-strip i {
+    transition: none;
+  }
+}
+:root.power-saver .now-stage {
+  transition: none;
+}

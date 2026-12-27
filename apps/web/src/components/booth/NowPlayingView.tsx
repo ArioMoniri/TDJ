@@ -12,7 +12,16 @@ import {
   SkipForward,
   X,
 } from "lucide-react";
-import { type KeyboardEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  type KeyboardEvent,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { create } from "zustand";
 import { FitText } from "@/components/ui/FitText";
 import { durationLabel } from "@/lib/booth/plan";
@@ -31,7 +40,8 @@ import { useMarks } from "@/lib/songMarks";
 import { useSongOpen } from "@/lib/songOpen";
 import { SwitchRow } from "../Form";
 import { dancerWords, NightStrip, TandaDots, whoOf } from "../floor/DancerInfo";
-import { FloorScreen } from "../floor/FloorScreen";
+import { FloorScreen, STAGE_SHORT, stagesOf } from "../floor/FloorScreen";
+import { useArtColor } from "../player/NowPlayingScreen";
 import { BeatTools } from "../song/BeatTools";
 import { LyricsGroup } from "../song/LyricsGroup";
 import { RhythmLane } from "../song/RhythmLane";
@@ -265,6 +275,12 @@ function Body({
     };
   }, [song, beat, beatOn]);
 
+  // the artwork's colour, read once per track (lib/nowPlaying's cache, shared with the simple Now Playing)
+  const art = useArtColor(
+    entity ? (song?.id ?? `${planIndex}:${item?.title ?? ""}`) : null,
+    entity as never,
+    song?.orchestra ?? item?.artist ?? "",
+  );
   const b = useBooth.getState();
   const playing = live && !paused;
   const who = song ? whoOf(orchestraName(song), song.singer) : { orchestra: item?.artist ?? "", singer: "" };
@@ -284,10 +300,11 @@ function Body({
         aria-label={t("song.now_playing")}
         data-testid="now-view"
         data-tab={tab}
+        data-art={art ? "" : undefined}
+        style={art ? ({ "--now-art": `${art[0]} ${art[1]} ${art[2]}` } as CSSProperties) : undefined}
       >
-        <div className="now-bg" aria-hidden>
-          {entity && <Artwork entity={entity} orchestra={song?.orchestra ?? item?.artist ?? ""} size={320} />}
-        </div>
+        {/* the artwork's own colour behind everything (a flat gradient: no blur, nothing per frame) */}
+        <div className="now-bg" aria-hidden />
         <div className="now-view-bar" data-tauri-drag-region inert={closing}>
           <button
             type="button"
@@ -377,7 +394,7 @@ function Body({
                   />
                   <div className="now-times">
                     <span data-testid="now-view-clock">{durationLabel(Math.min(position, len))}</span>
-                    <span>-{durationLabel(Math.max(0, len - position))}</span>
+                    <span data-testid="now-view-left">−{durationLabel(Math.max(0, len - position))}</span>
                   </div>
                 </div>
                 <div className="now-transport">
@@ -540,6 +557,20 @@ function DancerCard() {
             {w.songOf}
           </span>
           {f.stage && <span className="now-dancer-advice">{t(STAGE_WORDS[f.stage]!)}</span>}
+          {/* the join-the-floor strip as one segmented track (Apple's progress-segment look): played, now, to come */}
+          <div className="now-stages" data-testid="now-stages" data-stage={f.stage ?? undefined} aria-hidden>
+            {stagesOf(f.n).map((st, i) => (
+              <span
+                key={i}
+                className="now-stage"
+                data-stage={st}
+                data-on={i === f.k || undefined}
+                data-past={i < f.k || undefined}
+              >
+                {t(STAGE_SHORT[st])}
+              </span>
+            ))}
+          </div>
         </div>
       ) : f.kind === "opening" || f.kind === "closing" ? (
         <div className="now-dancer-place" data-testid="now-place">
@@ -572,7 +603,7 @@ function DancerCard() {
             <Artwork entity={nextEntity} orchestra={nextItem.artist} size={44} />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="text-caption1 block text-[var(--label-2)]">{t("now.up_next")}</span>
+            <span className="now-upnext-label block">{t("now.up_next")}</span>
             <span className="block min-w-0 font-semibold" lang="es">
               <FitText text={nextItem.title} mode="loop" />
             </span>
