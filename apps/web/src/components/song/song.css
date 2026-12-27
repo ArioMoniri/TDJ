@@ -393,7 +393,7 @@ body:has(.dna-overlay) .z-50:has(> [data-testid="sides-sheet"]) {
   gap: 8px;
 }
 .dna-stat {
-  border-radius: 14px;
+  border-radius: var(--radius-s);
   padding: 12px 14px;
   background: rgb(var(--surface));
 }
@@ -507,7 +507,7 @@ html:has(.dna-overlay) #tdj-youtube-dock {
   position: absolute;
   inset: -6%;
   z-index: 0;
-  border-radius: 28px;
+  border-radius: var(--radius-l);
   background: radial-gradient(closest-side, color-mix(in srgb, var(--tint) 60%, transparent), transparent);
   filter: blur(26px);
   opacity: calc(0.08 + var(--beat) * 0.3);
@@ -607,7 +607,7 @@ html:has(.dna-overlay) #tdj-youtube-dock {
 }
 .now-play,
 .now-tbtn {
-  transition: transform 220ms var(--ease-spring, cubic-bezier(0.3, 1.4, 0.5, 1));
+  transition: transform 220ms var(--ease-out);
 }
 /* 2026-12: a press is seen in a dark room: the button dips, and a skip leaves a short disc behind the icon */
 .now-play:active:not(:disabled),

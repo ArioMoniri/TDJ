@@ -107,12 +107,16 @@
   --fill-3: rgb(var(--text) / 0.12);
   --fill-4: rgb(var(--text) / 0.08);
 
-  /* Backgrounds: grouped page vs cell */
-  --bg-grouped: 242 239 233;
+  /* Backgrounds (2026-12, the owner: "white, as Apple Music"): in light the page is pure white (`--bg-grouped` is the
+     page colour everywhere it is read), and the grouped lists of Settings and the sheets sit on iOS
+     systemGroupedBackground (#F2F2F7, `--bg-system-grouped`) with white cells. Dark keeps its values. */
+  --bg-grouped: 255 255 255;
+  --bg-system-grouped: 242 242 247;
   --bg-cell: 255 255 255;
 
   /* Separator: hairline, inset from the leading edge of the text */
-  --separator: rgb(var(--text) / 0.16);
+  /* Apple's light separator (rgba(60,60,67,0.29)): it stays visible on white */
+  --separator: rgb(60 60 67 / 0.29);
   --separator-w: 0.5px;
 
   /* Materials (backdrop blur + fill) */
@@ -123,7 +127,10 @@
   /* the top bars' scroll-edge material (round 23): the page colour lifted toward the surface, nearly opaque, so what
      scrolls under it reads as colour and never as text beside the title, in either theme */
   --material-bar: color-mix(in srgb, rgb(var(--bg-grouped)) 82%, rgb(var(--surface)) 18%);
-  --material-bar-alpha: 97%;
+  /* light: white at 80 % with the blur, as Apple Music's bars (dark keeps 97 %) */
+  --material-bar-alpha: 80%;
+  /* the sheets' ground: systemGroupedBackground in light, the thick material in dark */
+  --sheet-ground: rgb(var(--bg-system-grouped) / 0.94);
   /* capped at 20 px: backdrop-filter cost grows with the radius, and the bars are small enough that 20 reads as 40 */
   --blur-thick: 20px;
   --blur-regular: 16px;
@@ -147,6 +154,8 @@
   /* Tint (interactive text, pickers, links). Rose. `--tint-text` is one step darker for 10–13 pt text on light
      glass (the tab labels measured 4.09:1 at 10 pt, round8-ux.md §2 Settings). */
   --tint: var(--accent);
+  /* the keyboard focus ring, one token for every control and field (unslop #53) */
+  --focus-ring: 2px solid var(--tint);
   --tint-rgb: 163 49 89;
   --tint-text: #a33159;
   /* a filled tint control (primary button, selected chip) and the glyphs on it: split from `--tint` because in dark
@@ -221,6 +230,9 @@
   --surface: 24 22 34;
   --text: 246 241 232;
   --muted: 176 171 196;
+  --separator: rgb(var(--text) / 0.16);
+  --material-bar-alpha: 97%;
+  --sheet-ground: var(--material-thick);
   --line: 255 255 255;
   --ok: #7fd9a0;
   --tone-tango: #ff9bb5;
@@ -230,6 +242,7 @@
   --bg-b: #0f1f3a;
   --bg-c: #3a1420;
   --bg-grouped: 11 10 16;
+  --bg-system-grouped: 11 10 16;
   --bg-cell: 26 24 36;
   --band-alpha: 0.04;
   --tint-rgb: 244 120 150;
@@ -248,6 +261,9 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --surface: 24 22 34;
+    --separator: rgb(var(--text) / 0.16);
+    --material-bar-alpha: 97%;
+    --sheet-ground: var(--material-thick);
     --text: 246 241 232;
     --muted: 176 171 196;
     --ok: #7fd9a0;
@@ -258,6 +274,7 @@
     --bg-b: #0f1f3a;
     --bg-c: #3a1420;
     --bg-grouped: 11 10 16;
+    --bg-system-grouped: 11 10 16;
     --bg-cell: 26 24 36;
     --band-alpha: 0.04;
     --tint-rgb: 244 120 150;
@@ -378,7 +395,12 @@ html.titlebar-overlay:not([data-fullscreen]) .titlebar-drag {
   user-select: none;
 }
 :focus-visible {
-  outline: 2px solid var(--tint);
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+/* fields that hide the native outline get the ring back on keyboard focus */
+.focus-ring:focus-visible {
+  outline: var(--focus-ring);
   outline-offset: 2px;
 }
 /* macOS: no hand cursor on controls; text cursor on fields; pointer only on links */
@@ -438,14 +460,20 @@ a {
 /* light: the peach-to-lilac wash behind white cards goes down to a 6 % tint, as the Health background does
    (round4-ux.md P1-6, round5-design.md §3, round8-ux.md §2 Global) */
 :root[data-theme="light"] .ambient {
-  --ambient-blob: 6%;
-  --ambient-wash: 14%;
+  --ambient-blob: 0%;
+  --ambient-wash: 0%;
 }
 @media (prefers-color-scheme: light) {
   :root:not(.dark):not([data-theme="dark"]) .ambient {
-    --ambient-blob: 6%;
-    --ambient-wash: 14%;
+    --ambient-blob: 0%;
+    --ambient-wash: 0%;
   }
+}
+/* Settings is a grouped list: its page takes systemGroupedBackground (white cells on #F2F2F7, as iOS Settings) */
+html:has(.settings-page),
+html:has(.settings-page) body,
+html:has(.settings-page) .ambient {
+  background: rgb(var(--bg-system-grouped));
 }
 /* the composer's phone Compose button: wave 4 block at the end (`--bottom-chrome`) */
 /* the pin glyph of an unpinned control: only on hover / focus where there is a pointer, faint on touch
@@ -976,7 +1004,7 @@ li + li > .cell[data-leading="num"]:first-child::before,
   &::after {
     @apply glass-layer;
     z-index: -1;
-    background: var(--material-thick);
+    background: var(--sheet-ground);
     backdrop-filter: blur(var(--blur-thick)) saturate(160%);
   }
   @media (prefers-reduced-transparency: reduce) {
@@ -1370,6 +1398,11 @@ select.field {
   outline: 0;
   min-height: 36px;
   font-size: var(--text-body);
+}
+/* the ring sits on the field, not the bare input (unslop #53) */
+.search-field:has(input:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: -1px;
 }
 .search-field input::placeholder {
   color: var(--label-2);
@@ -1913,6 +1946,12 @@ input[type="range"]::-moz-range-thumb {
   color: #fff;
   flex: none;
 }
+/* light fills (gold, orange) take an ink glyph: white on them is 1.8-2.2:1, ink is 8-10:1 (unslop #21) */
+.tile[style*="system-gold"],
+.tile[style*="ff9500"],
+.tile[style*="255, 149, 0"] {
+  color: #1c1c1e;
+}
 /* Artwork tile for music rows (44, radius 10 continuous) */
 .tile-art {
   width: var(--tile-art);
@@ -1923,17 +1962,17 @@ input[type="range"]::-moz-range-thumb {
   color: #fff;
   font-weight: 600;
   flex: none;
-  background: linear-gradient(160deg, #8e8e93, #636366);
+  background: #636366;
   @apply rounded-continuous;
 }
 .tile-art[data-rhythm="tango"] {
-  background: linear-gradient(160deg, #e0557a, #b3264f);
+  background: #b3264f;
 }
 .tile-art[data-rhythm="vals"] {
-  background: linear-gradient(160deg, #4fd1c5, #0f766e);
+  background: #0f766e;
 }
 .tile-art[data-rhythm="milonga"] {
-  background: linear-gradient(160deg, #8b7cf6, #6d28d9);
+  background: #6d28d9;
 }
 
 /* a row that is playing: a tint wash (the bars are in the row's leading slot) */
@@ -2070,20 +2109,20 @@ html[data-sidebar="collapsed"]:not([data-sidebar-animating]) [data-testid="sideb
   font-size: 11px;
   font-weight: 700;
   color: #fff;
-  background: linear-gradient(160deg, #e0557a, #b3264f);
+  background: #b3264f;
 }
 .side-num[data-rhythm="vals"] {
-  background: linear-gradient(160deg, #4fd1c5, #0f766e);
+  background: #0f766e;
 }
 .side-num[data-rhythm="milonga"] {
-  background: linear-gradient(160deg, #8b7cf6, #6d28d9);
+  background: #6d28d9;
 }
 .side-now {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 6px 8px 6px 4px;
-  border-radius: 10px;
+  border-radius: var(--radius-xs);
   background: var(--fill-4);
 }
 .side-scroll {
@@ -2175,7 +2214,7 @@ html[data-sidebar="collapsed"]:not([data-sidebar-animating]) [data-testid="sideb
   height: 16px;
   border-radius: 5px;
   font-size: 9px;
-  box-shadow: 0 0 0 2px var(--sidebar-bg, var(--bg));
+  box-shadow: 0 0 0 2px rgb(var(--bg-grouped));
 }
 /* 2026-11 (the owner: "UI issues between boxes" on Build by hand): one vertical rhythm — every top-level card, the
    cortina lines and the action row stand 16 px apart (the Settings group rhythm); a group's own header keeps 8 px to
@@ -2226,7 +2265,7 @@ html[data-sidebar="collapsed"]:not([data-sidebar-animating]) [data-testid="sideb
   box-shadow: 0 0 0 2px rgb(var(--bg-cell, 255 255 255));
 }
 .side-tanda-art .tanda-art .booth-art + .tanda-art-letter {
-  box-shadow: 0 0 0 2px var(--sidebar-bg, var(--bg));
+  box-shadow: 0 0 0 2px rgb(var(--bg-grouped));
 }
 /* 2026-11: the whole night with Compose's editing, for the room page (components/NightEditor.tsx): each tanda's bar
    stays on screen as its songs scroll by (under the top bar), and wraps its buttons under the name on a phone */
@@ -2465,6 +2504,22 @@ html[data-sidebar="collapsed"]:not([data-sidebar-animating]) [data-testid="sideb
   color: var(--tt-fg);
   background: var(--tt-bg);
 }
+/* a list row's rhythm (Library): a small dot and the word in the meta line, no pill (unslop #20/#50) */
+.rhythm-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  font-weight: 500;
+  color: var(--tt-fg);
+}
+.rhythm-dot::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: currentColor;
+}
 .tanda-type-mode {
   min-width: 0;
   overflow: hidden;
@@ -2533,7 +2588,7 @@ html.theming *::after {
   }
 }
 .skeleton {
-  border-radius: 10px;
+  border-radius: var(--radius-xs);
   background: var(--fill-4);
   animation: skeleton-breathe 1.6s var(--ease-breathe) infinite alternate;
 }
@@ -2544,13 +2599,13 @@ html.theming *::after {
   }
 }
 
-/* Save pulse on a database cell: a 6 px ring in --ok that dissolves (one-shot, 500 ms) */
+/* Save pulse on a database cell: a neutral fill that fades (one-shot, 500 ms; no coloured glow, unslop #32) */
 @keyframes cell-saved {
   from {
-    box-shadow: inset 0 0 0 0 rgb(52 199 89 / 0.55);
+    background-color: var(--fill-3);
   }
   to {
-    box-shadow: inset 0 0 0 6px rgb(52 199 89 / 0);
+    background-color: transparent;
   }
 }
 .cell-saved {
@@ -2828,7 +2883,7 @@ html.no-notify [data-setting="booth-alerts"] {
   gap: 8px;
   min-height: 44px;
   padding: 4px 8px;
-  border-radius: 10px;
+  border-radius: var(--radius-xs);
   font-size: 15px;
 }
 .booth-row-title {
@@ -2903,7 +2958,7 @@ html.no-notify [data-setting="booth-alerts"] {
   min-height: 44px;
   min-width: 44px;
   padding: 0 10px;
-  border-radius: 10px;
+  border-radius: var(--radius-xs);
   font-size: 13px;
   font-weight: 600;
   color: var(--tint);
@@ -3121,7 +3176,7 @@ html.no-notify [data-setting="booth-alerts"] {
 }
 .gramophone[data-releasing] {
   transition:
-    transform var(--dur-l) cubic-bezier(0.34, 1.56, 0.64, 1),
+    transform var(--dur-l) var(--ease-out),
     opacity var(--dur-m) var(--ease-settle) var(--dur-s);
 }
 .gramo-plinth {
@@ -3240,7 +3295,7 @@ html.no-notify [data-setting="booth-alerts"] {
 .settings-pane-tile {
   width: 40px;
   height: 40px;
-  border-radius: 10px;
+  border-radius: var(--radius-xs);
   display: grid;
   place-items: center;
   color: #fff;
@@ -3774,7 +3829,7 @@ html.i18n-pending body {
   bottom: calc(100% - 4px);
   transform: translateX(-50%);
   padding: 4px 10px;
-  border-radius: 10px;
+  border-radius: var(--radius-xs);
   background: var(--material-thick);
   color: var(--label);
   font-size: 13px;

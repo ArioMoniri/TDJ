@@ -84,7 +84,7 @@
   padding: 6px var(--side-pad) 2px;
 }
 .side-brand-link {
-  border-radius: 10px;
+  border-radius: var(--radius-xs);
 }
 .side-brand-link:focus-visible,
 .side-hide:focus-visible {
@@ -129,7 +129,7 @@
 }
 .side-search-field:has(input:focus-visible) {
   background: rgb(var(--bg-cell) / 0.72);
-  outline: 2px solid var(--tint);
+  outline: var(--focus-ring);
   outline-offset: -1px;
 }
 
@@ -385,7 +385,7 @@
 @container settings (min-width: 640px) {
   .settings-nav-row[aria-current="page"],
   .settings-nav-row[aria-current="true"] {
-    border-radius: 10px;
+    border-radius: var(--radius-xs);
   }
 }
 
@@ -414,7 +414,7 @@
     }
     .settings-search .search-field:has(input:focus-visible) {
       background: rgb(var(--bg-cell));
-      outline: 2px solid var(--tint);
+      outline: var(--focus-ring);
       outline-offset: -1px;
     }
     .settings-search .search-field input {

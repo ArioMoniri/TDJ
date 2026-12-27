@@ -1970,7 +1970,7 @@ export function Composer() {
       <button
         type="button"
         onClick={openExport}
-        className="btn btn-primary hit-44 min-h-[44px] lg:min-h-[40px] lg:px-4 lg:text-subhead"
+        className="btn btn-ghost hit-44 min-h-[44px] lg:min-h-[40px] lg:px-4 lg:text-subhead"
         data-testid="toolbar-export"
       >
         <Share size={18} strokeWidth={2} aria-hidden /> {tx("composer.export")}
@@ -1982,7 +1982,7 @@ export function Composer() {
       <button
         type="button"
         onClick={openExport}
-        className="btn btn-primary h-11 min-h-[44px] w-11 px-0"
+        className="btn btn-ghost h-11 min-h-[44px] w-11 px-0"
         aria-label={tx("composer.export")}
       >
         <Share size={18} strokeWidth={2} aria-hidden />
@@ -2125,31 +2125,10 @@ export function Composer() {
           <p className="text-subhead mt-1 text-[var(--label-2)]">
             {tx("composer.hours_of_tandas_with_cortinas_scored", { hours, p1: nightEraLabel({ options }) })}
           </p>
-          {/* 2026-11 (the owner: "Compose the night must not cover Import a playlist"): on a phone the three steps
-              are one row (their words under each number, the details from sm up), so the three ways below sit
-              clear of the floating Compose as the page opens */}
-          <ol className="mt-4 grid grid-cols-3 gap-2" data-testid="first-run-steps">
-            {(
-              [
-                [tx("composer.step_compose"), tx("composer.step_compose_sub")],
-                [tx("composer.step_read"), tx("composer.step_read_sub")],
-                [tx("composer.play_or_send"), tx("composer.step_play_sub")],
-              ] as const
-            ).map(([h, d], i) => (
-              <li
-                key={h}
-                className="flex items-start gap-3 max-sm:flex-col max-sm:items-center max-sm:gap-1 max-sm:text-center"
-              >
-                <span className="tile-art shrink-0" data-rhythm="tango" aria-hidden>
-                  <span className="text-headline tabular-nums">{i + 1}</span>
-                </span>
-                <span className="min-w-0">
-                  <span className="text-headline block max-sm:text-[length:var(--text-subhead)]">{h}</span>
-                  <span className="text-footnote block text-[var(--label-2)] max-sm:sr-only">{d}</span>
-                </span>
-              </li>
-            ))}
-          </ol>
+          {/* 2026-12 (unslop #21/#60): the three numbered tiles said less than one sentence does */}
+          <p className="text-footnote mt-3 text-[var(--label-2)]" data-testid="first-run-steps">
+            {tx("composer.first_run_steps")}
+          </p>
           <div className="mt-5 hidden flex-wrap items-center gap-3 sm:flex">
             <Tip text={tx("composer.compose_a_whole_night_now_with")}>
               <button
@@ -2326,7 +2305,10 @@ export function Composer() {
                             <span>{tx("composer.play_the_night")}</span>
                           </button>
                         </Tip>
-                        <Tip className="night-head-btn" text={tx("composer.export_the_night_to_your_dj")}>
+                        <Tip
+                          className="night-head-btn night-head-export"
+                          text={tx("composer.export_the_night_to_your_dj")}
+                        >
                           <button
                             type="button"
                             className="btn btn-ghost w-full"

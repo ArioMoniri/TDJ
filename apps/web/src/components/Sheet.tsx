@@ -351,7 +351,7 @@ function SheetShell({
             {/* final QA: a long title wraps (two balanced lines) instead of ending in "…" */}
             <h2
               id={titleId}
-              className="text-headline min-w-0 px-16 py-1 text-center break-words outline-none [text-wrap:balance]"
+              className="text-headline min-w-0 px-16 py-1 text-center break-words focus-ring [text-wrap:balance]"
               data-testid="sheet-title"
               tabIndex={-1}
             >

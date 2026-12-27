@@ -10,7 +10,7 @@ import { Highlight } from "@/components/search/Highlight";
 import { Artwork } from "@/components/ui/Artwork";
 import { NowBars } from "@/components/ui/NowPlaying";
 import { SourceIcons } from "@/components/ui/SmartSearch";
-import { TandaTypeBadge } from "@/components/ui/TandaTypeBadge";
+import { rhythmWord } from "@/components/ui/TandaTypeBadge";
 import { coverFor } from "@/lib/artwork";
 import { haptic } from "@/lib/haptics";
 import { t } from "@/lib/i18n";
@@ -140,12 +140,17 @@ export const LibraryRow = memo(function LibraryRow({
         )}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate" data-testid="library-row-title">
+        <span className="block [overflow-wrap:anywhere]" data-testid="library-row-title">
           <Highlight text={s.title} spans={hit.highlights.title} />
         </span>
         {/* 2026-11: the rhythm badge leads the second line, so a narrow row (a sheet on a phone) keeps the length */}
         <span className="text-footnote flex min-w-0 items-center gap-1.5 text-[var(--label-2)]">
-          {badge && <TandaTypeBadge rhythm={s.rhythm} compact className="shrink-0" />}
+          {/* 2026-12 (unslop #20/#50): the rhythm is a dot and its word, not a pill */}
+          {badge && (
+            <span className="tanda-type rhythm-dot" data-rhythm={s.rhythm} data-testid="tanda-type">
+              {rhythmWord(s.rhythm)}
+            </span>
+          )}
           <span className="min-w-0 truncate">
             {/* 2026-11: a raw accompanists' credit reads as names ("José Ricardo, Guillermo Barbieri, …
                 (guitars)"), the search's marks carried over (lib/orchestraName.ts) */}
@@ -159,6 +164,7 @@ export const LibraryRow = memo(function LibraryRow({
               ` / ${t("search.instrumental")}`
             )}
             {s.year ? ` · ${yearText(s.year)}` : ""}
+            {popular && <span> · {t("search.popular_word")}</span>}
           </span>
         </span>
       </span>
@@ -166,7 +172,7 @@ export const LibraryRow = memo(function LibraryRow({
         {len && <span className="text-footnote tabular-nums text-[var(--label-2)]">{len}</span>}
         {sources && sources.length > 1 && <SourceIcons sources={sources} />}
         {hit.favourite ? (
-          <span className="search-badge" title={t("search.favourite")}>
+          <span className="inline-flex" title={t("search.favourite")}>
             <Heart
               size={11}
               strokeWidth={2.5}
@@ -176,8 +182,6 @@ export const LibraryRow = memo(function LibraryRow({
             />
             <span className="sr-only">{t("search.favourite")}</span>
           </span>
-        ) : popular ? (
-          <span className="search-badge">{t("search.popular")}</span>
         ) : null}
       </span>
       {info && (

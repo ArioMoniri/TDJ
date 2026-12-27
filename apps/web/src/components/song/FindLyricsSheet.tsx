@@ -216,7 +216,7 @@ export function FindLyricsSheet({
             <span className="sr-only">{t("song.lyrics_paste_header")}</span>
             <textarea
               id="lyrics-paste"
-              className="min-h-48 w-full resize-y bg-transparent text-body outline-none"
+              className="min-h-48 w-full resize-y bg-transparent text-body focus-ring"
               placeholder={t("song.lyrics_paste_placeholder")}
               value={paste}
               onChange={(e) => setPaste(e.target.value)}
