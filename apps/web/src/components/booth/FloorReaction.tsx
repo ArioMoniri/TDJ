@@ -30,7 +30,10 @@ export function FloorReaction({
   compact,
   testPrefix,
   onPick,
+  inactive = false,
 }: {
+  /** 2026-12 (presentation): nothing has played yet — the reactions wait, greyed, saying why */
+  inactive?: boolean;
   scope: "song" | "tanda";
   /** the plan's tanda (1-based); default: the playing item's */
   tanda?: number;
@@ -47,7 +50,7 @@ export function FloorReaction({
   const song: Song | null =
     scope === "song" && item?.kind === "track" && entity && "rhythm" in entity ? (entity as Song) : null;
   const t0 = playlist?.tandas[tanda - 1];
-  const disabled = !playlist || !t0 || (scope === "song" && !song);
+  const disabled = inactive || !playlist || !t0 || (scope === "song" && !song);
   const pressed =
     playlist && !disabled ? floorReactionOf(memory, playlist, { scope, tanda, songId: song?.id }) : undefined;
   const label =
@@ -71,6 +74,7 @@ export function FloorReaction({
       className={`booth-floor ${compact ? "booth-floor-compact" : ""}`}
       data-testid={`${testPrefix}-floor`}
       disabled={disabled}
+      data-hint={inactive ? t("fav.floor_after_start") : undefined}
     >
       <legend className={compact ? "sr-only" : "booth-floor-title"}>{label}</legend>
       {REACTIONS.map(({ r, key }) => {

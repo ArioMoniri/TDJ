@@ -2,7 +2,7 @@
 import { Headphones, Play, Repeat2 } from "lucide-react";
 import { useRef } from "react";
 import { FitText } from "@/components/ui/FitText";
-import { cortinaSpan, upNext } from "@/lib/booth/nightView";
+import { cortinaSpan, openingWithoutClip, upNext } from "@/lib/booth/nightView";
 import { boothMenuSpec } from "@/lib/booth/songMenu";
 import { useBooth } from "@/lib/booth/store";
 import { useBoothSwap } from "@/lib/booth/swap";
@@ -98,6 +98,18 @@ export function NextCard({
         {t("booth.nextCard.up_next")}
         {decoding === next ? t("booth.nextCard.decoding") : ""}
       </p>
+      {/* 2026-12 (presentation): in Rehearsal an opening La Cumparsita with no clip is listed first, with its note —
+          it plays on the night; the rehearsal passes over it (nothing about playback changes here) */}
+      {plan && planIndex <= 1 && openingWithoutClip(plan.items, sources, rehearsal) && plan.items[0] && (
+        <p
+          className="booth-next-opening text-footnote mt-1 text-[var(--label-2)]"
+          data-testid="booth-next-opening"
+        >
+          <span className="font-semibold text-[var(--label)]">{plan.items[0].title}</span>
+          {" · "}
+          {t("booth.nextCard.opening_on_the_night")}
+        </p>
+      )}
       {item ? (
         <>
           {/* 2026-11 (DJ review: the eyebrow repeated the orchestra and year the next tanda's card shows again): where

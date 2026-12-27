@@ -485,3 +485,25 @@
     margin-left: 0;
   }
 }
+
+/* a menu row that starts a group of its own (the Booth's End the night, apart from Leave the booth) */
+:root .menu-item[data-divider] {
+  margin-top: 9px;
+  position: relative;
+}
+:root .menu-item[data-divider]::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: -5px;
+  height: 0.5px;
+  background: var(--separator);
+  pointer-events: none;
+}
+:root .group-inset > .cell[data-divider] {
+  border-top: 8px solid var(--fill-4);
+}
+:root .group-inset > .cell[data-divider]::before {
+  content: none;
+}

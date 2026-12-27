@@ -71,6 +71,7 @@ export function EnergyChip({ e }: { e: Entity }) {
       className="booth-ind"
       data-testid="booth-energy"
       data-hint={`Energy ${v} of 100. ${explain("energy")}`}
+      title={t("bpmKey.energy_of", { v })}
     >
       {t("bpmKey.energy", { v })}
     </span>

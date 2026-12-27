@@ -131,8 +131,11 @@ export function NowCard({
         </button>
         <div className="min-w-0 flex-1">
           <p className="booth-eyebrow" data-hint={t("booth.nowCard.where_this_song_sits_in_the")}>
-            <span className="text-[var(--room)]">{t("booth.nowCard.room")}</span> ·{" "}
-            {eyebrowFor(item, playlist?.tandas.length ?? 0, false)}
+            {/* 2026-12: the room's red only while the room hears it; before that the word in grey */}
+            <span className={live || state === "paused" ? "text-[var(--room)]" : "text-[var(--label-2)]"}>
+              {t("booth.nowCard.room")}
+            </span>{" "}
+            · {eyebrowFor(item, playlist?.tandas.length ?? 0, false)}
           </p>
           <h2 className="booth-title" data-testid="booth-now-title">
             {item.title}
@@ -299,7 +302,7 @@ export function NowCard({
         )}
       </div>
       {/* 2026-11: how the floor took this song (dancer favourites) */}
-      {item.kind === "track" && <FloorReaction scope="song" testPrefix="now" />}
+      {item.kind === "track" && <FloorReaction scope="song" testPrefix="now" inactive={!started} />}
       {/* round 18: say which items cannot be rehearsed and why, instead of skipping them silently */}
       {rehearsal && notRehearsable.length > 0 && (
         <details className="booth-norehearse mt-2" data-testid="booth-skipped">
