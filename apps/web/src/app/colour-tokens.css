@@ -1,0 +1,86 @@
+/* 2026-12 — the colour coding, one coherent Apple-system palette (lib/rhythmColors.ts maps components to it).
+
+   Rhythm (a tanda's kind):  tango = systemPink (deep), vals = systemTeal (deep), milonga = systemIndigo,
+                             cortina = systemGray.
+   - `--rhythm-X`        solid fill under white text: the same in both themes, white text ≥ 5.5:1 on each.
+   - `--rhythm-X-fg/-bg` the tinted badge pair: text ≥ 6:1 on its fill, light and dark.
+   The four differ in lightness as well as hue (tango and milonga lighter in their tints than vals, cortina neutral),
+   and every use keeps a word or a shape (the badge's glyph, the curve's dot / ring / square) — colour never alone.
+
+   Floor stage (where the dancers are in a tanda, on the Floor's dark ground): invite systemGreen, start systemMint,
+   fine systemYellow, last systemOrange — rising warmth, falling lightness toward the last song.
+   Energy 1–5: systemBlue → Indigo → Purple → Pink → Red. */
+:root {
+  --rhythm-tango: #b3264f;
+  --rhythm-vals: #0f766e;
+  --rhythm-milonga: #4b45c6;
+  --rhythm-cortina: #636366;
+  --rhythm-tango-fg: light-dark(#a3173f, #ff9db6);
+  --rhythm-tango-bg: light-dark(#fde3ea, #4a1626);
+  --rhythm-vals-fg: light-dark(#0b5e57, #7ee8dc);
+  --rhythm-vals-bg: light-dark(#d5f5f1, #0f3b37);
+  --rhythm-milonga-fg: light-dark(#3f37b5, #c3c1ff);
+  --rhythm-milonga-bg: light-dark(#e8e7fd, #25235c);
+  --rhythm-cortina-fg: light-dark(#48484a, #d1d1d6);
+  --rhythm-cortina-bg: light-dark(#ececf0, #2c2c30);
+  --stage-invite: #30d158;
+  --stage-start: #66d4cf;
+  --stage-fine: #ffd60a;
+  --stage-last: #ff9f0a;
+  --energy-1: light-dark(#007aff, #0a84ff);
+  --energy-2: light-dark(#5856d6, #5e5ce6);
+  --energy-3: light-dark(#af52de, #bf5af2);
+  --energy-4: light-dark(#d70f4b, #ff375f);
+  --energy-5: light-dark(#c4251c, #ff453a);
+}
+
+/* uses: the rhythm tiles and numbers, the tanda badge, the Floor's stages and tones */
+.tile-art[data-rhythm="tango"],
+.side-num {
+  background: var(--rhythm-tango);
+}
+.tile-art[data-rhythm="vals"],
+.side-num[data-rhythm="vals"] {
+  background: var(--rhythm-vals);
+}
+.tile-art[data-rhythm="milonga"],
+.side-num[data-rhythm="milonga"] {
+  background: var(--rhythm-milonga);
+}
+.tile-art[data-rhythm="cortina"],
+.side-num[data-rhythm="cortina"] {
+  background: var(--rhythm-cortina);
+}
+.tanda-type {
+  --tt-fg: var(--rhythm-tango-fg);
+  --tt-bg: var(--rhythm-tango-bg);
+}
+.tanda-type[data-rhythm="vals"] {
+  --tt-fg: var(--rhythm-vals-fg);
+  --tt-bg: var(--rhythm-vals-bg);
+}
+.tanda-type[data-rhythm="milonga"] {
+  --tt-fg: var(--rhythm-milonga-fg);
+  --tt-bg: var(--rhythm-milonga-bg);
+}
+.tanda-type[data-rhythm="cortina"] {
+  --tt-fg: var(--rhythm-cortina-fg);
+  --tt-bg: var(--rhythm-cortina-bg);
+}
+/* ── Type: the system font (SF on Apple platforms), tight tracking on the large sizes, tabular figures ─────── */
+.page-large-title,
+.text-large-title {
+  letter-spacing: -0.015em;
+}
+.text-title1 {
+  letter-spacing: -0.012em;
+}
+.text-title2 {
+  letter-spacing: -0.008em;
+}
+.cell-value,
+time,
+.text-caption1.tabular-nums,
+.shelf-card-sub {
+  font-variant-numeric: tabular-nums;
+}

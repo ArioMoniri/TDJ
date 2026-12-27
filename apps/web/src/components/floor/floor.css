@@ -40,7 +40,7 @@ html[data-floor] body > :not(#tdj-floor) {
   --floor-tone: var(--floor-milonga);
 }
 .floor[data-rhythm="cortina"] {
-  --floor-tone: #f5a524;
+  --floor-tone: var(--stage-last);
 }
 .floor[data-idle] {
   cursor: none;
@@ -296,16 +296,16 @@ html[data-floor] body > :not(#tdj-floor) {
   padding-inline: 4px;
 }
 .floor-seg[data-stage="invite"] {
-  --seg: #5ee08a;
+  --seg: var(--stage-invite);
 }
 .floor-seg[data-stage="start"] {
-  --seg: #9be35c;
+  --seg: var(--stage-start);
 }
 .floor-seg[data-stage="fine"] {
-  --seg: #e3d65c;
+  --seg: var(--stage-fine);
 }
 .floor-seg[data-stage="last"] {
-  --seg: #f5a524;
+  --seg: var(--stage-last);
 }
 .floor-seg[data-past] {
   color: color-mix(in srgb, var(--seg) 72%, var(--floor-bg));

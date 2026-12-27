@@ -1,7 +1,7 @@
 /* 2026-12 — the pages outside the Booth, drawn as the native music and settings apps draw them (the owner: "all pages
    need redesign with the BitChord one and Apple native"). Ideas only; nothing here is copied.
 
-   - Form pages (Compose's setup, Rooms, Import, Build by hand, the DNA pages) are inset grouped lists: white cells on
+   - Form pages (Rooms, Import, Build by hand, the DNA pages) are inset grouped lists: white cells on
      systemGroupedBackground (#F2F2F7) in light, as iOS Settings; dark keeps its values.
    - The Library opens on its categories (a tinted glyph, the name, a chevron), as a music library does.
    - Search's suggestions are browse tiles: squircle cards with a colour wash, two to a row.
@@ -13,9 +13,9 @@
    page-ground rules, never in a rule that animates. */
 
 /* ── Grouped ground ────────────────────────────────────────────────────────────────────────────────────────── */
-html:has(#setup.setup-form, [data-rooms-page], .import-drop, .build-page, .dna-page-bar),
-html:has(#setup.setup-form, [data-rooms-page], .import-drop, .build-page, .dna-page-bar) body,
-html:has(#setup.setup-form, [data-rooms-page], .import-drop, .build-page, .dna-page-bar) .ambient {
+html:has([data-rooms-page], .import-drop, .build-page, .dna-page-bar),
+html:has([data-rooms-page], .import-drop, .build-page, .dna-page-bar) body,
+html:has([data-rooms-page], .import-drop, .build-page, .dna-page-bar) .ambient {
   background: rgb(var(--bg-system-grouped));
 }
 /* inset grouped lists on those pages: the continuous (squircle) corner of a grouped table */
@@ -128,7 +128,7 @@ html:has(#setup.setup-form, [data-rooms-page], .import-drop, .build-page, .dna-p
 .dna-hero::before {
   content: "";
   position: absolute;
-  inset: -96px -50vw 0;
+  inset: -96px -16px 0;
   z-index: -1;
   background: linear-gradient(
     to bottom,
