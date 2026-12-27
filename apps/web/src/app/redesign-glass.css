@@ -330,5 +330,11 @@ html:is([data-booth], [data-booth-live]) .glass-refraction.lg-glass,
     .nav-group-glass[data-refracts="bend"]::before {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+    /* Glisse's regular glass is clearer than a 16 px frost: the backdrop shows through, bent at the rim */
+    background: rgb(var(--surface) / 0.55);
   }
+}
+/* under the scrolled bar the capsule stays the plain fill (§3: no glass on glass) */
+html .bar-edge[data-scrolled] .nav-group-glass[data-refracts]::before {
+  background: var(--fill-4);
 }
