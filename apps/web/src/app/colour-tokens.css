@@ -70,7 +70,8 @@
 /* ── Type: the system font (SF on Apple platforms), tight tracking on the large sizes, tabular figures ─────── */
 .page-large-title,
 .text-large-title {
-  letter-spacing: -0.015em;
+  /* Apple's +0.37 pt at 34 pt (the token), not a tightened -0.015em */
+  letter-spacing: var(--text-large-title--letter-spacing, 0.011em);
 }
 .text-title1 {
   letter-spacing: -0.012em;

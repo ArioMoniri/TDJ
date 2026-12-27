@@ -3,7 +3,7 @@ import "./search.css";
 import { type SongFacets, type SongFilters, singerDisplay } from "@tdj/core";
 import { Heart } from "lucide-react";
 import { fmtNumber, plural, t } from "@/lib/i18n";
-import { creditName } from "@/lib/orchestraName";
+import { creditName, isGuitarsLabel } from "@/lib/orchestraName";
 import { useTip } from "../ui/Tip";
 
 /**
@@ -273,5 +273,7 @@ export function singerLabel(key: string): string {
  */
 export function orchestraLabel(name: string): string {
   if (/^orquesta \(unspecified\)$|^unknown$/i.test(name.trim())) return t("search.other_orchestras");
+  // 2026-12: a singer's own sides with guitars are a label, not an orchestra: in words, translated
+  if (isGuitarsLabel({ orchestra: name })) return t("orchestra.singer_with_guitars");
   return creditName(name);
 }

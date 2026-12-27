@@ -357,3 +357,21 @@
   flex-shrink: 0;
   white-space: nowrap;
 }
+
+/* ── Orchestra avatars (design #3): initials at 28 px at most, the name on one line, the count a caption; every
+   tile the same height. A one-line clamp (not nowrap), so a long name ends in "…" without a sideways scroll. ─── */
+:root .shelf-monogram {
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+:root .shelf-card-artist .shelf-card-title {
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+  overflow-wrap: normal;
+  word-break: break-all;
+}
+:root .shelf-card-artist .shelf-card-sub {
+  font-size: var(--text-caption1, 0.75rem);
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+}

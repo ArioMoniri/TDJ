@@ -2,7 +2,7 @@
 import { Ellipsis, Search } from "lucide-react";
 import { LayoutGroup, motion } from "motion/react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { GlassRefraction } from "@/components/GlassRefraction";
 import { haptic } from "@/lib/haptics";
@@ -27,6 +27,8 @@ const LENS = { type: "spring", stiffness: 430, damping: 31, mass: 0.85 } as cons
 
 /** Fired by `SearchField` on phones so the tab bar can make room for the keyboard. */
 export const SEARCH_FOCUS_EVENT = "tdj:search-focus";
+/** set by the tab bar's Search circle away from the Library: the Library focuses its field once on arrival */
+export const SEARCH_OPEN_KEY = "tdj:open-search";
 
 /**
  * iOS 26 tab: 24 pt glyph over a 10 pt label, sharing the capsule's width. The selection is the tint plus a faint
@@ -281,6 +283,10 @@ export function Nav() {
     return () => window.removeEventListener(SEARCH_FOCUS_EVENT, on);
   }, []);
   const searchId = SEARCH_ID[path];
+  // 2026-12 (design #3: the bar changed shape on the Library): the Search circle stands beside the tabs on every
+  // page (not the Booth, whose controls sit on the bar); away from a search page it opens the Library's field
+  const showSearch = !!searchId || path !== "/booth";
+  const router = useRouter();
   const hidden = searchFocused;
   // 2026-12: while the bar is one tab, the mini player comes down beside it (redesign-phone.css reads the flag)
   useEffect(() => {
@@ -373,10 +379,10 @@ export function Nav() {
             // one tab: the capsule's trailing edge comes in to a circle (a length, so it can travel)
             right: minimised
               ? "calc(100% - max(16px, env(safe-area-inset-left, 0px)) - var(--tabbar-h))"
-              : searchId
+              : showSearch
                 ? "calc(max(16px, env(safe-area-inset-right, 0px)) + var(--tab-search-w) + var(--tab-search-gap))"
                 : "max(16px, env(safe-area-inset-right, 0px))",
-            marginInline: minimised || searchId ? undefined : "auto",
+            marginInline: minimised || showSearch ? undefined : "auto",
             maxWidth: 440,
             transform: hidden ? "translateY(120%)" : "none",
             opacity: hidden ? 0 : 1,
@@ -426,7 +432,7 @@ export function Nav() {
             ))}
           </nav>
         </Sheet>
-        {searchId && (
+        {showSearch && (
           <button
             type="button"
             className="glass tab-search fixed bottom-[var(--tabbar-bottom)] right-[max(16px,env(safe-area-inset-right,0px))] z-40 grid place-items-center rounded-full text-[var(--label)] sm:hidden"
@@ -434,6 +440,11 @@ export function Nav() {
             data-away={hidden || minimised || undefined}
             tabIndex={hidden || minimised ? -1 : undefined}
             onClick={() => {
+              if (!searchId) {
+                sessionStorage.setItem(SEARCH_OPEN_KEY, "1");
+                router.push("/library");
+                return;
+              }
               document.getElementById(searchId)?.focus();
               document.getElementById(searchId)?.scrollIntoView({ block: "center", behavior: "smooth" });
             }}

@@ -1,13 +1,13 @@
 "use client";
 import { favouriteTable, isFavouriteSide, type SongFilters } from "@tdj/core";
-import { ChevronRight, Clock, Database, History, ListPlus, Users } from "lucide-react";
+import { ChevronRight, Database, History, ListPlus, Users } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { FeaturedCard } from "@/components/FeaturedCard";
 import { Group, Row } from "@/components/Form";
 import { GlassRefraction } from "@/components/GlassRefraction";
 import { LibraryRow, libraryItem } from "@/components/library/LibraryRow";
-import { SEARCH_FOCUS_EVENT } from "@/components/Nav";
+import { SEARCH_FOCUS_EVENT, SEARCH_OPEN_KEY } from "@/components/Nav";
 import { NightCover } from "@/components/NightCover";
 import { PageHeader } from "@/components/PageHeader";
 import { Sheet } from "@/components/Sheet";
@@ -19,7 +19,7 @@ import { favouritesOf } from "@/lib/favourites";
 import { useMediaQuery } from "@/lib/hooks";
 import { fmtNumber, t as tx } from "@/lib/i18n";
 import { nightSub } from "@/lib/nightName";
-import { orchestraQuery } from "@/lib/orchestraName";
+import { isGuitarsLabel, orchestraQuery } from "@/lib/orchestraName";
 import { PlayListContext, tapPlay } from "@/lib/playback";
 import type { Version } from "@/lib/smartSearch";
 import { useStore } from "@/lib/store";
@@ -99,8 +99,13 @@ export default function Library() {
       .catch(() => {});
     setRecent(recentSearches());
   }, []);
-  // desktop: straight into the field (a phone keeps its keyboard down until the DJ taps)
+  // desktop: straight into the field (a phone keeps its keyboard down until the DJ taps — or taps Search elsewhere)
   useEffect(() => {
+    if (sessionStorage.getItem(SEARCH_OPEN_KEY)) {
+      sessionStorage.removeItem(SEARCH_OPEN_KEY);
+      (document.getElementById("library-search") as HTMLInputElement | null)?.focus();
+      return;
+    }
     if (desktop)
       (document.getElementById("library-search") as HTMLInputElement | null)?.focus({ preventScroll: true });
   }, [desktop]);
@@ -116,32 +121,36 @@ export default function Library() {
   // once per catalogue, not on every keystroke; React reuses the same elements while the DJ types
   const topCards = useMemo(
     () =>
-      byCount.slice(0, 30).map((o) => {
-        const name = orchestraLabel(o.name);
-        const ph = orchestraPlaceholder(o.id, o.name);
-        return (
-          <li key={o.id}>
-            <button
-              type="button"
-              className="shelf-card shelf-card-artist"
-              onClick={() => setQ(orchestraQuery(o.name))}
-              data-testid="library-orchestra"
-            >
-              <span
-                className="shelf-art shelf-art-round shelf-monogram"
-                style={{ background: `linear-gradient(150deg, ${ph.from}, ${ph.to})` }}
-                aria-hidden
+      // 2026-12: the singers with guitars are a label, not an orchestra: never ranked among the orchestras
+      byCount
+        .filter((o) => !isGuitarsLabel({ orchestra: o.name, orchestraId: o.id }))
+        .slice(0, 30)
+        .map((o) => {
+          const name = orchestraLabel(o.name);
+          const ph = orchestraPlaceholder(o.id, o.name);
+          return (
+            <li key={o.id}>
+              <button
+                type="button"
+                className="shelf-card shelf-card-artist"
+                onClick={() => setQ(orchestraQuery(o.name))}
+                data-testid="library-orchestra"
               >
-                {ph.initials}
-              </span>
-              <span className="shelf-card-title" lang="es">
-                {name}
-              </span>
-              <span className="shelf-card-sub tabular-nums">{fmtNumber(o.count)}</span>
-            </button>
-          </li>
-        );
-      }),
+                <span
+                  className="shelf-art shelf-art-round shelf-monogram"
+                  style={{ background: `linear-gradient(150deg, ${ph.from}, ${ph.to})` }}
+                  aria-hidden
+                >
+                  {ph.initials}
+                </span>
+                <span className="shelf-card-title" lang="es">
+                  {name}
+                </span>
+                <span className="shelf-card-sub tabular-nums">{fmtNumber(o.count)}</span>
+              </button>
+            </li>
+          );
+        }),
     [byCount, setQ],
   );
   const allRows = useMemo(
@@ -199,13 +208,7 @@ export default function Library() {
   const cats = (
     <nav className="library-cats" aria-label={tx("library.library")} data-testid="library-cats">
       <Group>
-        <Row
-          tile={<Clock size={22} strokeWidth={2} className="library-cat-glyph" aria-hidden />}
-          label={tx("navItems.history")}
-          href="/history"
-          chevron
-          data-testid="library-cat-nights"
-        />
+        {/* 2026-12 (the testers): no History row here — the tab bar and the sidebar already have History */}
         <Row
           tile={<Users size={22} strokeWidth={2} className="library-cat-glyph" aria-hidden />}
           label={tx("library.orchestras")}
