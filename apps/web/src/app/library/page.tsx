@@ -1,6 +1,6 @@
 "use client";
 import { favouriteTable, isFavouriteSide, type SongFilters } from "@tdj/core";
-import { ChevronRight, History, ListPlus } from "lucide-react";
+import { ChevronRight, Clock, Database, History, ListPlus, Users } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { FeaturedCard } from "@/components/FeaturedCard";
@@ -275,6 +275,40 @@ export default function Library() {
       </PlayListContext.Provider>
       {!searching && (
         <>
+          {/* 2026-12 (the Library as a music library opens): the categories first, a tinted glyph, the name and a
+              chevron each — nights, orchestras, the catalogue, an import — then the shelves */}
+          <nav className="library-cats" aria-label={tx("library.library")} data-testid="library-cats">
+            <Group>
+              <Row
+                tile={<Clock size={22} strokeWidth={2} className="library-cat-glyph" aria-hidden />}
+                label={tx("navItems.history")}
+                href="/history"
+                chevron
+                data-testid="library-cat-nights"
+              />
+              <Row
+                tile={<Users size={22} strokeWidth={2} className="library-cat-glyph" aria-hidden />}
+                label={tx("library.orchestras")}
+                onClick={() => setShowAll(true)}
+                chevron
+                data-testid="library-cat-orchestras"
+              />
+              <Row
+                tile={<Database size={22} strokeWidth={2} className="library-cat-glyph" aria-hidden />}
+                label={tx("navItems.database")}
+                href="/database"
+                chevron
+                data-testid="library-cat-database"
+              />
+              <Row
+                tile={<ListPlus size={22} strokeWidth={2} className="library-cat-glyph" aria-hidden />}
+                label={tx("import.entry")}
+                href="/import"
+                chevron
+                data-testid="library-cat-import"
+              />
+            </Group>
+          </nav>
           {/* 2026-12 (the redesign of the browsing pages): the Library opens on its peers — the orchestras as a
               shelf of round monograms (a tap searches the orchestra, as its row did), then the DJ's recent nights
               by their covers — in place of a 30-row list under an empty-state drawing */}
