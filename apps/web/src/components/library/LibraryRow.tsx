@@ -143,32 +143,34 @@ export const LibraryRow = memo(function LibraryRow({
         <span className="block [overflow-wrap:anywhere]" data-testid="library-row-title">
           <Highlight text={s.title} spans={hit.highlights.title} />
         </span>
-        {/* 2026-11: the rhythm badge leads the second line, so a narrow row (a sheet on a phone) keeps the length */}
-        <span className="text-footnote flex min-w-0 items-center gap-1.5 text-[var(--label-2)]">
-          {/* 2026-12 (unslop #20/#50): the rhythm is a dot and its word, not a pill */}
+        {/* 2026-12 (the owner's Library search): one line, "Milonga · Carlos Di Sarli · 1940 · Roberto Rufino" — the
+            rhythm, the orchestra and the year first, so versions read apart before the line is cut; a match is
+            bold text, never a box that pushes the orchestra out */}
+        <span className="lib-row-facts text-footnote text-[var(--label-2)]">
           {badge && (
-            <span className="tanda-type rhythm-dot" data-rhythm={s.rhythm} data-testid="tanda-type">
-              {rhythmWord(s.rhythm)}
-            </span>
+            <>
+              <span className="tanda-type rhythm-dot" data-rhythm={s.rhythm} data-testid="tanda-type">
+                {rhythmWord(s.rhythm)}
+              </span>
+              {" · "}
+            </>
           )}
-          <span className="min-w-0 truncate">
-            {/* 2026-11: a raw accompanists' credit reads as names ("José Ricardo, Guillermo Barbieri, …
-                (guitars)"), the search's marks carried over (lib/orchestraName.ts) */}
-            <Highlight text={orch} spans={orchSpans} />
-            {s.singer ? (
-              <>
-                {" / "}
-                <Highlight text={s.singer} spans={hit.highlights.singer} />
-              </>
-            ) : (
-              ` / ${t("search.instrumental")}`
-            )}
-            {s.year ? ` · ${yearText(s.year)}` : ""}
-            {popular && <span> · {t("search.popular_word")}</span>}
-          </span>
+          {/* 2026-11: a raw accompanists' credit reads as names ("José Ricardo, Guillermo Barbieri, …
+              (guitars)"), the search's marks carried over (lib/orchestraName.ts) */}
+          <Highlight text={orch} spans={orchSpans} />
+          {s.year ? ` · ${yearText(s.year)}` : ""}
+          {s.singer ? (
+            <>
+              {" · "}
+              <Highlight text={s.singer} spans={hit.highlights.singer} />
+            </>
+          ) : (
+            ` · ${t("search.instrumental")}`
+          )}
+          {popular && <span> · {t("search.popular_word")}</span>}
         </span>
       </span>
-      <span className="flex shrink-0 flex-col items-end gap-0.5">
+      <span className="lib-row-end flex shrink-0 flex-col items-end gap-0.5">
         {len && <span className="text-footnote tabular-nums text-[var(--label-2)]">{len}</span>}
         {sources && sources.length > 1 && <SourceIcons sources={sources} />}
         {hit.favourite ? (

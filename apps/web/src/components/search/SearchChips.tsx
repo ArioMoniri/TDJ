@@ -2,7 +2,7 @@
 import "./search.css";
 import { type SongFacets, type SongFilters, singerDisplay } from "@tdj/core";
 import { Heart } from "lucide-react";
-import { fmtNumber, t } from "@/lib/i18n";
+import { fmtNumber, plural, t } from "@/lib/i18n";
 import { creditName } from "@/lib/orchestraName";
 import { useTip } from "../ui/Tip";
 
@@ -63,11 +63,17 @@ export function Chip({
       {icon}
       <span>{label}</span>
       {count !== undefined && (
-        <span className="search-chip-count" data-testid={testId ? `${testId}-count` : undefined}>
-          <span className="sr-only">, </span>
-          {fmtNumber(count)}
-          <span className="sr-only"> {t("search.results_word")}</span>
-        </span>
+        <>
+          <span
+            className="search-chip-count"
+            aria-hidden
+            data-testid={testId ? `${testId}-count` : undefined}
+          >
+            {fmtNumber(count)}
+          </span>
+          {/* read as "1940s · 1 result" (the locale's plural), never "1940s , 1 results" */}
+          <span className="sr-only"> · {plural("library.results_n", count)}</span>
+        </>
       )}
     </button>
   );
@@ -80,7 +86,10 @@ export function SearchChips({
   favourites = true,
   more = true,
   idPrefix = "chip",
+  sectioned = false,
 }: {
+  /** 2026-12 (the filters sheet): each kind under its own section header (Rhythm, Voice, Source, Decade, …) */
+  sectioned?: boolean;
   facets: SongFacets | null | undefined;
   filters: SongFilters;
   onChange: (f: SongFilters) => void;
@@ -104,108 +113,138 @@ export function SearchChips({
   for (const s of filters.singers ?? [])
     if (!singers.some((o) => o.key === s)) singers.unshift({ key: s, count: 0 });
   const n = filtersActive(filters);
+  const rhythmChips = RHYTHMS.map((r) => (
+    <Chip
+      key={r}
+      on={!!filters.rhythms?.includes(r)}
+      label={t(`search.rhythm_${r}` as "search.rhythm_tango")}
+      count={rc(r)}
+      onClick={() => set({ rhythms: toggle(filters.rhythms, r) })}
+      testId={`${idPrefix}-rhythm-${r}`}
+    />
+  ));
+  const voiceChips = [
+    <Chip
+      key="vocal"
+      on={filters.vocal === true}
+      label={t("search.vocal")}
+      count={facets?.vocal.vocal}
+      onClick={() => set({ vocal: filters.vocal === true ? undefined : true })}
+      testId={`${idPrefix}-vocal`}
+    />,
+    <Chip
+      key="instrumental"
+      on={filters.vocal === false}
+      label={t("search.instrumental")}
+      count={facets?.vocal.instrumental}
+      onClick={() => set({ vocal: filters.vocal === false ? undefined : false })}
+      testId={`${idPrefix}-instrumental`}
+    />,
+  ];
+  const sourceChips = [
+    favourites && (
+      <Chip
+        key="fav"
+        on={!!filters.favouritesOnly}
+        label={t("search.favourites")}
+        icon={<Heart size={14} strokeWidth={2.25} aria-hidden className="text-[var(--destructive)]" />}
+        count={facets?.favourites}
+        onClick={() => set({ favouritesOnly: filters.favouritesOnly ? undefined : true })}
+        testId={`${idPrefix}-favourites`}
+      />
+    ),
+    <Chip
+      key="spotify"
+      on={!!filters.hasSpotify}
+      label={t("search.on_spotify")}
+      count={facets?.spotify}
+      onClick={() => set({ hasSpotify: filters.hasSpotify ? undefined : true })}
+      testId={`${idPrefix}-spotify`}
+    />,
+  ];
+  const clear = n > 0 && (
+    <button
+      type="button"
+      className="btn-plain min-h-11 px-2"
+      onClick={() => onChange(filters.favourites ? { favourites: filters.favourites } : {})}
+      data-testid={`${idPrefix}-clear`}
+    >
+      {t("search.clear_filters", { n })}
+    </button>
+  );
+  const decadeChips = decades.map((d) => (
+    <Chip
+      key={d.key}
+      on={!!filters.decades?.includes(d.key)}
+      label={t("search.decade_label", { decade: d.key })}
+      count={d.count}
+      onClick={() => set({ decades: toggle(filters.decades, d.key) })}
+      testId={`${idPrefix}-decade-${d.key}`}
+    />
+  ));
+  const orchestraChips = orchestras
+    .slice(0, 12)
+    .map((o) => (
+      <Chip
+        key={o.key}
+        on={!!filters.orchestraIds?.includes(o.key)}
+        label={orchestraLabel(o.label ?? o.key)}
+        count={o.count}
+        onClick={() => set({ orchestraIds: toggle(filters.orchestraIds, o.key) })}
+        testId={`${idPrefix}-orchestra-${o.key}`}
+      />
+    ));
+  const singerChips = singers.map((o) => (
+    <Chip
+      key={o.key}
+      on={!!filters.singers?.includes(o.key)}
+      label={singerLabel(o.key)}
+      count={o.count}
+      onClick={() => set({ singers: toggle(filters.singers, o.key) })}
+      testId={`${idPrefix}-singer`}
+    />
+  ));
+  if (sectioned) {
+    const section = (title: string, chips: React.ReactNode, key: string) => (
+      <fieldset key={key} className="smart-filter-section" data-section={key}>
+        <legend className="smart-filter-head">{title}</legend>
+        <div className="search-chips">{chips}</div>
+      </fieldset>
+    );
+    return (
+      <div data-testid={`${idPrefix}s`}>
+        {clear && <div className="flex justify-end">{clear}</div>}
+        {section(t("search.section_rhythm"), rhythmChips, "rhythm")}
+        {section(t("search.section_voice"), voiceChips, "voice")}
+        {section(t("search.section_source"), sourceChips, "source")}
+        {more && decades.length > 1 && section(t("search.decade"), decadeChips, "decade")}
+        {more && orchestras.length > 1 && section(t("search.orchestra"), orchestraChips, "orchestra")}
+        {more && singers.length > 1 && section(t("search.singer"), singerChips, "singer")}
+      </div>
+    );
+  }
   return (
     <div data-testid={`${idPrefix}s`}>
       <fieldset className="search-chips m-0 border-0 p-0">
         <legend className="sr-only">{t("search.filters")}</legend>
-        {RHYTHMS.map((r) => (
-          <Chip
-            key={r}
-            on={!!filters.rhythms?.includes(r)}
-            label={t(`search.rhythm_${r}` as "search.rhythm_tango")}
-            count={rc(r)}
-            onClick={() => set({ rhythms: toggle(filters.rhythms, r) })}
-            testId={`${idPrefix}-rhythm-${r}`}
-          />
-        ))}
-        <Chip
-          on={filters.vocal === true}
-          label={t("search.vocal")}
-          count={facets?.vocal.vocal}
-          onClick={() => set({ vocal: filters.vocal === true ? undefined : true })}
-          testId={`${idPrefix}-vocal`}
-        />
-        <Chip
-          on={filters.vocal === false}
-          label={t("search.instrumental")}
-          count={facets?.vocal.instrumental}
-          onClick={() => set({ vocal: filters.vocal === false ? undefined : false })}
-          testId={`${idPrefix}-instrumental`}
-        />
-        {favourites && (
-          <Chip
-            on={!!filters.favouritesOnly}
-            label={t("search.favourites")}
-            icon={<Heart size={14} strokeWidth={2.25} aria-hidden className="text-[var(--destructive)]" />}
-            count={facets?.favourites}
-            onClick={() => set({ favouritesOnly: filters.favouritesOnly ? undefined : true })}
-            testId={`${idPrefix}-favourites`}
-          />
-        )}
-        <Chip
-          on={!!filters.hasSpotify}
-          label={t("search.on_spotify")}
-          count={facets?.spotify}
-          onClick={() => set({ hasSpotify: filters.hasSpotify ? undefined : true })}
-          testId={`${idPrefix}-spotify`}
-        />
-        {n > 0 && (
-          <button
-            type="button"
-            className="btn-plain min-h-11 px-2"
-            onClick={() => onChange(filters.favourites ? { favourites: filters.favourites } : {})}
-            data-testid={`${idPrefix}-clear`}
-          >
-            {t("search.clear_filters", { n })}
-          </button>
-        )}
+        {rhythmChips}
+        {voiceChips}
+        {sourceChips}
+        {clear}
       </fieldset>
       {more && decades.length > 1 && (
         <fieldset className="m-0 min-w-0 border-0 p-0" aria-label={t("search.decade")}>
-          <div className="search-chips search-chips-scroll">
-            {decades.map((d) => (
-              <Chip
-                key={d.key}
-                on={!!filters.decades?.includes(d.key)}
-                label={t("search.decade_label", { decade: d.key })}
-                count={d.count}
-                onClick={() => set({ decades: toggle(filters.decades, d.key) })}
-                testId={`${idPrefix}-decade-${d.key}`}
-              />
-            ))}
-          </div>
+          <div className="search-chips search-chips-scroll">{decadeChips}</div>
         </fieldset>
       )}
       {more && orchestras.length > 1 && (
         <fieldset className="m-0 min-w-0 border-0 p-0" aria-label={t("search.orchestra")}>
-          <div className="search-chips search-chips-scroll">
-            {orchestras.slice(0, 12).map((o) => (
-              <Chip
-                key={o.key}
-                on={!!filters.orchestraIds?.includes(o.key)}
-                label={orchestraLabel(o.label ?? o.key)}
-                count={o.count}
-                onClick={() => set({ orchestraIds: toggle(filters.orchestraIds, o.key) })}
-                testId={`${idPrefix}-orchestra-${o.key}`}
-              />
-            ))}
-          </div>
+          <div className="search-chips search-chips-scroll">{orchestraChips}</div>
         </fieldset>
       )}
       {more && singers.length > 1 && (
         <fieldset className="m-0 min-w-0 border-0 p-0" aria-label={t("search.singer")}>
-          <div className="search-chips search-chips-scroll">
-            {singers.map((o) => (
-              <Chip
-                key={o.key}
-                on={!!filters.singers?.includes(o.key)}
-                label={singerLabel(o.key)}
-                count={o.count}
-                onClick={() => set({ singers: toggle(filters.singers, o.key) })}
-                testId={`${idPrefix}-singer`}
-              />
-            ))}
-          </div>
+          <div className="search-chips search-chips-scroll">{singerChips}</div>
         </fieldset>
       )}
     </div>

@@ -74,12 +74,12 @@ export function SearchField({
           <Tip text={tx("searchField.clear_the_search")}>
             <button
               type="button"
-              className="-my-1 grid h-11 w-10 shrink-0 place-items-center"
+              className="search-clear -my-1 grid h-11 w-10 shrink-0 place-items-center"
               aria-label={tx("searchField.clear_search")}
               onPointerDown={(e) => e.preventDefault()}
               onClick={() => onChange("")}
             >
-              <CircleX size={18} strokeWidth={2} fill="currentColor" stroke="rgb(var(--bg-cell))" />
+              <CircleX size={16} strokeWidth={2} fill="currentColor" stroke="rgb(var(--bg-cell))" />
             </button>
           </Tip>
         )}
@@ -87,7 +87,7 @@ export function SearchField({
       {showCancel && (
         <button
           type="button"
-          className="btn-plain"
+          className="btn-plain search-cancel"
           onPointerDown={(e) => e.preventDefault()}
           onClick={() => {
             onChange("");

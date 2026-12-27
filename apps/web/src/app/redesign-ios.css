@@ -1,0 +1,338 @@
+/* 2026-12 — the owner's Library search pass: the search reads as iOS's own (UISearchBar, search tokens and
+   suggestions, filter capsules, the filters sheet, the result rows). Loaded after redesign-pages.css, so these
+   measures win; paint and size only, no new motion, nothing per frame. */
+
+/* ── The search field: UISearchBar ─────────────────────────────────────────────────────────────────────────────
+   36 pt, a 10 pt continuous corner, tertiarySystemFill, the magnifier and placeholder secondaryLabel, 17 pt text, no
+   focus ring (iOS shows the caret only), the clear glyph a 16 pt tertiary circle; the hit area still 44 px. */
+:root {
+  --ios-search-fill: light-dark(rgb(118 118 128 / 0.12), rgb(118 118 128 / 0.24));
+}
+:root .search-field,
+:root .rc .search-field {
+  min-height: 36px;
+  border-radius: 10px;
+  padding: 0 8px 0 8px;
+  gap: 6px;
+  background: var(--ios-search-fill);
+  font-size: 1.0625rem;
+}
+:root .search-field:has(input:focus-visible) {
+  outline: none;
+}
+:root .search-field input {
+  font-size: 1.0625rem;
+  caret-color: var(--tint);
+}
+:root .search-field input:focus-visible {
+  outline: none;
+}
+:root .search-field > svg {
+  width: 17px;
+  height: 17px;
+  color: var(--label-2);
+}
+:root .search-field .search-clear {
+  color: var(--label-3, rgb(var(--text) / 0.3));
+}
+:root .search-field .search-clear svg {
+  width: 16px;
+  height: 16px;
+}
+:root .search-cancel {
+  font-size: 1.0625rem;
+  font-weight: 400;
+  color: var(--tint);
+  min-height: 44px;
+  padding-inline: 4px;
+}
+/* in a sheet the field keeps the same 36 px look; the 44 px comes from its ::after and the input's margin */
+:root [role="dialog"] .search-field {
+  min-height: 36px;
+}
+
+/* ── The pinned field: no band. Clear over the page at rest; the bar's material only once content scrolls under
+   it (scroll-driven where the engine has it, no JS). Edge to edge on a phone, the content column elsewhere. ───── */
+:root .library-search-pin {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  padding-block: 8px;
+}
+/* the Glisse bend only on the bar's material: hidden at rest, in with the material as content scrolls under */
+:root .library-search-pin > .glass-refraction {
+  opacity: 0;
+}
+@supports (animation-timeline: scroll()) {
+  :root .library-search-pin > .glass-refraction {
+    animation: ios-search-bar-glisse linear both;
+    animation-timeline: scroll(root);
+    animation-range: 40px 88px;
+  }
+  @keyframes ios-search-bar-glisse {
+    to {
+      opacity: 1;
+    }
+  }
+}
+:is(.reduce-glass, .power-saver) .library-search-pin > .glass-refraction {
+  animation: none;
+  opacity: 0;
+}
+@media (min-width: 600px) {
+  :root .library-search-pin {
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+}
+@supports (animation-timeline: scroll()) {
+  :root .library-search-pin {
+    animation: ios-search-bar-material linear both;
+    animation-timeline: scroll(root);
+    animation-range: 40px 88px;
+  }
+  @keyframes ios-search-bar-material {
+    to {
+      background: var(--glass-tint);
+      box-shadow: 0 0.5px 0 var(--separator);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+      backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+    }
+  }
+  @media (min-width: 600px) {
+    :root .library-search-pin {
+      animation-name: ios-search-bar-material-col;
+    }
+    @keyframes ios-search-bar-material-col {
+      to {
+        background: var(--glass-tint);
+        box-shadow:
+          0 0 0 8px var(--glass-tint),
+          0 0.5px 0 8px var(--separator);
+        border-radius: 14px;
+        -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+        backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+      }
+    }
+  }
+}
+:is(.reduce-glass, .power-saver) .library-search-pin {
+  animation: none;
+  background: rgb(var(--surface));
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root .library-search-pin {
+    animation: none;
+    background: rgb(var(--surface));
+  }
+}
+
+/* ── What the field recognised: suggestion rows under it (iOS search suggestions), not a grey card ────────────── */
+:root .smart-assist {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 0;
+  margin-top: 4px;
+}
+:root .smart-assist-item {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  gap: 10px;
+  padding: 0 4px;
+  border-radius: 0;
+  background: transparent;
+  font-size: 1.0625rem;
+  color: var(--label);
+  box-shadow: inset 0 -0.5px 0 var(--separator);
+}
+:root .smart-assist-item:last-child {
+  box-shadow: none;
+}
+:root .smart-assist-item[data-kind="correction"] {
+  background: transparent;
+  color: var(--tint);
+}
+:root .smart-assist-item > .smart-assist-glyph {
+  flex: none;
+  color: var(--label-2);
+}
+:root .smart-assist-item[data-kind="correction"] > .smart-assist-glyph {
+  color: var(--tint);
+}
+/* the kind ("Orchestra") after the name, a small tinted token as iOS's search tokens are */
+:root .smart-assist-kind {
+  order: 2;
+  margin-inline-start: auto;
+  font-size: 0.8125rem;
+  line-height: 1.375rem;
+  padding: 0 8px;
+  border-radius: 999px;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--tint);
+  background: color-mix(in srgb, var(--tint) 12%, transparent);
+}
+:root .smart-assist-item .smart-kbd {
+  order: 3;
+}
+:root .smart-assist-item:focus-visible {
+  outline: 2px solid var(--tint);
+  outline-offset: -2px;
+}
+
+/* ── Filter capsules: 30 pt to the eye, 15 pt labels, the count 13 pt secondary, 12 pt sides, 8 pt gaps; a finger
+   still gets 44 px through the ::after (globals.css). ───────────────────────────────────────────────────────── */
+:root .search-chip,
+:root .rc .search-chip:not([data-testid="library-examples"] *),
+:root [data-testid$="-smart"] .search-chip,
+:root [role="dialog"] .search-chip {
+  min-height: 30px;
+  height: 30px;
+  padding: 0 12px;
+  gap: 4px;
+  font-size: 0.9375rem;
+  line-height: 1;
+}
+:root .search-chip .search-chip-count,
+:root .rc .search-chip-count {
+  font-size: 0.8125rem;
+}
+:root .smart-filter-btn {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+:root .rc .search-chips,
+:root [data-testid$="-smart"] .search-chips,
+:root .smart-filter-row {
+  gap: 8px;
+}
+/* the sideways row fades at the edge it scrolls under, so a cut chip reads as "more", not as a clipped label */
+:root .smart-filter-row,
+:root .search-chips-scroll {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+}
+:root .smart-filter-row .search-chips-scroll,
+:root .smart-filter-sheet .search-chips-scroll {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+/* ── The filters sheet: the same capsules, grouped under section headers ───────────────────────────────────── */
+:root .smart-filter-sheet {
+  padding: 0 16px calc(24px + env(safe-area-inset-bottom));
+}
+:root .smart-filter-section {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+:root .smart-filter-head {
+  display: block;
+  padding: 16px 0 6px;
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--label-2);
+}
+:root .smart-filter-sheet .search-chips {
+  margin-top: 0;
+  padding-block: 0;
+}
+
+/* ── Result rows: 60 pt, the title on one line, "Milonga · Carlos Di Sarli · 1940 · singer" on one line, a match
+   by weight not a box, the source glyphs 13 pt ───────────────────────────────────────────────────────────────── */
+:root .search-hit {
+  background: transparent;
+  padding: 0;
+  font-weight: 600;
+  color: inherit;
+}
+:root .search-row {
+  min-height: 60px;
+}
+:root .search-row .lib-row-facts {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root .search-row .lib-row-facts .tanda-type {
+  display: inline;
+  padding: 0;
+  background: none;
+}
+:root .search-row .lib-row-facts .rhythm-dot::before {
+  content: none;
+}
+:root .smart-source {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+}
+:root .smart-source svg {
+  width: 11px;
+  height: 11px;
+}
+:root .search-row .lib-row-end {
+  align-items: center;
+  justify-content: center;
+}
+:root .search-section-head {
+  font-size: var(--text-title3);
+  letter-spacing: 0;
+}
+:root .smart-total {
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  font-weight: 400;
+  color: var(--label-2);
+  text-transform: none;
+  letter-spacing: 0;
+}
+/* a phone: the play glyph and the (i) are 28 px to the eye (44 px to a finger through their ::after), so the facts
+   line keeps "Milonga · Carlos Di Sarli · 1941" whole */
+@media (max-width: 599.98px) {
+  :root .search-row [data-testid="play-button"],
+  :root .search-row [data-testid="song-info"] {
+    position: relative;
+    width: 28px;
+    margin-inline: 0;
+  }
+  :root .search-row [data-testid="play-button"]::after,
+  :root .search-row [data-testid="song-info"]::after {
+    content: "";
+    position: absolute;
+    inset: 0 -8px;
+  }
+  :root .search-row [data-testid="play-button"] svg {
+    width: 15px;
+    height: 15px;
+  }
+  :root .search-row [data-testid="song-info"] svg {
+    width: 17px;
+    height: 17px;
+  }
+  :root .search-row {
+    gap: 6px;
+    padding-inline: 8px;
+  }
+  :root .search-row [data-testid="row-art"] > * {
+    width: 40px;
+    height: 40px;
+  }
+  :root .search-row .smart-source {
+    width: 14px;
+    height: 14px;
+  }
+  :root .search-row .smart-source svg {
+    width: 10px;
+    height: 10px;
+  }
+}

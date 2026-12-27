@@ -9,6 +9,7 @@ import {
   Info,
   Library,
   MonitorPlay,
+  Search as SearchGlyph,
   SlidersHorizontal,
 } from "lucide-react";
 import {
@@ -451,6 +452,7 @@ export function SmartSearchField({
               data-testid={testIds.didYouMean ?? `${prefix}-did-you-mean`}
               onClick={() => s.accept(s.correction!.query)}
             >
+              <SearchGlyph size={16} strokeWidth={2} className="smart-assist-glyph" aria-hidden />
               {closeNote ? t("smartSearch.showing_for") : t("search.did_you_mean")}{" "}
               <strong>{s.correction.query}</strong>
               {!closeNote && "?"}
@@ -468,6 +470,7 @@ export function SmartSearchField({
               data-testid={`${prefix}-completion`}
               onClick={() => s.accept(c.query)}
             >
+              <SearchGlyph size={16} strokeWidth={2} className="smart-assist-glyph" aria-hidden />
               <span className="smart-assist-kind">
                 {t(`smartSearch.kind_${c.kind}` as "smartSearch.kind_title")}
               </span>
@@ -711,6 +714,7 @@ export function SmartSearchResults({
               onChange={s.setFilters}
               favourites={!!s.filters.favourites && (s.filters.favourites as unknown[]).length > 0}
               more
+              sectioned
               idPrefix={`${prefix}-sheet-chip`}
             />
           </div>
@@ -746,7 +750,7 @@ export function SmartSearchResults({
       )}
       {order.length > 0 && (
         <section aria-busy={s.loading}>
-          <h3 className="section-head flex flex-wrap items-center gap-x-2">
+          <h3 className="section-head smart-total flex flex-wrap items-center gap-x-2">
             <span data-testid={testIds.total ?? `${prefix}-total`}>
               {plural("library.results_n", s.total)}
             </span>
