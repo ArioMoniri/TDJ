@@ -5,9 +5,8 @@ name: Merge owner contributions
 # commits as the owner to the deploy branch (a merge commit, never a force push), marks them merged and, when asked,
 # deploys the web. Nothing is pushed or marked when a test fails: the contributions stay pending and the run summary
 # says why. Setup: docs/DEPLOY.md → "Owner contributions". Scheduled runs need this file on the default branch.
+# 2026-12: manual only. The owner's AWS deployment is removed; contributions now arrive as GitHub issues.
 on:
-  schedule:
-    - cron: "17 */6 * * *"
   workflow_dispatch:
     inputs:
       stage: { description: "SST stage whose table holds the contributions", default: "production", required: true }
