@@ -100,6 +100,17 @@ pub fn parse(raw: &str) -> Option<DeepLink> {
         let ext = path.extension()?.to_str()?.to_ascii_lowercase();
         return (ext == "tdjnight").then_some(DeepLink::NightFile { path });
     }
+    // 2026-12: `https://<any T-DJ site>/night#n1.…` (a universal link, or a link handed to the app): the night is
+    // in the fragment, so it opens on the device with no server
+    if url.scheme() == "https" {
+        return (url.path().trim_end_matches('/') == "/night")
+            .then(|| url.fragment())
+            .flatten()
+            .filter(|f| valid_night_fragment(f))
+            .map(|f| DeepLink::Night {
+                fragment: f.to_string(),
+            });
+    }
     if url.scheme() != SCHEME {
         return None;
     }
@@ -379,6 +390,21 @@ mod tests {
         );
         assert_eq!(parse("tdj://open?path=https://evil"), None);
         assert_eq!(parse("tdj://open?path=/a%5Cb"), None);
+    }
+
+    #[test]
+    fn a_web_night_link_opens_the_night_in_the_app() {
+        // the https form a share sheet or a pasted link carries (any T-DJ site: the night is in the fragment)
+        assert_eq!(
+            parse("https://tdj.example/night#n1.abc-_DEF"),
+            Some(DeepLink::Night {
+                fragment: "n1.abc-_DEF".into()
+            })
+        );
+        assert_eq!(parse("https://tdj.example/other#n1.abc"), None);
+        assert_eq!(parse("http://tdj.example/night#n1.abc"), None);
+        assert_eq!(parse("https://tdj.example/night#%3Cx%3E"), None);
+        assert_eq!(parse("https://tdj.example/night?s=abc"), None);
     }
 
     #[test]

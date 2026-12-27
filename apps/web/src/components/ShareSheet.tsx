@@ -11,6 +11,7 @@ import { nightSub, nightTitle } from "@/lib/nightName";
 import {
   copyText,
   type NightShare,
+  nightFileForShare,
   QR_MAX_CHARS,
   saveNightFile,
   shareNight,
@@ -55,6 +56,17 @@ export function ShareNightEntry({ playlist }: { playlist: Playlist | null }) {
  * the same link for the Mac and iPad apps, a `.tdjnight` file, and a code to scan from a phone. The code holds a
  * short link this site keeps when it can, else the full link when it is short enough.
  */
+/** whether this system's share sheet takes a file (Safari and WebKit on Apple devices do) */
+function canShareFile(n: NightShare["night"]): boolean {
+  if (typeof navigator === "undefined" || typeof navigator.canShare !== "function") return false;
+  const f = nightFileForShare(n);
+  try {
+    return !!f && navigator.canShare({ files: [f] });
+  } catch {
+    return false;
+  }
+}
+
 export function ShareSheet({
   open,
   onClose,
@@ -102,6 +114,8 @@ export function ShareSheet({
     setQrBusy(false);
     if (short) setQr(short);
     else if (share.link && share.link.length <= QR_MAX_CHARS) setQr(share.link);
+    // the apps with no web address: the tdj:// link opens T-DJ on the phone that scans it
+    else if (!share.link && share.appLink && share.appLink.length <= QR_MAX_CHARS) setQr(share.appLink);
     else setQrNote(tx("shareSheet.this_night_is_too_long_for"));
   };
 
@@ -163,7 +177,7 @@ export function ShareSheet({
           tip={tx("shareSheet.copies_a_tdj_link_that_opens")}
           data-testid="share-copy-app-link"
         />
-        {canShare && share?.link && (
+        {canShare && (share?.link || share?.appLink) && (
           <TipRow
             tile={
               <Tile color="#34c759">
@@ -172,8 +186,28 @@ export function ShareSheet({
             }
             label={tx("shareSheet.share")}
             sub={tx("shareSheet.messages_mail_airdrop")}
-            onClick={() => navigator.share({ title: playlist.name, url: share.link! }).catch(() => {})}
+            onClick={() =>
+              navigator.share({ title: playlist.name, url: (share.link ?? share.appLink)! }).catch(() => {})
+            }
             tip={tx("shareSheet.opens_the_system_share_sheet_with")}
+          />
+        )}
+        {/* 2026-12: the whole night as a .tdjnight through the share sheet: no link, no server, any length */}
+        {share && canShareFile(share.night) && (
+          <TipRow
+            tile={
+              <Tile color="#30b0c7">
+                <Share2 size={16} strokeWidth={2} />
+              </Tile>
+            }
+            label={tx("shareSheet.send_file")}
+            sub={tx("shareSheet.send_file_sub")}
+            onClick={() => {
+              const f = nightFileForShare(share.night);
+              if (f) navigator.share({ title: playlist.name, files: [f] }).catch(() => {});
+            }}
+            tip={tx("shareSheet.send_file_sub")}
+            data-testid="share-send-file"
           />
         )}
         <TipRow

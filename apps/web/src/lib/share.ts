@@ -11,6 +11,7 @@ import {
 } from "@tdj/core";
 import { coverSeedFor } from "./cover/entrySeed";
 import { downloadBlob } from "./download";
+import { LINKS } from "./release";
 import type { Playlist } from "./types";
 
 /** QR codes past this many characters get too dense to scan from a screen */
@@ -26,9 +27,23 @@ export interface NightShare {
   linkError: string | null;
 }
 
-/** a web origin others can open: inside the apps the page lives at tauri://localhost, which nobody else can reach */
+/**
+ * A web origin others can open. Inside the apps the page lives at tauri://localhost, which nobody else can reach:
+ * there the https form uses the build's own web address (NEXT_PUBLIC_TDJ_WEB_URL) when it has one. The night is in
+ * the fragment either way, which no server ever receives, and the apps open both forms (links.rs, /night).
+ */
+export function shareOrigin(protocol: string, origin: string, configured: string): string | null {
+  if (/^https?:$/.test(protocol)) return origin;
+  return /^https:\/\/[^/]+/.test(configured) ? configured.replace(/\/+$/, "") : null;
+}
 function webOrigin(): string | null {
-  return /^https?:$/.test(location.protocol) ? location.origin : null;
+  return shareOrigin(location.protocol, location.origin, LINKS.web);
+}
+
+/** The night as a `.tdjnight` file the share sheet can send (Messages, Mail, AirDrop), when the system can. */
+export function nightFileForShare(n: NightFile): File | null {
+  if (typeof File === "undefined") return null;
+  return new File([nightFileText(n)], nightFileName(n.name), { type: NIGHT_MIME });
 }
 
 export async function shareNight(p: Playlist): Promise<NightShare> {
@@ -54,8 +69,9 @@ export function saveNightFile(n: NightFile): string {
   return text;
 }
 
-/** a short link kept by this server (30 days), or null when it keeps none */
+/** a short link kept by this server (30 days), or null when it keeps none (always in the apps: no server) */
 export async function shortNightLink(n: NightFile): Promise<string | null> {
+  if (!/^https?:$/.test(location.protocol)) return null;
   const r = await fetch("/api/night", {
     method: "POST",
     headers: { "content-type": "application/json" },
