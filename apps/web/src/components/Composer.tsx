@@ -41,7 +41,6 @@ import {
   X,
 } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { useFeaturedLabel } from "./FeaturedCard";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -109,6 +108,7 @@ import { AiEditBar } from "./AiEditBar";
 import { BenchmarkSheet, benchLabel, type ImproveResponse } from "./BenchmarkSheet";
 import { ComposeLabel, ComposeProgress } from "./ComposeNarrative";
 import { ContextStrip } from "./ContextStrip";
+import { useFeaturedLabel } from "./FeaturedCard";
 import { FeedbackBar } from "./FeedbackBar";
 import {
   ActionRow,
