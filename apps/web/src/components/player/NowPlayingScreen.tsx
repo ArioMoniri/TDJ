@@ -1,37 +1,50 @@
 "use client";
 import "./nowplaying.css";
+import type { Song } from "@tdj/core";
 import {
+  Cast,
   ChevronDown,
+  ChevronRight,
+  ExternalLink,
   Info,
   ListMusic,
   MessageSquareQuote,
+  MoreHorizontal,
   Pause,
   Play,
+  Search,
+  Share2,
   SkipBack,
   SkipForward,
+  Star,
   Volume1,
   Volume2,
 } from "lucide-react";
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { artworkCache, artworkSources, placeholderFor } from "@/lib/artwork";
+import { floorReactionOf, floorTap } from "@/lib/favourites";
 import { haptic } from "@/lib/haptics";
 import { t } from "@/lib/i18n";
-import { artColors, backdropTint, dominantColor, type RGB, shouldDismiss } from "@/lib/nowPlaying";
+import { type Lyrics, lineAt } from "@/lib/lyrics";
+import { artColors, dominantColor, onColour, type RGB, shouldDismiss, upNextOf } from "@/lib/nowPlaying";
 import { useNowPlayingUi } from "@/lib/nowPlaying/store";
 import { openSong } from "@/lib/openSong";
 import { orchestraName } from "@/lib/orchestraName";
-import { externalSeek, stepList } from "@/lib/playback";
+import { externalSeek, openFind, stepList } from "@/lib/playback";
 import { externalAudio, ownAudio, playKey, stopAt, usePlayer } from "@/lib/player";
 import { scopeStep } from "@/lib/playScope";
 import { useSaving } from "@/lib/power";
 import { openSongDetails } from "@/lib/songOpen";
-import type { Song } from "@/lib/types";
+import { useStore } from "@/lib/store";
+import { toast } from "@/lib/toast";
 import { LyricsGroup } from "../song/LyricsGroup";
 import { Artwork } from "../ui/Artwork";
+import { BpmKey } from "../ui/BpmKey";
 import { SeekBar } from "../ui/SeekBar";
 import { usePlayingEntity } from "../ui/TandaArt";
+import { TandaTypeBadge } from "../ui/TandaTypeBadge";
 
 /** the morph between the mini player's cover and the big artwork (motion's shared layout) */
 export const NP_ART_LAYOUT = "np-artwork";
@@ -103,8 +116,9 @@ function useArtColor(key: string | null, entity: ReturnType<typeof usePlayingEnt
 
 /**
  * 2026-12 — Now Playing, full screen (Apple Music's player; ideas from BitChord's, none of its code): the artwork
- * grows out of the mini player's cover, over a soft blur of the artwork's own colour; title, orchestra and singer,
- * the seek bar, transport, volume, and Lyrics / Up Next. A swipe down (or the chevron, or Escape) folds it back.
+ * runs edge to edge across the top and fades into its own colour (darkened until white text keeps AA); title and
+ * orchestra with a favourite and a ••• menu, the current lyric line (a tap opens the lyrics), the seek bar, plain
+ * transport glyphs, volume, then Up Next (always shown) and the song's About / Rhythm / Video. A swipe down (or the chevron, or Escape) folds it back.
  * Opening and closing it never changes what plays. Glass only on the controls; Reduce Motion fades; Battery saver
  * drops the blurred backdrop. The Booth's night is not here: it has its own screen.
  */
@@ -133,14 +147,37 @@ function Screen() {
   const reduced = useReducedMotion();
   const saving = useSaving();
   const entity = usePlayingEntity();
-  const [panel, setPanel] = useState<"none" | "lyrics" | "queue">("none");
-  const [dark, setDark] = useState(false);
+  const [view, setView] = useState<"main" | "lyrics">("main");
+  const [menu, setMenu] = useState(false);
+  const [lyrics, setLyrics] = useState<Lyrics | null>(null);
+  const canPickOutput =
+    typeof navigator !== "undefined" &&
+    !!(navigator.mediaDevices as unknown as { selectAudioOutput?: unknown } | undefined)?.selectAudioOutput;
+  const pickOutput = async () => {
+    try {
+      const md = navigator.mediaDevices as unknown as {
+        selectAudioOutput: () => Promise<{ deviceId: string; label: string }>;
+      };
+      const dev = await md.selectAudioOutput();
+      const el = document.querySelector("audio") as
+        | (HTMLAudioElement & { setSinkId?: (id: string) => Promise<void> })
+        | null;
+      await el?.setSinkId?.(dev.deviceId);
+      toast(t("nowPlaying.output_set", { name: dev.label || "" }));
+    } catch {}
+  };
   const root = useRef<HTMLDivElement>(null);
+  const close = () => setOpen(false);
+  const rgb = useArtColor(track?.id ?? null, entity, track?.orchestra ?? "");
+  const playlist = useStore((s) => s.playlist);
+  const memory = useStore((s) => s.memory);
   const dragY = useMotionValue(0);
-  // a drag starts on the head, the artwork or the titles, never on the seek bar or the volume; it follows the
-  // finger (down only), and on release closes past the threshold or springs back (lib/nowPlaying → shouldDismiss)
+  // a drag starts on the artwork or the head, never on the seek bar or the volume; it follows the finger (down
+  // only), and on release closes past the threshold or springs back (lib/nowPlaying → shouldDismiss)
   const grab = (e: React.PointerEvent) => {
     if (reduced || e.button !== 0) return;
+    const sc = root.current?.querySelector<HTMLElement>(".np-scroll");
+    if (sc && sc.scrollTop > 4) return;
     const y0 = e.clientY;
     let last = { y: y0, t: performance.now() };
     let vy = 0;
@@ -164,25 +201,17 @@ function Screen() {
     window.addEventListener("pointerup", up);
     window.addEventListener("pointercancel", up);
   };
-  const close = () => setOpen(false);
-  const rgb = useArtColor(track?.id ?? null, entity, track?.orchestra ?? "");
 
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const read = () => {
-      const h = document.documentElement;
-      setDark(h.classList.contains("dark") || h.dataset.theme === "dark" || (!h.dataset.theme && mq.matches));
-    };
-    read();
-    mq.addEventListener("change", read);
-    return () => mq.removeEventListener("change", read);
-  }, []);
-  // focus in, Escape out, the page under it does not scroll
+  // focus in, Escape out (the lyrics view first), the page under it does not scroll
+  const viewRef = useRef(view);
+  viewRef.current = view;
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
     root.current?.querySelector<HTMLElement>("[data-np-close]")?.focus({ preventScroll: true });
     const key = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key !== "Escape") return;
+      if (viewRef.current === "lyrics") setView("main");
+      else setOpen(false);
     };
     window.addEventListener("keydown", key);
     const html = document.documentElement;
@@ -194,6 +223,8 @@ function Screen() {
     };
   }, [setOpen]);
 
+  const items = list?.items ?? [];
+  const up = useMemo(() => upNextOf(items, list?.index ?? 0, 12), [items, list?.index]);
   if (!track) return null;
   const external = externalAudio(track.source);
   const own = ownAudio(track.source);
@@ -202,9 +233,61 @@ function Screen() {
   const canNext = !!list && scopeStep(list.scope, list.items.length, list.index, 1) !== null;
   const song = entity && "rhythm" in entity ? (entity as Song) : null;
   const artist = orchestraName({ orchestra: track.orchestra, singer: track.singer });
-  const sub = [track.singer, track.year].filter(Boolean).join(" · ");
-  const tint = rgb ? backdropTint(rgb, dark) : undefined;
-  const upNext = list ? list.items.slice(list.index + 1, list.index + 8) : [];
+  const cortina = track.kind === "cortina";
+  const bg = onColour(rgb ?? [60, 60, 70]);
+  const bgCss = `rgb(${bg[0]} ${bg[1]} ${bg[2]})`;
+  const from = list?.label ?? queue?.label ?? track.where ?? null;
+  const sourceLabel = queue
+    ? t("miniPlayer.of", { label: queue.label, p1: queue.index + 1, length: queue.tracks.length })
+    : track.source.kind === "cue"
+      ? t("play.headphones")
+      : cortina && track.stopSec
+        ? t("miniPlayer.cortina_s", { stopSec: Math.round(track.stopSec - (track.startSec ?? 0)) })
+        : track.source.kind === "preview"
+          ? t("miniPlayer.30_s_preview")
+          : track.source.kind === "file"
+            ? t("play.your_file")
+            : track.source.kind === "spotify-full"
+              ? t("play.full_track")
+              : t("miniPlayer.spotify");
+  // the favourite: the dancers' "full floor" for this song in tonight's set (lib/favourites, the Booth's own record)
+  const favTanda = (up.position?.tanda ?? list?.items[list.index]?.tanda ?? -1) + 1;
+  const favOk = !!playlist && !!song && favTanda > 0 && !!playlist.tandas[favTanda - 1];
+  const fav =
+    favOk && song
+      ? floorReactionOf(memory, playlist, { scope: "song", tanda: favTanda, songId: song.id }) === "full"
+      : false;
+  const toggleFav = () => {
+    if (!favOk || !playlist || !song) {
+      toast(t("nowPlaying.fav_needs_set"));
+      return;
+    }
+    haptic(8);
+    useStore
+      .getState()
+      .updateMemory((m) => floorTap(m, playlist, { scope: "song", tanda: favTanda, song, reaction: "full" }));
+    toast(fav ? t("fav.cleared_toast") : t("nowPlaying.fav_added"));
+  };
+  const lines = lyrics?.lines ?? [];
+  const li = lines.length ? lineAt(lines, position) : -1;
+  const nowLine = li >= 0 ? lines[li]?.text : lyrics?.plain?.split("\n").find((l) => l.trim());
+  const share = async () => {
+    setMenu(false);
+    const text = `${track.title} — ${artist}`;
+    try {
+      if (navigator.share) await navigator.share({ title: track.title, text });
+      else {
+        await navigator.clipboard.writeText(text);
+        toast(t("nowPlaying.copied"));
+      }
+    } catch {}
+  };
+  const details = () => {
+    setMenu(false);
+    close();
+    if (song) openSongDetails(song);
+    else openSong({ id: track.id, title: track.title });
+  };
 
   return (
     <motion.div
@@ -214,205 +297,385 @@ function Screen() {
       aria-modal="true"
       aria-label={t("miniPlayer.now_playing")}
       data-testid="now-playing"
-      data-panel={panel}
+      data-view={view}
       data-saving={saving || undefined}
-      style={{ "--np-tint": tint, y: dragY } as unknown as React.CSSProperties}
+      style={{ "--np-bg": bgCss, y: dragY } as unknown as React.CSSProperties}
       initial={reduced ? { opacity: 0 } : { opacity: 0, y: 60 }}
       animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
       exit={reduced ? { opacity: 0 } : { opacity: 0, y: 120 }}
       transition={reduced ? { duration: 0.18 } : { type: "spring", stiffness: 380, damping: 38 }}
     >
-      <div className="np-backdrop" aria-hidden data-testid="np-backdrop" />
-      <div className="np-inner">
-        <div className="np-head" onPointerDown={grab}>
-          <button
-            type="button"
-            className="np-ctl np-glass"
-            data-np-close
-            data-testid="np-close"
-            aria-label={t("nowPlaying.close")}
-            onClick={close}
-          >
-            <ChevronDown size={22} strokeWidth={2.2} />
-          </button>
-          <span className="np-grabber" aria-hidden />
-          <button
-            type="button"
-            className="np-ctl np-glass"
-            data-testid="np-details"
-            aria-label={t("miniPlayer.song_details", { title: track.title })}
-            onClick={() => {
-              close();
-              if (song) openSongDetails(song);
-              else openSong({ id: track.id, title: track.title });
-            }}
-          >
-            <Info size={20} />
-          </button>
-        </div>
-
-        <div className="np-body" onPointerDown={panel === "none" ? grab : undefined}>
+      <div className="np-scroll">
+        {/* biome-ignore lint/a11y/noStaticElementInteractions: a drag / long-press surface; its actions are buttons too ((i), the chevron) */}
+        <div
+          className="np-hero"
+          onPointerDown={(e) => {
+            grab(e);
+            // a long press on the artwork opens the song's details (DNA, credits, transitions, versions)
+            const x0 = e.clientX;
+            const y0 = e.clientY;
+            const timer = window.setTimeout(() => {
+              off();
+              haptic(8);
+              details();
+            }, 550);
+            const moved = (ev: PointerEvent) => {
+              if (Math.abs(ev.clientX - x0) + Math.abs(ev.clientY - y0) > 10) off();
+            };
+            const off = () => {
+              window.clearTimeout(timer);
+              window.removeEventListener("pointermove", moved);
+              window.removeEventListener("pointerup", off);
+            };
+            window.addEventListener("pointermove", moved);
+            window.addEventListener("pointerup", off);
+          }}
+          onContextMenu={(e) => e.preventDefault()}
+        >
           <motion.div
             className="np-art"
             layoutId={reduced ? undefined : NP_ART_LAYOUT}
-            data-small={panel !== "none" || undefined}
             data-paused={!playing || undefined}
             data-testid="np-art"
           >
-            <Artwork entity={entity} orchestra={track.orchestra} size={320} />
+            <Artwork entity={entity} orchestra={track.orchestra} size={640} />
           </motion.div>
+          <div className="np-fade" aria-hidden />
+          <div className="np-top">
+            <button
+              type="button"
+              className="np-ctl np-grab-btn"
+              data-np-close
+              data-testid="np-close"
+              aria-label={t("nowPlaying.close")}
+              onClick={close}
+            >
+              <span className="np-grabber" aria-hidden />
+              <ChevronDown size={18} strokeWidth={2.4} className="np-chev" aria-hidden />
+            </button>
+            {from && (
+              <p className="np-from" data-testid="np-from">
+                {t("nowPlaying.playing_from", { from })}
+              </p>
+            )}
+          </div>
+        </div>
 
-          {panel === "lyrics" && (
-            <div className="np-panel" data-testid="np-lyrics">
-              {song ? (
-                <LyricsGroup song={song} big />
-              ) : (
-                <p className="text-callout text-[var(--label-2)]">{t("nowPlaying.no_lyrics")}</p>
+        <div className="np-content">
+          <div className="np-titlerow">
+            <div className="np-meta min-w-0">
+              <h2 className="np-title" data-testid="np-title" lang="es">
+                {track.title}
+              </h2>
+              <p className="np-artist" data-testid="np-artist" lang="es">
+                {artist}
+                {track.singer ? <span> · {track.singer}</span> : null}
+              </p>
+            </div>
+            <button
+              type="button"
+              className="np-ctl np-glass"
+              aria-label={t("build.song_details")}
+              data-testid="np-info"
+              onClick={details}
+            >
+              <Info size={20} />
+            </button>
+            <button
+              type="button"
+              className="np-ctl np-glass"
+              aria-pressed={fav}
+              aria-label={t("nowPlaying.favourite")}
+              data-testid="np-fav"
+              onClick={toggleFav}
+            >
+              <Star size={20} fill={fav ? "currentColor" : "none"} />
+            </button>
+            <div className="relative">
+              <button
+                type="button"
+                className="np-ctl np-glass"
+                aria-haspopup="menu"
+                aria-expanded={menu}
+                aria-label={t("nowPlaying.more")}
+                data-testid="np-more"
+                onClick={() => setMenu((v) => !v)}
+              >
+                <MoreHorizontal size={20} />
+              </button>
+              {menu && (
+                <div className="np-menu" role="menu" data-testid="np-menu">
+                  <button type="button" role="menuitem" onClick={details} data-testid="np-details">
+                    <Info size={18} /> {t("build.song_details")}
+                  </button>
+                  {song && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      data-testid="np-find"
+                      onClick={() => {
+                        setMenu(false);
+                        openFind(song);
+                      }}
+                    >
+                      <Search size={18} /> {t("nowPlaying.find")}
+                    </button>
+                  )}
+                  <button type="button" role="menuitem" onClick={() => void share()} data-testid="np-share">
+                    <Share2 size={18} /> {t("nowPlaying.share")}
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    data-testid="np-lyrics-open"
+                    onClick={() => {
+                      setMenu(false);
+                      setView("lyrics");
+                    }}
+                  >
+                    <ExternalLink size={18} /> {t("now.tab_lyrics")}
+                  </button>
+                </div>
               )}
             </div>
+          </div>
+
+          <div className="np-chips" data-testid="np-chips">
+            {song && <TandaTypeBadge rhythm={song.rhythm} vocal={song.vocal} compact />}
+            {track.year ? <span className="np-chip">{track.year}</span> : null}
+            {song && <BpmKey e={song} />}
+            <span className="np-chip" data-testid="np-source">
+              {sourceLabel}
+            </span>
+            {up.position && (
+              <span className="np-chip" data-testid="np-place">
+                {t("nowPlaying.place", {
+                  tanda: up.position.tanda + 1,
+                  n: up.position.n,
+                  of: up.position.of,
+                })}
+              </span>
+            )}
+            {!up.position && track.where && (
+              <span className="np-chip" data-testid="np-place">
+                {track.where}
+              </span>
+            )}
+            {list?.scopeLabel && <span className="np-chip">{list.scopeLabel}</span>}
+            {cortina && (
+              <span className="np-chip" data-testid="np-cortina-left">
+                {t("nowPlaying.cortina_left", { left: fmt(Math.max(0, total - position)) })}
+              </span>
+            )}
+          </div>
+
+          <button
+            type="button"
+            className="np-lyricline"
+            data-testid="np-lyric-preview"
+            aria-label={t("nowPlaying.open_lyrics")}
+            onClick={() => setView("lyrics")}
+          >
+            <span className="min-w-0 flex-1 truncate">
+              {nowLine ?? (song ? t("nowPlaying.lyrics_tap") : t("nowPlaying.no_lyrics"))}
+            </span>
+            <ChevronRight size={18} aria-hidden />
+          </button>
+
+          <div className="np-seek">
+            <SeekBar
+              value={Math.min(position, total)}
+              max={total}
+              onSeek={(sec) => (external ? void externalSeek(sec) : seek(sec))}
+              label={t("miniPlayer.position")}
+              hint={t("miniPlayer.seek_hint")}
+              testId="np-seek"
+            />
+            <div className="np-times">
+              <span data-testid="np-elapsed">{fmt(position)}</span>
+              <span>-{fmt(Math.max(0, total - position))}</span>
+            </div>
+          </div>
+
+          <div className="np-transport">
+            <button
+              type="button"
+              className="np-ctl np-big"
+              aria-label={t("play.previous")}
+              disabled={!canPrev}
+              data-testid="np-prev"
+              onClick={() => {
+                haptic(4);
+                void stepList(-1);
+              }}
+            >
+              <SkipBack size={34} fill="currentColor" strokeWidth={0} />
+            </button>
+            <button
+              type="button"
+              className="np-ctl np-big"
+              aria-label={playing ? t("miniPlayer.pause") : t("miniPlayer.play")}
+              data-testid="np-toggle"
+              data-playing={playing || undefined}
+              onClick={() => {
+                haptic(4);
+                toggle();
+              }}
+            >
+              {playing ? (
+                <Pause size={44} fill="currentColor" strokeWidth={0} />
+              ) : (
+                <Play size={44} fill="currentColor" strokeWidth={0} />
+              )}
+            </button>
+            <button
+              type="button"
+              className="np-ctl np-big"
+              aria-label={t("play.next")}
+              disabled={!canNext}
+              data-testid="np-next"
+              onClick={() => {
+                haptic(4);
+                void stepList(1);
+              }}
+            >
+              <SkipForward size={34} fill="currentColor" strokeWidth={0} />
+            </button>
+          </div>
+
+          {own && (
+            <div className="np-volume">
+              <Volume1 size={16} aria-hidden />
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.01}
+                value={volume}
+                onChange={(e) => setVolume(Number(e.currentTarget.value))}
+                aria-label={t("nowPlaying.volume")}
+                data-testid="np-volume"
+                style={{ "--np-vol": `${Math.round(volume * 100)}%` } as React.CSSProperties}
+              />
+              <Volume2 size={16} aria-hidden />
+            </div>
           )}
-          {panel === "queue" && (
-            <div className="np-panel" data-testid="np-queue">
-              <p className="text-footnote font-semibold uppercase tracking-wide text-[var(--label-2)]">
-                {t("nowPlaying.up_next")}
-              </p>
-              {upNext.length ? (
-                <ol className="np-queue">
-                  {upNext.map((it) => {
-                    const s = it.kind === "song" ? it.song : null;
-                    return (
-                      <li key={playKey(it)}>
-                        <span className="text-body block truncate">
+
+          <div className="np-bottom" data-testid="np-bottom">
+            <button
+              type="button"
+              className="np-ctl"
+              aria-label={t("nowPlaying.lyrics")}
+              data-testid="np-lyrics-btn"
+              onClick={() => setView("lyrics")}
+            >
+              <MessageSquareQuote size={22} />
+            </button>
+            <button
+              type="button"
+              className="np-ctl"
+              aria-label={t("nowPlaying.output")}
+              data-testid="np-output"
+              disabled={!canPickOutput || !own}
+              title={canPickOutput ? undefined : t("nowPlaying.output_system")}
+              onClick={() => void pickOutput()}
+            >
+              <Cast size={22} />
+            </button>
+            <button
+              type="button"
+              className="np-ctl"
+              aria-label={t("nowPlaying.up_next")}
+              data-testid="np-queue-btn"
+              onClick={() =>
+                root.current
+                  ?.querySelector('[data-testid="np-upnext"]')
+                  ?.scrollIntoView({ behavior: reduced ? "auto" : "smooth" })
+              }
+            >
+              <ListMusic size={22} />
+            </button>
+          </div>
+
+          <section className="np-section" aria-label={t("nowPlaying.up_next")} data-testid="np-upnext">
+            <h3 className="np-h">
+              {t("nowPlaying.up_next")}
+              {up.nextTanda !== null ? (
+                <span className="np-h-sub" data-testid="np-next-tanda">
+                  {" "}
+                  · {t("nowPlaying.next_tanda", { tanda: up.nextTanda + 1 })}
+                </span>
+              ) : null}
+            </h3>
+            {up.rows.length ? (
+              <ol className="np-queue">
+                {up.rows.map(({ item: it, at, startsTanda }) => (
+                  <li key={playKey(it)} data-testid="np-upnext-row">
+                    {startsTanda !== undefined ? (
+                      <p className="np-tanda-mark">{t("nowPlaying.tanda", { tanda: startsTanda + 1 })}</p>
+                    ) : null}
+                    <button
+                      type="button"
+                      className="np-row"
+                      onClick={() => {
+                        haptic(4);
+                        void stepList(at - (list?.index ?? 0));
+                      }}
+                    >
+                      <span className="np-row-art">
+                        <Artwork
+                          entity={it.kind === "song" ? it.song : it.cortina}
+                          orchestra={it.kind === "song" ? it.song.orchestra : it.cortina.artist}
+                          size={44}
+                        />
+                      </span>
+                      <span className="min-w-0 flex-1 text-left">
+                        <span className="np-row-t">
                           {it.kind === "song" ? it.song.title : it.cortina.title}
                         </span>
-                        <span className="text-footnote block truncate text-[var(--label-2)]">
-                          {s ? orchestraName(s) : t("nowPlaying.cortina")}
+                        <span className="np-row-s">
+                          {it.kind === "song"
+                            ? orchestraName(it.song)
+                            : `${t("nowPlaying.cortina")} · ${it.cortina.artist}`}
                         </span>
-                      </li>
-                    );
-                  })}
-                </ol>
-              ) : (
-                <p className="text-callout text-[var(--label-2)]">{t("nowPlaying.nothing_next")}</p>
-              )}
-            </div>
-          )}
-        </div>
-
-        <div className="np-meta" onPointerDown={grab}>
-          <h2 className="text-title3 truncate font-semibold" data-testid="np-title">
-            {track.title}
-          </h2>
-          <p className="text-body truncate text-[var(--label-2)]" data-testid="np-artist">
-            {artist}
-          </p>
-          {(sub || track.where) && (
-            <p className="text-footnote truncate text-[var(--label-3)]">
-              {[sub, track.where].filter(Boolean).join(" · ")}
-            </p>
-          )}
-        </div>
-
-        <div className="np-seek">
-          <SeekBar
-            value={Math.min(position, total)}
-            max={total}
-            onSeek={(sec) => (external ? void externalSeek(sec) : seek(sec))}
-            label={t("miniPlayer.position")}
-            hint={t("miniPlayer.seek_hint")}
-            testId="np-seek"
-          />
-          <div className="np-times text-caption1 tabular-nums text-[var(--label-2)]">
-            <span data-testid="np-elapsed">{fmt(position)}</span>
-            <span>-{fmt(Math.max(0, total - position))}</span>
-          </div>
-        </div>
-
-        <div className="np-transport">
-          <button
-            type="button"
-            className="np-ctl np-big"
-            aria-label={t("play.previous")}
-            disabled={!canPrev}
-            data-testid="np-prev"
-            onClick={() => {
-              haptic(4);
-              void stepList(-1);
-            }}
-          >
-            <SkipBack size={30} fill="currentColor" strokeWidth={0} />
-          </button>
-          <button
-            type="button"
-            className="np-ctl np-play"
-            aria-label={playing ? t("miniPlayer.pause") : t("miniPlayer.play")}
-            data-testid="np-toggle"
-            data-playing={playing || undefined}
-            onClick={() => {
-              haptic(4);
-              toggle();
-            }}
-          >
-            {playing ? (
-              <Pause size={40} fill="currentColor" strokeWidth={0} />
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ol>
             ) : (
-              <Play size={40} fill="currentColor" strokeWidth={0} />
+              <p className="np-dim">{t("nowPlaying.nothing_next")}</p>
             )}
-          </button>
+          </section>
+        </div>
+      </div>
+
+      {/* the lyrics: mounted all along (the preview line reads them), shown full screen on demand */}
+      <div className="np-lyrics" data-testid="np-lyrics" hidden={view !== "lyrics"}>
+        <div className="np-lyrics-head">
+          <span className="np-lyrics-art">
+            <Artwork entity={entity} orchestra={track.orchestra} size={44} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="np-row-t">{track.title}</span>
+            <span className="np-row-s">{artist}</span>
+          </span>
           <button
             type="button"
-            className="np-ctl np-big"
-            aria-label={t("play.next")}
-            disabled={!canNext}
-            data-testid="np-next"
-            onClick={() => {
-              haptic(4);
-              void stepList(1);
-            }}
+            className="np-ctl np-glass"
+            aria-label={t("nowPlaying.close_lyrics")}
+            data-testid="np-lyrics-close"
+            onClick={() => setView("main")}
           >
-            <SkipForward size={30} fill="currentColor" strokeWidth={0} />
+            <ChevronDown size={20} />
           </button>
         </div>
-
-        {own && (
-          <div className="np-volume">
-            <Volume1 size={16} aria-hidden className="text-[var(--label-2)]" />
-            <input
-              type="range"
-              min={0}
-              max={1}
-              step={0.01}
-              value={volume}
-              onChange={(e) => setVolume(Number(e.currentTarget.value))}
-              aria-label={t("nowPlaying.volume")}
-              data-testid="np-volume"
-              style={{ "--np-vol": `${Math.round(volume * 100)}%` } as React.CSSProperties}
-            />
-            <Volume2 size={16} aria-hidden className="text-[var(--label-2)]" />
-          </div>
-        )}
-
-        <div className="np-foot">
-          <button
-            type="button"
-            className="np-ctl np-glass"
-            aria-pressed={panel === "lyrics"}
-            aria-label={t("nowPlaying.lyrics")}
-            data-testid="np-lyrics-toggle"
-            onClick={() => setPanel((p) => (p === "lyrics" ? "none" : "lyrics"))}
-          >
-            <MessageSquareQuote size={20} />
-          </button>
-          <button
-            type="button"
-            className="np-ctl np-glass"
-            aria-pressed={panel === "queue"}
-            aria-label={t("nowPlaying.up_next")}
-            data-testid="np-queue-toggle"
-            onClick={() => setPanel((p) => (p === "queue" ? "none" : "queue"))}
-          >
-            <ListMusic size={20} />
-          </button>
+        <div className="np-lyrics-body">
+          {song ? (
+            <LyricsGroup song={song} big onLyrics={setLyrics} />
+          ) : (
+            <p className="np-dim">{t("nowPlaying.no_lyrics")}</p>
+          )}
         </div>
       </div>
     </motion.div>

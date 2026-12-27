@@ -86,3 +86,53 @@ export function backdropTint([r, g, b]: RGB, dark: boolean): string {
   const m = (c: number) => Math.round(c * mix + base * (1 - mix));
   return `rgb(${m(r)} ${m(g)} ${m(b)})`;
 }
+
+const lin = (c: number) => {
+  const s = c / 255;
+  return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+};
+const lum = ([r, g, b]: RGB) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+/** WCAG contrast ratio of two colours */
+export function contrast(a: RGB, b: RGB): number {
+  const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p) as [number, number];
+  return (x + 0.05) / (y + 0.05);
+}
+/** the artwork colour as a backdrop for white text: darkened (same hue) until white keeps AA, 4.5:1 */
+export function onColour(c: RGB): RGB {
+  let out: RGB = [...c];
+  for (let k = 1; contrast(out, [255, 255, 255]) < 4.5 && k <= 40; k++) {
+    const f = 1 - k * 0.025;
+    out = [Math.round(c[0] * f), Math.round(c[1] * f), Math.round(c[2] * f)];
+  }
+  return out;
+}
+
+/** what Up Next shows: the rows after the playing one (up to `limit`), where the next tanda starts, and the place */
+export function upNextOf<T extends { kind: string; tanda?: number }>(
+  items: readonly T[],
+  index: number,
+  limit: number,
+): {
+  rows: Array<{ item: T; at: number; startsTanda?: number }>;
+  nextTanda: number | null;
+  position: { n: number; of: number; tanda: number } | null;
+} {
+  const cur = items[index];
+  const tanda = cur?.tanda;
+  let position: { n: number; of: number; tanda: number } | null = null;
+  if (cur && tanda !== undefined && cur.kind === "song") {
+    const songs = items.filter((it) => it.kind === "song" && it.tanda === tanda);
+    position = { n: songs.indexOf(cur) + 1, of: songs.length, tanda };
+  }
+  const rows: Array<{ item: T; at: number; startsTanda?: number }> = [];
+  let nextTanda: number | null = null;
+  let prev = tanda;
+  for (let i = index + 1; i < items.length && rows.length < limit; i++) {
+    const it = items[i] as T;
+    const starts = it.tanda !== undefined && it.tanda !== prev ? it.tanda : undefined;
+    if (starts !== undefined && nextTanda === null) nextTanda = starts;
+    rows.push(starts !== undefined ? { item: it, at: i, startsTanda: starts } : { item: it, at: i });
+    prev = it.tanda ?? prev;
+  }
+  return { rows, nextTanda, position };
+}
