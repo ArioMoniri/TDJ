@@ -45,14 +45,14 @@ you use. In the app both are filled in for you.
 | Connector | What T-DJ uses it for | How a DJ connects | Limits and costs | Without a server |
 |---|---|---|---|---|
 | **Spotify** | Playlists of a night, full tracks in Listen and the live view, ISRC matching | One tap (the build's Spotify app), or your own Client ID | Free. Development Mode: **5 users** per app, each listed by e-mail; the app's owner needs Premium | **Yes**: PKCE, no secret, web and apps |
-| **YouTube** | "Find a video" (Now playing → Video); YouTube playlists of a night | Search: an API key (yours or the server's). Playlists: a Google sign-in through a server | Free. **10,000 units a day per Google Cloud project**; one search costs **100** | **Yes** for search: your API key |
-| **Google Drive** | Export files (Rekordbox, Traktor, M3U8, CSV…) into a `TDJ` folder | Apps: one tap (the build's Google client), or your own iOS client. Web: the server's Google client | Free. In Testing: 100 test users, sign-ins last 7 days | **Apps only** (Google's web clients need a secret) |
+| **YouTube** | "Find a video" (Now playing → Video); YouTube playlists of a night, their sync, and Import from YouTube | Search: your own API key (the apps never use a server's). Playlists and import: the apps sign in with your own Google client (the Google Drive one, which also asks for YouTube); the web uses its server's Google sign-in | Free. **10,000 units a day per Google Cloud project**; one search costs **100** | **Yes** in the apps: your key and your Google client |
+| **Google Drive** | Export files (Rekordbox, Traktor, M3U8, CSV…) into a `TDJ` folder; in the apps the same sign-in carries YouTube | Apps: your own iOS client (guided in Settings; a build's built-in client is optional, never required). Web: the server's Google client | Free. In Testing: 100 test users, sign-ins last 7 days | **Apps only** (Google's web clients need a secret) |
 | **Dropbox** | Export files into `/Apps/<app name>/<set name>/` | One tap (the build's Dropbox app; the apps then ask for a code), or your own app key | Free. 500 linked users in development; a production review at 50 | **Yes**: PKCE, no secret, web and apps |
 | **AI provider** | The assistant, reviews of a night, rule proposals | Your own key (Anthropic, OpenAI, Google, OpenRouter…) | Paid by use, to the provider | **Yes**: your key |
-| **Sync** | The same nights and settings on every device | A sync code made on one device, entered on the next | Free; needs a sync server | Needs a sync server ([SYNC.md](SYNC.md)) |
+| **Sync** | The same nights and settings on every device | A sync code made on one device, entered on the next | Free | **Yes**: iCloud (App Store builds) or a **sync folder** you pick in iCloud Drive, Dropbox or Syncthing (Mac); a sync server is optional ([SYNC.md](SYNC.md)) |
 | **Apple Music** | Not in T-DJ yet (planned: playlists) | — | Apple Developer Program, $99 a year | No |
 | **Deezer**, **MusicBrainz**, **LRCLIB** | Previews and song details; recording dates; synced lyrics | Nothing | Public and free | Not needed |
-| **Pipedream Connect** (optional, server) | One-tap sign-ins through Pipedream's own OAuth apps | The server's Pipedream project | Free in development (10 test users); production from $99 a month | No: it is a server feature |
+| **Pipedream Connect** (optional, server) | One-tap sign-ins through Pipedream's own OAuth apps | The server's Pipedream project (web only: the apps never offer it, even linked to a server) | Free in development (10 test users); production from $99 a month | No: it needs a server's secret |
 
 ---
 

@@ -212,6 +212,10 @@ A copy of T-DJ starts empty and only ever uses what you give it:
 - **Your own AWS and GitHub.** The deploy role trusts only the repository you name (`GitHubOrg` has no default);
   `tdj` refuses to use the upstream repository as "your fork". The Deploy, Release, Apple setup and Store workflows
   stop with an error in a fork that has not set its own role and keys, and never fall back to the author's account.
+- **The apps need none of this.** The Mac, iPhone and iPad apps work with no server: every connector takes the DJ's
+  own Client ID, app key or API key (guided in Settings → Connections), sync runs through iCloud or a sync folder,
+  nights travel as self-contained links and `.tdjnight` files, and a contribution is a file plus a GitHub issue. A
+  server adds only what needs one: short share links, rooms, Pipedream Connect and the owner's contribution queue.
 - **Owner contributions** land in your own table and are merged into your own repository, committed as your
   repository's owner.
 

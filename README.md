@@ -89,7 +89,7 @@ of it. A favourite never overrides a tanda rule.
   can close the room.
 - **Share**: a link, a `.tdjnight` file or a QR code.
 - **Sync**: no account. A code like `tango-k7m2-…` links your devices, end-to-end encrypted; the App Store apps can
-  also use iCloud Drive. [docs/SYNC.md](docs/SYNC.md)
+  also use iCloud Drive, and the Mac apps any folder you pick in iCloud Drive, Dropbox or Syncthing. [docs/SYNC.md](docs/SYNC.md)
 
 <p align="center"><a href="media/readme/rooms.mp4"><img src="media/readme/rooms.gif" width="840" alt="Two DJs in one room: a laptop and a phone showing the same night, edits arriving on both"/></a></p>
 
