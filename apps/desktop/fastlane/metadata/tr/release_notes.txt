@@ -9,4 +9,4 @@ Apple Music'e ve sistemin camına daha yakın, yeni bir görünüm.
 - Kabin: başlıklar ve saatler için Okuma boyutu ayarı (Standart, Büyük, En büyük) ve bastığınız tuşu adlandıran kısa bir etiket.
 - Kabin: kendi dosyalarınız için "Bu dosya" bölümü: biçim, örnekleme hızı, bit hızı, ses yüksekliği ve tepeler; dosya zayıfsa tek bir uyarı.
 - Yeniden sıralamadan sonra satırlar kayarak yerleşir, listeler yüklenirken biçimini gösterir.
-- Sürekli köşeler, normal yazımlı etiketler; Hareketi Azalt ve Pil tasarrufunda her şey yerinde durur.
+- Sürekli köşeler; Hareketi Azalt ve Pil tasarrufunda her şey yerinde durur.

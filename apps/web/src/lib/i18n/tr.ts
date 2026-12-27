@@ -1813,6 +1813,8 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "composer.slow_up_settle": "Yavaş, yüksel, otur",
   "composer.songs_people_know_from_the_radio": "İnsanların bugün radyodan bildiği şarkılar",
   "composer.start_from_an_empty_night_and": "Boş bir geceden başlayın ve her tandayı kendiniz seçin",
+  "composer.first_run_steps":
+    "Oluştur seti kurar ve puanlar, eğriyi ve tandaları okursunuz, sonra Kabin'de çalar ya da aktarırsınız.",
   "composer.step_compose": "Oluştur",
   "composer.step_compose_sub": "tek dokunuş seti kurar ve puanlar",
   "composer.step_play_sub": "Kabin onu çalar; Aktar onu VLC'ye, Rekordbox'a ya da Spotify'a gönderir",
@@ -4094,6 +4096,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "search.nothing_matches": "“{q}” ile eşleşen bir şey yok.",
   "search.on_spotify": "Spotify'da",
   "search.orchestra": "Orkestra",
+  "search.popular_word": "sevilen",
   "search.popular": "Sevilen",
   "search.recent": "Son aramalar",
   "search.results_word": "sonuç",

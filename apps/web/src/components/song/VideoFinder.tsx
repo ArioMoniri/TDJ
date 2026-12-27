@@ -154,7 +154,7 @@ export function NowVideo({
                 <span className="sr-only">{t("now.video_paste")}</span>
                 <input
                   id="now-video-paste"
-                  className="min-h-11 min-w-0 flex-1 bg-transparent outline-none"
+                  className="min-h-11 min-w-0 flex-1 bg-transparent focus-ring"
                   placeholder={t("now.video_paste")}
                   value={paste}
                   onChange={(e) => setPaste(e.target.value)}

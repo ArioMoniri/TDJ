@@ -45,7 +45,7 @@ export function LyricsConnections() {
                 type="password"
                 autoComplete="off"
                 spellCheck={false}
-                className="min-h-11 min-w-0 flex-1 bg-transparent text-right outline-none"
+                className="min-h-11 min-w-0 flex-1 bg-transparent text-right focus-ring"
                 value={mx.key}
                 placeholder={t("song.lyrics_key_placeholder")}
                 onChange={(e) => set({ musixmatch: { ...mx, key: e.target.value.trim() } })}
@@ -75,7 +75,7 @@ export function LyricsConnections() {
                 type="password"
                 autoComplete="off"
                 spellCheck={false}
-                className="min-h-11 min-w-0 flex-1 bg-transparent text-right outline-none"
+                className="min-h-11 min-w-0 flex-1 bg-transparent text-right focus-ring"
                 value={gn.key}
                 placeholder={t("song.lyrics_key_placeholder")}
                 onChange={(e) => set({ genius: { ...gn, key: e.target.value.trim() } })}

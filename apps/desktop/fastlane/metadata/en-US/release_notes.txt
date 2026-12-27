@@ -9,4 +9,4 @@ A new look, closer to Apple Music and the system's glass.
 - Booth: a Reading size setting (Standard, Large, Largest) for the titles and clocks, and a short plate that names the key you pressed.
 - Booth: a "This file" block for your own files: format, sample rate, bitrate, loudness and peaks, with one warning when a file is poor.
 - Rows glide after a reorder, and lists show their shape while loading.
-- Continuous corners, title-case labels, and everything stays still under Reduce Motion and Battery saver.
+- Continuous corners. Everything stays still under Reduce Motion and Battery saver.

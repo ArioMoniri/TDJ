@@ -86,7 +86,7 @@
   font-weight: 600;
   color: var(--label);
   background: var(--booth-fill-strong, var(--fill-3));
-  box-shadow: inset 0 0 0 1px var(--tint, #e85a8a);
+  box-shadow: inset 0 0 0 1px var(--separator);
 }
 .booth-auto-dot {
   width: 8px;

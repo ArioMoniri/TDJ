@@ -1640,6 +1640,8 @@ export const en = {
   "composer.slow_up_settle": "Slow, up, settle",
   "composer.songs_people_know_from_the_radio": "Songs people know from the radio now",
   "composer.start_from_an_empty_night_and": "Start from an empty night and choose every tanda yourself",
+  "composer.first_run_steps":
+    "Compose builds and scores the set, you read the arc and the tandas, then play it in the Booth or export it.",
   "composer.step_compose": "Compose",
   "composer.step_compose_sub": "one tap builds the set and scores it",
   "composer.step_play_sub": "the Booth plays it; Export sends it to VLC, Rekordbox or Spotify",
@@ -3896,6 +3898,7 @@ export const en = {
   "search.nothing_matches": "Nothing matches “{q}”.",
   "search.on_spotify": "On Spotify",
   "search.orchestra": "Orchestra",
+  "search.popular_word": "popular",
   "search.popular": "Popular",
   "search.recent": "Recent searches",
   "search.results_word": "results",

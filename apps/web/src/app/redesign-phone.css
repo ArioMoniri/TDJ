@@ -191,7 +191,7 @@
     align-items: center;
     column-gap: 2px;
     padding: 6px 6px 6px 8px;
-    border-radius: 28px;
+    border-radius: var(--radius-l);
     corner-shape: round;
     box-shadow: var(--shell-shadow);
     transition:
@@ -228,7 +228,7 @@
   }
   [data-capsule] .mini-cover .booth-art,
   [data-capsule] .mini-cover .art {
-    border-radius: 10px;
+    border-radius: var(--radius-xs);
   }
   /* the cover rests a little smaller while paused and comes up to size when it plays (Now Playing's artwork) */
   [data-capsule] .mini-cover > * {

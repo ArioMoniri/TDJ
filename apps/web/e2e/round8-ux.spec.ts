@@ -74,8 +74,8 @@ test("desktop: the hero leads the first run; after a set the tinted capsule is E
   await hero.getByRole("button", { name: /Compose the night/ }).click();
   await expect(page.locator("#result")).toBeVisible({ timeout: 60000 });
   await expect(hero).toHaveCount(0);
-  // one tinted capsule: Export; Regenerate next to it as a ghost; the share icon-button is gone
-  await expect(toolbar.getByTestId("toolbar-export")).toHaveClass(/btn-primary/);
+  // 2026-12 (unslop): Play the night is the one filled capsule; the toolbar's Export and Regenerate are ghosts
+  await expect(toolbar.getByTestId("toolbar-export")).toHaveClass(/btn-ghost/);
   await expect(toolbar.getByTestId("toolbar-regenerate")).toHaveClass(/btn-ghost/);
   expect(await toolbar.getByRole("button", { name: "Export", exact: true }).count()).toBe(1);
   await expect(toolbar.getByRole("button", { name: /Compose the night/ })).toHaveCount(0);
@@ -410,13 +410,15 @@ test("admin on a phone: the title stays whole and the guide link is a glyph", as
   await ctx.close();
 });
 
-test("light theme: the wallpaper is near neutral", async ({ browser }) => {
+test("light theme: no wallpaper, the page is white (Apple Music)", async ({ browser }) => {
   const ctx = await browser.newContext({ colorScheme: "light", baseURL: BASE });
   const page = await ctx.newPage();
   await page.goto("/");
   const blob = await page
     .locator(".ambient")
     .evaluate((el) => getComputedStyle(el).getPropertyValue("--ambient-blob").trim());
-  expect(blob).toBe("6%");
+  expect(blob).toBe("0%");
+  const bg = await page.locator("body").evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(bg).toBe("rgb(255, 255, 255)");
   await ctx.close();
 });

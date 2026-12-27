@@ -231,10 +231,10 @@ test("light mode: the wallpaper does not tint content (a sampled cell pixel is t
   expect(Math.abs(r! - want[0]!)).toBeLessThanOrEqual(1);
   expect(Math.abs(g! - want[1]!)).toBeLessThanOrEqual(1);
   expect(Math.abs(b! - want[2]!)).toBeLessThanOrEqual(1);
-  // the page behind the cells carries the wallpaper (not white): the grouped background, not the cell colour
+  // 2026-12 (the owner: "white, as Apple Music"): the page behind the cells is pure white in light, no wallpaper
   const bg = page.locator("body");
   const bgColor = await bg.evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(bgColor).not.toBe(`rgb(${want.join(", ")})`);
+  expect(bgColor).toBe("rgb(255, 255, 255)");
   // P2-5: the glass ring in light mode is a dark hairline, not the white one that vanishes on cream
   const ring = await page.getByTestId("tab-bar").evaluate((el) => getComputedStyle(el).borderTopColor);
   expect(ring).toMatch(/^rgba\(0, 0, 0/);

@@ -174,7 +174,7 @@
   width: var(--shelf-w) !important;
   /* biome-ignore lint/complexity/noImportantStyles: as above */
   height: var(--shelf-w) !important;
-  border-radius: 10px;
+  border-radius: var(--radius-xs);
   box-shadow: var(--art-edge), var(--art-shadow-l);
 }
 .shelf-art.skeleton {
@@ -319,6 +319,12 @@
 .night-head-btn {
   flex: 1 1 6.5rem;
   min-width: 0;
+}
+/* the Mac's sticky toolbar carries Export: the hero keeps one filled action, Play the night (unslop #41/#17) */
+@media (min-width: 1024px) {
+  .night-head-export {
+    display: none;
+  }
 }
 .night-head-btn:first-child {
   flex: 1.4 1 10.75rem;
