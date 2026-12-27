@@ -1,7 +1,8 @@
 "use client";
-import { t } from "@/lib/i18n";
+import { plural, t } from "@/lib/i18n";
+import { nightMusicSec } from "./lengths";
 import { asExampleNight } from "./exampleNight";
-import { nightEraLabel } from "./nightName";
+import { lengthText, nightEraLabel } from "./nightName";
 import type { Playlist } from "./types";
 
 /** Built-in nights the app ships under /featured/<id>.json: a full Playlist as the engine returns it. */
@@ -64,4 +65,13 @@ export function loadFeatured(id: FeaturedId): Promise<Playlist> {
 
 export function featuredMeta(id: string) {
   return FEATURED.find((f) => f.id === id) ?? null;
+}
+
+/**
+ * 2026-12 (the testers: "compute the featured night's label from the actual set"): its length as it plays, its tanda
+ * count and the era its sides span, read from the night itself — the owner's songs are never changed, only described.
+ */
+export function featuredLabel(p: Pick<Playlist, "tandas" | "options" | "stats"> & Partial<Playlist>): string {
+  const sec = nightMusicSec(p as Playlist) ?? p.stats?.durationSec ?? 0;
+  return [lengthText(sec), plural("cover.tandas", p.tandas.length), nightEraLabel(p)].join(" · ");
 }

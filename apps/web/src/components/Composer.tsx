@@ -41,6 +41,7 @@ import {
   X,
 } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useFeaturedLabel } from "./FeaturedCard";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -933,6 +934,7 @@ const REVEAL = new WeakMap<Playlist, string>();
 
 export function Composer() {
   const router = useRouter();
+  const featuredSub = useFeaturedLabel();
   // 2026-11 ("never silently"): Compose's night goes to the Booth; when another night is playing there it asks first
   const playHere = () => {
     const p = useStore.getState().playlist;
@@ -2115,11 +2117,11 @@ export function Composer() {
       {/* first run: what one tap produces, before the 38 controls (round8-ux.md §3); the same action as the bar */}
       {hydrated && !livePlaylist && (
         <section
-          className="group-inset mt-2 mb-2 p-5"
+          className="group-inset mt-2 mb-2 p-4"
           aria-labelledby="first-run-title"
           data-testid="first-run"
         >
-          <h2 id="first-run-title" className="text-title2 font-serif">
+          <h2 id="first-run-title" className="text-title2 font-bold">
             {tx("composer.a_night_composed")}
           </h2>
           <p className="text-subhead mt-1 text-[var(--label-2)]">
@@ -2164,16 +2166,14 @@ export function Composer() {
                   <Star size={16} strokeWidth={2} fill="currentColor" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  {/* 2026-12 (item 23: "…double peak, Turkish cortin…"): the summary wraps, nothing is cut */}
-                  <span className="block [overflow-wrap:anywhere]">{FEATURED[0].title}</span>
-                  <span
-                    className="text-footnote block whitespace-normal text-[var(--label-2)] [overflow-wrap:anywhere]"
-                    data-testid="featured-card-sub"
-                  >
-                    {FEATURED[0].sub}
+                  <span className="block truncate">{FEATURED[0].title}</span>
+                  {/* 2026-12: one line like its siblings (it slides when cut), read from the night itself */}
+                  <span className="text-footnote block text-[var(--label-2)]" data-testid="featured-card-sub">
+                    <FitText text={featuredSub} />
                   </span>
                 </span>
-                <span className="cell-value text-body">{tx("featuredCard.open")}</span>
+                <span className="sr-only">{tx("featuredCard.open")}</span>
+                <ChevronRight size={16} strokeWidth={2.5} className="cell-chevron" aria-hidden />
               </button>
             </Tip>
             {/* round 22 AI / round 23: picking every tanda yourself, with suggestions, is one tap from the first run */}
