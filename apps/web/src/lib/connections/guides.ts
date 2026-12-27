@@ -365,12 +365,18 @@ export const GUIDES: readonly Guide[] = [
     steps: [
       {
         text: "guide.google_drive_own.s1",
-        links: [{ url: LINKS.driveApi, label: "guide.google_drive_own.s1_link" }],
+        links: [
+          { url: LINKS.driveApi, label: "guide.google_drive_own.s1_link" },
+          { url: LINKS.youtubeApi, label: "guide.google_drive_own.s1_link_youtube" },
+        ],
       },
       {
         text: "guide.google_drive_own.s2",
         links: [{ url: LINKS.googleAudience, label: "guide.google_drive_own.s2_link" }],
-        copy: [{ label: "guide.copy.scope", value: DRIVE_SCOPE }],
+        copy: [
+          { label: "guide.copy.scope", value: DRIVE_SCOPE },
+          { label: "guide.copy.scope_youtube", value: YOUTUBE_SCOPE },
+        ],
       },
       {
         text: "guide.google_drive_own.s3",

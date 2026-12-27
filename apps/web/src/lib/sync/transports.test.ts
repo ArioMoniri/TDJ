@@ -6,7 +6,7 @@ function fakeNative() {
   const files: Record<string, Map<string, { data: string; modified: number }>> = {};
   const calls: string[] = [];
   let t = 1;
-  const invoke = async <T,>(cmd: string, a: Record<string, unknown> = {}): Promise<T> => {
+  const invoke = async <T>(cmd: string, a: Record<string, unknown> = {}): Promise<T> => {
     calls.push(cmd);
     const [kind, op] = cmd.split("_") as [string, string];
     const key = `${kind}/${a.space}`;

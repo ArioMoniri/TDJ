@@ -120,7 +120,9 @@ export interface SyncFolderStatus {
 }
 export async function syncFolderStatus(invoke: Invoke): Promise<SyncFolderStatus> {
   try {
-    return (await invoke<SyncFolderStatus>("syncfolder_status")) ?? { available: false, reason: "unsupported" };
+    return (
+      (await invoke<SyncFolderStatus>("syncfolder_status")) ?? { available: false, reason: "unsupported" }
+    );
   } catch {
     return { available: false, reason: "unsupported" };
   }

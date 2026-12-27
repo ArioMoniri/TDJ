@@ -6744,7 +6744,8 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "devsync.icloud_off": "Bu cihazda iCloud Drive kapalı: burada kullanmak için Sistem Ayarları'ndan aç.",
   "devsync.icloud_unsupported": "Uygulamanın bu sürümünde yok: eşitleme koduyla eşitlenir.",
   "devsync.folder": "Eşitleme klasörü",
-  "devsync.folder_sub": "Sunucu olmadan, iCloud Drive, Dropbox, Google Drive ya da Syncthing'de seçtiğin bir klasör üzerinden eşitler",
+  "devsync.folder_sub":
+    "Sunucu olmadan, iCloud Drive, Dropbox, Google Drive ya da Syncthing'de seçtiğin bir klasör üzerinden eşitler",
   "devsync.folder_on": "“{name}” üzerinden eşitleniyor. Diğer Mac'lerinde aynı klasörü seç.",
   "devsync.folder_missing": "“{name}” artık yok. Yeniden seç.",
   "devsync.folder_choose": "Seç…",
@@ -7094,6 +7095,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "guide.copy.website": "Web sitesi",
   "guide.copy.permission": "İzin",
   "guide.copy.scope": "Kapsam (Scope)",
+  "guide.copy.scope_youtube": "YouTube kapsamı",
   "guide.invalid.spotify_client_id":
     "Bu bir Client ID değil: Basic Information'daki 32 harf ve rakam olmalı.",
   "guide.invalid.youtube_key": "Bu bir YouTube anahtarı değil: AIza ile başlar ve 39 karakterdir.",
@@ -7255,15 +7257,18 @@ export const tr: Partial<Record<MsgKey, string>> = {
     "Google her hafta yeniden soruyor: bir giriş test aşamasındayken Google'ın kuralı budur.",
 
   "guide.google_drive_own.title": "Kendi Google istemcimi kullan",
-  "guide.google_drive_own.gives": "Aynı Drive dışa aktarımı, sana ait ücretsiz bir Google istemcisiyle.",
+  "guide.google_drive_own.gives":
+    "Kendi ücretsiz Google istemcin üzerinden Drive'a dışa aktarma, gecelerinin YouTube çalma listeleri ve YouTube'dan içe aktarma.",
   "guide.google_drive_own.who":
-    "Google kurulmamış bir sürümde Mac, iPhone ya da iPad uygulamasını kullanan bir DJ.",
+    "Mac, iPhone ya da iPad uygulamasındaki her DJ. T-DJ'in yazarına ait hiçbir şey gerekmez.",
   "guide.google_drive_own.limits":
     "Ücretsiz. İzin ekranın test aşamasındayken Google her 7 günde bir yeniden giriş ister. Bu tür istemcinin client secret'ı yoktur.",
-  "guide.google_drive_own.s1": "Bir proje seç ya da oluştur, sonra Google Drive API sayfasında Enable'a bas.",
+  "guide.google_drive_own.s1":
+    "Bir proje seç ya da oluştur, sonra Google Drive API ve YouTube Data API v3 için Enable'a bas.",
   "guide.google_drive_own.s1_link": "Google Drive API'yi aç",
+  "guide.google_drive_own.s1_link_youtube": "YouTube Data API v3'ü aç",
   "guide.google_drive_own.s2":
-    "İzin ekranını kur: Audience External olsun, Test users altına kendi Google e-postanı ekle ve Data access altına aşağıdaki kapsamı ekle.",
+    "İzin ekranını kur: Audience External, yayın durumu Testing, Test users altına kendi Google e-postanı ekle ve Data access altına aşağıdaki iki kapsamı ekle.",
   "guide.google_drive_own.s2_link": "Audience sayfasını aç",
   "guide.google_drive_own.s3":
     "Create credentials → OAuth client ID'ye bas. Application type: iOS. Aşağıdaki bundle ID'yi yapıştır.",

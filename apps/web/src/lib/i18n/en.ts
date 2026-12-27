@@ -6530,7 +6530,8 @@ export const en = {
   "devsync.icloud_off": "iCloud Drive is off on this device: turn it on in System Settings to use it here.",
   "devsync.icloud_unsupported": "Not in this version of the app: it syncs with a sync code.",
   "devsync.folder": "Sync folder",
-  "devsync.folder_sub": "Syncs through a folder you choose in iCloud Drive, Dropbox, Google Drive or Syncthing, with no server",
+  "devsync.folder_sub":
+    "Syncs through a folder you choose in iCloud Drive, Dropbox, Google Drive or Syncthing, with no server",
   "devsync.folder_on": "Syncing through “{name}”. Choose the same folder on your other Macs.",
   "devsync.folder_missing": "“{name}” is not there any more. Choose it again.",
   "devsync.folder_choose": "Choose…",
@@ -6878,6 +6879,7 @@ export const en = {
   "guide.copy.website": "Website",
   "guide.copy.permission": "Permission",
   "guide.copy.scope": "Scope",
+  "guide.copy.scope_youtube": "YouTube scope",
   "guide.invalid.spotify_client_id":
     "That is not a Client ID: it is 32 letters and digits, from Basic Information.",
   "guide.invalid.youtube_key": "That is not a YouTube key: it starts with AIza and is 39 characters long.",
@@ -7037,14 +7039,17 @@ export const en = {
     "Google asks again every week: that is Google's rule while a sign-in is in testing.",
 
   "guide.google_drive_own.title": "Use my own Google client",
-  "guide.google_drive_own.gives": "The same Drive export, through a free Google client that is yours.",
-  "guide.google_drive_own.who": "A DJ in the Mac, iPhone or iPad app on a build without Google set up.",
+  "guide.google_drive_own.gives":
+    "Drive export, YouTube playlists of your nights and YouTube import, through a free Google client that is yours.",
+  "guide.google_drive_own.who": "Any DJ in the Mac, iPhone or iPad app. Nothing of T-DJ's author is needed.",
   "guide.google_drive_own.limits":
     "Free. While your consent screen is in testing, Google asks you to sign in again every 7 days. No client secret exists for this kind of client.",
-  "guide.google_drive_own.s1": "Pick or create a project, then press Enable on Google Drive API.",
+  "guide.google_drive_own.s1":
+    "Pick or create a project, then press Enable on Google Drive API and on YouTube Data API v3.",
   "guide.google_drive_own.s1_link": "Open Google Drive API",
+  "guide.google_drive_own.s1_link_youtube": "Open YouTube Data API v3",
   "guide.google_drive_own.s2":
-    "Set up the consent screen: Audience External, add your own Google e-mail under Test users, and under Data access add the scope below.",
+    "Set up the consent screen: Audience External, publishing status Testing, add your own Google e-mail under Test users, and under Data access add the two scopes below.",
   "guide.google_drive_own.s2_link": "Open Audience",
   "guide.google_drive_own.s3":
     "Press Create credentials → OAuth client ID. Application type: iOS. Paste the bundle ID below.",

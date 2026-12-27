@@ -183,6 +183,8 @@ export function ExportSheet({
   const byo = useByo();
   const ownDropbox = !dropboxOn && !!byo.dropbox?.connected;
   const ownDrive = APP && !googleOn && !!byo.google?.connected;
+  // 2026-12: YouTube playlists with the DJ's own Google client, on the device (lib/connections/ownYoutube.ts)
+  const ownYoutube = ownDrive;
   const hasFileTarget = googleOn || dropboxOn || ownDropbox || ownDrive || fileAccounts.length > 0;
   const [cloudBusy, setCloudBusy] = useState<string | null>(null);
   /** "Adding 20 of 83…" while the YouTube playlist fills batch by batch */
@@ -893,7 +895,7 @@ export function ExportSheet({
           ? tx("exportSheet.google_drive")
           : tx("exportSheet.youtube");
     if (target === "dropbox" && !dropbox?.user) return location.assign(dropboxLoginUrl(here()));
-    if (target !== "dropbox" && !google?.user)
+    if (target !== "dropbox" && !google?.user && !(target === "youtube" && ownYoutube))
       return location.assign(googleLoginUrl(target === "youtube" ? "youtube" : "drive", here()));
     setCloudBusy(target);
     try {
@@ -1272,7 +1274,24 @@ export function ExportSheet({
           onClick={() => setTransferOpen(true)}
           id="send-transfer"
         />
-        {!googleOn && google !== null && (
+        {ownYoutube && (
+          <Row
+            tile={
+              <Tile color="#ff0000">
+                <ListVideo size={16} strokeWidth={2} />
+              </Tile>
+            }
+            label={tx("exportSheet.youtube")}
+            sub={ytProgress ?? byo.google?.account}
+            value={ytProgress ? "" : tx("exportSheet.create_playlist")}
+            chevron
+            onClick={() => toDirect("youtube")}
+            busy={cloudBusy === "youtube"}
+            disabled={!!cloudBusy}
+            id="send-youtube-own"
+          />
+        )}
+        {!googleOn && !ownYoutube && google !== null && (
           <Row
             tile={
               <Tile color="#ff0000">

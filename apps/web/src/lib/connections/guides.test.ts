@@ -140,7 +140,8 @@ describe("the guides: one per connector, as data", () => {
       .filter((v) => v.includes("googleapis.com/auth/"));
     expect(new Set(scopes)).toEqual(new Set([DRIVE_SCOPE, "https://www.googleapis.com/auth/youtube"]));
     for (const g of dj) {
-      expect(copiesOf(g, DOC_FILL).join(" ")).not.toContain("auth/youtube");
+      // 2026-12: the DJ's own Google client asks for YouTube too (playlists and import in the apps)
+      if (g.id !== "google_drive_own") expect(copiesOf(g, DOC_FILL).join(" ")).not.toContain("auth/youtube");
       expect(copiesOf(g, DOC_FILL).join(" ")).not.toMatch(/auth\/drive(?!\.file)/);
       expect(g.field?.kind ?? "").not.toMatch(/secret/);
     }

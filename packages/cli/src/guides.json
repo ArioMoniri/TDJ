@@ -293,23 +293,30 @@
     "id": "google_drive_own",
     "audience": "dj",
     "title": "Use my own Google client",
-    "gives": "The same Drive export, through a free Google client that is yours.",
-    "who": "A DJ in the Mac, iPhone or iPad app on a build without Google set up.",
+    "gives": "Drive export, YouTube playlists of your nights and YouTube import, through a free Google client that is yours.",
+    "who": "Any DJ in the Mac, iPhone or iPad app. Nothing of T-DJ's author is needed.",
     "limits": "Free. While your consent screen is in testing, Google asks you to sign in again every 7 days. No client secret exists for this kind of client.",
     "console": "https://console.cloud.google.com/apis/library/drive.googleapis.com",
     "steps": [
       {
-        "text": "Pick or create a project, then press Enable on Google Drive API.",
-        "links": ["https://console.cloud.google.com/apis/library/drive.googleapis.com"],
+        "text": "Pick or create a project, then press Enable on Google Drive API and on YouTube Data API v3.",
+        "links": [
+          "https://console.cloud.google.com/apis/library/drive.googleapis.com",
+          "https://console.cloud.google.com/apis/library/youtube.googleapis.com"
+        ],
         "copy": []
       },
       {
-        "text": "Set up the consent screen: Audience External, add your own Google e-mail under Test users, and under Data access add the scope below.",
+        "text": "Set up the consent screen: Audience External, publishing status Testing, add your own Google e-mail under Test users, and under Data access add the two scopes below.",
         "links": ["https://console.cloud.google.com/auth/audience"],
         "copy": [
           {
             "label": "Scope",
             "value": "https://www.googleapis.com/auth/drive.file"
+          },
+          {
+            "label": "YouTube scope",
+            "value": "https://www.googleapis.com/auth/youtube"
           }
         ]
       },

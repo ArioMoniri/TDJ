@@ -19,8 +19,8 @@ import {
   icloudDrop,
   icloudStatus,
   icloudTransport,
-  SyncHttpError,
   type SyncFolderStatus,
+  SyncHttpError,
   serverTransport,
   syncFolderStatus,
 } from "./transports";

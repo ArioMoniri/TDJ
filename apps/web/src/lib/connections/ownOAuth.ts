@@ -25,6 +25,8 @@ export const OWN_OAUTH = {
     authorize: "https://accounts.google.com/o/oauth2/v2/auth",
     token: "https://oauth2.googleapis.com/token",
     scope: "https://www.googleapis.com/auth/drive.file",
+    /** 2026-12: added when the DJ allows YouTube playlists and import (Settings → Connections → Google) */
+    youtube: "https://www.googleapis.com/auth/youtube",
   },
 } as const;
 
@@ -34,7 +36,7 @@ export const ownWebRedirect = (origin: string) => `${origin.replace(/\/$/, "")}$
 
 export function ownAuthorizeUrl(
   provider: OwnProvider,
-  o: { clientId: string; challenge: string; state: string; redirectUri?: string },
+  o: { clientId: string; challenge: string; state: string; redirectUri?: string; youtube?: boolean },
 ): string {
   const p = OWN_OAUTH[provider];
   const q: Record<string, string> = {
@@ -49,7 +51,7 @@ export function ownAuthorizeUrl(
     q.token_access_type = "offline";
     q.scope = p.scope;
   } else {
-    q.scope = p.scope;
+    q.scope = o.youtube ? `${p.scope} ${OWN_OAUTH.google.youtube}` : p.scope;
     q.access_type = "offline";
     q.prompt = "consent";
   }
@@ -112,6 +114,8 @@ interface Pending {
   next: string;
   /** signed in with the build's Client ID, not one the DJ typed (lib/connections/builtIn.ts) */
   builtIn?: boolean;
+  /** Google: the YouTube permission was asked for too */
+  youtube?: boolean;
 }
 
 export interface OwnDeps {
@@ -148,6 +152,7 @@ export async function beginOwnLogin(
   provider: OwnProvider,
   d: OwnDeps,
   next = "/settings",
+  o: { youtube?: boolean } = {},
 ): Promise<"left" | "paste" | "wait" | "no_client"> {
   if (!d.app && provider === "google") return "no_client";
   const own = ownClientId(provider);
@@ -163,8 +168,18 @@ export async function beginOwnLogin(
     challenge: await challengeS256(verifier),
     state,
     redirectUri,
+    youtube: provider === "google" && o.youtube,
   });
-  const p: Pending = { provider, verifier, state, clientId, redirectUri, next, builtIn: !own || undefined };
+  const p: Pending = {
+    provider,
+    verifier,
+    state,
+    clientId,
+    redirectUri,
+    next,
+    builtIn: !own || undefined,
+    ...(provider === "google" && o.youtube ? { youtube: true } : {}),
+  };
   try {
     session(d)?.setItem(PENDING, JSON.stringify(p));
   } catch {}
@@ -226,6 +241,7 @@ export async function finishOwnLogin(
           access: t.access,
           expires: t.expires,
           ...(p.builtIn ? { builtIn: true } : {}),
+          ...(p.youtube ? { youtube: true } : {}),
         },
       });
     } catch {

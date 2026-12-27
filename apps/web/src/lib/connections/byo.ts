@@ -31,6 +31,8 @@ export interface OwnOAuth {
    * typed: it is not shown as "your own", and signing out leaves nothing behind
    */
   builtIn?: boolean;
+  /** 2026-12, Google: signed in with the YouTube permission too (playlists, import; lib/connections/ownYoutube.ts) */
+  youtube?: boolean;
 }
 
 /** The ID the DJ saved themselves for a provider ("" when none, or when the build's own ID signed them in). */

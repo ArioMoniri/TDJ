@@ -2,7 +2,7 @@
 import { DATA_FILES } from "@tdj/core/data";
 import { t } from "@/lib/i18n";
 import type { HostCalls, HostError } from "./host";
-import { nativeHost } from "./native";
+import { invoke, nativeHost } from "./native";
 
 /**
  * The one client adapter of the apps (TDJ_TARGET=app): every `fetch("/api/…")` of the page is answered on the
@@ -114,6 +114,25 @@ export function installAppAdapter(base: typeof fetch = window.fetch.bind(window)
   };
   window.__TDJ_ADAPTER__ = { request };
 
+  const ownYoutube = async (path: string, input: RequestInfo | URL, init?: RequestInit) => {
+    const [{ isOwnYoutubePath, ownYoutubeRoute }, { ownAccess }, { readByo }] = await Promise.all([
+      import("@/lib/connections/ownYoutube"),
+      import("@/lib/connections/ownOAuth"),
+      import("@/lib/connections/byo"),
+    ]);
+    // a linked server's own Google session still answers when the DJ has no Google client of their own
+    if (!isOwnYoutubePath(path) || !readByo().google?.connected) return request(input, init);
+    const method = (init?.method ?? (input instanceof Request ? input.method : "GET")).toUpperCase();
+    const body =
+      init?.body != null
+        ? await new Response(init.body).text()
+        : input instanceof Request
+          ? await input.text()
+          : null;
+    const access = await ownAccess("google", { app: true, fetch: origFetch, invoke: (c, a) => invoke(c, a) });
+    return ownYoutubeRoute(path, method, body || null, access);
+  };
+
   // same scheme and host as the page (a custom scheme's `origin` reads "null", so it is not compared)
   const isApi = (url: string) => {
     try {
@@ -126,6 +145,9 @@ export function installAppAdapter(base: typeof fetch = window.fetch.bind(window)
   window.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
     const url = input instanceof Request ? input.url : String(input);
     if (!isApi(url)) return origFetch(input, init);
+    // 2026-12: YouTube with the DJ's own Google client, from the page (lib/connections/ownYoutube.ts)
+    const path = new URL(url, location.href).pathname;
+    if (path.startsWith("/api/google/youtube")) return ownYoutube(path, input, init);
     return request(input, init);
   };
   return window.__TDJ_ADAPTER__;
