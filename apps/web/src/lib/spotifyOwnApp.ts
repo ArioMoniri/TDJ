@@ -1,8 +1,8 @@
 import { t } from "@/lib/i18n";
 
 /**
- * "Use my own Spotify app" (2026-02: Spotify's Development Mode admits 5 listed users, and Extended Quota needs an
- * organisation with 250k+ monthly users), so any DJ can sign in with a free Spotify app of their own. PKCE only:
+ * "Use my own Spotify app" (2026-02: Spotify's Development Mode, renamed the Personal tier in 2026-12, admits the owner
+ * and 5 listed users; the Business tier, formerly Extended Quota, needs a registered business and KYB verification), so any DJ can sign in with a free Spotify app of their own. PKCE only:
  * a Client ID is public and no client secret is ever asked for. The steps are the ones in docs/CONNECTORS.md.
  */
 export const SPOTIFY_DASHBOARD = "https://developer.spotify.com/dashboard";

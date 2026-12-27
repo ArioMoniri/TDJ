@@ -15,7 +15,7 @@ The page has a group for each service below, plus **People** and **AI reviews fo
 
 ## B. Spotify (one-tap login for up to 5 DJs)
 
-What Spotify allows, verified 2026-10-19: a Spotify app in Development Mode admits **5 Spotify accounts**, named by e-mail by you in the Spotify dashboard. One app per developer account. The bigger "Extended Quota" is for registered businesses with 250,000 monthly users, so "anyone can log in" is not possible on Spotify's side. Every other DJ still gets their set into Spotify through a transfer service (section G).
+What Spotify allows, verified 2026-10-19: a Spotify app in Development Mode admits **5 Spotify accounts**, named by e-mail by you in the Spotify dashboard. One app per developer account. Update 2026-12: Development Mode is now the "Personal tier" and Extended Quota the "Business tier"; the 250,000-user threshold was removed, and Business now needs a registered business, KYB (Know Your Business) verification and an approved integration. A sole trader or company you own can apply from the app's dashboard page; until approved, "anyone can log in" is not possible on Spotify's side. Every other DJ still gets their set into Spotify through a transfer service (section G).
 
 1. Go to https://developer.spotify.com/dashboard, log in with a **Spotify Premium** account and click **Create app**. Name: `TDJ`. Description: anything. Website: `https://your-app`.
 2. **Redirect URIs**: paste the two addresses `/admin` shows under Spotify, exactly as written (Copy button):

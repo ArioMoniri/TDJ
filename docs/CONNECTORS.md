@@ -119,7 +119,7 @@ The secret stays on the server ([environment variables](#for-self-hosters-enviro
 
 **Who needs it:** A self-deployer who wants DJs to sign in without creating a Spotify app each.
 
-**Limits:** Development Mode: 5 listed users per Spotify app, and the app's owner needs Premium. Extended quota: organisations with 250,000+ monthly users only.
+**Limits:** Personal tier (formerly Development Mode): the owner plus 5 listed users per Spotify app, and the owner needs Premium. Business tier (formerly extended quota, 2026-12): a registered business with KYB verification; the 250,000-user threshold is gone.
 
 1. Create app (any name and description). APIs used: Web API and Web Playback SDK.
    - [Open the Spotify dashboard](https://developer.spotify.com/dashboard)

@@ -1732,7 +1732,7 @@ export const en = {
     "Settings → User Management lists the e-mail of the Spotify account you log in with. Spotify shows it at spotify.com/account under Edit profile; it can differ from your Apple, Google or Facebook e-mail.",
   "connectors.app_check_premium": "The Spotify account that created the app has Premium.",
   "connectors.app_check_one_app":
-    "Development Mode allows one app per Spotify developer account: the Client ID saved here is that one app's, copied from its Basic Information.",
+    "The Personal tier (formerly Development Mode) allows one app per Spotify developer account: the Client ID saved here is that one app's, copied from its Basic Information.",
   "connectors.app_check_wait": "After a change, wait a few minutes, then press Try again.",
   "connectors.app_refused_footer":
     "Spotify lets a small app sign in 5 listed people, and the account that owns the app needs Premium. Nothing is wrong with T-DJ.",
@@ -1842,7 +1842,7 @@ export const en = {
   "connections.spotify.unlocks":
     "Creates your nights as Spotify playlists, plays full tracks when you listen to a tanda and in the Booth, and finds the exact recording of each song.",
   "connections.spotify.limits":
-    "A Spotify app in Development Mode lets in 5 people, each listed by e-mail. More than that needs Spotify's extended quota, which only organisations with 250,000 monthly users can get.",
+    "A Spotify app on the Personal tier (formerly Development Mode) lets in its owner and 5 more people, each listed by e-mail. Everyone else needs Spotify's Business tier, which only a registered, verified business can get.",
   "connections.spotify.where":
     "Your own Spotify app goes under Accounts and services → Spotify → Advanced (its Client ID; no secret).",
   "connections.spotify.step1":
@@ -2028,7 +2028,7 @@ export const en = {
   "spotify_own.fix_client":
     "Check the Client ID: copy it again from your app's Basic Information page (32 letters and digits), and make sure the app is not deleted.",
   "spotify_own.fix_premium":
-    "Since February 2026 a Development Mode app works only while its owner (the account that created it) has Spotify Premium.",
+    "Since February 2026 a Personal-tier (Development Mode) app works only while its owner (the account that created it) has Spotify Premium.",
   "spotify_own.fix_not_listed":
     "In your Spotify app → User Management, add the name and the exact email of the Spotify account you sign in with (at most 5 users).",
   "spotify_own.fix_denied": "Spotify was not allowed: sign in again and press Agree.",
