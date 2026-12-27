@@ -878,6 +878,23 @@ export const SETTINGS: SettingEntry[] = [
     syn: "add agent acp connection local claude code ajan ekle bağlantı",
   },
   // Library & Data
+  // 2026-12: Contribute (components/OwnerContributions.tsx ContributeByIssue)
+  {
+    id: "contribute-export",
+    section: "library",
+    label: "owner.contribute_export",
+    help: "owner.contribute_footer",
+    target: ["#contribute-export", tid("settings-contribute")],
+    syn: "contribute share changes file export github katkı paylaş dosya",
+  },
+  {
+    id: "contribute-issue",
+    section: "library",
+    label: "owner.contribute_issue",
+    help: "owner.contribute_footer",
+    target: ["#contribute-issue", tid("settings-contribute")],
+    syn: "contribute github issue attach report katkı konu ekle",
+  },
   {
     id: "sync",
     section: "library",

@@ -236,7 +236,8 @@ export function PageHeader({
         </h1>
         <div className="flex shrink-0 items-center gap-1 pb-0.5 lg:pb-0">
           {trailing}
-          {primary && <span className="ml-1 hidden sm:inline-flex">{primary}</span>}
+          {/* one place at a time: while collapsed the bar (the tablet pill, the toolbar) holds it */}
+          {primary && !collapsed && <span className="ml-1 hidden sm:inline-flex">{primary}</span>}
         </div>
       </header>
       <div ref={sentinel} className="h-px" aria-hidden />
