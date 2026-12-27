@@ -23,6 +23,7 @@ mod crash;
 #[cfg_attr(mobile, allow(dead_code))] // folder picking on iPad: Swift plugin, see folders.rs
 mod folders;
 mod icloud;
+mod lan_room;
 mod links;
 #[cfg_attr(mobile, allow(dead_code))] // the menu bar is macOS-only
 mod menu;
@@ -724,6 +725,7 @@ pub fn run() {
                 agents: agents::Agents::default(),
                 tickets: Mutex::new(None),
             });
+            app.manage(lan_room::LanState::default());
             if let (false, Some(origin)) = (bundled, linked.as_deref()) {
                 grant_remote(app.handle(), origin);
             }
@@ -766,6 +768,10 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            lan_room::room_lan_start,
+            lan_room::room_lan_stop,
+            lan_room::room_lan_next,
+            lan_room::room_lan_answer,
             commands::get_native_info,
             commands::crash_list,
             commands::crash_clear,
@@ -833,6 +839,8 @@ pub fn run() {
                 state.keep_awake.set(false);
                 state.agents.kill_all();
                 state.bridge.persist();
+                // the room server stops with the app
+                app.state::<lan_room::LanState>().stop();
             }
         });
 }

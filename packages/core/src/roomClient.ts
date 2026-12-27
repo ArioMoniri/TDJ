@@ -323,6 +323,13 @@ export function parseRoomLink(link: string): { server: string; code: string } | 
     if (!code || !/^https?:\/\/[^/\s]+$/i.test(trimServer(server))) return null;
     return { server: trimServer(server), code };
   }
+  // 2026-12: a room shared on a DJ's Wi-Fi (the app's local server): `http://<lan>/room/<code>?k=<room key>`
+  const lan = /^\/room\/([A-Za-z0-9]{6})$/.exec(u.pathname);
+  if ((u.protocol === "http:" || u.protocol === "https:") && lan) {
+    const code = normalizeRoomCode(lan[1]);
+    const k = u.searchParams.get("k") ?? "";
+    return code && /^[A-Za-z0-9_-]{24,64}$/.test(k) ? { server: `${u.origin}/k/${k}`, code } : null;
+  }
   if ((u.protocol === "https:" || u.protocol === "http:") && u.pathname.replace(/\/$/, "") === "/rooms") {
     const code = normalizeRoomCode(u.searchParams.get("join"));
     return code ? { server: u.origin, code } : null;

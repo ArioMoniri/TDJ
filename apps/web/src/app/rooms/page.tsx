@@ -47,6 +47,7 @@ import { haptic } from "@/lib/haptics";
 import { makeSnapshot } from "@/lib/history";
 import { fmtClock, fmtDate, t as tx, upper } from "@/lib/i18n";
 import { expiresInDays, type RoomRef, roomShareLink, useRooms } from "@/lib/rooms";
+import { useLanRoom } from "@/lib/roomsLan";
 import { copyText } from "@/lib/share";
 import { fullOptions, useStore } from "@/lib/store";
 import { toast } from "@/lib/toast";
@@ -159,7 +160,9 @@ export default function RoomsPage() {
 
   const info = r.info;
   const inRoom = !!r.active;
-  const link = info ? roomShareLink(info.code, info.server) : "";
+  // 2026-12: in the app, a room made here runs on this device and is shared on this Wi-Fi (lib/roomsLan.ts)
+  const lan = useLanRoom(info && !info.server ? info.code : null);
+  const link = lan ? lan.editorUrl : info ? roomShareLink(info.code, info.server) : "";
   const appLink = info
     ? appRoomLink(info.server || (typeof location !== "undefined" ? location.origin : ""), info.code)
     : "";
@@ -699,6 +702,19 @@ export default function RoomsPage() {
                 {formatRoomCode(info.code)}
               </span>
               <QrCode value={link} label={tx("rooms.code_to_join", { name: info.name })} size={200} />
+              {lan && (
+                <>
+                  <span className="text-footnote text-[var(--label-2)]">{tx("rooms.lan_helper_qr")}</span>
+                  <QrCode value={lan.floorUrl} label={tx("rooms.lan_floor_qr")} size={160} />
+                  <span className="text-footnote text-[var(--label-2)]">{tx("rooms.lan_floor_qr")}</span>
+                  <span
+                    className="text-footnote text-center text-[var(--label-3)]"
+                    data-testid="room-lan-note"
+                  >
+                    {tx("rooms.lan_footer")}
+                  </span>
+                </>
+              )}
             </div>
             <Group footer={tx("rooms.the_code_works_in_t_dj")}>
               <TipRow

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-room-lan-next"
+description = "Enables the room_lan_next command without any pre-configured scope."
+commands.allow = ["room_lan_next"]
+
+[[permission]]
+identifier = "deny-room-lan-next"
+description = "Denies the room_lan_next command without any pre-configured scope."
+commands.deny = ["room_lan_next"]

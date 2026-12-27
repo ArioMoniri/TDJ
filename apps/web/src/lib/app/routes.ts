@@ -30,6 +30,7 @@ import { spotifyMatch, spotifyPlaylist } from "@/lib/api/spotify";
 import { spotifyCover } from "@/lib/api/spotifyCover";
 import { tandaSet } from "@/lib/api/tandaSet";
 import { t } from "@/lib/i18n";
+import { localRoomResponse, setLocalRoomCatalog } from "@/lib/roomsLocal";
 import { profile } from "@/lib/spotifyWeb";
 import type { AgentMemory, AppOverrides, HistorySnapshot } from "@/lib/types";
 import type { AppDeps } from "./deps";
@@ -247,14 +248,13 @@ const VIA_LINKED_SERVER = [
   // 2026-11: the server's own YouTube key (GET /api/youtube/search); the DJ's own key needs no server
   "/api/youtube/",
   "/api/connect/",
-  "/api/rooms",
+  // (2026-12: /api/rooms* is answered on the device: lib/roomsLocal.ts, shared over Wi-Fi by src/lan_room.rs)
   "/api/night",
   "/api/admin/",
   "/api/owner/",
 ];
-function offline(path: string, method: string): Response {
+function offline(path: string, _method: string): Response {
   // what /api/rooms says on a server that keeps no rooms
-  if (path === "/api/rooms" && method === "GET") return jsonNoStore({ available: false, shortLinks: false });
   if (path === "/api/google/me" || path === "/api/dropbox/me")
     return jsonNoStore({ hosted: false, user: null });
   if (path === "/api/connect/accounts") return jsonNoStore({ enabled: false, accounts: [] });
@@ -286,6 +286,11 @@ export async function dispatch(req: Request, d: AppDeps): Promise<Response> {
         { status: 500 },
       );
     }
+  }
+  // 2026-12: rooms need no server: this device is the room, guests join it over the local network
+  if (path === "/api/rooms" || path.startsWith("/api/rooms/")) {
+    setLocalRoomCatalog(() => d.catalog());
+    return localRoomResponse(req);
   }
   if (LOCAL[path] || device) return json({ error: t("routes.method_not_allowed") }, { status: 405 });
   if (VIA_LINKED_SERVER.some((p) => path.startsWith(p))) {

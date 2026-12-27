@@ -3798,6 +3798,12 @@ export const en = {
   "rooms.choose_a_name_first": "Choose a name first.",
   "rooms.choose_your_name_first": "Choose your name first",
   "rooms.code_copied": "Code copied",
+  "rooms.lan_helper_qr": "Helper DJs on this Wi-Fi: scan to edit with you",
+  "rooms.lan_floor_qr": "Floor screen and dancers on this Wi-Fi: scan to watch and heart",
+  "rooms.lan_footer":
+    "The room runs on this device and is shared only on this Wi-Fi network. No account and no server: it stops when you close the room or quit T-DJ. If it stops, the night keeps playing.",
+  "rooms.lan_off":
+    "Join a Wi-Fi network (and allow Local Network for T-DJ) to share this room with devices near you.",
   "rooms.code_to_join": "Code to join {name}",
   "rooms.compose_a_night": "Compose a night",
   "rooms.compose_a_night_first_or_start": "Compose a night first, or start empty and share one later.",
