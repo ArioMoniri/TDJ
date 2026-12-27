@@ -397,8 +397,15 @@ test("a real finger (touch through the browser, as an iPhone sends it): the menu
   await page.locator("#library-search").first().fill("malena demare");
   const row = page.getByTestId("library-row").filter({ hasText: "Malena" }).first();
   await expect(row).toBeVisible({ timeout: 30000 });
+  // (2026-12: the pinned search and the grouped results moved the first rows up, under the sheet's title bar; the
+  // press is made on a result row about two thirds down the screen, where the sheet's items come up)
   await page.waitForTimeout(500);
-  const box = (await row.boundingBox())!;
+  const all = page.getByTestId("library-row");
+  let box = (await row.boundingBox())!;
+  for (let i = 0; i < (await all.count()) && box.y < 520; i++) {
+    const b = await all.nth(i).boundingBox();
+    if (b && b.y >= 520 && b.y < 700) box = b;
+  }
   const at = { x: box.x + box.width * 0.45, y: box.y + box.height / 2 };
   const cdp = await ctx.newCDPSession(page);
   await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [at] });

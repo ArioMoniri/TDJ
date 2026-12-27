@@ -529,3 +529,41 @@ html .bar-edge[data-scrolled] .nav-group-glass[data-refracts]::before {
   backdrop-filter: none;
   background: rgb(var(--surface));
 }
+
+/* 2026-12 — a pushed page's bar (song, orchestra, singer) as the navigation bar: edge to edge, no box; at scroll 0
+   it is clear (the artwork's wash shows through), and its material and hairline come in as the page scrolls under
+   it. Scroll-driven where the engine has it (no JS); elsewhere it keeps its material. */
+:root .dna-page-bar {
+  margin-inline: -16px;
+  padding-inline: 8px;
+  border-bottom-color: transparent;
+}
+@media (min-width: 600px) {
+  :root .dna-page-bar {
+    margin-inline: -24px;
+    padding-inline: 16px;
+  }
+}
+@supports (animation-timeline: scroll()) {
+  :root .dna-page-bar {
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    animation: dna-bar-material linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 48px;
+  }
+  @keyframes dna-bar-material {
+    to {
+      background: var(--glass-tint);
+      border-bottom-color: var(--separator);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+      backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+    }
+  }
+}
+:is(.reduce-glass, .power-saver) .dna-page-bar {
+  animation: none;
+  background: rgb(var(--surface));
+  border-bottom-color: var(--separator);
+}

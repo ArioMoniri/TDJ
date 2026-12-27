@@ -2,7 +2,15 @@
 import { singerDisplay } from "@tdj/core";
 import "../search/search.css";
 import "./smart-search.css";
-import { AudioLines, CircleAlert, HardDrive, Info, Library, MonitorPlay } from "lucide-react";
+import {
+  AudioLines,
+  CircleAlert,
+  HardDrive,
+  Info,
+  Library,
+  MonitorPlay,
+  SlidersHorizontal,
+} from "lucide-react";
 import {
   Fragment,
   type ReactNode,
@@ -32,6 +40,7 @@ import {
 } from "@/lib/useSmartSearch";
 import { yearText } from "@/lib/year";
 import { SearchField } from "../SearchField";
+import { Sheet } from "../Sheet";
 import { Highlight } from "../search/Highlight";
 import { Chip, SearchChips } from "../search/SearchChips";
 import { Artwork } from "./Artwork";
@@ -506,7 +515,10 @@ export function SmartSearchResults({
   plain = false,
   listClassName = "",
   headerExtra,
+  filtersSheet = false,
 }: Omit<SmartSearchProps, "placeholder" | "label"> & {
+  /** 2026-12 (density): the filters are one sideways row led by a Filters button, which opens every line in a sheet */
+  filtersSheet?: boolean;
   s: SmartSearchState;
   listLabel?: string;
   /** beside the results' count (the Library's Group by orchestra) */
@@ -517,6 +529,7 @@ export function SmartSearchResults({
   listClassName?: string;
 }) {
   const order = shownOrder(s);
+  const [sheetOpen, setSheetOpen] = useState(false);
   const nothing = s.asking && !!s.page && !s.loading && !order.length;
   const era = eraOfFilters(s.filters);
   const spotify = s.services.find((a) => a.id === "spotify");
@@ -644,7 +657,20 @@ export function SmartSearchResults({
   return (
     <div className="min-w-0" data-testid={`${prefix}-smart`} data-answered={s.answered ?? ""}>
       {chips && (
-        <>
+        <div className={filtersSheet ? "smart-filter-row" : "contents"} data-testid={`${prefix}-filter-row`}>
+          {filtersSheet && (
+            <button
+              type="button"
+              className="search-chip smart-filter-btn"
+              aria-haspopup="dialog"
+              aria-expanded={sheetOpen}
+              onClick={() => setSheetOpen(true)}
+              data-testid={`${prefix}-filters`}
+            >
+              <SlidersHorizontal size={14} strokeWidth={2.25} aria-hidden />
+              {t("search.filters")}
+            </button>
+          )}
           <fieldset
             className="search-chips search-chips-scroll m-0 border-0 p-0"
             data-testid={`${prefix}-era`}
@@ -668,7 +694,27 @@ export function SmartSearchResults({
             more={moreChips ?? s.asking}
             idPrefix={`${prefix}-chip`}
           />
-        </>
+        </div>
+      )}
+      {chips && filtersSheet && (
+        <Sheet
+          open={sheetOpen}
+          onClose={() => setSheetOpen(false)}
+          title={t("search.filters")}
+          trailing={t("library.done")}
+          testId={`${prefix}-filters-sheet`}
+        >
+          <div className="smart-filter-sheet">
+            <SearchChips
+              facets={s.asking ? s.page?.facets : null}
+              filters={s.filters}
+              onChange={s.setFilters}
+              favourites={!!s.filters.favourites && (s.filters.favourites as unknown[]).length > 0}
+              more
+              idPrefix={`${prefix}-sheet-chip`}
+            />
+          </div>
+        </Sheet>
       )}
       <div role="status" aria-live="polite" className="min-h-0">
         {s.correction?.kind === "close" && s.total > 0 && (

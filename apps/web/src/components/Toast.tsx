@@ -1,5 +1,5 @@
 "use client";
-import { X } from "lucide-react";
+import { CircleCheck, Info, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -212,9 +212,15 @@ export function Toast({ toast: item, onDismiss }: { toast: ToastItem | null; onD
           onBlur={() => setFocused(false)}
           // top centre, under the top chrome (wave 2): at the bottom it squeezed between the tab bar and the floating
           // Compose / Export bar on iPhone, and covered the Rooms row buttons and the Compose dock on iPad
-          className="app-toast glass glass-pill text-subhead fixed inset-x-4 top-[calc(var(--chrome-top)+0.75rem)] z-50 mx-auto flex min-h-11 max-w-md items-center gap-3 py-1 pl-4 pr-1 sm:top-[calc(var(--chrome-top)+5.25rem)] sm:w-max sm:min-w-[16rem]"
+          className="app-toast glass glass-pill text-subhead fixed inset-x-4 top-[calc(var(--chrome-top)+0.75rem)] z-50 mx-auto flex min-h-11 max-w-md items-center gap-2.5 py-1 pl-3 pr-1 sm:top-[calc(var(--chrome-top)+5.25rem)] sm:w-max sm:min-w-[16rem]"
           data-testid="toast"
         >
+          {/* 2026-12 (Apple's capsule toast): a glyph, one line, an optional action */}
+          {toast.undo ? (
+            <CircleCheck size={18} strokeWidth={2.25} className="shrink-0 text-[var(--tint)]" aria-hidden />
+          ) : (
+            <Info size={18} strokeWidth={2.25} className="shrink-0 text-[var(--label-2)]" aria-hidden />
+          )}
           {words}
           {action}
           {close}
