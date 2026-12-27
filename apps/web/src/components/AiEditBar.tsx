@@ -275,40 +275,43 @@ export function AiEditBar({
       aria-label={t("aiEditBar.edit_the_night_with_ai")}
       data-testid="ai-edit"
     >
-      <form onSubmit={submit} className="cell">
-        <Sparkles size={18} className="shrink-0 text-[var(--tint)]" aria-hidden />
-        <label htmlFor="ai-edit-input" className="sr-only">
-          {t("aiEditBar.edit_the_night")}
-        </label>
-        <Tip text={t("aiEditBar.say_what_to_change_a_tanda")} className="min-w-0 flex-1">
-          <input
-            id="ai-edit-input"
-            className="field w-full min-w-0"
-            placeholder={`${EXAMPLES[0]} · ${EXAMPLES[1]}`}
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            maxLength={400}
-            autoComplete="off"
-            enterKeyHint="send"
-          />
-        </Tip>
-        <Tip text={t("aiEditBar.make_the_change")}>
-          <button
-            type="submit"
-            className="icon-btn icon-btn-send -mr-2"
-            disabled={busy || !text.trim()}
-            aria-label={t("aiEditBar.make_the_change")}
-          >
-            {busy ? (
-              <LoaderCircle size={18} className="animate-spin" />
-            ) : (
-              <ArrowUp size={18} strokeWidth={2.5} />
-            )}
-          </button>
-        </Tip>
+      {/* 2026-12 (design #2): one capsule field — the glyph and the send button inside it, Liquid Glass */}
+      <form onSubmit={submit} className="cell ai-edit-form">
+        <span className="ai-edit-capsule">
+          <Sparkles size={18} className="shrink-0 text-[var(--tint)]" aria-hidden />
+          <label htmlFor="ai-edit-input" className="sr-only">
+            {t("aiEditBar.edit_the_night")}
+          </label>
+          <Tip text={t("aiEditBar.say_what_to_change_a_tanda")} className="min-w-0 flex-1">
+            <input
+              id="ai-edit-input"
+              className="field w-full min-w-0"
+              placeholder={`${EXAMPLES[0]} · ${EXAMPLES[1]}`}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              maxLength={400}
+              autoComplete="off"
+              enterKeyHint="send"
+            />
+          </Tip>
+          <Tip text={t("aiEditBar.make_the_change")}>
+            <button
+              type="submit"
+              className="icon-btn icon-btn-send"
+              disabled={busy || !text.trim()}
+              aria-label={t("aiEditBar.make_the_change")}
+            >
+              {busy ? (
+                <LoaderCircle size={18} className="animate-spin" />
+              ) : (
+                <ArrowUp size={18} strokeWidth={2.5} />
+              )}
+            </button>
+          </Tip>
+        </span>
       </form>
       {!result && !busy && (
-        <div className="cell flex-wrap gap-2 py-2.5">
+        <div className="cell ai-edit-examples gap-2 py-2.5">
           {EXAMPLES.map((x) => (
             <Tip key={x} text={t("aiEditBar.use_this_example")}>
               <button type="button" className="chip" onClick={() => setText(x)}>

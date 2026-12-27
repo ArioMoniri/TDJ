@@ -322,6 +322,8 @@ export default function ImportView() {
         multiple
         accept={FILE_ACCEPT}
         className="sr-only"
+        // 2026-12: the visible buttons are the controls; the hidden picker takes no Tab stop of its own
+        tabIndex={-1}
         aria-label={tx("import.choose_file")}
         data-testid="import-file-input"
         onChange={(e) => {
@@ -337,6 +339,8 @@ export default function ImportView() {
         type="file"
         multiple
         className="sr-only"
+        // 2026-12: the visible buttons are the controls; the hidden picker takes no Tab stop of its own
+        tabIndex={-1}
         aria-label={tx("import.choose_folder")}
         data-testid="import-folder-input"
         onChange={(e) => {
