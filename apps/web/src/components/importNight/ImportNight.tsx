@@ -262,6 +262,8 @@ function ImportNightSheetBody() {
         multiple
         accept={FILE_ACCEPT}
         className="sr-only"
+        // 2026-12: the visible buttons are the controls; the hidden picker takes no Tab stop of its own
+        tabIndex={-1}
         aria-label={t("import.choose_file")}
         data-testid="import-night-file"
         onChange={(e) => {

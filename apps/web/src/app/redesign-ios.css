@@ -375,3 +375,113 @@
   -webkit-line-clamp: 1;
   line-clamp: 1;
 }
+
+/* ── Rooms (design #2): a text field inside a grouped cell is the cell's own inline field — no grey box inside the
+   white cell, the value in the label colour, 12 px from the cell's edges; the code field reads the same. A disabled
+   Join reads disabled (a plain grey label on the quaternary fill). ──────────────────────────────────────────── */
+:root [data-rooms-page] .cell .field:not(.field-value) {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding-inline: 12px;
+  min-height: 44px;
+  color: var(--label);
+}
+:root [data-rooms-page] .cell .field:not(.field-value):focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+:root [data-rooms-page] .cell .field::placeholder {
+  color: var(--label-3, rgb(var(--text) / 0.3));
+}
+:root [data-rooms-page] .cell .field[data-testid="room-code-input"] {
+  padding-inline: 0;
+}
+:root [data-rooms-page] .btn-primary:disabled {
+  background: var(--fill-4);
+  color: var(--label-3, rgb(var(--text) / 0.3));
+  box-shadow: none;
+  opacity: 1;
+}
+
+/* ── Edit with AI (design #2): one 44 px capsule field on Liquid Glass, the sparkle inside on the left and the send
+   button inside on the right; the examples one row that scrolls sideways ─────────────────────────────────────── */
+:root .ai-edit-form {
+  padding-block: 8px;
+}
+:root .ai-edit-capsule {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 4px 0 14px;
+  border-radius: 22px;
+  background: var(--glass-tint);
+  background-image: var(--glass-specular);
+  box-shadow:
+    var(--glass-rim),
+    0 0 0 0.5px var(--glass-edge),
+    0 1px 3px rgb(0 0 0 / 0.08);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+}
+@supports (corner-shape: superellipse(1.5)) {
+  :root .ai-edit-capsule {
+    corner-shape: round;
+  }
+}
+:root .ai-edit-capsule .field {
+  background: transparent;
+  border: 0;
+  padding-inline: 0;
+  min-height: 44px;
+}
+:root .ai-edit-capsule .field:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+:root .ai-edit-capsule:focus-within {
+  box-shadow:
+    var(--glass-rim),
+    0 0 0 1.5px var(--tint),
+    0 1px 3px rgb(0 0 0 / 0.08);
+}
+:is(.reduce-glass, .power-saver) .ai-edit-capsule {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: var(--ios-search-fill);
+  background-image: none;
+}
+:root .ai-edit-examples {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+}
+:root .ai-edit-examples::-webkit-scrollbar {
+  display: none;
+}
+:root .ai-edit-examples > * {
+  flex: none;
+}
+
+/* ── The sidebar (design #2): the labels in the primary label colour, each glyph tinted (the source list's look) ─ */
+:root .side-aside a.side-row:not(.side-tanda) {
+  color: var(--label);
+}
+:root .side-aside a.side-row:not(.side-tanda) .side-row-icon {
+  color: var(--tint);
+}
+
+/* ── One content-column leading edge per size class (design #1): beside the sidebar every page's column starts on
+   the main column's edge (the Library, Rooms, the Guide and Import were centred 70–230 px further in) ───────── */
+@media (min-width: 900px) {
+  :root .page-col > div > .mx-auto,
+  :root .page-col > div > :is(.rc, article, section).mx-auto {
+    margin-left: 0;
+  }
+}
