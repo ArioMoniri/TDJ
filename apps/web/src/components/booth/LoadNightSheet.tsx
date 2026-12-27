@@ -15,6 +15,7 @@ import {
 import { useRouter } from "next/navigation";
 import { type ReactNode, useState } from "react";
 import { create } from "zustand";
+import { useFeaturedLabel } from "@/components/FeaturedCard";
 import {
   clearBooth,
   loadAfterThisSong,
@@ -165,6 +166,8 @@ export function LoadNightChoices({ inline = false }: { inline?: boolean }) {
   const recent = history.slice(0, inline ? 5 : 8);
   const loaded = !!booth && !cleared;
   const pre = inline ? "booth-empty" : "booth-load";
+  // 2026-12: the featured night described from its own set (length, tandas, era)
+  const featuredSub = useFeaturedLabel();
   return (
     <>
       {compose && (cleared || compose.id !== booth?.id) && (
@@ -195,7 +198,7 @@ export function LoadNightChoices({ inline = false }: { inline?: boolean }) {
           <Row
             key={f.id}
             title={f.title}
-            sub={busy === f.id ? t("booth.load.loading") : f.sub}
+            sub={busy === f.id ? t("booth.load.loading") : featuredSub}
             onClick={() => void featured(f.id)}
             testId={`${pre}-featured-${f.id}`}
           />

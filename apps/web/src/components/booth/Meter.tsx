@@ -327,6 +327,8 @@ export function Meter({ className = "" }: { className?: string }) {
           <span
             className="booth-meter-lufs text-caption2 tabular-nums text-[var(--label-2)]"
             data-testid="booth-meter-lufs"
+            data-hint={t("booth.level.lufs_hint")}
+            title={t("booth.level.lufs_hint")}
           >
             {t("booth.level.lufs_value", { db: Number.isFinite(st) ? Math.round(st) : "–" })}
           </span>

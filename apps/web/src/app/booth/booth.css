@@ -933,6 +933,8 @@ html[data-booth] {
 .booth .booth-strip .booth-stop {
   width: auto;
   background: none;
+  /* 2026-12 (the testers): Stop stands apart from Next / Skip next — a slip from one to the other ends the room's song */
+  margin-inline-start: 12px;
 }
 .booth .booth-strip .booth-stop.booth-stop-armed:not(:disabled) {
   color: var(--booth-danger);
@@ -3052,8 +3054,22 @@ html[data-booth] {
 html[data-booth]:has([data-testid="booth-empty"]) {
   overflow: auto;
 }
+/* (2026-12, the testers: the lists sat at x32 under a title at x16) the page's own 16 px edge, nothing more */
 .booth-empty-choices {
-  padding-inline: 16px;
+  padding-inline: 0;
+}
+/* the three ways in: one column of equal buttons, none an orphan on a line of its own */
+.booth-empty-ctas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  width: min(320px, 100%);
+  margin-inline: auto;
+}
+.booth-empty-ctas > *,
+.booth-empty-ctas > * > button {
+  width: 100%;
+  justify-content: center;
 }
 
 /* 2026-12 (the DJ walkthrough, item 20: "Start · …" on a phone, in a bar with room to spare): before the night the

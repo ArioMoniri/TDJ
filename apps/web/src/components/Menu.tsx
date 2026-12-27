@@ -23,6 +23,8 @@ export interface MenuItem {
   /** 2026-11: a trailing checkmark (a mode that is on) */
   checked?: boolean;
   testId?: string;
+  /** 2026-12: a separator above this row (a group of its own, e.g. End the night apart from Leave the booth) */
+  divider?: boolean;
 }
 
 /** The safe-area insets, read from `env()` through a probe (0 where the platform has none). */
@@ -60,6 +62,7 @@ export function MenuList({
           role="menuitem"
           disabled={it.disabled}
           data-destructive={it.destructive || undefined}
+          data-divider={it.divider || undefined}
           onClick={() => onPick(it)}
           className={`cell cell-tap w-full text-left ${it.destructive ? "text-[var(--destructive)]" : ""} disabled:text-[var(--label-3)]`}
           data-testid={it.testId}
@@ -359,6 +362,7 @@ export function Menu({
                 role="menuitem"
                 disabled={it.disabled}
                 data-destructive={it.destructive || undefined}
+                data-divider={it.divider || undefined}
                 data-focus={focus === i || undefined}
                 onMouseEnter={() => setFocus(i)}
                 onClick={() => run(it)}

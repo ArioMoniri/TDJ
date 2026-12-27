@@ -579,7 +579,7 @@ function Booth() {
         <PageHeader title={t("booth.booth")} trailing={<NightMenu />} />
         <EmptyState
           action={
-            <span className="flex flex-wrap justify-center gap-2">
+            <span className="booth-empty-ctas">
               <button
                 type="button"
                 className="btn btn-primary"
@@ -696,6 +696,7 @@ function Booth() {
     started && {
       label: t("booth.end_the_night"),
       destructive: true,
+      divider: true,
       onClick: () => {
         void b.endNight();
         toast(t("booth.the_night_s_log_is_in"));
