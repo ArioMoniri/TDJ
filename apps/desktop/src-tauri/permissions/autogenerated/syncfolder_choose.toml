@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-syncfolder-choose"
+description = "Enables the syncfolder_choose command without any pre-configured scope."
+commands.allow = ["syncfolder_choose"]
+
+[[permission]]
+identifier = "deny-syncfolder-choose"
+description = "Denies the syncfolder_choose command without any pre-configured scope."
+commands.deny = ["syncfolder_choose"]

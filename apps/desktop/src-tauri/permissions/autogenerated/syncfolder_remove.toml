@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-syncfolder-remove"
+description = "Enables the syncfolder_remove command without any pre-configured scope."
+commands.allow = ["syncfolder_remove"]
+
+[[permission]]
+identifier = "deny-syncfolder-remove"
+description = "Denies the syncfolder_remove command without any pre-configured scope."
+commands.deny = ["syncfolder_remove"]

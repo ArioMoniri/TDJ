@@ -1,5 +1,5 @@
 "use client";
-import { Cloud, KeyRound, QrCode as QrIcon, RefreshCw } from "lucide-react";
+import { Cloud, FolderSync, KeyRound, QrCode as QrIcon, RefreshCw } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActionRow, FieldRow, FoldGroup, Group, Row, SegmentedRow, SwitchRow, Tile } from "@/components/Form";
 import {
@@ -479,6 +479,45 @@ export function SyncSettings() {
               label={t("devsync.icloud")}
               sub={s.icloud.reason === "off" ? t("devsync.icloud_off") : t("devsync.icloud_unsupported")}
             />
+          )}
+          {/* 2026-12: a folder a sync service copies (the DMG has no iCloud; no server is needed) */}
+          {s.folder.reason !== "unsupported" && (
+            <Row
+              tile={
+                <Tile color={s.folder.available ? "#30b0c7" : "#8e8e93"}>
+                  <FolderSync size={16} strokeWidth={2} />
+                </Tile>
+              }
+              label={t("devsync.folder")}
+              sub={
+                <span data-testid="sync-folder">
+                  {s.folder.available
+                    ? t("devsync.folder_on", { name: s.folder.name ?? "" })
+                    : s.folder.reason === "missing"
+                      ? t("devsync.folder_missing", { name: s.folder.name ?? "" })
+                      : t("devsync.folder_sub")}
+                </span>
+              }
+            >
+              <button
+                type="button"
+                className="btn-plain -mr-2 min-h-11"
+                onClick={() => void s.chooseFolder()}
+                data-testid="sync-folder-choose"
+              >
+                {t(s.folder.name ? "devsync.folder_change" : "devsync.folder_choose")}
+              </button>
+              {s.folder.name && (
+                <button
+                  type="button"
+                  className="btn-plain -mr-2 min-h-11 text-[var(--destructive)]"
+                  onClick={() => void s.clearFolder()}
+                  data-testid="sync-folder-clear"
+                >
+                  {t("devsync.folder_clear")}
+                </button>
+              )}
+            </Row>
           )}
         </Group>
       )}
