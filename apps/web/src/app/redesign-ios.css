@@ -336,3 +336,24 @@
     height: 10px;
   }
 }
+
+/* ── One phone inset (design #1): a section's title and a shelf's first tile start on the page's 16 px edge, the
+   large title's and a grouped list's edge, not 16 px further in ─────────────────────────────────────────────── */
+:root .shelf-head {
+  padding-inline: 0;
+}
+:root .shelf-row {
+  padding-inline: var(--shelf-bleed);
+  scroll-padding-inline: var(--shelf-bleed);
+}
+:root .search-section-head {
+  padding-inline: 0;
+}
+
+/* a picker's value (Era "Golden Age (1935–55)") stays on one line while the label still has room: the label gives
+   way first; only a value wider than two thirds of the row wraps */
+:root [data-picker-value]:not(.cell-value-wrap) {
+  max-width: 66%;
+  flex-shrink: 0;
+  white-space: nowrap;
+}

@@ -20,6 +20,17 @@ const featured = JSON.parse(
   readFileSync(new URL("../../public/featured/golden-double-peak.json", import.meta.url), "utf8"),
 ) as Playlist;
 
+describe("the featured night's card label", () => {
+  it("is read from the set itself: its length as it plays, its tanda count, its era", async () => {
+    const { featuredLabel } = await import("./featured");
+    const label = featuredLabel(featured);
+    expect(label).toBe(
+      `${lengthText(nightMusicSec(featured)!)} · ${featured.tandas.length} tandas · ${nightEraLabel(featured)}`,
+    );
+    expect(label).toContain("25 tandas");
+  });
+});
+
 describe("the featured night's header", () => {
   it("says “mostly” when sides fall outside its year range (it never claims 1935–1945 alone)", () => {
     expect(nightEraLabel(featured)).toBe("mostly Golden Age 1935–1945");
