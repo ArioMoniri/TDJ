@@ -89,7 +89,7 @@ test("a locked tanda's sides never move (Move up / down greyed with the reason)"
   await card
     .locator("li[data-song]")
     .nth(1)
-    .getByRole("button", { name: /actions/i })
+    .getByRole("button", { name: /^More for / })
     .click();
   const up = page.getByRole("menuitem", { name: /Move up/ });
   await expect(up).toBeDisabled();

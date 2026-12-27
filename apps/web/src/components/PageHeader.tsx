@@ -97,6 +97,8 @@ export function PageHeader({
   const set = useContext(SetCtx);
   const id = useId();
   const isPhone = useMediaQuery("(max-width: 599.98px)");
+  // the tablet nav pill (below lg) holds the collapsed page's primary; from lg the header keeps it
+  const wideNav = useMediaQuery("(min-width: 1024px)");
   useEffect(() => {
     const el = sentinel.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
@@ -160,7 +162,8 @@ export function PageHeader({
       collapsed,
       scrolled,
       trailing: collapsed ? trailing : null,
-      primary: collapsed ? (primary ?? null) : null,
+      // (one place at a time: beside the sidebar the header keeps it — the pill's copy was a second, hidden one)
+      primary: collapsed && !wideNav ? (primary ?? null) : null,
       primaryCompact: collapsed ? (primaryCompact ?? null) : null,
       barChild: collapsed && inBar ? inBar : null,
     });
@@ -237,7 +240,11 @@ export function PageHeader({
         <div className="flex shrink-0 items-center gap-1 pb-0.5 lg:pb-0">
           {trailing}
           {/* one place at a time: while collapsed the bar (the tablet pill, the toolbar) holds it */}
-          {primary && !collapsed && <span className="ml-1 hidden sm:inline-flex">{primary}</span>}
+          {primary && (
+            <span className={`ml-1 hidden ${collapsed ? "lg:inline-flex" : "sm:inline-flex"}`}>
+              {primary}
+            </span>
+          )}
         </div>
       </header>
       <div ref={sentinel} className="h-px" aria-hidden />
