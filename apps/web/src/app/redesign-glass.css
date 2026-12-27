@@ -23,7 +23,7 @@
   --glass-blur: var(--blur-regular); /* the blur the material already paid for (16 px) */
   --glass-sat: 190%;
   /* light: white at ~80 % over the blur, as Apple Music's bars on a white page */
-  --glass-tint: rgb(var(--surface) / 0.8);
+  --glass-tint: rgb(236 236 242 / 0.86);
   --glass-tint-thick: rgb(var(--surface) / 0.88);
   --glass-edge: rgb(0 0 0 / 0.07);
   /* the rim light: a bright upper lip, a faint lower one and the sides catching the light */
