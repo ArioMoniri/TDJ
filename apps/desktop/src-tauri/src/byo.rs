@@ -50,6 +50,13 @@ impl Provider {
             Provider::Google => "byo.google.refresh",
         }
     }
+    /// the Keychain item of the app key (Client ID) that made the refresh token
+    pub fn refresh_client_name(self) -> &'static str {
+        match self {
+            Provider::Dropbox => "byo.dropbox.refresh_client",
+            Provider::Google => "byo.google.refresh_client",
+        }
+    }
 }
 
 /// The search request of the DJ's key: five embeddable videos for `q` (at most 200 characters).
@@ -186,13 +193,35 @@ async fn token_request(
         .map_err(|_| NetError::new("No connection.", 503))?;
     let status = r.status().as_u16();
     let j: Value = serde_json::from_str(&r.text().await.unwrap_or_default()).unwrap_or(Value::Null);
-    if status == 400 || status == 401 {
-        return Err(NetError::new("The sign-in is no longer valid.", 401));
-    }
     if status >= 300 {
-        return Err(NetError::new("The service did not answer.", 502));
+        return Err(token_refusal(status, &j));
     }
     Ok(j)
+}
+
+/// A refused token request, read (the Spotify fix of 6479336, for Dropbox and Google): only the provider's own
+/// `invalid_grant` (RFC 6749 §5.2: revoked, expired, or another app key's token) reads as 401, the one answer that
+/// ends a session. A 5xx, a 429, `invalid_request`, `invalid_client` or an empty 400 is an error for this call only.
+pub fn token_refusal(status: u16, body: &Value) -> NetError {
+    if matches!(status, 400 | 401)
+        && body.get("error").and_then(Value::as_str) == Some("invalid_grant")
+    {
+        return NetError::new("The sign-in is no longer valid.", 401);
+    }
+    NetError::new(
+        "The service could not renew the sign-in just now. You are still signed in.",
+        if matches!(status, 400 | 401) {
+            502
+        } else {
+            status
+        },
+    )
+}
+
+/// Whether a stored session may be used with this app key: one saved by a build without the binding (no key) is
+/// kept, and gets the caller's key on its next good refresh.
+pub fn session_belongs(stored: Option<&str>, client_id: &str) -> bool {
+    stored.map_or(true, |s| s.is_empty() || s == client_id)
 }
 
 // ---------------------------------------------------------------- commands
@@ -249,6 +278,7 @@ pub async fn byo_oauth_exchange(
             .secrets
             .set(p.refresh_name(), &r)
             .map_err(|m| NetError::new(m, 500))?;
+        let _ = state.secrets.set(p.refresh_client_name(), &client_id);
     }
     cache().lock().unwrap().insert(p, access.clone());
     Ok(access)
@@ -262,6 +292,16 @@ pub async fn byo_oauth_access(
     client_id: String,
 ) -> Result<Option<OwnAccess>, NetError> {
     let p = Provider::parse(&provider)?;
+    // a session made with another app key is ended, never refreshed or handed out (as for Spotify)
+    if !session_belongs(
+        state.secrets.get(p.refresh_client_name()).as_deref(),
+        &client_id,
+    ) {
+        cache().lock().unwrap().remove(&p);
+        let _ = state.secrets.delete(p.refresh_name());
+        let _ = state.secrets.delete(p.refresh_client_name());
+        return Ok(None);
+    }
     let cached = cache().lock().unwrap().get(&p).cloned();
     if let Some(a) = cached.filter(|a| a.expires > net::now_ms() + 60_000) {
         return Ok(Some(a));
@@ -275,12 +315,14 @@ pub async fn byo_oauth_access(
             if let Some(r) = rotated.filter(|r| *r != refresh) {
                 let _ = state.secrets.set(p.refresh_name(), &r);
             }
+            let _ = state.secrets.set(p.refresh_client_name(), &client_id);
             cache().lock().unwrap().insert(p, access.clone());
             Ok(Some(access))
         }
         // revoked, or another app key: signed out, not an error
         Err(e) if e.status == 401 => {
             let _ = state.secrets.delete(p.refresh_name());
+            let _ = state.secrets.delete(p.refresh_client_name());
             cache().lock().unwrap().remove(&p);
             Ok(None)
         }
@@ -292,6 +334,7 @@ pub async fn byo_oauth_access(
 pub fn byo_oauth_logout(state: State<'_, AppState>, provider: String) -> Result<(), String> {
     let p = Provider::parse(&provider).map_err(|e| e.message)?;
     cache().lock().unwrap().remove(&p);
+    let _ = state.secrets.delete(p.refresh_client_name());
     state.secrets.delete(p.refresh_name())
 }
 
@@ -350,6 +393,38 @@ mod tests {
         assert!(parse_token(&serde_json::json!({ "error": "invalid_grant" }), 0).is_err());
         let f = refresh_form("id", "rt");
         assert!(f.contains("grant_type=refresh_token") && !f.contains("secret"));
+    }
+
+    #[test]
+    fn only_invalid_grant_ends_a_dropbox_or_google_session() {
+        use serde_json::json;
+        assert_eq!(
+            token_refusal(400, &json!({ "error": "invalid_grant" })).status,
+            401
+        );
+        assert_eq!(
+            token_refusal(401, &json!({ "error": "invalid_grant" })).status,
+            401
+        );
+        for (status, body) in [
+            (400, json!({ "error": "invalid_request" })),
+            (400, json!({ "error": "invalid_client" })),
+            (400, Value::Null),
+            (401, Value::Null),
+            (429, Value::Null),
+            (500, json!({ "error": "invalid_grant" })),
+            (503, Value::Null),
+        ] {
+            assert_ne!(token_refusal(status, &body).status, 401, "{status} {body}");
+        }
+    }
+
+    #[test]
+    fn a_session_is_used_only_with_the_app_key_that_made_it() {
+        assert!(session_belongs(None, "k1"));
+        assert!(session_belongs(Some(""), "k1"));
+        assert!(session_belongs(Some("k1"), "k1"));
+        assert!(!session_belongs(Some("k1"), "k2"));
     }
 
     #[test]
