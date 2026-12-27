@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-syncfolder-list"
+description = "Enables the syncfolder_list command without any pre-configured scope."
+commands.allow = ["syncfolder_list"]
+
+[[permission]]
+identifier = "deny-syncfolder-list"
+description = "Denies the syncfolder_list command without any pre-configured scope."
+commands.deny = ["syncfolder_list"]

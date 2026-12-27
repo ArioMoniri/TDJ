@@ -11,12 +11,18 @@ import { type DeviceKey, isDevicePub, newDeviceKey, openHandover, sealHandover }
 import { onLocalChange, storeSide, storesReady } from "./local";
 import { peekSpace, type SpacePeek } from "./peek";
 import {
+  chooseSyncFolder,
+  clearSyncFolder,
+  folderDrop,
+  folderTransport,
   type ICloudStatus,
   icloudDrop,
   icloudStatus,
   icloudTransport,
   SyncHttpError,
+  type SyncFolderStatus,
   serverTransport,
+  syncFolderStatus,
 } from "./transports";
 
 /**
@@ -158,6 +164,12 @@ interface SyncState {
   /** server-side last-seen times by device id (ms) */
   serverSeen: Record<string, number>;
   icloud: ICloudStatus;
+  /** the Mac app: a folder the DJ picked that a sync service copies (iCloud Drive, Dropbox, Syncthing…) */
+  folder: SyncFolderStatus;
+  /** picks the sync folder (the native picker); false when cancelled or refused */
+  chooseFolder: () => Promise<boolean>;
+  /** stops syncing through the folder (its files stay) */
+  clearFolder: () => Promise<void>;
   /** the server chosen before sync is turned on (used by create / join) */
   pendingServer: SyncConfig["server"];
   /** the server this device syncs with ("" = this site), null = none */
@@ -262,6 +274,7 @@ async function rotate(without: string[]): Promise<{ code: string; manual: number
       if (sent) manual -= Object.keys(handover).length;
     }
     if (APP) await icloudDrop(oldKeys.id, invoke);
+    if (APP) await folderDrop(oldKeys.id, invoke);
     await old.forget();
   }
   return { code, manual };
@@ -294,22 +307,25 @@ function myDeviceKey(): Promise<DeviceKey | null> {
 async function transportsFor(
   c: SyncConfig,
   keys: SyncKeys,
-): Promise<{ list: Transport[]; server: string | null; icloud: ICloudStatus }> {
+): Promise<{ list: Transport[]; server: string | null; icloud: ICloudStatus; folder: SyncFolderStatus }> {
   const list: Transport[] = [];
   const server = await serverBase(c);
   if (server !== null) list.push(serverTransport({ base: server, id: keys.id, device: deviceId() }));
   let ic: ICloudStatus = { available: false, reason: "unsupported" };
+  let fo: SyncFolderStatus = { available: false, reason: "unsupported" };
   if (APP) {
     ic = await icloudStatus(invoke);
     if (ic.available && c.icloud) list.push(await icloudTransport(keys.id, invoke));
+    fo = await syncFolderStatus(invoke);
+    if (fo.available) list.push(await folderTransport(keys.id, invoke));
   }
-  return { list, server, icloud: ic };
+  return { list, server, icloud: ic, folder: fo };
 }
 
 async function engineFor(c: SyncConfig): Promise<SyncEngine> {
   const keys = engineKeys && engine ? engineKeys : await deriveKeys(c.code);
-  const { list, server, icloud } = await transportsFor(c, keys);
-  useSync.setState({ server, icloud });
+  const { list, server, icloud, folder } = await transportsFor(c, keys);
+  useSync.setState({ server, icloud, folder });
   if (engine && engineKeys?.id === keys.id) {
     engine.setTransports(list);
     return engine;
@@ -354,6 +370,22 @@ export const useSync = create<SyncState>()((setState, getState) => ({
   pending: 0,
   followed: 0,
   icloud: { available: false, reason: "unsupported" },
+  folder: { available: false, reason: "unsupported" },
+  chooseFolder: async () => {
+    if (!APP) return false;
+    const r = await chooseSyncFolder(invoke).catch(() => null);
+    if (!r) return false;
+    engine = null;
+    setState({ folder: r });
+    if (getState().config?.on) await getState().syncNow();
+    return r.available;
+  },
+  clearFolder: async () => {
+    if (!APP) return;
+    await clearSyncFolder(invoke).catch(() => {});
+    engine = null;
+    setState({ folder: await syncFolderStatus(invoke) });
+  },
   server: null,
   pendingServer: { mode: "default", url: "" },
   init: async () => {
@@ -361,7 +393,7 @@ export const useSync = create<SyncState>()((setState, getState) => ({
     const config = readConfig();
     setState({ ready: true, config, status: config?.on ? "idle" : "off" });
     if (!config) {
-      if (APP) setState({ icloud: await icloudStatus(invoke) });
+      if (APP) setState({ icloud: await icloudStatus(invoke), folder: await syncFolderStatus(invoke) });
       setState({ server: await serverBase({ server: { mode: "default", url: "" } }) });
       return;
     }
@@ -394,6 +426,7 @@ export const useSync = create<SyncState>()((setState, getState) => ({
     if (base !== null) list.push(serverTransport({ base, id: keys.id, device: "" }));
     if (APP && (cur?.icloud ?? true) && (await icloudStatus(invoke)).available)
       list.push(await icloudTransport(keys.id, invoke));
+    if (APP && (await syncFolderStatus(invoke)).available) list.push(await folderTransport(keys.id, invoke));
     if (!list.length)
       return { reachable: false, replaced: false, records: 0, nights: 0, shared: 0, devices: [] };
     return peekSpace(
@@ -475,7 +508,11 @@ export const useSync = create<SyncState>()((setState, getState) => ({
     setState({ status: "syncing" });
     try {
       let e = await engineFor(c);
-      if (getState().server === null && !(getState().icloud.available && c.icloud)) {
+      if (
+        getState().server === null &&
+        !(getState().icloud.available && c.icloud) &&
+        !getState().folder.available
+      ) {
         // nothing to sync with, but the log keeps this device's changes for when there is
         e.capture();
         await e.save();
@@ -497,6 +534,7 @@ export const useSync = create<SyncState>()((setState, getState) => ({
         r = await e.sync();
         if (r.transports.some((x) => x.ok)) {
           if (APP) await icloudDrop(oldKeys.id, invoke);
+          if (APP) await folderDrop(oldKeys.id, invoke);
           await old.forget();
           setState({ followed: getState().followed + 1 });
         }

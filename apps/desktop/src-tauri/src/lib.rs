@@ -33,6 +33,7 @@ mod power;
 mod secrets;
 mod settings;
 mod spotify;
+mod syncfolder;
 mod system;
 mod updates;
 
@@ -827,6 +828,13 @@ pub fn run() {
             icloud::icloud_read,
             icloud::icloud_write,
             icloud::icloud_remove,
+            syncfolder::syncfolder_status,
+            syncfolder::syncfolder_choose,
+            syncfolder::syncfolder_clear,
+            syncfolder::syncfolder_list,
+            syncfolder::syncfolder_read,
+            syncfolder::syncfolder_write,
+            syncfolder::syncfolder_remove,
         ])
         .build(tauri::generate_context!())
         .expect("error while building TDJ")

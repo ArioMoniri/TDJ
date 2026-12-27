@@ -68,6 +68,14 @@ const COMMANDS: &[&str] = &[
     "icloud_read",
     "icloud_write",
     "icloud_remove",
+    // 2026-12: sync through a folder the DJ picks (src/syncfolder.rs)
+    "syncfolder_status",
+    "syncfolder_choose",
+    "syncfolder_clear",
+    "syncfolder_list",
+    "syncfolder_read",
+    "syncfolder_write",
+    "syncfolder_remove",
 ];
 
 /// `"spotifyClientId": "<letters and digits>"` from tdj-bundle.json (no JSON crate in the build script).

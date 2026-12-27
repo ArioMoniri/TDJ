@@ -98,10 +98,50 @@ const REC = /^([A-Za-z0-9_-]{22})\.tdjsync$/;
  * The iCloud transport. The space's folder is named after a hash of its id (never the id or the code); the cursor
  * is the list of files with their modification times last read, so a pull reads only the files that changed.
  */
-export async function icloudTransport(id: string, invoke: Invoke): Promise<Transport> {
-  const space = (await sha256(`tdj-icloud:${id}`)).slice(0, 32);
+export function icloudTransport(id: string, invoke: Invoke): Promise<Transport> {
+  return filesTransport(id, invoke, "icloud");
+}
+
+/**
+ * 2026-12 — the sync-folder transport: the same records, in the same layout, in a folder the DJ picked (iCloud
+ * Drive, Dropbox, Syncthing…), through the native commands `syncfolder_*` (src-tauri/src/syncfolder.rs). For the
+ * DMG, which has no iCloud container, and for anyone who syncs with no server.
+ */
+export function folderTransport(id: string, invoke: Invoke): Promise<Transport> {
+  return filesTransport(id, invoke, "syncfolder");
+}
+
+export interface SyncFolderStatus {
+  available: boolean;
+  /** the folder's own name */
+  name?: string;
+  /** "none", "missing", "unsupported" */
+  reason?: string;
+}
+export async function syncFolderStatus(invoke: Invoke): Promise<SyncFolderStatus> {
+  try {
+    return (await invoke<SyncFolderStatus>("syncfolder_status")) ?? { available: false, reason: "unsupported" };
+  } catch {
+    return { available: false, reason: "unsupported" };
+  }
+}
+/** Opens the folder picker; null when the DJ cancels. */
+export async function chooseSyncFolder(invoke: Invoke): Promise<SyncFolderStatus | null> {
+  return (await invoke<SyncFolderStatus | null>("syncfolder_choose")) ?? null;
+}
+export async function clearSyncFolder(invoke: Invoke): Promise<void> {
+  await invoke("syncfolder_clear");
+}
+
+/** the space's folder name for a transport: a hash of the space id, never the id or the code */
+export async function spaceFolder(id: string, kind: "icloud" | "syncfolder"): Promise<string> {
+  return (await sha256(`tdj-${kind === "icloud" ? "icloud" : "folder"}:${id}`)).slice(0, 32);
+}
+
+async function filesTransport(id: string, invoke: Invoke, kind: "icloud" | "syncfolder"): Promise<Transport> {
+  const space = await spaceFolder(id, kind);
   return {
-    name: "icloud",
+    name: kind,
     async pull(cursor) {
       const known = (() => {
         try {
@@ -110,7 +150,7 @@ export async function icloudTransport(id: string, invoke: Invoke): Promise<Trans
           return {};
         }
       })();
-      const files = await invoke<ICloudFile[]>("icloud_list", { space });
+      const files = await invoke<ICloudFile[]>(`${kind}_list`, { space });
       const now: Record<string, number> = {};
       const items: Item[] = [];
       for (const f of files ?? []) {
@@ -118,7 +158,7 @@ export async function icloudTransport(id: string, invoke: Invoke): Promise<Trans
         if (!m) continue;
         now[f.name] = f.modified;
         if (known[f.name] === f.modified) continue;
-        const blob = await invoke<string | null>("icloud_read", { space, name: f.name }).catch(() => null);
+        const blob = await invoke<string | null>(`${kind}_read`, { space, name: f.name }).catch(() => null);
         // a file iCloud is still downloading is read on a later round (its time is not recorded yet)
         if (typeof blob !== "string" || !blob) {
           delete now[f.name];
@@ -132,13 +172,17 @@ export async function icloudTransport(id: string, invoke: Invoke): Promise<Trans
     },
     async push(items) {
       for (const it of items)
-        await invoke("icloud_write", { space, name: `${it.rid}.tdjsync`, data: it.blob });
+        await invoke(`${kind}_write`, { space, name: `${it.rid}.tdjsync`, data: it.blob });
     },
   };
 }
 
 /** Removes this space's iCloud folder (Reset sync code). */
 export async function icloudDrop(id: string, invoke: Invoke): Promise<void> {
-  const space = (await sha256(`tdj-icloud:${id}`)).slice(0, 32);
-  await invoke("icloud_remove", { space }).catch(() => {});
+  await invoke("icloud_remove", { space: await spaceFolder(id, "icloud") }).catch(() => {});
+}
+
+/** Removes this space's records from the sync folder (Reset sync code). */
+export async function folderDrop(id: string, invoke: Invoke): Promise<void> {
+  await invoke("syncfolder_remove", { space: await spaceFolder(id, "syncfolder") }).catch(() => {});
 }

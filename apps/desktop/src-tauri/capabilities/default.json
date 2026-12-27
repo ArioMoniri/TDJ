@@ -66,6 +66,13 @@
     "allow-icloud-list",
     "allow-icloud-read",
     "allow-icloud-write",
-    "allow-icloud-remove"
+    "allow-icloud-remove",
+    "allow-syncfolder-status",
+    "allow-syncfolder-choose",
+    "allow-syncfolder-clear",
+    "allow-syncfolder-list",
+    "allow-syncfolder-read",
+    "allow-syncfolder-write",
+    "allow-syncfolder-remove"
   ]
 }

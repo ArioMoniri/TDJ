@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-syncfolder-clear"
+description = "Enables the syncfolder_clear command without any pre-configured scope."
+commands.allow = ["syncfolder_clear"]
+
+[[permission]]
+identifier = "deny-syncfolder-clear"
+description = "Denies the syncfolder_clear command without any pre-configured scope."
+commands.deny = ["syncfolder_clear"]
