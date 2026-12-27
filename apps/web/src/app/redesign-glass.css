@@ -342,8 +342,10 @@ html .bar-edge[data-scrolled] .nav-group-glass[data-refracts]::before {
 
 /* 2026-12 (the owner: "not Apple native looking"; "should be squircle"). Apple's control sizes, at token level.
    iOS / iPadOS 26: buttons are capsules — the prominent one 50 pt with a 17 pt semibold label, the bordered one the
-   same capsule on a 12 % tint. The Mac (a fine pointer, ≥ 1024 px): regular controls, 32 px tall, 13 px medium
-   labels hugging their content with 14 px padding, continuous 8 px corners (a squircle where the engine draws one).
+   same capsule on a 12 % tint. The Mac (a fine pointer, ≥ 1024 px): regular controls drawn 32 px tall with 13 px
+   medium labels hugging their content (14 px padding) and continuous 8 px corners (a squircle where the engine
+   draws one); the box stays 44 px tall for the hit area — a transparent 6 px border above and below, the fill
+   clipped to the padding box (the vertical radius adds the border back, so the drawn corner is 8 px both ways).
    Never in the Booth: its buttons keep the sizes chosen for the room. */
 :root:not([data-booth]) .btn {
   border-radius: 999px;
@@ -355,71 +357,90 @@ html .bar-edge[data-scrolled] .nav-group-glass[data-refracts]::before {
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
   :root:not([data-booth]) main .btn:not(.np-ctl),
   :root:not([data-booth]) .toolbar-row .btn {
-    min-height: 32px;
-    height: auto;
+    min-height: 44px;
     padding: 0 14px;
     gap: 6px;
-    border-radius: 8px;
+    border: solid transparent;
+    border-width: 6px 0;
+    background-clip: padding-box;
+    border-radius: 8px / 14px;
     font-size: 13px;
     line-height: 16px;
     font-weight: 500;
   }
   :root:not([data-booth]) main .btn-primary,
   :root:not([data-booth]) .toolbar-row .btn-primary {
-    min-height: 32px;
+    min-height: 44px;
   }
   :root:not([data-booth]) main .btn svg,
   :root:not([data-booth]) .toolbar-row .btn svg {
     width: 15px;
     height: 15px;
   }
-  /* sheets keep their full-width actions (Apple stretches only there) */
-  :root:not([data-booth]) [role="dialog"] .btn {
-    min-height: 36px;
-  }
   @supports (corner-shape: superellipse(1.5)) {
-    :root:not([data-booth]) main .btn,
+    :root:not([data-booth]) main .btn:not(.np-ctl),
     :root:not([data-booth]) .toolbar-row .btn {
       corner-shape: superellipse(1.5);
-      border-radius: 10px;
+      border-radius: 10px / 16px;
     }
   }
 }
 
 /* The segmented control (UISegmentedControl, iOS 26 / macOS 26): a squircle track of tertiarySystemFill, equal
    segments, a white squircle thumb inset 2 px (#636366 in dark) with Apple's two shadows, 13 px medium labels and a
-   hairline between two unselected segments. 32 px tall (28 px on the Mac); touch keeps a 44 px target above and
-   below each segment. The thumb slides on the shared spring (components/ui.tsx); Reduce Motion: no slide. */
+   hairline between two unselected segments. Drawn 32 px tall (28 px with a mouse); each segment's box is the 44 px
+   hit area, the track and the thumb are drawn centred in it. The thumb slides on the shared spring
+   (components/ui.tsx); Reduce Motion: no slide. */
 .segmented {
-  --seg-h: 32px;
+  --seg-vis: 32px;
+  --seg-hit: 44px;
+  --seg-r: 9px;
+  --seg-in: calc((var(--seg-hit) - var(--seg-vis)) / 2 + 2px);
+  position: relative;
+  isolation: isolate;
   display: inline-grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
   align-items: stretch;
-  padding: 2px;
-  border-radius: 9px;
-  background: rgb(118 118 128 / 0.12);
+  padding: 0 2px;
+  border-radius: 0;
+  background: none;
   box-shadow: none;
   overflow: visible;
 }
-.dark .segmented,
-:root[data-theme="dark"] .segmented {
+@media (hover: hover) and (pointer: fine) {
+  .segmented {
+    --seg-vis: 28px;
+    --seg-r: 8px;
+  }
+}
+.segmented::before {
+  content: "";
+  position: absolute;
+  inset: calc((var(--seg-hit) - var(--seg-vis)) / 2) 0;
+  z-index: -2;
+  border-radius: var(--seg-r);
+  background: rgb(118 118 128 / 0.12);
+}
+.dark .segmented::before,
+:root[data-theme="dark"] .segmented::before {
   background: rgb(118 118 128 / 0.24);
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .segmented {
+  :root:not([data-theme="light"]) .segmented::before {
     background: rgb(118 118 128 / 0.24);
   }
 }
-.segmented .seg {
+.segmented .seg,
+.seg-row-control.segmented .seg {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-width: 0;
-  min-height: calc(var(--seg-h) - 4px);
-  height: calc(var(--seg-h) - 4px);
+  min-height: var(--seg-hit);
+  height: var(--seg-hit);
   padding: 0 12px;
-  border-radius: 7px;
+  border-radius: calc(var(--seg-r) - 2px);
   font-size: 13px;
   line-height: 16px;
   font-weight: 500;
@@ -433,8 +454,8 @@ html .bar-edge[data-scrolled] .nav-group-glass[data-refracts]::before {
   content: "";
   position: absolute;
   left: 0;
-  top: 25%;
-  bottom: 25%;
+  top: calc(var(--seg-in) + 5px);
+  bottom: calc(var(--seg-in) + 5px);
   width: 1px;
   background: rgb(var(--text) / 0.14);
   transition: opacity var(--dur-xs) var(--ease-settle);
@@ -444,7 +465,8 @@ html .bar-edge[data-scrolled] .nav-group-glass[data-refracts]::before {
   opacity: 0;
 }
 .segmented .seg-thumb {
-  border-radius: 7px;
+  inset: var(--seg-in) 0 !important;
+  border-radius: calc(var(--seg-r) - 2px) !important;
   background: #fff;
   box-shadow:
     0 3px 8px rgb(0 0 0 / 0.12),
@@ -460,34 +482,12 @@ html .bar-edge[data-scrolled] .nav-group-glass[data-refracts]::before {
   }
 }
 @supports (corner-shape: superellipse(1.5)) {
-  .segmented {
-    corner-shape: superellipse(1.5);
-    border-radius: 11px;
-  }
-  .segmented .seg,
+  .segmented::before,
   .segmented .seg-thumb {
     corner-shape: superellipse(1.5);
-    border-radius: 9px;
   }
-}
-@media (pointer: coarse) {
-  .segmented .seg {
-    min-height: calc(var(--seg-h) - 4px);
-  }
-  .segmented .seg::after {
-    content: "";
-    position: absolute;
-    inset: -8px 0;
-  }
-}
-@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
   .segmented {
-    --seg-h: 28px;
-    border-radius: 8px;
-  }
-  .segmented .seg,
-  .segmented .seg-thumb {
-    border-radius: 6px;
+    --seg-r: 11px;
   }
 }
 @media (max-width: 599.98px) {
