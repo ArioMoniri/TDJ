@@ -226,3 +226,146 @@ html:has([data-rooms-page], .import-drop, .build-page, .dna-page-bar) .ambient {
   font-weight: 700;
   color: var(--label);
 }
+
+/* ── Density (2026-12, the owner: "buttons, chips and spacing take too much space") ────────────────────────────
+   Apple's measures: filter chips 32 px to the eye (44 px to a finger through their `::after`), 14 px labels, 8 px
+   gaps, each line of filters one row that scrolls sideways; category rows 44 px with a 17 px label; the search field
+   36 px with a 10 px continuous corner on tertiarySystemFill; sections 20–24 px apart; the count line 13 px. */
+:root .rc .search-chips,
+:root [data-testid$="-smart"] .search-chips {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  gap: 8px;
+  margin-top: 8px;
+  margin-inline: -16px;
+  padding: 6px 16px;
+}
+:root .rc .search-chips::-webkit-scrollbar {
+  display: none;
+}
+:root .rc .search-chips .search-chips-scroll {
+  margin-inline: 0;
+  padding-inline: 0;
+}
+:root .rc .search-chip:not([data-testid="library-examples"] *),
+:root [data-testid$="-smart"] .search-chip {
+  min-height: 32px;
+  height: 32px;
+  padding: 0 12px;
+  gap: 4px;
+  font-size: 0.875rem;
+}
+:root .rc .search-chip-count {
+  font-size: 0.75rem;
+}
+:root .library-cats {
+  margin-top: var(--space-2);
+}
+:root .library-cats .cell {
+  min-height: 44px;
+  font-size: 1.0625rem;
+  line-height: 1.3;
+}
+:root .rc .search-field {
+  min-height: 36px;
+  border-radius: 10px;
+  background: var(--fill-3, rgb(118 118 128 / 0.12));
+}
+@supports (corner-shape: superellipse(1.5)) {
+  :root .rc .search-field {
+    corner-shape: superellipse(1.5);
+  }
+}
+:root .rc .search-field input {
+  min-height: 36px;
+  font-size: 1.0625rem;
+}
+/* a finger still gets 44 px: the field's hit area grows past its 36 px look */
+:root .rc .search-field {
+  position: relative;
+}
+:root .rc .search-field::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
+}
+:root .rc .section-head {
+  margin-top: 20px;
+}
+:root .rc .shelf {
+  margin-top: 20px;
+}
+:root [data-testid="library-smart"] [role="status"] p,
+:root [data-testid="library-smart"] .text-footnote {
+  font-size: 0.8125rem;
+}
+
+/* the artist page, compact: a 160 px artwork, 44 px Play / Shuffle side by side, the stats a grouped list */
+@media (max-width: 599.98px) {
+  :root .dna-hero .art.dna-hero-art {
+    width: 160px;
+  }
+  :root .dna-hero {
+    padding-top: var(--space-2);
+  }
+  :root .dna-hero h1 {
+    font-size: 1.75rem;
+    line-height: 1.15;
+  }
+}
+:root .dna-hero-actions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 4px 0 var(--space-3);
+}
+:root .dna-hero-btn {
+  min-height: 44px;
+  border-radius: 10px;
+  font-size: 0.9375rem;
+}
+:root .dna-stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: rgb(var(--surface));
+}
+:root .dna-stat {
+  border-radius: 0;
+  padding: 8px 12px;
+  background: transparent;
+  box-shadow:
+    inset -0.5px 0 0 var(--separator),
+    inset 0 -0.5px 0 var(--separator);
+}
+:root .dna-stat .text-title2 {
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  font-weight: 600;
+}
+:root .dna-stat .text-footnote {
+  font-size: 0.75rem;
+}
+
+/* static hints read as a grouped list's footnote, never a coloured box */
+:root .rc [data-testid$="-service-note"] {
+  padding: 4px 16px 0;
+  font-size: 0.8125rem;
+  color: var(--label-2);
+}
+
+/* the facets: one row that scrolls sideways (each line's fieldset folds into it) */
+:root [data-testid="library-chips"] {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  margin: 4px -16px 0;
+  padding: 6px 16px;
+}
+:root [data-testid="library-chips"] > fieldset,
+:root [data-testid="library-chips"] > fieldset > .search-chips {
+  display: contents;
+}

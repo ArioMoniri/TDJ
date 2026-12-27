@@ -159,8 +159,12 @@ test.describe("Library search", () => {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(1);
     if (info.project.name.includes("iphone")) {
-      const h = await page.getByTestId("library-chip-rhythm-tango").boundingBox();
-      expect(h!.height).toBeGreaterThanOrEqual(44);
+      // 2026-12 (the owner's density pass): a chip is 32 px to the eye and 44 px to a finger through its `::after`
+      const chip = page.getByTestId("library-chip-rhythm-tango");
+      const h = await chip.boundingBox();
+      expect(h!.height).toBeGreaterThanOrEqual(28);
+      const hit = await chip.evaluate((el) => parseFloat(getComputedStyle(el, "::after").height));
+      expect(Math.max(h!.height, hit)).toBeGreaterThanOrEqual(44);
       const fs = await field(page).evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
       expect(fs).toBeGreaterThanOrEqual(16);
     }
