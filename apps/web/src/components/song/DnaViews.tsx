@@ -1,11 +1,14 @@
 "use client";
 import type { DnaRecording, PeopleDna, Song, SongDna } from "@tdj/core";
 import { singerDisplay } from "@tdj/core";
-import { ChevronRight, Heart, Info } from "lucide-react";
+import { ChevronRight, Heart, Info, Play, Shuffle } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { orchestraPlaceholder } from "@/lib/artwork";
 import { fmtDate, plural, t } from "@/lib/i18n";
 import { nameVisit } from "@/lib/navTrail";
 import { orchestraName } from "@/lib/orchestraName";
+import { tapPlay } from "@/lib/playback";
+import type { PlayItem } from "@/lib/player";
 import { songHistory } from "@/lib/songHistory";
 import { type DnaTarget, openSongDetails, useSongOpen } from "@/lib/songOpen";
 import { useStore } from "@/lib/store";
@@ -97,7 +100,7 @@ export function SongDnaView({ id }: { id: string }) {
       data-testid="song-dna"
       data-song={d.song.id}
     >
-      <header className="mt-2 flex items-start gap-4">
+      <header className="dna-hero dna-hero-song mt-2 flex items-start gap-4">
         {me && (
           <Artwork src={null} song={me} orchestra={me.orchestra} orchestraId={me.orchestraId} size="l" />
         )}
@@ -341,6 +344,32 @@ function PeopleLink({ to, name }: { to: DnaTarget; name: string }) {
 
 /* ---------- an orchestra or a singer ---------- */
 
+/** Play / Shuffle over an artist page: the highlights through the app's player, in order or shuffled */
+function HeroPlay({ songs, label }: { songs: readonly Song[]; label: string }) {
+  const go = (shuffle: boolean) => {
+    const order = [...songs];
+    if (shuffle)
+      for (let i = order.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [order[i], order[j]] = [order[j]!, order[i]!];
+      }
+    const items: PlayItem[] = order.map((song) => ({ kind: "song", song, where: label }));
+    void tapPlay(items[0]!, { label, items });
+  };
+  return (
+    <div className="dna-hero-actions" data-testid="dna-hero-actions">
+      <button type="button" className="dna-hero-btn" data-testid="dna-hero-play" onClick={() => go(false)}>
+        <Play size={16} fill="currentColor" strokeWidth={0} aria-hidden />
+        {t("song.hero_play")}
+      </button>
+      <button type="button" className="dna-hero-btn" data-testid="dna-hero-shuffle" onClick={() => go(true)}>
+        <Shuffle size={16} strokeWidth={2.25} aria-hidden />
+        {t("song.hero_shuffle")}
+      </button>
+    </div>
+  );
+}
+
 function PeopleView({ target }: { target: DnaTarget }) {
   const { data: d, error } = useDna<WithSides<PeopleDna>>(target);
   useNameVisit(d?.name);
@@ -359,8 +388,16 @@ function PeopleView({ target }: { target: DnaTarget }) {
       className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2 pb-6"
       data-testid={orch ? "orchestra-dna" : "singer-dna"}
     >
-      <header className="mt-2 flex items-center gap-4">
-        {orch && <Artwork src={null} orchestra={d.name} orchestraId={d.id} size="l" />}
+      {/* 2026-12 (an artist page, as a music library draws one): the artwork leads, centred over a wash, the name
+          large under it, and Play / Shuffle as a capsule pair over the highlights */}
+      <header
+        className="dna-hero mt-2 flex items-center gap-4"
+        data-testid="dna-hero"
+        style={{ ["--hero" as string]: orchestraPlaceholder(d.id, d.name).from }}
+      >
+        {orch && (
+          <Artwork src={null} orchestra={d.name} orchestraId={d.id} size="l" className="dna-hero-art" />
+        )}
         <div className="min-w-0 flex-1">
           <p className="text-footnote uppercase tracking-wide text-[var(--label-2)]">
             {orch ? t("song.orchestra") : t("song.singer")}
@@ -371,6 +408,7 @@ function PeopleView({ target }: { target: DnaTarget }) {
           <p className="text-subhead text-[var(--label-2)]">{yearsText(d.years)}</p>
         </div>
       </header>
+      {highlights.length > 0 && <HeroPlay songs={highlights} label={d.name} />}
       <div className="dna-stats">
         <Stat value={d.count} label={t("song.dna_sides")} />
         {orch ? (
