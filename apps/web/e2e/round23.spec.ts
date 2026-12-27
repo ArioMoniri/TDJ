@@ -255,8 +255,9 @@ test.describe("top chrome and the scroll edge", () => {
       expect(overlaps(lights, b), "a bar button under the traffic lights").toBe(false);
       expect(b.y).toBeGreaterThanOrEqual(28);
     }
-    // a sheet: its header and buttons clear the title bar
-    await page.getByTestId("guide-open-spotify").click();
+    // a sheet: its header and buttons clear the title bar (2026-12: a guided service's own sheet — YouTube's opens
+    // one in every state; Spotify's row may hand off to its sign-in instead)
+    await page.getByTestId("guide-open-youtube").click();
     const sheet = page.getByRole("dialog").last();
     await expect(sheet).toBeVisible();
     for (const b of await sheet.getByRole("button").all()) {
@@ -572,8 +573,11 @@ test.describe("motion", () => {
     await expect(g).not.toHaveAttribute("data-visible");
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await page.waitForTimeout(400);
-    await page.mouse.move(400, 400);
-    for (let i = 0; i < 6; i++) await page.mouse.wheel(0, 60);
+    // (2026-12: headless Chromium spaced real wheel ticks past the 160 ms let-go, so the pull never reached its arm;
+    // the same wheel events, dispatched back to back as a trackpad sends them)
+    await page.evaluate(() => {
+      for (let i = 0; i < 6; i++) window.dispatchEvent(new WheelEvent("wheel", { deltaY: 60 }));
+    });
     await expect(g).toHaveAttribute("data-visible", "");
     await expect(g).toHaveAttribute("data-arm", "");
     await expect(g).toBeInViewport();

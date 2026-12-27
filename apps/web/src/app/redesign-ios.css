@@ -507,3 +507,12 @@
 :root .group-inset > .cell[data-divider]::before {
   content: none;
 }
+
+/* a choice row with room for both (round23: Cortinas wrapped to a 318 px control under its label in a 556 px row):
+   the label gives way on the line, the control stays trailing on it */
+@container (min-width: 470.01px) {
+  .seg-row > .seg-row-label {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}

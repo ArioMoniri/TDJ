@@ -104,8 +104,16 @@ test("Now Playing opens from the mini player and folds back without touching pla
   await expect.poll(() => position(page), { timeout: 10000 }).toBeGreaterThan(before + 0.5);
   // touch targets
   for (const id of ["np-close", "np-toggle", "np-prev", "np-next", "np-fav", "np-more", "np-lyric-preview"]) {
-    const b = await np.getByTestId(id).boundingBox();
-    expect(b && b.width >= 44 && b.height >= 44, id).toBe(true);
+    // (sizes at rest: the screen rises with a scale, so a box read mid-entrance is smaller)
+    await expect
+      .poll(
+        async () => {
+          const b = await np.getByTestId(id).boundingBox();
+          return !!b && b.width >= 44 && b.height >= 44;
+        },
+        { message: id, timeout: 5000 },
+      )
+      .toBe(true);
   }
   // close with the chevron: still playing, still advancing
   const mid = await position(page);

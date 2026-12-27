@@ -106,9 +106,16 @@ for (const [name, view] of VIEWS) {
       const pause = sheet.getByTestId("shortcut-booth.pause");
       const space = pause.getByRole("button", { name: `Change shortcut for ${PAUSE}, currently Space` });
       await expect(space).toBeVisible();
-      const box = (await space.boundingBox())!;
-      expect(box.height).toBeGreaterThanOrEqual(44);
-      expect(box.width).toBeGreaterThanOrEqual(44);
+      // (read at rest: the sheet rises with a scale, a box read mid-entrance is smaller)
+      await expect
+        .poll(
+          async () => {
+            const box = await space.boundingBox();
+            return !!box && box.height >= 44 && box.width >= 44;
+          },
+          { timeout: 5000 },
+        )
+        .toBe(true);
       await space.click();
       const rec = pause.getByTestId("key-recorder");
       await expect(rec).toBeFocused();
