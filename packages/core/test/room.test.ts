@@ -393,3 +393,14 @@ describe("dancer hearts (2026-11): anonymous counts, once per dancer per song pe
     expect(cleanDancerToken("d-aaaaaaaa")).toBe("d-aaaaaaaa");
   });
 });
+
+describe("2026-12: a room on the DJ's Wi-Fi", () => {
+  it("its QR link names the keyed local server and the code", () => {
+    const k = "a".repeat(32);
+    expect(parseRoomLink(`http://192.168.1.4:51234/room/abc234?k=${k}`)).toEqual({
+      server: `http://192.168.1.4:51234/k/${k}`,
+      code: "ABC234",
+    });
+    expect(parseRoomLink("http://192.168.1.4:51234/room/ABC234?k=short")).toBeNull();
+  });
+});

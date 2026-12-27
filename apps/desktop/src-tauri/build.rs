@@ -3,6 +3,11 @@ use std::path::Path;
 /// Every command a page may call. Capabilities grant them per window/origin (capabilities/*.json).
 const COMMANDS: &[&str] = &[
     "get_native_info",
+    // 2026-12: rooms on the local network (src/lan_room.rs)
+    "room_lan_start",
+    "room_lan_stop",
+    "room_lan_next",
+    "room_lan_answer",
     "crash_list",
     "crash_clear",
     "set_server",

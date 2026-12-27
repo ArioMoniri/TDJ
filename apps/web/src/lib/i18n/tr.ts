@@ -3998,6 +3998,12 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "rooms.choose_a_name_first": "Önce bir ad seçin.",
   "rooms.choose_your_name_first": "Önce adınızı seçin",
   "rooms.code_copied": "Kod kopyalandı",
+  "rooms.lan_helper_qr": "Bu Wi-Fi'daki yardımcı DJ'ler: birlikte düzenlemek için okutun",
+  "rooms.lan_floor_qr": "Bu Wi-Fi'daki pist ekranı ve dansçılar: izlemek ve kalp vermek için okutun",
+  "rooms.lan_footer":
+    "Oda bu cihazda çalışır ve yalnızca bu Wi-Fi ağında paylaşılır. Hesap ve sunucu yok: odayı kapattığınızda veya T-DJ'den çıktığınızda durur. Durursa gece çalmaya devam eder.",
+  "rooms.lan_off":
+    "Bu odayı yakındaki cihazlarla paylaşmak için bir Wi-Fi ağına katılın (ve T-DJ için Yerel Ağ'a izin verin).",
   "rooms.code_to_join": "{name} odasına katılma kodu",
   "rooms.compose_a_night": "Bir gece oluşturun",
   "rooms.compose_a_night_first_or_start": "Önce bir gece oluşturun ya da boş başlayıp sonra paylaşın.",

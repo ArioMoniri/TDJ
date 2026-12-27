@@ -38,6 +38,7 @@ import * as Swap from "@/app/api/swap/route";
 import * as SwapOptions from "@/app/api/swap-options/route";
 import * as SwapTrack from "@/app/api/swap-track/route";
 import { clearPreviewCache } from "@/lib/api/net";
+import { resetLocalRooms } from "@/lib/roomsLocal";
 import { deviceAsk } from "./ai";
 import { appDeps, deviceRuntime } from "./deps";
 import type { HostCalls } from "./host";
@@ -471,12 +472,21 @@ describe("shared nights and rooms", () => {
     await same(NightResolve.POST, "/api/night/resolve", { body: { night: exportNight(night) } });
     await same(NightResolve.POST, "/api/night/resolve", { body: { night: { v: 99 } } });
   });
-  it("rooms and short links need a linked server: off, with the reason", async () => {
+  it("rooms need no server: the device answers them; short links still need a linked server", async () => {
+    resetLocalRooms();
     const rooms = await dispatch(req("/api/rooms"), local);
-    expect(await rooms.json()).toEqual({ available: false, shortLinks: false });
+    expect(await rooms.json()).toMatchObject({ available: true, shortLinks: false, local: true });
+    const made = await dispatch(
+      req("/api/rooms", { body: { user: "Ana", name: "Milonga", keys: 1 } }),
+      local,
+    );
+    expect(made.status).toBe(201);
+    const v = (await made.json()) as { code: string; owner: boolean; token: string };
+    expect(v.owner).toBe(true);
+    const got = await dispatch(req(`/api/rooms/${v.code}`), local);
+    expect(got.status).toBe(200);
+    expect((await got.json()).name).toBe("Milonga");
     for (const [path, init] of [
-      ["/api/rooms", { body: { user: "Ana", name: "x" } }],
-      ["/api/rooms/ABC234", {}],
       ["/api/night", { body: { night: {} } }],
       ["/api/night?id=abc", {}],
     ] as const) {

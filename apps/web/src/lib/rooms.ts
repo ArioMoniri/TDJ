@@ -18,6 +18,7 @@ import { create } from "zustand";
 import { t } from "@/lib/i18n";
 import { pollEvery } from "@/lib/power";
 import { makeSnapshot } from "./history";
+import { lanAvailable, startLanRoom, stopLanRoom } from "./roomsLan";
 import { useStore } from "./store";
 import { toast } from "./toast";
 import type { Playlist } from "./types";
@@ -364,6 +365,9 @@ async function connect(code: string, server: string, user: string, opening?: Roo
   save({ user: s.user, active: { code: client.code, server }, rooms: s.rooms });
   const first = opening ?? (await client.join());
   applyView(first);
+  // 2026-12: a room made on this device (the app answers it: lib/roomsLocal.ts) is shared on this Wi-Fi; never
+  // awaited, and a failure only means guests cannot reach it (the night plays on)
+  if (!server && lanAvailable()) void startLanRoom(first.code, first.name).catch(() => {});
   const before = useStore.getState().playlist;
   const mine = local();
   if (first.night && sameJson(first.night, mine)) {
@@ -455,6 +459,7 @@ export const useRooms = create<RoomSession>()((set, get) => ({
     // never logged); fire and forget: leaving never waits on the network
     const c = client;
     if (c) void c.send([{ type: "leave" }], { since: synced.rev }).catch(() => {});
+    if (c && !get().active?.server) void stopLanRoom();
     stop();
     synced = { night: null, slots: [], rev: 0 };
     held = null;
@@ -511,6 +516,7 @@ export const useRooms = create<RoomSession>()((set, get) => ({
         return false;
       }
     }
+    if (!a.server) void stopLanRoom();
     if (get().active?.code === a.code) {
       stop();
       synced = { night: null, slots: [], rev: 0 };

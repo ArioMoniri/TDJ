@@ -6,6 +6,9 @@
   <key>com.apple.security.app-sandbox</key><true/>
   <!-- the TDJ server, music services, previews -->
   <key>com.apple.security.network.client</key><true/>
+  <!-- 2026-12: the room shared on the DJ's Wi-Fi: a small HTTP server on the LAN address while a room is open
+       (src/lan_room.rs). Without it the sandbox refuses the listening socket. -->
+  <key>com.apple.security.network.server</key><true/>
   <!-- music folders the DJ picks, exports saved where the DJ chooses -->
   <key>com.apple.security.files.user-selected.read-write</key><true/>
   <!-- linked music folders stay readable across launches (security-scoped bookmarks) -->

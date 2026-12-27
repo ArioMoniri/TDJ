@@ -18,7 +18,9 @@ export const isApi = (url: string) => {
 // The app's own modules (the adapter with the engine, the provider layer, the sign-ins) load only in the app
 // build, as chunks of their own: every web page has this file (components/Boot.tsx) and must not carry them.
 // Before any component mounts, /api/* calls already wait for the adapter, which answers them on the device.
-if (APP && typeof window !== "undefined") {
+// 2026-12: the same bundle is served to plain browsers on the DJ's Wi-Fi (src-tauri/src/lan_room.rs: a guest's
+// Floor screen or Rooms page); there no native bridge exists and /api/* goes to the room server as on the web
+if (APP && typeof window !== "undefined" && window.__TAURI_INTERNALS__) {
   const base = window.fetch.bind(window);
   const adapter = import("./adapter").then((m) => m.installAppAdapter(base));
   window.fetch = (input: RequestInfo | URL, init?: RequestInit) =>
