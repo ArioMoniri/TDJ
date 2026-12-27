@@ -497,6 +497,38 @@ describe("shared nights and rooms", () => {
   });
 });
 
+describe("2026-12: what an app never sends to a server, linked or not", () => {
+  const linkedDeps = () => {
+    const sent: string[] = [];
+    const d = {
+      ...local,
+      host: {
+        ...local.host,
+        linked: async () => true,
+        remote: async (w: { url: string }) => {
+          sent.push(w.url);
+          return { status: 200, headers: {}, body: "{}" };
+        },
+      },
+    } as typeof local;
+    return { d, sent };
+  };
+  it("Pipedream Connect is off in the apps (it needs a server's secret), with the reason", async () => {
+    const { d, sent } = linkedDeps();
+    const r = await dispatch(req("/api/connect/accounts"), d);
+    expect(await r.json()).toMatchObject({ enabled: false, accounts: [], reason: "app" });
+    const t = await dispatch(req("/api/connect/token", { body: { app: "spotify" } }), d);
+    expect(t.status).toBe(404);
+    expect(sent).toEqual([]);
+  });
+  it("YouTube search never uses a server's key", async () => {
+    const { d, sent } = linkedDeps();
+    const r = await dispatch(req("/api/youtube/search?q=Poema"), d);
+    expect(r.status).toBe(404);
+    expect(sent).toEqual([]);
+  });
+});
+
 describe("Spotify with the DJ's session (web: sealed cookie, app: Keychain)", () => {
   const items = [
     { id: "s1", title: "El Flete", orchestra: "Juan D'Arienzo", year: 1936, durationSec: 172 },

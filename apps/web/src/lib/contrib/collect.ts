@@ -202,3 +202,36 @@ export function ownerStatusOf(httpStatus: number, body: { owner?: boolean } | nu
   if (httpStatus !== 200 || !body || typeof body.owner !== "boolean") return "unavailable";
   return body.owner ? "owner" : "locked";
 }
+
+/**
+ * 2026-12 — a contribution with no server: the DJ exports the file (exportContributionFile) and opens a GitHub
+ * issue on the project's repository, pre-filled with what the file holds by group, then attaches the file there
+ * themselves. Nothing is sent by the app; the link only opens the DJ's browser. `repo` is the build's own
+ * (NEXT_PUBLIC_TDJ_REPO), so a fork points at its own repository.
+ */
+export function contributionIssueUrl(
+  repo: string,
+  counts: Partial<Record<Group, number>>,
+  o: { version?: string; source?: "web" | "app"; fileName?: string } = {},
+): string {
+  const lines = Object.entries(counts)
+    .filter(([, n]) => (n ?? 0) > 0)
+    .map(([g, n]) => `- ${g}: ${n}`);
+  const total = Object.values(counts).reduce((a, n) => a + (n ?? 0), 0);
+  const body = [
+    "A catalogue contribution from T-DJ.",
+    "",
+    `**Please attach the file${o.fileName ? ` \`${o.fileName}\`` : ""} you just saved** (drag it into this box).`,
+    "",
+    lines.length ? lines.join("\n") : "- (no changes counted)",
+    "",
+    `T-DJ ${o.version ?? ""} (${o.source ?? "app"})`.replace("  ", " "),
+  ].join("\n");
+  const u = new URL(`https://github.com/${repo.replace(/^\/+|\/+$/g, "")}/issues/new`);
+  u.search = new URLSearchParams({
+    title: `Contribution: ${total} catalogue change${total === 1 ? "" : "s"}`,
+    labels: "contribution",
+    body,
+  }).toString();
+  return u.toString();
+}

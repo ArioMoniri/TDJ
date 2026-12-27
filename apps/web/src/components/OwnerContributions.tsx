@@ -13,6 +13,7 @@ import {
   useOwner,
 } from "@/lib/contrib/owner";
 import { type MsgKey, plural, t } from "@/lib/i18n";
+import { openExternal } from "@/lib/openLink";
 import { toast } from "@/lib/toast";
 import { ActionRow, Group, Row, SwitchRow, Tile } from "./Form";
 import { Sheet } from "./Sheet";
@@ -54,7 +55,9 @@ export function OwnerContributions() {
     });
   }, []);
   const { prefs, status } = ui;
-  if (!prefs.device && status !== "owner") return null;
+  // 2026-12: with no owner session (the apps have no server), any DJ can still give their catalogue changes to the
+  // project: a file and a pre-filled GitHub issue they attach it to. Nothing is sent by the app.
+  if (!prefs.device && status !== "owner") return <ContributeByIssue />;
   const total = ORDER.reduce((n, g) => n + (ui.existing[g] ?? 0), 0);
   const send = async () => {
     const r = await sendPending({ includeBaseline: true });
@@ -63,8 +66,8 @@ export function OwnerContributions() {
     else toast(r.sent ? plural("owner.sent_toast", r.sent) : t("owner.nothing_to_send"));
   };
   const exportFile = async () => {
-    const n = await exportContributionFile();
-    toast(plural("owner.exported_toast", n));
+    const r = await exportContributionFile();
+    toast(plural("owner.exported_toast", r.count));
   };
   return (
     <div data-testid="settings-owner">
@@ -169,6 +172,33 @@ export function OwnerContributions() {
           {!total && <Row label={t("owner.nothing_to_send")} />}
         </Group>
       </Sheet>
+    </div>
+  );
+}
+
+/** Settings → Contribute: the DJ's catalogue changes as a file, and a GitHub issue to attach it to. */
+function ContributeByIssue() {
+  const [issue, setIssue] = useState<string | null>(null);
+  return (
+    <div data-testid="settings-contribute">
+      <Group header={t("owner.contribute_title")} footer={t("owner.contribute_footer")}>
+        <ActionRow
+          label={t("owner.contribute_export")}
+          onClick={() =>
+            void exportContributionFile().then((r) => {
+              setIssue(r.url);
+              toast(plural("owner.exported_toast", r.count));
+            })
+          }
+          id="contribute-export"
+        />
+        <ActionRow
+          label={t("owner.contribute_issue")}
+          disabled={!issue}
+          onClick={() => issue && void openExternal(issue)}
+          id="contribute-issue"
+        />
+      </Group>
     </div>
   );
 }

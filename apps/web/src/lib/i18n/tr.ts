@@ -3874,6 +3874,11 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "nightProfile.tanda_2": "{p1}. tanda · {orchestra} · {p2}",
   "overrides.not_a_t_dj_database_file": "T-DJ veritabanı dosyası değil",
   "owner.title": "Sahip",
+  "owner.contribute_title": "T-DJ'e katkıda bulun",
+  "owner.contribute_footer":
+    "Katalog değişikliklerin (şarkılar, kortinalar, düzeltmeler) her DJ'e yardım eder. Onları dosya olarak kaydet, sonra bir GitHub issue açıp dosyayı ekle. Uygulama hiçbir şey göndermez ve sen seçmedikçe dosyada kişisel bir şey olmaz.",
+  "owner.contribute_export": "Değişikliklerimi dosya olarak kaydet",
+  "owner.contribute_issue": "Eklemek için bir GitHub issue aç",
   "owner.footer_unlocked":
     "Site sahibi olarak oturum açtın. Katalog değişikliklerin (yıllar, şarkıcılar, ritim, BPM, eklenen şarkılar ve kortinalar, eşleşmeler, kapak görselleri) depodaki ortak kataloğa da gider ve birkaç saatte bir birleştirilir. Diğer DJ'lerin değişiklikleri asla gitmez.",
   "owner.footer_locked":
@@ -4103,6 +4108,8 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "routes.invalid_json": "Geçersiz JSON",
   "routes.link_your_tdj_server_under_settings":
     "Bunu kullanmak için T-DJ sunucunuzu Ayarlar → Bağlantılar altında bağlayın.",
+  "routes.pipedream_needs_server":
+    "Pipedream Connect bir sunucunun gizli anahtarını ister, bu yüzden uygulamalarda yok. Ayarlar → Bağlantılar'da kendi Client ID'ni ya da uygulama anahtarını kullan.",
   "routes.method_not_allowed": "İzin verilmeyen yöntem",
   "routes.not_found": "Bulunamadı",
   "routes.not_logged_in_with_spotify": "Spotify ile giriş yapılmadı",
@@ -7029,7 +7036,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "guide.footer":
     "Her servis için bir satır. Yapıştırdıkların bu cihazda kalır ve yalnızca o servise gider; hiçbir T-DJ sunucusuna gitmez.",
   "guide.footer_app":
-    "Her servis için bir satır. Yapıştırdıkların bu cihazın Anahtar Zinciri'nde kalır ve yalnızca o servise gider.",
+    "Her servis için bir satır. Yapıştırdıkların bu cihazın Anahtar Zinciri'nde kalır ve yalnızca o servise gider. Her servis kendi Client ID'n, uygulama anahtarın ya da API anahtarınla çalışır; T-DJ'in yazarına ait hiçbir şey gerekmez. Pipedream Connect uygulamalarda yok: bir sunucunun gizli anahtarını ister.",
   "guide.state.connected": "Bağlı",
   "guide.state.needs_setup": "Kurulum gerekli",
   "guide.state.optional": "İsteğe bağlı",

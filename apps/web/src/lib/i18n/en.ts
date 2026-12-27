@@ -3678,6 +3678,11 @@ export const en = {
   "nightProfile.tanda_2": "Tanda {p1} · {orchestra} · {p2}",
   "overrides.not_a_t_dj_database_file": "Not a T-DJ database file",
   "owner.title": "Owner",
+  "owner.contribute_title": "Contribute to T-DJ",
+  "owner.contribute_footer":
+    "Your catalogue changes (songs, cortinas, corrections) help every DJ. Save them as a file, then open a GitHub issue and attach the file. Nothing is sent by the app, and nothing personal is in the file unless you chose it.",
+  "owner.contribute_export": "Save my changes as a file",
+  "owner.contribute_issue": "Open a GitHub issue to attach it",
   "owner.footer_unlocked":
     "You are signed in as the site owner. Your catalogue changes (years, singers, rhythm, BPM, added songs and cortinas, matches, artwork) also go to the shared catalogue in the repository, merged every few hours. Other DJs' changes never do.",
   "owner.footer_locked":
@@ -3905,6 +3910,8 @@ export const en = {
   "routes.invalid_json": "Invalid JSON",
   "routes.link_your_tdj_server_under_settings":
     "Link your T-DJ server under Settings → Connections to use this.",
+  "routes.pipedream_needs_server":
+    "Pipedream Connect needs a server's secret, so the apps do not offer it. Use your own Client ID or app key in Settings → Connections.",
   "routes.method_not_allowed": "Method not allowed",
   "routes.not_found": "Not found",
   "routes.not_logged_in_with_spotify": "Not logged in with Spotify",
@@ -6813,7 +6820,7 @@ export const en = {
   "guide.footer":
     "One row per service. What you paste stays on this device and goes only to that service, never to a T-DJ server.",
   "guide.footer_app":
-    "One row per service. What you paste stays in this device's Keychain and goes only to that service.",
+    "One row per service. What you paste stays in this device's Keychain and goes only to that service. Every service works with your own Client ID, app key or API key; nothing of T-DJ's author is needed. Pipedream Connect is not in the apps: it needs a server's secret.",
   "guide.state.connected": "Connected",
   "guide.state.needs_setup": "Needs setup",
   "guide.state.optional": "Optional",
