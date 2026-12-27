@@ -4136,6 +4136,8 @@ export const en = {
   "shareSheet.send_the_whole_night_to_another": "Send the whole night to another DJ or device",
   "shareSheet.several_djs_edit_one_night_live": "Several DJs edit one night live",
   "shareSheet.share": "Share…",
+  "shareSheet.send_file": "Send the file",
+  "shareSheet.send_file_sub": "The whole night as a .tdjnight, by Messages, Mail or AirDrop. Opens in T-DJ.",
   "shareSheet.share_a_code_every_dj_sees": "Share a code, every DJ sees each edit",
   "shareSheet.share_this_night": "Share this night",
   "shareSheet.show_a_code": "Show a code",

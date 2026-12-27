@@ -4343,6 +4343,9 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "shareSheet.send_the_whole_night_to_another": "Bütün geceyi başka bir DJ'e ya da cihaza gönderin",
   "shareSheet.several_djs_edit_one_night_live": "Birkaç DJ tek bir geceyi canlı düzenler",
   "shareSheet.share": "Paylaş…",
+  "shareSheet.send_file": "Dosyayı gönder",
+  "shareSheet.send_file_sub":
+    "Gecenin tamamı .tdjnight olarak, Mesajlar, Mail ya da AirDrop ile. T-DJ'de açılır.",
   "shareSheet.share_a_code_every_dj_sees": "Bir kod paylaşın, her DJ her düzenlemeyi görür",
   "shareSheet.share_this_night": "Bu geceyi paylaş",
   "shareSheet.show_a_code": "Kod göster",
