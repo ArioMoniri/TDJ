@@ -139,9 +139,14 @@ async function corners(
   expect(checked, `${label}: at least one corner inside the viewport`).toBeGreaterThan(0);
 }
 
-/** The element's material lives on its `::after` layer (round 7) and still blurs. */
+/** The element's material lives on its `::after` layer (round 7) and still blurs; where Glisse bends the backdrop
+ * (Chromium, `data-refracts="bend"`) the frost is on its glass layer instead, and the `::after` keeps the tint. */
 async function hasMaterial(loc: Locator, label: string) {
-  const bf = await loc.evaluate((el) => getComputedStyle(el, "::after").backdropFilter);
+  const bf = await loc.evaluate((el) =>
+    el.getAttribute("data-refracts") === "bend"
+      ? getComputedStyle(el.querySelector(":scope > .glass-refraction") ?? el).backdropFilter
+      : getComputedStyle(el, "::after").backdropFilter,
+  );
   expect(bf, `${label}: material layer`).toMatch(/blur/);
 }
 
