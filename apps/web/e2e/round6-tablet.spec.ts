@@ -116,7 +116,10 @@ test("the top bar never covers the score header and never overlaps itself", asyn
   await page.waitForTimeout(400);
   const children = await bar.evaluate((el) => {
     const r = el.getBoundingClientRect();
-    const kids = [...el.children].map((c) => c.getBoundingClientRect());
+    // the Glisse glass layer (GlassRefraction.tsx) fills the pill behind its pieces: not one of them
+    const kids = [...el.children]
+      .filter((c) => !c.classList.contains("glass-refraction"))
+      .map((c) => c.getBoundingClientRect());
     return {
       box: { x: r.x, y: r.y, width: r.width, height: r.height },
       scroll: el.scrollWidth - el.clientWidth,
