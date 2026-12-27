@@ -324,7 +324,7 @@ test.describe("iPhone 15 Pro", () => {
     browser,
   }) => {
     test.setTimeout(200_000);
-    // the empty page: one compact floating Compose, clear of the tab capsule
+    // the empty page: one full-width floating Compose, clear of the tab capsule
     {
       const { ctx, page } = await open(browser, dev("iPhone 15 Pro"));
       await page.goto("/");
@@ -336,8 +336,8 @@ test.describe("iPhone 15 Pro", () => {
       for (const f of floating) {
         expect(f.bottom, "the floating action stays above the tab capsule").toBeLessThanOrEqual(tab.top);
         expect(f.h).toBeLessThanOrEqual(50);
-        // compact: not a full-width bar
-        expect(f.right - f.left).toBeLessThan(page.viewportSize()!.width * 0.75);
+        // 2026-12 (the owner: "better placed"): the one prominent action spans the width, in thumb reach
+        expect(f.right - f.left).toBeGreaterThan(page.viewportSize()!.width * 0.85);
       }
       const title = await page
         .getByTestId("page-title")
