@@ -415,7 +415,7 @@ export const GUIDES: readonly Guide[] = [
     ),
     who: en("A self-deployer who wants DJs to sign in without creating a Spotify app each."),
     limits: en(
-      "Development Mode: 5 listed users per Spotify app, and the app's owner needs Premium. Extended quota: organisations with 250,000+ monthly users only.",
+      "Personal tier (formerly Development Mode): the owner plus 5 listed users per Spotify app, and the owner needs Premium. Business tier (formerly extended quota, 2026-12): a registered business with KYB verification; the 250,000-user threshold is gone.",
     ),
     steps: [
       {

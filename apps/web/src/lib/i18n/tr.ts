@@ -1904,7 +1904,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
     "Settings → User Management içinde, giriş yaptığın Spotify hesabının e-postası yazıyor. Spotify bunu spotify.com/account adresinde Profili düzenle altında gösterir; Apple, Google veya Facebook e-postandan farklı olabilir.",
   "connectors.app_check_premium": "Uygulamayı oluşturan Spotify hesabında Premium var.",
   "connectors.app_check_one_app":
-    "Development Mode, bir Spotify geliştirici hesabına tek uygulama izin verir: burada kayıtlı Client ID o uygulamanın, Basic Information'dan kopyalanmış olanı.",
+    "Personal katmanı (eski adıyla Development Mode), bir Spotify geliştirici hesabına tek uygulama izin verir: burada kayıtlı Client ID o uygulamanın, Basic Information'dan kopyalanmış olanı.",
   "connectors.app_check_wait": "Bir değişiklikten sonra birkaç dakika bekle, sonra Yeniden dene'ye bas.",
   "connectors.app_refused_footer":
     "Spotify küçük bir uygulamanın listelenmiş 5 kişiyi kabul etmesine izin verir ve uygulamanın sahibi olan hesapta Premium gerekir. T-DJ'de bir sorun yok.",
@@ -2014,7 +2014,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "connections.spotify.unlocks":
     "Gecelerini Spotify çalma listesi olarak oluşturur, bir tandayı dinlerken ve Kabin'de tam parçaları çalar, her şarkının tam olarak o kaydını bulur.",
   "connections.spotify.limits":
-    "Geliştirme modundaki bir Spotify uygulaması, her biri e-postayla eklenen 5 kişiyi kabul eder. Daha fazlası için Spotify'ın genişletilmiş kotası gerekir; bunu yalnızca aylık 250.000 kullanıcısı olan kuruluşlar alabilir.",
+    "Personal katmanındaki (eski adıyla Geliştirme modu) bir Spotify uygulaması, sahibini ve her biri e-postayla eklenen 5 kişiyi daha kabul eder. Diğer herkes için Spotify'ın Business katmanı gerekir; bunu yalnızca kayıtlı ve doğrulanmış bir işletme alabilir.",
   "connections.spotify.where":
     "Kendi Spotify uygulamanı Hesaplar ve servisler → Spotify → Gelişmiş'e eklersin (istemci kimliği; gizli anahtar gerekmez).",
   "connections.spotify.step1":
@@ -2206,7 +2206,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "spotify_own.fix_client":
     "Client ID'yi kontrol edin: uygulamanızın Basic Information sayfasından yeniden kopyalayın (32 harf ve rakam) ve uygulamanın silinmediğinden emin olun.",
   "spotify_own.fix_premium":
-    "Şubat 2026'dan beri Development Mode'daki bir uygulama yalnızca sahibinin (onu oluşturan hesabın) Spotify Premium'u varken çalışır.",
+    "Şubat 2026'dan beri Personal katmanındaki (Development Mode) bir uygulama yalnızca sahibinin (onu oluşturan hesabın) Spotify Premium'u varken çalışır.",
   "spotify_own.fix_not_listed":
     "Spotify uygulamanızda → User Management bölümüne, giriş yaptığınız Spotify hesabının adını ve tam e-postasını ekleyin (en çok 5 kullanıcı).",
   "spotify_own.fix_denied": "Spotify'a izin verilmedi: yeniden giriş yapıp Agree'ye basın.",

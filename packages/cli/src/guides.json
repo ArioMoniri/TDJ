@@ -380,7 +380,7 @@
     "title": "Spotify: your server's own “Log in with Spotify”",
     "gives": "“Log in with Spotify” for every DJ of your server: playlists, full tracks in Listen, ISRC matching.",
     "who": "A self-deployer who wants DJs to sign in without creating a Spotify app each.",
-    "limits": "Development Mode: 5 listed users per Spotify app, and the app's owner needs Premium. Extended quota: organisations with 250,000+ monthly users only.",
+    "limits": "Personal tier (formerly Development Mode): the owner plus 5 listed users per Spotify app, and the owner needs Premium. Business tier (formerly extended quota, 2026-12): a registered business with KYB verification; the 250,000-user threshold is gone.",
     "console": "https://developer.spotify.com/dashboard",
     "steps": [
       {
