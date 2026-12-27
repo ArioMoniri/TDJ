@@ -2,7 +2,7 @@ name: Release apps
 # One linked release: one commit, one tag, one version (root package.json, scripts/release/version.mjs) for
 # the macOS DMG (Developer ID, notarised) on a GitHub Release as TDJ-macOS.dmg + updater latest.json, the Mac App
 # Store pkg and the iOS IPA (iPhone + iPad) to TestFlight, and the web app deployed from the same commit
-# (deploy-aws.yml, `web` input; on by default for tags); App Review submission runs in the same
+# (deploy-aws.yml, `web` input; off unless asked); App Review submission runs in the same
 # run (secrets: repository secrets). macOS minutes are spent only here, only on v* tags or a manual run, in ONE job that runs the same
 # script as a rented Mac (scripts/release/mac-build.sh). docs/RELEASING.md explains every step and the cost.
 on:
@@ -207,7 +207,7 @@ jobs:
   web:
     # the web app from the same commit, so web and apps report one version (deploy-aws.yml checks /api/version)
     needs: [version, apple]
-    if: inputs.web || startsWith(github.ref, 'refs/tags/v')
+    if: inputs.web
     uses: ./.github/workflows/deploy-aws.yml
     with:
       commit: ${{ github.sha }}

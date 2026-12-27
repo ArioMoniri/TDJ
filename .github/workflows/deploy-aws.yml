@@ -6,8 +6,12 @@ on:
     inputs:
       stage: { description: "SST stage", default: "production", required: true }
       commit: { description: "Commit SHA to deploy (default: branch head)", default: "", required: false }
-  push:
-    branches: [main]
+      action:
+        description: "deploy, or remove (tears the stage down; type the stage name in confirm)"
+        type: choice
+        options: [deploy, remove]
+        default: deploy
+      confirm: { description: "For remove: the stage name again", default: "", required: false }
   # release-apps.yml deploys the web from the release commit, so web and apps share one version
   workflow_call:
     inputs:
@@ -44,7 +48,16 @@ jobs:
           # a repository variable (tdj init --github sets it); a fork may keep it as a secret instead
           role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN || secrets.AWS_DEPLOY_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION || 'us-east-1' }}
+      - name: Remove the stage (stops its AWS costs)
+        if: ${{ inputs.action == 'remove' }}
+        env:
+          STAGE: ${{ inputs.stage }}
+          CONFIRM: ${{ inputs.confirm }}
+        run: |
+          [ "$CONFIRM" = "$STAGE" ] || { echo "::error::type the stage name ($STAGE) in confirm to remove it"; exit 1; }
+          TDJ_ALLOW_REMOVE=1 npx sst remove --stage "$STAGE"
       - name: Deploy with SST
+        if: ${{ inputs.action != 'remove' }}
         run: npx sst deploy --stage ${{ inputs.stage || 'production' }}
         env:
           # Settings -> About and /api/version report this commit (the root package.json has the version)
