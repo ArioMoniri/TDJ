@@ -68,7 +68,7 @@ function pixelAt(buf: Buffer, x: number, y: number): number[] {
   return [out[o]!, out[o + 1]!, out[o + 2]!];
 }
 
-test("phone: one compact Compose above the tab bar, then the set's actions in the navigation bar at the top, middle and bottom; ••• opens Tell the DJ", async ({
+test("phone: one full-width Compose above the tab bar, then the set's actions in the navigation bar at the top, middle and bottom; ••• opens Tell the DJ", async ({
   browser,
 }) => {
   // wave 4 (iOS 26): the full-width Regenerate / Export bar stacked on the tab bar is gone. No set: one compact
@@ -83,7 +83,12 @@ test("phone: one compact Compose above the tab bar, then the set's actions in th
   const composeBtn = page.getByTestId("bar-compose");
   const c = (await composeBtn.boundingBox())!;
   expect(c.height).toBe(50);
-  expect(c.width).toBeLessThan(page.viewportSize()!.width * 0.75);
+  // 2026-12 (the redesign, approved by the owner): the phone's Compose is now one full-width capsule over the
+  // content column (it was a compact trailing capsule under 75 % of the width); it stays inside the screen's margins
+  const vw = page.viewportSize()!.width;
+  expect(c.width).toBeGreaterThan(vw * 0.75);
+  expect(c.x).toBeGreaterThanOrEqual(0);
+  expect(c.x + c.width).toBeLessThanOrEqual(vw);
   expect(c.y + c.height).toBeLessThanOrEqual((await tab.boundingBox())!.y);
   // under a sheet the floating Compose leaves the screen
   await tab.getByTestId("tab-more").click();

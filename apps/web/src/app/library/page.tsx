@@ -10,7 +10,7 @@ import { SEARCH_FOCUS_EVENT } from "@/components/Nav";
 import { NightCover } from "@/components/NightCover";
 import { PageHeader } from "@/components/PageHeader";
 import { Sheet } from "@/components/Sheet";
-import { orchestraLabel } from "@/components/search/SearchChips";
+import { orchestraLabel, singerLabel } from "@/components/search/SearchChips";
 import { SectionAction, Shelf, ShelfSkeleton } from "@/components/ui/Shelf";
 import { SmartSearchField, SmartSearchResults } from "@/components/ui/SmartSearch";
 import { orchestraPlaceholder } from "@/lib/artwork";
@@ -53,6 +53,10 @@ export default function Library() {
   const [meta, setMeta] = useState<Meta | null>(null);
   const [showAll, setShowAll] = useState(false);
   const [grouped, setGrouped] = useState(false);
+  // 2026-12 (Search as a music app groups it): how many orchestra / singer rows the result sections show
+  const [moreOrch, setMoreOrch] = useState(false);
+  const [moreSing, setMoreSing] = useState(false);
+  const phone = useMediaQuery("(max-width: 599.98px)");
   const [recent, setRecent] = useState<string[]>([]);
   const [findAt, setFindAt] = useState<{ i: number; n: number }>({ i: -1, n: 0 });
   const memory = useStore((s) => s.memory);
@@ -191,7 +195,50 @@ export default function Library() {
       }}
     />
   );
+  const cats = (
+    <nav className="library-cats" aria-label={tx("library.library")} data-testid="library-cats">
+      <Group>
+        <Row
+          tile={<Clock size={22} strokeWidth={2} className="library-cat-glyph" aria-hidden />}
+          label={tx("navItems.history")}
+          href="/history"
+          chevron
+          data-testid="library-cat-nights"
+        />
+        <Row
+          tile={<Users size={22} strokeWidth={2} className="library-cat-glyph" aria-hidden />}
+          label={tx("library.orchestras")}
+          onClick={() => setShowAll(true)}
+          chevron
+          data-testid="library-cat-orchestras"
+        />
+        <Row
+          tile={<Database size={22} strokeWidth={2} className="library-cat-glyph" aria-hidden />}
+          label={tx("navItems.database")}
+          href="/database"
+          chevron
+          data-testid="library-cat-database"
+        />
+        <Row
+          tile={<ListPlus size={22} strokeWidth={2} className="library-cat-glyph" aria-hidden />}
+          label={tx("import.entry")}
+          href="/import"
+          chevron
+          data-testid="library-cat-import"
+        />
+      </Group>
+    </nav>
+  );
   const total = data?.total ?? 0;
+  const facets = searching ? data?.facets : undefined;
+  const orchFacets = (facets?.orchestra ?? []).filter((o) => o.count > 0);
+  const singFacets = (facets?.singer ?? []).filter((o) => o.count > 0);
+  const TOP = 4;
+  const sectionHead = (label: string, testId: string) => (
+    <div role="presentation" className="search-section-head" data-testid={testId}>
+      {label}
+    </div>
+  );
   // group heads: where the orchestra changes in the shown list
   const groupOf = (i: number) =>
     grouped && order[i] && (i === 0 || order[i - 1]!.song.orchestraId !== order[i]!.song.orchestraId)
@@ -210,7 +257,6 @@ export default function Library() {
             singers: fmtNumber(meta.meta.singers),
           })
         }
-        inBar={search()}
         trailing={
           // 2026-11: Import a playlist (app/import)
           <Link
@@ -224,8 +270,12 @@ export default function Library() {
           </Link>
         }
       >
-        {search("mt-3", true)}
+        {/* 2026-12: the field is pinned under the large title (sticky; the glass is on this control bar only) */}
+        <div className="library-search-pin" data-testid="library-search-pin">
+          {search("", true)}
+        </div>
       </PageHeader>
+      {!searching && phone && cats}
       <PlayListContext.Provider value={resultList}>
         <SmartSearchResults
           s={s}
@@ -248,8 +298,18 @@ export default function Library() {
           renderVersion={(v, ctx) => {
             if (!v.hit) return null;
             const g = groupOf(ctx.index);
+            // Top Results (the first few), then Songs; by work (a title complete) the works are the sections
+            const head =
+              grouped || s.works
+                ? null
+                : ctx.index === 0
+                  ? sectionHead(tx("library.top_results"), "library-section-top")
+                  : ctx.index === TOP
+                    ? sectionHead(tx("library.songs"), "library-section-songs")
+                    : null;
             return (
               <div role="presentation">
+                {head}
                 {g && (
                   <div
                     role="presentation"
@@ -273,42 +333,75 @@ export default function Library() {
           }}
         />
       </PlayListContext.Provider>
+      {searching && orchFacets.length > 1 && (
+        <Group
+          className="library-section"
+          header={
+            <span className="flex items-center justify-between">
+              {tx("library.orchestras")}
+              {orchFacets.length > 5 && (
+                <button
+                  type="button"
+                  className="btn-plain min-h-11 normal-case"
+                  aria-expanded={moreOrch}
+                  onClick={() => setMoreOrch((m) => !m)}
+                  data-testid="library-section-orchestras-all"
+                >
+                  {tx("library.see_all")}
+                </button>
+              )}
+            </span>
+          }
+          data-testid="library-section-orchestras"
+        >
+          {orchFacets.slice(0, moreOrch ? undefined : 5).map((o) => (
+            <Row
+              key={o.key}
+              label={orchestraLabel(o.label ?? o.key)}
+              value={fmtNumber(o.count)}
+              chevron
+              onClick={() => s.setFilters({ ...s.filters, orchestraIds: [o.key] })}
+            />
+          ))}
+        </Group>
+      )}
+      {searching && singFacets.length > 1 && (
+        <Group
+          className="library-section"
+          header={
+            <span className="flex items-center justify-between">
+              {tx("library.singers")}
+              {singFacets.length > 5 && (
+                <button
+                  type="button"
+                  className="btn-plain min-h-11 normal-case"
+                  aria-expanded={moreSing}
+                  onClick={() => setMoreSing((m) => !m)}
+                  data-testid="library-section-singers-all"
+                >
+                  {tx("library.see_all")}
+                </button>
+              )}
+            </span>
+          }
+          data-testid="library-section-singers"
+        >
+          {singFacets.slice(0, moreSing ? undefined : 5).map((o) => (
+            <Row
+              key={o.key}
+              label={singerLabel(o.key)}
+              value={fmtNumber(o.count)}
+              chevron
+              onClick={() => s.setFilters({ ...s.filters, singers: [o.key] })}
+            />
+          ))}
+        </Group>
+      )}
       {!searching && (
         <>
           {/* 2026-12 (the Library as a music library opens): the categories first, a tinted glyph, the name and a
               chevron each — nights, orchestras, the catalogue, an import — then the shelves */}
-          <nav className="library-cats" aria-label={tx("library.library")} data-testid="library-cats">
-            <Group>
-              <Row
-                tile={<Clock size={22} strokeWidth={2} className="library-cat-glyph" aria-hidden />}
-                label={tx("navItems.history")}
-                href="/history"
-                chevron
-                data-testid="library-cat-nights"
-              />
-              <Row
-                tile={<Users size={22} strokeWidth={2} className="library-cat-glyph" aria-hidden />}
-                label={tx("library.orchestras")}
-                onClick={() => setShowAll(true)}
-                chevron
-                data-testid="library-cat-orchestras"
-              />
-              <Row
-                tile={<Database size={22} strokeWidth={2} className="library-cat-glyph" aria-hidden />}
-                label={tx("navItems.database")}
-                href="/database"
-                chevron
-                data-testid="library-cat-database"
-              />
-              <Row
-                tile={<ListPlus size={22} strokeWidth={2} className="library-cat-glyph" aria-hidden />}
-                label={tx("import.entry")}
-                href="/import"
-                chevron
-                data-testid="library-cat-import"
-              />
-            </Group>
-          </nav>
+          {!phone && cats}
           {/* 2026-12 (the redesign of the browsing pages): the Library opens on its peers — the orchestras as a
               shelf of round monograms (a tap searches the orchestra, as its row did), then the DJ's recent nights
               by their covers — in place of a 30-row list under an empty-state drawing */}

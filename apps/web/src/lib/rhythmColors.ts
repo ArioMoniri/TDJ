@@ -12,25 +12,25 @@ export const RHYTHM_TOKENS: Record<Rhythm, { solid: string; fg: string; bg: stri
     solid: "var(--rhythm-tango)",
     fg: "var(--rhythm-tango-fg)",
     bg: "var(--rhythm-tango-bg)",
-    hex: "#b3264f",
+    hex: "#a10c41",
   },
   vals: {
     solid: "var(--rhythm-vals)",
     fg: "var(--rhythm-vals-fg)",
     bg: "var(--rhythm-vals-bg)",
-    hex: "#0f766e",
+    hex: "#206e7a",
   },
   milonga: {
     solid: "var(--rhythm-milonga)",
     fg: "var(--rhythm-milonga-fg)",
     bg: "var(--rhythm-milonga-bg)",
-    hex: "#4b45c6",
+    hex: "#434bd4",
   },
   cortina: {
     solid: "var(--rhythm-cortina)",
     fg: "var(--rhythm-cortina-fg)",
     bg: "var(--rhythm-cortina-bg)",
-    hex: "#636366",
+    hex: "#625e59",
   },
 };
 export const STAGE_TOKENS: Record<Stage, string> = {

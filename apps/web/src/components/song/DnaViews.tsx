@@ -100,9 +100,22 @@ export function SongDnaView({ id }: { id: string }) {
       data-testid="song-dna"
       data-song={d.song.id}
     >
-      <header className="dna-hero dna-hero-song mt-2 flex items-start gap-4">
+      {/* 2026-12 (the song page drawn as the artist pages are): the artwork centred over its colour wash, the title
+          large under it, Play / Shuffle over every recording of the work, then the sections as before */}
+      <header
+        className="dna-hero dna-hero-song mt-2 flex items-center gap-4"
+        data-testid="dna-hero"
+        style={{ ["--hero" as string]: orchestraPlaceholder(d.song.orchestraId, d.song.orchestra).from }}
+      >
         {me && (
-          <Artwork src={null} song={me} orchestra={me.orchestra} orchestraId={me.orchestraId} size="l" />
+          <Artwork
+            src={null}
+            song={me}
+            orchestra={me.orchestra}
+            orchestraId={me.orchestraId}
+            size="l"
+            className="dna-hero-art"
+          />
         )}
         <div className="min-w-0 flex-1">
           <p className="text-footnote uppercase tracking-wide text-[var(--label-2)]">{t("song.song_dna")}</p>
@@ -130,6 +143,15 @@ export function SongDnaView({ id }: { id: string }) {
           </div>
         </div>
       </header>
+      {Object.keys(d.sides).length > 0 && (
+        <HeroPlay
+          songs={sidesFor(
+            d.recordings.filter((r) => d.sides[r.id]),
+            d.sides,
+          )}
+          label={d.work.title}
+        />
+      )}
       <div className="dna-stats">
         <Stat value={d.work.count} label={t("song.dna_recordings")} />
         <Stat value={d.work.orchestras} label={t("song.dna_orchestras")} />

@@ -3231,6 +3231,9 @@ export const en = {
   "library.search_recordings": "Search {songs} recordings",
   "library.search_the_library": "Search the library",
   "library.see_all": "See all",
+  "library.top_results": "Top Results",
+  "library.songs": "Songs",
+  "library.singers": "Singers",
   "library.sorted_by_how_many_recordings_the": "Sorted by how many recordings the catalogue holds.",
   "library.the_number_beside_an_orchestra_is":
     "The number beside an orchestra is how many of its recordings the catalogue holds.",
