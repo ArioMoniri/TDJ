@@ -6,8 +6,8 @@ import { ComposeLabel } from "./ComposeNarrative";
 /**
  * Phone primary action (wave 4). iOS 26 keeps a page's actions in its navigation bar: once a set exists, Regenerate
  * and Export are icon buttons there (Composer.tsx) and nothing floats over the content. Before the first set, the
- * one compact floating action is "Compose the night": a 50 pt capsule sized to its label at the trailing edge,
- * 10 pt above the tab capsule, never a full-width bar stacked on it. It leaves the screen under sheets and the
+ * one floating action is "Compose the night": a full-width 50 pt prominent capsule in thumb reach, 10 pt above
+ * the tab capsule (2026-12, the owner: "better placed"; it was a small capsule at the trailing edge). It leaves the screen under sheets and the
  * mini-player. Transform/opacity only.
  */
 export function PrimaryBar({
@@ -29,7 +29,7 @@ export function PrimaryBar({
   const show = !hidden;
   return (
     <div
-      className="fixed right-[max(1rem,env(safe-area-inset-right,0px))] bottom-[calc(var(--chrome-stack)+10px)] z-30 sm:hidden"
+      className="fixed right-[max(1rem,env(safe-area-inset-right,0px))] left-[max(1rem,env(safe-area-inset-left,0px))] bottom-[calc(var(--chrome-stack)+10px)] z-30 sm:hidden"
       data-testid="primary-bar"
       data-hidden={hidden || undefined}
       aria-hidden={!show || undefined}
@@ -45,7 +45,7 @@ export function PrimaryBar({
         type="button"
         onClick={onCompose}
         disabled={busy}
-        className="btn btn-primary h-[var(--fab-h)] min-h-0 max-w-[calc(100vw-2rem)] px-5 shadow-[0_6px_20px_rgb(0_0_0/0.18)]"
+        className="btn btn-primary h-[var(--fab-h)] min-h-0 w-full px-5 text-[17px] font-semibold shadow-[0_6px_20px_rgb(0_0_0/0.18)]"
         animate={errorNudge}
         transition={{ duration: 0.28, ease: EASE.inOut }}
         data-testid="bar-compose"
