@@ -300,11 +300,15 @@ function Body({
         aria-label={t("song.now_playing")}
         data-testid="now-view"
         data-tab={tab}
-        data-art={art ? "" : undefined}
-        style={art ? ({ "--now-art": `${art[0]} ${art[1]} ${art[2]}` } as CSSProperties) : undefined}
       >
         {/* the artwork's own colour behind everything (a flat gradient: no blur, nothing per frame) */}
-        <div className="now-bg" aria-hidden />
+        <div
+          className="now-bg"
+          aria-hidden
+          data-art={art ? "" : undefined}
+          // on the backdrop, never on the view: the view's own style is the drag's (transform only)
+          style={art ? ({ "--now-art": `${art[0]} ${art[1]} ${art[2]}` } as CSSProperties) : undefined}
+        />
         <div className="now-view-bar" data-tauri-drag-region inert={closing}>
           <button
             type="button"
