@@ -277,3 +277,58 @@ html:is([data-sidebar-animating], [data-sidebar-resizing]) .nav-group-glass::bef
   backdrop-filter: none;
   background: var(--fill-4);
 }
+
+/* 8. Glisse (github.com/0kzh/glisse, MIT): its `<Glass>` laid under a host's content by GlassRefraction.tsx.
+   `[data-refracts="bend"]` (Chromium): the layer refracts the backdrop at its rim with a light frost, and the host's
+   material layer keeps only its tint, so nothing blurs the bend away. `[data-refracts="rim"]` (WebKit/WKWebView,
+   Firefox; sheets, the mini player and the tab lens everywhere): the host keeps its CSS frost and the layer paints only
+   Glisse's lit rim over it. Gone in the Booth, under Battery saver, Reduce transparency and Increase contrast; no
+   filter while the sidebar slides or resizes. All keyed on attributes of <html> or the host, never :has(). */
+.glass-refraction.lg-glass {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background-color: transparent;
+  box-shadow: none;
+  --lg-blur: 4px;
+  --lg-saturate: 1.7;
+}
+.glass-refraction.lg-glass[data-rim] {
+  box-shadow: none;
+}
+[data-refracts="rim"] > .glass-refraction.lg-glass,
+html:is([data-sidebar-animating], [data-sidebar-resizing]) .glass-refraction.lg-glass {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* the sheet's material and the lens sit under their content; the rim goes over the material */
+.sheet-material > .glass-refraction.lg-glass,
+.tab-lens > .glass-refraction.lg-glass {
+  z-index: 0;
+}
+/* the toolbar group's capsule is its ::before, 4 px inside the 44 px targets */
+.nav-group-glass > .glass-refraction.lg-glass {
+  inset: 4px;
+  border-radius: 999px;
+}
+.bar-edge[data-scrolled] .nav-group-glass > .glass-refraction.lg-glass,
+html:is([data-booth], [data-booth-live]) .glass-refraction.lg-glass,
+:root:is(.power-saver, .reduce-glass) .glass-refraction.lg-glass {
+  display: none;
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass-refraction.lg-glass {
+    display: none;
+  }
+}
+@media (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) {
+  html:not([data-booth], [data-booth-live], .power-saver, .reduce-glass)
+    [data-refracts="bend"]:not(.nav-group-glass)::after,
+  html:not([data-booth], [data-booth-live], .power-saver, .reduce-glass)
+    .nav-group-glass[data-refracts="bend"]::before {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

@@ -4,6 +4,7 @@ import { LayoutGroup, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { GlassRefraction } from "@/components/GlassRefraction";
 import { haptic } from "@/lib/haptics";
 import { useFitLevel, useScrollDirection } from "@/lib/hooks";
 import { getLocale, t } from "@/lib/i18n";
@@ -75,7 +76,9 @@ function MobileTab({
           className="tab-lens"
           transition={LENS}
           aria-hidden
-        />
+        >
+          <GlassRefraction mode="rim" />
+        </motion.span>
       )}
       <span className="tab-ico relative grid h-6 w-6 place-items-center">
         {/* two stacked weights, cross-faded: stroke-width is not animatable via CSS on SVG in all engines */}
@@ -316,6 +319,7 @@ export function Nav() {
           data-testid="nav-pill"
           data-fit={fit}
         >
+          <GlassRefraction />
           <Link
             href="/"
             className="flex min-h-11 min-w-11 shrink-0 items-center gap-2.5 pl-1"
@@ -378,6 +382,7 @@ export function Nav() {
             opacity: hidden ? 0 : 1,
           }}
         >
+          <GlassRefraction />
           {PHONE_TABS.map((it, i) => (
             <MobileTab
               key={it.href}
@@ -433,6 +438,7 @@ export function Nav() {
               document.getElementById(searchId)?.scrollIntoView({ block: "center", behavior: "smooth" });
             }}
           >
+            <GlassRefraction />
             <Search size={22} strokeWidth={2} />
           </button>
         )}
