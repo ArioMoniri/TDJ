@@ -375,9 +375,9 @@ test.describe("phone 390 × 844", () => {
           overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
         };
       });
+    // the sheet's controls settle over a few frames: poll until every target is ≥ 44 px, then read the rest
     await expect.poll(async () => (await measure()).small, { timeout: 5000 }).toEqual([]);
     const s = await measure();
-    expect(s.small).toEqual([]);
     expect(s.wide).toBe(0);
     expect(s.overflow).toBe(0);
     await page.getByRole("button", { name: "Done" }).tap();
