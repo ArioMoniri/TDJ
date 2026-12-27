@@ -26,7 +26,7 @@ describe("names as printed", () => {
   it("duets in full with “&”", () => {
     expect(singerDisplay("C. Dante - J. Martel")).toBe("Carlos Dante & Julio Martel");
     expect(singerDisplay("Lita Morales - H. Lagos")).toBe("Lita Morales & Horacio Lagos");
-    expect(singerDisplay("Angel Vargas")).toBe("Angel Vargas");
+    expect(singerDisplay("Roberto Rufino")).toBe("Roberto Rufino");
     expect(singerDisplay(null)).toBeNull();
   });
   it("a stored key reads with its accents, a duet key in full", () => {
@@ -67,4 +67,14 @@ describe("the catalogue's rhythm of La Cumparsita's sung versions", () => {
     const left = catalog.songs.filter((s) => /cumparsita/i.test(s.title) && s.rhythm !== "tango");
     expect(left.map((s) => s.orchestra)).toEqual(["Fondo Musical"]);
   }, 600000);
+});
+
+describe("2026-12: a singer's Spanish given name keeps its accent when printed", () => {
+  it("reads “Ángel Vargas” for the discography's “Angel Vargas”, in a duet too; other names unchanged", () => {
+    expect(singerDisplay("Angel Vargas")).toBe("Ángel Vargas");
+    expect(singerDisplay("Angel Vargas - Roberto Rufino")).toBe("Ángel Vargas & Roberto Rufino");
+    expect(singerDisplay("Roberto Rufino")).toBe("Roberto Rufino");
+    expect(singerDisplay("Angela Ramos")).toBe("Angela Ramos");
+    expect(singerDisplay(null)).toBe(null);
+  });
 });

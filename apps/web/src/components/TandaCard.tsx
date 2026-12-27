@@ -44,7 +44,7 @@ import { TrackRow } from "./TrackRow";
 import { NowBars } from "./ui/NowPlaying";
 import { TandaArt } from "./ui/TandaArt";
 import { TandaPlayCover } from "./ui/TandaPlay";
-import { isMixedTanda, TandaTypeBadge } from "./ui/TandaTypeBadge";
+import { isMixedTanda, rhythmWord, TandaTypeBadge } from "./ui/TandaTypeBadge";
 import { Tip, useTip } from "./ui/Tip";
 import { useDragReorder } from "./ui/useDragReorder";
 
@@ -214,9 +214,10 @@ function TandaCardImpl({
   const editable = !readOnly && !t.locked;
   const insertSong = useCallback((at: number) => onInsertSong?.(i, at), [onInsertSong, i]);
   const removeSong = useCallback((k: number) => onRemoveSong?.(i, k), [onRemoveSong, i]);
+  // 2026-12 (the testers: "Alberto Castillo · 19…"): the years lead, so a cut line still says when
   const sub = [
-    singerDisplay(t.singer) ?? tx("tandaType.instrumental"),
     t.yearRange ? yr(t.yearRange[0], t.yearRange[1]) : null,
+    singerDisplay(t.singer) ?? tx("tandaType.instrumental"),
     PHASE[t.phase] ?? t.phase,
     t.locked ? lower(tx("tandaCard.locked")) : null,
   ]
@@ -339,7 +340,7 @@ function TandaCardImpl({
                 <FitText text={orchestraName(t)} />
               </h3>
               <span className="text-subhead block min-w-0 text-[var(--label-2)]">
-                <span className="sr-only">{t.rhythm} · </span>
+                <span className="sr-only">{rhythmWord(t.rhythm)} · </span>
                 <FitText text={sub} testId="tanda-sub" />
               </span>
               <span className="mt-0.5 flex flex-wrap items-center gap-1.5">

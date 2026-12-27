@@ -193,7 +193,10 @@ test("find on services: the sheet lists mocked candidates, Use this stores the c
       : route.continue(),
   );
   await compose(page);
-  await page.getByRole("button", { name: "Track 1 actions" }).first().click();
+  await page
+    .getByRole("button", { name: /^More for / })
+    .first()
+    .click();
   await page.getByRole("menuitem", { name: "Find on services…" }).click();
   const sheet = page.getByTestId("resolve-sheet");
   await expect(sheet).toBeVisible();

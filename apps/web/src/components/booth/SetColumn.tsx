@@ -1,5 +1,5 @@
 "use client";
-import { bypassedTandas } from "@tdj/core";
+import { bypassedTandas, singerDisplay } from "@tdj/core";
 import {
   Ban,
   BetweenHorizontalEnd,
@@ -41,7 +41,7 @@ import { BpmKey } from "../ui/BpmKey";
 import { EraBadge } from "../ui/EraBadge";
 import { FitText } from "../ui/FitText";
 import { TandaPlayCover } from "../ui/TandaPlay";
-import { TandaTypeBadge } from "../ui/TandaTypeBadge";
+import { rhythmWord, TandaTypeBadge } from "../ui/TandaTypeBadge";
 import { FloorMenu, FloorReaction } from "./FloorReaction";
 import { PraiseTanda } from "./PraiseTanda";
 import { dragHandle } from "./reorder";
@@ -358,9 +358,9 @@ export function SetColumn({
                       tx("booth.setColumn.opening")
                     ) : t ? (
                       <>
-                        {`${g.tanda} · ${t.rhythm} · `}
+                        {`${g.tanda} · ${rhythmWord(t.rhythm)} · `}
                         {/* wave 3: names keep their Spanish capitals (no Turkish dotted İ) */}
-                        <span lang="es">{`${t.orchestra}${t.singer ? ` / ${t.singer}` : ""}`}</span>
+                        <span lang="es">{`${t.orchestra}${t.singer ? ` / ${singerDisplay(t.singer)}` : ""}`}</span>
                       </>
                     ) : (
                       tx("booth.setColumn.closing")

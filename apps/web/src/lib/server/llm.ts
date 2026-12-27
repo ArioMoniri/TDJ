@@ -155,7 +155,7 @@ export async function resolveAi(
   if (own.provider === "acp") return { ok: true, ai: own, shared: false };
   if (own.key) return { ok: true, ai: own, shared: false };
   const shared = await sharedAi();
-  if (!shared) return { ok: false, status: 401, error: "No API key. Add one in Settings → Models." };
+  if (!shared) return { ok: false, status: 401, error: "No API key. Add one in Settings → AI → Models." };
   const { id, setCookie } = await userFromRequest(req);
   const uidKey = `uid:${id}`;
   const addrKey = `addr:${clientKey(req)}`;
@@ -166,7 +166,7 @@ export async function resolveAi(
     return {
       ok: false,
       status: 429,
-      error: `You have used today's ${limit} reviews on the site owner's key. Try again tomorrow, or add your own key in Settings → Models.`,
+      error: `You have used today's ${limit} reviews on the site owner's key. Try again tomorrow, or add your own key in Settings → AI → Models.`,
       setCookie,
     };
   if (o.count !== false) {
@@ -227,7 +227,7 @@ export async function ask(a: AiCreds, req: ModelRequest): Promise<ModelReply> {
       maxTokens: req.maxTokens,
     });
   }
-  if (!a.key) throw new LlmError("No API key for this provider. Add one in Settings → Models.", 401);
+  if (!a.key) throw new LlmError("No API key for this provider. Add one in Settings → AI → Models.", 401);
   return providerFor(
     { provider: a.provider, key: a.key, model: a.model, workspace: a.workspace },
     { timeoutMs: MODEL_TIMEOUT_MS },

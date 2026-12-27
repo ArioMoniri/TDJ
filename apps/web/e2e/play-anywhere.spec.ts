@@ -261,7 +261,7 @@ for (const [name, opts] of DEVICES) {
       // Move up (the ••• menu): the 3rd goes to the 2nd place
       await rows
         .nth(2)
-        .getByRole("button", { name: /^Track \d+ actions$/ })
+        .getByRole("button", { name: /^More for / })
         .click();
       await page.getByRole("menuitem", { name: "Move up" }).click();
       await expect.poll(() => rowTitles(page, 1)).toEqual([before[3], before[1], before[0], before[2]]);

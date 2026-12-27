@@ -453,7 +453,8 @@ export const TrackRow = memo(function TrackRow({
             </span>
           )}
           <Menu
-            label={t("trackRow.track_actions", { n })}
+            // 2026-12 (the testers): named for its song, "More for Agua Florida" (its Swap… is inside)
+            label={t("songMenu.more_of", { title })}
             className="icon-btn-bare -my-2 -mr-3 h-11 w-11"
             icon={
               analysing ? (

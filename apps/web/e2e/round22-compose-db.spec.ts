@@ -93,7 +93,11 @@ test("search panel: filters, where a side sits tonight, add a side to a tanda", 
 test("swap sheet: the side in the chair, suggestions ranked by fit with artwork", async ({ page }) => {
   await openFeatured(page);
   const card = page.locator("#result [data-tanda]").first();
-  await card.locator("li[data-song]").nth(1).getByRole("button", { name: "Track 2 actions" }).click();
+  await card
+    .locator("li[data-song]")
+    .nth(1)
+    .getByRole("button", { name: /^More for / })
+    .click();
   await page.getByRole("menuitem", { name: "Swap…" }).click();
   const sheet = page.getByTestId("swap-sheet");
   await expect(sheet.getByTestId("swap-current")).toBeVisible();
