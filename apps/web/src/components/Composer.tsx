@@ -45,6 +45,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { GlassRefraction } from "@/components/GlassRefraction";
 import { FitText } from "@/components/ui/FitText";
 import { allowOrchestraAgain, avoidOrchestraAt } from "@/lib/avoid";
 import {
@@ -902,6 +903,7 @@ const SetupForm = memo(function SetupForm({
         aria-hidden={!dock || undefined}
         inert={!dock || undefined}
       >
+        <GlassRefraction />
         <FitText
           text={tx("composer.h_tandas", { p1: nightEraLabel({ options }), hours, tandasEst })}
           className="text-footnote min-w-0 flex-1 text-[var(--label-2)]"
@@ -2013,6 +2015,7 @@ export function Composer() {
                 share glyph for Export, •••); nothing floats over the set */}
             {hasPlaylist && !wide && playlist && (
               <span className="nav-group-glass -mr-1 flex items-center" data-testid="nav-actions">
+                <GlassRefraction />
                 <motion.button
                   type="button"
                   onClick={() => run()}

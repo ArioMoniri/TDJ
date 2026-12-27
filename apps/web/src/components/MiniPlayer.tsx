@@ -3,6 +3,7 @@ import { Pause, Play, SkipBack, SkipForward, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
+import { GlassRefraction } from "@/components/GlassRefraction";
 import { mediaUrl } from "@/lib/app/media";
 import { APP } from "@/lib/app/target";
 import { useDock } from "@/lib/dock/store";
@@ -262,6 +263,7 @@ export function MiniPlayerCard() {
           style={{ bottom: `var(--mini-bottom, ${offset})` }}
         >
           <style>{'@media (min-width: 600px){[data-testid="mini-player"]{--mini-bottom:1.5rem}}'}</style>
+          <GlassRefraction mode="rim" />
           <DockGrip />
           <div className="mini-row1 flex items-center gap-2">
             {stepper && (

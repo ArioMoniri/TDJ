@@ -3,6 +3,7 @@ import { X } from "lucide-react";
 import { AnimatePresence, usePresence } from "motion/react";
 import { type ReactNode, type RefObject, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { GlassRefraction } from "@/components/GlassRefraction";
 import { useMediaQuery } from "@/lib/hooks";
 import { lower, t as tx } from "@/lib/i18n";
 import { lockScroll } from "@/lib/scrollLock";
@@ -335,6 +336,7 @@ function SheetShell({
         }}
         {...drag}
       >
+        <GlassRefraction mode="rim" />
         {/* the handle: the grabber and the title bar drag the sheet both ways (useSheetDrag.ts) */}
         <div className="sheet-handle shrink-0" data-sheet-handle>
           {isPhone && (
