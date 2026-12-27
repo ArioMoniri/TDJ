@@ -290,6 +290,7 @@ html:has([data-rooms-page], .import-drop, .build-page, .dna-page-bar) .ambient {
   content: "";
   position: absolute;
   inset: -4px 0;
+  z-index: -1; /* under the field's own buttons (Clear), still a finger's hit area around the 36 px look */
 }
 :root .rc .section-head {
   margin-top: 20px;
@@ -355,17 +356,69 @@ html:has([data-rooms-page], .import-drop, .build-page, .dna-page-bar) .ambient {
   color: var(--label-2);
 }
 
-/* the facets: one row that scrolls sideways (each line's fieldset folds into it) */
-:root [data-testid="library-chips"] {
+/* the filters: one row that scrolls sideways, led by Filters (era, rhythm, decades, orchestras and singers fold in) */
+:root .smart-filter-row {
   display: flex;
+  align-items: center;
   gap: 8px;
   overflow-x: auto;
   scrollbar-width: none;
   overscroll-behavior-x: contain;
-  margin: 4px -16px 0;
+  margin: 8px -16px 0;
   padding: 6px 16px;
 }
-:root [data-testid="library-chips"] > fieldset,
-:root [data-testid="library-chips"] > fieldset > .search-chips {
+:root .smart-filter-row::-webkit-scrollbar {
+  display: none;
+}
+:root .smart-filter-row fieldset,
+:root .smart-filter-row .search-chips,
+:root .smart-filter-row [data-testid$="-chips"] {
   display: contents;
+}
+:root .smart-filter-btn {
+  color: var(--tint);
+  font-weight: 600;
+}
+/* in the sheet every line wraps, nothing scrolls sideways */
+:root .smart-filter-sheet .search-chips {
+  flex-wrap: wrap;
+  overflow: visible;
+  margin-inline: 0;
+  padding-inline: 0;
+}
+:root .smart-filter-sheet {
+  padding: 4px 16px 16px;
+}
+
+/* ── Inputs, the iOS way (2026-12) ─────────────────────────────────────────────────────────────────────────────
+   In a grouped list a text field is an inline cell: the label left, the value right in the label colour, the
+   placeholder tertiary; a field on its own is 36 px on tertiarySystemFill with a 10 px continuous corner and the
+   accent ring on focus; steppers and selects share that fill. */
+:root .cell .field-value {
+  color: var(--label);
+}
+:root .field:not(.field-value) {
+  border-radius: 10px;
+  background: var(--fill-3);
+}
+:root .field:not(.field-value):focus-visible {
+  outline: 2px solid var(--tint);
+  outline-offset: 0;
+}
+:root .stepper {
+  border-radius: 10px;
+}
+@supports (corner-shape: superellipse(1.5)) {
+  :root .field:not(.field-value),
+  :root .stepper,
+  :root .search-field {
+    corner-shape: superellipse(1.5);
+  }
+}
+
+/* the rhythm pill under a title: the density pass's 22 px capsule, 13 px */
+:root .dna-hero .tanda-type {
+  min-height: 22px;
+  padding: 0 8px;
+  font-size: 0.8125rem;
 }

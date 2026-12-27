@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { FeaturedCard } from "@/components/FeaturedCard";
 import { Group, Row } from "@/components/Form";
+import { GlassRefraction } from "@/components/GlassRefraction";
 import { LibraryRow, libraryItem } from "@/components/library/LibraryRow";
 import { SEARCH_FOCUS_EVENT } from "@/components/Nav";
 import { NightCover } from "@/components/NightCover";
@@ -272,6 +273,8 @@ export default function Library() {
       >
         {/* 2026-12: the field is pinned under the large title (sticky; the glass is on this control bar only) */}
         <div className="library-search-pin" data-testid="library-search-pin">
+          {/* Glisse on the one floating control: the bend on Chromium, its rim elsewhere */}
+          <GlassRefraction />
           {search("", true)}
         </div>
       </PageHeader>
@@ -281,6 +284,7 @@ export default function Library() {
           s={s}
           id="library-search"
           prefix="library"
+          filtersSheet
           testIds={{ didYouMean: "did-you-mean" }}
           headerExtra={
             total > 0 && (
