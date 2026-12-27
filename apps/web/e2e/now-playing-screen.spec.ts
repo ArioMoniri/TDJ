@@ -103,13 +103,10 @@ test("Now Playing opens from the mini player and folds back without touching pla
   await expect(np.getByTestId("np-toggle")).toHaveAttribute("data-playing", "true");
   await expect.poll(() => position(page), { timeout: 10000 }).toBeGreaterThan(before + 0.5);
   // touch targets
-  for (const id of ["np-close", "np-toggle", "np-next", "np-lyrics-toggle", "np-queue-toggle"]) {
+  for (const id of ["np-close", "np-toggle", "np-prev", "np-next", "np-fav", "np-more", "np-lyric-preview"]) {
     const b = await np.getByTestId(id).boundingBox();
     expect(b && b.width >= 44 && b.height >= 44, id).toBe(true);
   }
-  await np.getByTestId("np-queue-toggle").click();
-  await expect(np.getByTestId("np-queue")).toBeVisible();
-
   // close with the chevron: still playing, still advancing
   const mid = await position(page);
   await np.getByTestId("np-close").click();
