@@ -2,8 +2,8 @@
 
 @theme {
   --font-sans:
-    -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", var(--font-sans-loaded), system-ui, "Segoe UI", Roboto,
-    sans-serif;
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", var(--font-sans-loaded), system-ui,
+    "Segoe UI", Roboto, sans-serif;
   --font-serif: var(--font-serif-loaded), "New York", Georgia, serif;
   --color-ink: #0b0a10;
   --color-cream: #f6f1e8;
