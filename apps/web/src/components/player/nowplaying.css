@@ -1,0 +1,241 @@
+/* 2026-12 — Now Playing, full screen (NowPlayingScreen.tsx). Content on the surface; glass only on the round
+   controls. The backdrop is the artwork's colour as two soft radial washes (no filter, painted once per track). */
+.np-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  justify-content: center;
+  background: rgb(var(--surface));
+  color: rgb(var(--text));
+  touch-action: pan-x;
+  overscroll-behavior: contain;
+  will-change: transform;
+}
+.np-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 70% at 50% 0%, var(--np-tint, transparent) 0%, transparent 70%),
+    radial-gradient(90% 60% at 50% 100%, var(--np-tint, transparent) 0%, transparent 75%);
+  opacity: 0.85;
+  transition: background 0.6s ease;
+}
+.np-screen[data-saving] .np-backdrop,
+:root.power-saver .np-backdrop {
+  display: none;
+}
+.np-inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 520px;
+  height: 100%;
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) 24px calc(env(safe-area-inset-bottom, 0px) + 18px);
+  gap: 14px;
+}
+.np-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: grab;
+}
+.np-grabber {
+  width: 40px;
+  height: 5px;
+  border-radius: 3px;
+  background: rgb(var(--text) / 0.22);
+}
+.np-ctl {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 999px;
+  color: inherit;
+}
+.np-ctl:disabled {
+  opacity: 0.3;
+}
+.np-glass {
+  background: var(--material-thin, rgb(var(--surface) / 0.6));
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
+  box-shadow: inset 0 0 0 0.5px rgb(var(--text) / 0.12);
+}
+.np-glass[aria-pressed="true"] {
+  background: rgb(var(--text) / 0.85);
+  color: rgb(var(--surface));
+}
+.np-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+.np-art {
+  width: min(100%, 44vh, 420px);
+  aspect-ratio: 1;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 18px 50px rgb(0 0 0 / 0.28);
+  transition:
+    transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2),
+    width 0.3s ease;
+}
+.np-art[data-paused] {
+  transform: scale(0.86);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+}
+.np-art[data-small] {
+  width: 96px;
+  transform: none;
+  align-self: flex-start;
+}
+.np-art > *,
+.np-art img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover;
+  border-radius: inherit;
+}
+.np-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  overflow-y: auto;
+  padding: 4px 0;
+}
+.np-queue {
+  margin-top: 6px;
+  display: grid;
+  gap: 2px;
+}
+.np-queue li {
+  min-height: 44px;
+  padding: 6px 0;
+  border-bottom: 0.5px solid rgb(var(--text) / 0.1);
+}
+.np-meta {
+  min-width: 0;
+}
+.np-times {
+  display: flex;
+  justify-content: space-between;
+  margin-top: -6px;
+}
+.np-transport {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+}
+.np-big {
+  min-width: 64px;
+  min-height: 64px;
+}
+.np-play {
+  min-width: 76px;
+  min-height: 76px;
+}
+.np-ctl:active:not(:disabled) {
+  transform: scale(0.9);
+  transition: transform 0.12s ease;
+}
+.np-volume {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+.np-volume input {
+  flex: 1;
+  height: 44px;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+.np-volume input::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(
+    to right,
+    rgb(var(--text) / 0.75) var(--np-vol),
+    rgb(var(--text) / 0.16) var(--np-vol)
+  );
+}
+.np-volume input::-webkit-slider-thumb {
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.3);
+}
+.np-volume input::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: rgb(var(--text) / 0.16);
+}
+.np-volume input::-moz-range-progress {
+  height: 6px;
+  border-radius: 3px;
+  background: rgb(var(--text) / 0.75);
+}
+.np-foot {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .np-art,
+  .np-backdrop {
+    transition: none;
+  }
+}
+/* iPad and the Mac: artwork beside the controls */
+@media (min-width: 900px) and (min-height: 600px) {
+  .np-inner {
+    max-width: 1040px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
+    grid-template-rows: auto 1fr auto auto auto auto auto 1fr;
+    column-gap: 56px;
+    padding-inline: 48px;
+  }
+  .np-head {
+    grid-column: 1 / -1;
+  }
+  .np-body {
+    grid-column: 1;
+    grid-row: 2 / -1;
+  }
+  .np-art {
+    width: min(100%, 62vh, 520px);
+  }
+  .np-meta {
+    grid-column: 2;
+    grid-row: 3;
+  }
+  .np-seek {
+    grid-column: 2;
+    grid-row: 4;
+  }
+  .np-transport {
+    grid-column: 2;
+    grid-row: 5;
+  }
+  .np-volume {
+    grid-column: 2;
+    grid-row: 6;
+  }
+  .np-foot {
+    grid-column: 2;
+    grid-row: 7;
+  }
+}

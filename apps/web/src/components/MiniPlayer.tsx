@@ -11,6 +11,7 @@ import { haptic } from "@/lib/haptics";
 import { useMediaQuery } from "@/lib/hooks";
 import { t } from "@/lib/i18n";
 import { sheetUp } from "@/lib/motion";
+import { useNowPlayingUi } from "@/lib/nowPlaying/store";
 import { openSong } from "@/lib/openSong";
 import { orchestraName } from "@/lib/orchestraName";
 import { externalSeek, loadPlayAccess, stepList, useFindSheet } from "@/lib/playback";
@@ -22,6 +23,7 @@ import { toast } from "@/lib/toast";
 import type { Song } from "@/lib/types";
 import { SpotifyEmbed } from "./Listen";
 import { DockGrip } from "./player/DockGrip";
+import { NowPlayingScreen, NP_ART_LAYOUT } from "./player/NowPlayingScreen";
 import { usePlayerSession } from "./player/usePlayerSession";
 import { Artwork } from "./ui/Artwork";
 import { Marquee } from "./ui/Marquee";
@@ -121,6 +123,11 @@ export function MiniPlayer() {
       });
     else el.pause();
   }, [preview, playing, _error]);
+  // Now Playing's volume (the preview's own element only)
+  const volume = useNowPlayingUi((s) => s.volume);
+  useEffect(() => {
+    if (audio.current) audio.current.volume = volume;
+  }, [volume]);
   // seek requests (the scrubber) land on the element
   const lastSeek = useRef(position);
   useEffect(() => {
@@ -147,6 +154,7 @@ export function MiniPlayer() {
         aria-hidden
       />
       <FindHost />
+      <NowPlayingScreen />
     </>
   );
 }
@@ -316,7 +324,12 @@ export function MiniPlayerCard() {
               </button>
             )}
             {/* 2026-11: the side's cover; a tap opens its details (the song page listens for tdj:open-song) */}
-            <MiniCover id={track.id} title={track.title} orchestra={track.orchestra} />
+            <MiniCover
+              id={track.id}
+              title={track.title}
+              orchestra={track.orchestra}
+              full={track.source.kind !== "spotify"}
+            />
             {/* 2026-11 (the owner: "name won't slide to show all"): the title and artist have the row's room (the
                   source badge moved under them) and slide when they still do not fit (components/ui/Marquee.tsx) */}
             {capsule && track.source.kind !== "spotify" ? (
@@ -428,16 +441,35 @@ export function MiniPlayerCard() {
  * 2026-11: the playing side's cover in the mini player; a tap opens the song's details (lib/songOpen.ts) — a
  * cortina, which has none, finds its row on the page (lib/openSong.ts)
  */
-function MiniCover({ id, title, orchestra }: { id: string; title: string; orchestra: string }) {
+function MiniCover({
+  id,
+  title,
+  orchestra,
+  full,
+}: {
+  id: string;
+  title: string;
+  orchestra: string;
+  /** 2026-12: a tap opens Now Playing (the cover grows into it); a Spotify embed has none and opens the details */
+  full: boolean;
+}) {
   const entity = usePlayingEntity();
+  const reduced = useReducedMotion();
+  const npOpen = useNowPlayingUi((s) => s.open);
+  const setOpen = useNowPlayingUi((s) => s.setOpen);
   return (
     <button
       type="button"
       className="mini-cover shrink-0"
-      aria-label={t("miniPlayer.song_details", { title })}
+      aria-label={full ? t("nowPlaying.open", { title }) : t("miniPlayer.song_details", { title })}
+      aria-haspopup={full ? "dialog" : undefined}
       data-testid="mini-cover"
       onClick={() => {
         haptic(4);
+        if (full) {
+          setOpen(true);
+          return;
+        }
         if (entity && "rhythm" in entity) {
           openSongDetails(entity as Song);
           return;
@@ -445,7 +477,13 @@ function MiniCover({ id, title, orchestra }: { id: string; title: string; orches
         if (openSong({ id, title }) === "none") toast(t("miniPlayer.details_not_here", { title }));
       }}
     >
-      <Artwork entity={entity} orchestra={orchestra} size={40} />
+      {npOpen && full ? (
+        <span className="block size-10" aria-hidden />
+      ) : (
+        <motion.span className="block" layoutId={full && !reduced ? NP_ART_LAYOUT : undefined}>
+          <Artwork entity={entity} orchestra={orchestra} size={40} />
+        </motion.span>
+      )}
     </button>
   );
 }
