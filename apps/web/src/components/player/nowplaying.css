@@ -79,6 +79,8 @@
   gap: 14px;
 }
 .np-art {
+  user-select: none;
+  -webkit-user-drag: none;
   width: min(100%, 44vh, 420px);
   aspect-ratio: 1;
   border-radius: 14px;
@@ -99,6 +101,8 @@
 }
 .np-art > *,
 .np-art img {
+  -webkit-user-drag: none;
+  pointer-events: none;
   width: 100% !important;
   height: 100% !important;
   object-fit: cover;

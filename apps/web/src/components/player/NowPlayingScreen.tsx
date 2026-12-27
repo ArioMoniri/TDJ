@@ -12,7 +12,7 @@ import {
   Volume1,
   Volume2,
 } from "lucide-react";
-import { AnimatePresence, motion, type PanInfo, useDragControls, useReducedMotion } from "motion/react";
+import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { artworkCache, artworkSources, placeholderFor } from "@/lib/artwork";
@@ -136,10 +136,33 @@ function Screen() {
   const [panel, setPanel] = useState<"none" | "lyrics" | "queue">("none");
   const [dark, setDark] = useState(false);
   const root = useRef<HTMLDivElement>(null);
-  const drag = useDragControls();
-  // a drag starts on the head, the artwork or the titles, never on the seek bar or the volume
+  const dragY = useMotionValue(0);
+  // a drag starts on the head, the artwork or the titles, never on the seek bar or the volume; it follows the
+  // finger (down only), and on release closes past the threshold or springs back (lib/nowPlaying → shouldDismiss)
   const grab = (e: React.PointerEvent) => {
-    if (!reduced) drag.start(e);
+    if (reduced || e.button !== 0) return;
+    const y0 = e.clientY;
+    let last = { y: y0, t: performance.now() };
+    let vy = 0;
+    const move = (ev: PointerEvent) => {
+      const now = performance.now();
+      const dt = Math.max(1, now - last.t);
+      vy = vy * 0.6 + ((ev.clientY - last.y) / dt) * 0.4;
+      last = { y: ev.clientY, t: now };
+      dragY.set(Math.max(0, ev.clientY - y0));
+    };
+    const up = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+      if (shouldDismiss(dragY.get(), vy, window.innerHeight || 800)) {
+        haptic(4);
+        close();
+      } else animate(dragY, 0, { type: "spring", stiffness: 500, damping: 40 });
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
   };
   const close = () => setOpen(false);
   const rgb = useArtColor(track?.id ?? null, entity, track?.orchestra ?? "");
@@ -183,14 +206,6 @@ function Screen() {
   const tint = rgb ? backdropTint(rgb, dark) : undefined;
   const upNext = list ? list.items.slice(list.index + 1, list.index + 8) : [];
 
-  const onDragEnd = (_: unknown, info: PanInfo) => {
-    const h = window.innerHeight || 800;
-    if (shouldDismiss(info.offset.y, info.velocity.y / 1000, h)) {
-      haptic(4);
-      close();
-    }
-  };
-
   return (
     <motion.div
       ref={root}
@@ -201,17 +216,11 @@ function Screen() {
       data-testid="now-playing"
       data-panel={panel}
       data-saving={saving || undefined}
-      style={{ "--np-tint": tint } as React.CSSProperties}
+      style={{ "--np-tint": tint, y: dragY } as unknown as React.CSSProperties}
       initial={reduced ? { opacity: 0 } : { opacity: 0, y: 60 }}
       animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
       exit={reduced ? { opacity: 0 } : { opacity: 0, y: 120 }}
       transition={reduced ? { duration: 0.18 } : { type: "spring", stiffness: 380, damping: 38 }}
-      drag={reduced ? false : "y"}
-      dragConstraints={{ top: 0, bottom: 0 }}
-      dragElastic={{ top: 0, bottom: 0.7 }}
-      dragListener={false}
-      dragControls={drag}
-      onDragEnd={onDragEnd}
     >
       <div className="np-backdrop" aria-hidden data-testid="np-backdrop" />
       <div className="np-inner">
