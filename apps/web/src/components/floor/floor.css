@@ -454,3 +454,46 @@ html[data-floor] body > :not(#tdj-floor) {
     display: none;
   }
 }
+
+/* 2026-12 — the join-the-floor strip as one segmented track (Apple's segmented / progress look, BitChord's calm):
+   a dark squircle track, the songs to come as quiet grey words, the songs gone by a step fainter on a faint fill,
+   the song playing now the one solid segment in its stage's colour (dark word). No outlines, no coloured boxes.
+   Every word still ≥ 4.5:1 on what is behind it (lyrics-floor.spec); colour transitions only. */
+.floor-strip {
+  gap: 0.25em;
+  padding: 0.25em;
+  border-radius: 0.9em;
+  background: color-mix(in srgb, #fff 7%, var(--floor-bg));
+  font-size: clamp(13px, min(1.6vw, 2.6vh), 32px);
+}
+.floor-seg {
+  border-radius: 0.65em;
+  color: #c7c7cc;
+  background: transparent;
+  box-shadow: none;
+}
+.floor-seg[data-past] {
+  color: #a1a1a6;
+  background: color-mix(in srgb, #fff 6%, var(--floor-bg));
+  box-shadow: none;
+}
+.floor-seg[data-on] {
+  color: #0b0b10;
+  background: var(--seg);
+  box-shadow: 0 0.15em 0.6em color-mix(in srgb, var(--seg) 35%, transparent);
+}
+@supports (corner-shape: superellipse(1.5)) {
+  .floor-strip,
+  .floor-seg,
+  .floor-rhythm {
+    corner-shape: superellipse(1.5);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .floor-seg {
+    transition: none;
+  }
+}
+:root.power-saver .floor-seg {
+  transition: none;
+}

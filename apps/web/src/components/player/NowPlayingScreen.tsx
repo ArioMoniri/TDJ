@@ -55,7 +55,11 @@ const hueRgb = (hue: number): RGB => {
  * The artwork's colour for this track, read ONCE from a 24 × 24 canvas and kept (lib/nowPlaying → artColors); a
  * cover the canvas may not read (no CORS) falls back to the orchestra's placeholder hue. No per-frame work.
  */
-function useArtColor(key: string | null, entity: ReturnType<typeof usePlayingEntity>, orchestra: string) {
+export function useArtColor(
+  key: string | null,
+  entity: ReturnType<typeof usePlayingEntity> | null,
+  orchestra: string,
+) {
   const [rgb, setRgb] = useState<RGB | null>(() => (key ? (artColors.peek(key) ?? null) : null));
   useEffect(() => {
     if (!key) return;

@@ -21,14 +21,14 @@ const STAGE_WORDS: Record<FloorStage, Key> = {
   fine: "floor.stage_fine",
   last: "floor.stage_last",
 };
-const STAGE_SHORT: Record<FloorStage, Key> = {
+export const STAGE_SHORT: Record<FloorStage, Key> = {
   invite: "floor.short_invite",
   start: "floor.short_start",
   fine: "floor.short_fine",
   last: "floor.short_last",
 };
 /** a tanda's songs as stages, for the strip: three songs skip "still fine" */
-const stagesOf = (n: number): FloorStage[] =>
+export const stagesOf = (n: number): FloorStage[] =>
   n >= 4
     ? ["invite", "start", ...Array.from({ length: n - 3 }, () => "fine" as const), "last"]
     : n === 3
