@@ -76,7 +76,13 @@ function laptop(scale: number): FrameMeta {
     w: Math.round(W * scale),
     h: Math.round(H * scale),
     screen: { x: ((W - PANEL_W) / 2) * scale, y: appTop * scale, w: PANEL_W * scale, h: APP_H * scale, r: 0 },
-    body: { x: ((W - LID_W) / 2) * scale, y: M * scale, w: LID_W * scale, h: (LID_D + 0.2 + BASE_H) * scale, r: 0.9 * scale },
+    body: {
+      x: ((W - LID_W) / 2) * scale,
+      y: M * scale,
+      w: LID_W * scale,
+      h: (LID_D + 0.2 + BASE_H) * scale,
+      r: 0.9 * scale,
+    },
     centre: { x: 0, y: 0 },
   };
 }

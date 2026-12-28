@@ -703,7 +703,11 @@ const DEFS: Record<
       await page.getByTestId("sync-status").waitFor({ timeout: 20_000 });
       await page.waitForTimeout(1500);
       // (turning it on offers the link sheet: closed for the picture)
-      await page.getByRole("button", { name: "Done" }).first().click().catch(() => undefined);
+      await page
+        .getByRole("button", { name: "Done" })
+        .first()
+        .click()
+        .catch(() => undefined);
       await page.waitForTimeout(800);
       await sync.evaluate((el) => el.scrollIntoView({ block: "start" }));
       await page.evaluate(() => window.scrollBy(0, -90));

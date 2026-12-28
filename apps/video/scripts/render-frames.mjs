@@ -12,7 +12,10 @@ for (const kind of process.argv.slice(2).length ? process.argv.slice(2) : ["phon
   const t = Date.now();
   if (kind === "desktop") {
     // the laptop is a 2D drawing: the whole outline at any size
-    execFileSync("python3", ["scripts/desktop-frame.py", "public/frames/desktop.png"], { stdio: "inherit", cwd: dir });
+    execFileSync("python3", ["scripts/desktop-frame.py", "public/frames/desktop.png"], {
+      stdio: "inherit",
+      cwd: dir,
+    });
     continue;
   }
   execFileSync(
