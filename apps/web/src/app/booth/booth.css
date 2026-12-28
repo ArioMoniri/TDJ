@@ -936,6 +936,12 @@ html[data-booth] {
   /* 2026-12 (the testers): Stop stands apart from Next / Skip next — a slip from one to the other ends the room's song */
   margin-inline-start: 12px;
 }
+/* an iPhone SE (320 px): the 12 px would push the last control past the bar's 16 px inset; a smaller gap still parts them */
+@media (max-width: 359px) {
+  .booth .booth-strip .booth-stop {
+    margin-inline-start: 4px;
+  }
+}
 .booth .booth-strip .booth-stop.booth-stop-armed:not(:disabled) {
   color: var(--booth-danger);
   box-shadow: inset 0 0 0 1.5px var(--booth-danger);

@@ -711,7 +711,12 @@ test("the tanda's type and total: tanda 1's badge and '4 songs · m:ss' match th
   if (pl) {
     await expect(badge).toContainText(pl.rhythm[0]!.toUpperCase() + pl.rhythm.slice(1));
     await expect(badge).toContainText(
-      pl.vocal ? (pl.singer ? `Vocal · ${pl.singer}` : "Vocal") : "Instrumental",
+      // (2026-12: the display spells the given name "Ángel" as people write it; the stored set keeps the corpus' spelling)
+      pl.vocal
+        ? pl.singer
+          ? `Vocal · ${pl.singer.replace(/(^|[\s&,])Angel(?=\s)/gu, "$1Ángel")}`
+          : "Vocal"
+        : "Instrumental",
     );
   }
   // the Now card and the next tanda carry the badge too

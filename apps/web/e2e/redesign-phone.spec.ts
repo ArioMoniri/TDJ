@@ -278,7 +278,10 @@ for (const width of [393, 320])
     await play(page);
     const tab = page.getByTestId("tab-bar");
     const full = (await shell(page)).tab!;
-    expect(full.w).toBeGreaterThan(width - 40);
+    // (2026-12: the Search circle sits beside the tab bar on every tab; the two together span the width)
+    const search = (await page.locator(".tab-search").boundingBox())!;
+    expect(full.w + 8 + search.width).toBeGreaterThan(width - 40);
+    expect(search.x).toBeGreaterThan(full.x + full.w);
     await expect(page.getByTestId("collapsed-bar")).not.toHaveAttribute("data-collapsed", "true");
     await page.mouse.wheel(0, 500);
     await page.waitForTimeout(200);

@@ -402,9 +402,12 @@ test("a real finger (touch through the browser, as an iPhone sends it): the menu
   await page.waitForTimeout(500);
   const all = page.getByTestId("library-row");
   let box = (await row.boundingBox())!;
-  for (let i = 0; i < (await all.count()) && box.y < 520; i++) {
+  // (2026-12: the grouped results are one-line rows now, so "malena demare" ends near the middle; the row whose
+  // centre is lowest within that band is taken)
+  for (let i = 0; i < (await all.count()); i++) {
     const b = await all.nth(i).boundingBox();
-    if (b && b.y >= 520 && b.y < 700) box = b;
+    const c = b ? b.y + b.height / 2 : 0;
+    if (b && c >= 520 && c < 700 && box.y + box.height / 2 < 520) box = b;
   }
   const at = { x: box.x + box.width * 0.45, y: box.y + box.height / 2 };
   const cdp = await ctx.newCDPSession(page);

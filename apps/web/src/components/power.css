@@ -30,7 +30,8 @@
 :root.power-saver .skeleton,
 :root.power-saver [class^="gi-"],
 :root.power-saver [class*=" gi-"],
-:root.power-saver .booth-auto-dot {
+:root.power-saver .booth-auto-dot,
+:root.power-saver .booth-hint {
   animation: none !important;
 }
 :root.power-saver .marquee-inner {
