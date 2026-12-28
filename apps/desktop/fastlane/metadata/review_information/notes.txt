@@ -15,3 +15,5 @@ How to test without any account:
 Optional features that need the reviewer's own accounts or keys, and that nothing else depends on: Spotify playback and playlists (the reviewer's own Spotify Premium account), the language-model features (the reviewer's own API key), sync between devices (off until turned on; end-to-end encrypted), and Rooms (a self-hosted T-DJ server linked under Settings > Connections; off by default).
 
 The app shows no full lyrics or cover artwork of its own: artwork and previews come from the music services' public APIs at run time.
+
+Rooms (new in 1.1.6): a DJ can open a room so helper DJs and the floor screen on the same Wi-Fi follow the night. On iPhone and iPad the app asks for Local Network access only when a room is opened. On the Mac the app uses the network server entitlement only while a room is open: it listens on the local network address, every request needs the room's random key, and it stops when the room is closed or the app quits. Nothing is sent to us or to any server. To try it: Rooms → Start a room → scan the QR code from another device on the same Wi-Fi.
