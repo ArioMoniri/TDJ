@@ -24,11 +24,13 @@ from an index of about 19,000 recordings, then lets me change what I don't like 
   `brew install --cask ariomoniri/tdj/t-dj`.
 - **Older Macs**: keep macOS at 13.3 or later. macOS 12 and earlier cannot run the app; use the web app in a
   current Chrome or Firefox there.
-- **Web**: there is no public instance. Run your own ([docs/SELF_DEPLOY.md](docs/SELF_DEPLOY.md)).
+- **Web**: self-host only; there is no public instance. Run your own ([docs/SELF_DEPLOY.md](docs/SELF_DEPLOY.md)).
 - English and Turkish.
 
-New in 1.1.5: a Liquid Glass look for the bars, sheets and menus, with sheets that open from the button
-you pressed; Spotify sign-in restarts cleanly after a Client ID change and says what to check when Spotify refuses.
+New in 1.1.6: I redesigned the app. Light mode is white, the bars and sheets are Liquid Glass, and the pages
+look like the rest of your Mac or iPhone. There are two Now Playing screens, a simple one and one for the Booth.
+Rooms work over your own Wi-Fi, sync can go through iCloud or any folder, and a night can be shared as a link or
+a file.
 
 ## Compose
 
@@ -66,8 +68,14 @@ undone.
 <img src="media/readme/booth-phone.webp" height="330" alt="The Booth on an iPhone, playing"/>
 </p>
 
-Now playing shows the artwork, the lyrics (from your own files when they carry them) and a card for the dancers:
-song 2 of 4, the time left in the tanda, the next tanda. Floor screen puts that card on a projector or a TV.
+There are two Now Playing screens. The simple one opens from the mini player: the artwork, the song, play and
+pause, the lyrics. The Booth's one shows the night as well: a card for the dancers (song 2 of 4, the time left in
+the tanda, the next tanda) and the rhythm lane. Floor screen puts that card on a projector or a TV.
+
+<p align="center">
+<img src="media/readme/now-playing-phone.webp" height="330" alt="The simple Now Playing on an iPhone: the artwork, the song and the play controls"/>
+<img src="media/readme/booth-now.webp" height="330" alt="The Booth on a Mac, playing the second song of the first tanda"/>
+</p>
 
 <p align="center"><img src="media/readme/now-playing.webp" width="840" alt="Now playing: the artwork, the dancers' card with song 2 of 4 and the next tanda, and the rhythm lane"/></p>
 
@@ -77,6 +85,8 @@ One search for the Library and the Database. It ignores accents and typos ("vent
 words in any order: "di sarli 1941 instrumental". Every recording, orchestra, cortina and rule can be edited.
 Right-click or long-press a song for its details and Song DNA, which charts every recording of the work.
 
+<p align="center"><img src="media/readme/library-search.webp" width="840" alt="Library search on a Mac: a misspelt Di Sarli 1941 still finds the orchestra"/></p>
+
 <p align="center"><a href="media/readme/search.mp4"><img src="media/readme/search.gif" width="840" alt="Library search: a misspelt title, then Di Sarli 1941 instrumentals, one of them playing"/></a></p>
 
 T-DJ learns from the floor. Mark a song Floor full, OK or Floor emptied; dancers can heart the playing song from
@@ -85,11 +95,16 @@ of it. A favourite never overrides a tanda rule.
 
 ## Share and sync
 
-- **Rooms**: two DJs edit one night together from a code. Only devices that joined can edit, and only the owner
-  can close the room.
-- **Share**: a link, a `.tdjnight` file or a QR code.
-- **Sync**: no account. A code like `tango-k7m2-…` links your devices, end-to-end encrypted; the App Store apps can
-  also use iCloud Drive, and the Mac apps any folder you pick in iCloud Drive, Dropbox or Syncthing. [docs/SYNC.md](docs/SYNC.md)
+- **Rooms**: two DJs edit one night together from a code or a QR code, over the local Wi-Fi, with no server in
+  between. Only devices that joined can edit, and only the owner can close the room.
+- **Share**: send a night as a link or a `.tdjnight` file.
+- **Sync**: no account. A code like `tango-k7m2-…` links your devices, end-to-end encrypted. The apps can also sync
+  through iCloud Drive or any folder you pick (Dropbox, Syncthing, a shared drive). [docs/SYNC.md](docs/SYNC.md)
+
+<p align="center">
+<img src="media/readme/rooms-invite.webp" height="330" alt="Inviting a DJ to a room: the room code and its QR code"/>
+<img src="media/readme/sync-folder.webp" height="330" alt="Settings, Library and Data: sync on, with this device listed"/>
+</p>
 
 <p align="center"><a href="media/readme/rooms.mp4"><img src="media/readme/rooms.gif" width="840" alt="Two DJs in one room: a laptop and a phone showing the same night, edits arriving on both"/></a></p>
 
@@ -103,7 +118,8 @@ Every feature, at length: [docs/FEATURES.md](docs/FEATURES.md).
 ## Connectors
 
 Deezer, MusicBrainz and LRCLIB need nothing. Spotify, YouTube, Dropbox, Google Drive and the AI features are set
-up in Settings → Connections with a guided setup and a test button. Keys are your own and stay on your device.
+up in Settings → Connections with a guided setup and a test button. Each person brings their own Spotify, Google,
+Dropbox and YouTube keys; I don't ship any, and they stay on your device.
 Step by step: [docs/CONNECTORS.md](docs/CONNECTORS.md).
 
 ## Run your own

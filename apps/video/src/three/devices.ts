@@ -9,12 +9,12 @@
  *   the right;
  * - tablet: an 1180 × 820 pt screen in landscape, an even black border, an aluminium edge, the camera on the long
  *   edge;
- * - laptop: the hero's laptop (laptop.ts), lid open square to the camera, the base's front edge below.
+ * - laptop: drawn in 2D (scripts/desktop-frame.py): the whole lid, notch, hinge and the base's front edge.
  *
  * `FRAMES` gives each image's size and the screen's rectangle in image pixels; frames.ts uses it to lay out a frame
  * around any content rectangle.
  */
-import { APP_H, BASE_H, BASE_W, LID_D, PANEL_TOP, PANEL_W, PIVOT, STRIP_H } from "./laptop";
+import { APP_H, BASE_H, LID_D, PANEL_TOP, PANEL_W, STRIP_H } from "./laptop";
 
 export type FrameKind = "phone" | "tablet" | "desktop";
 export type FrameMeta = {
@@ -63,32 +63,21 @@ function flat(kind: "phone" | "tablet", scale: number): FrameMeta {
 }
 
 function laptop(scale: number): FrameMeta {
-  // straight on, lid at 90°: x is x, the lid's length runs up from the hinge
-  const top = PIVOT.y + LID_D + 0.2;
-  const bottom = -0.35;
-  const half = BASE_W / 2 + 0.3;
-  const w = Math.round(2 * half * scale);
-  const h = Math.round((top - bottom) * scale);
-  const appTop = PIVOT.y + LID_D - PANEL_TOP - STRIP_H; // the bezel, then the strip
+  // a 2D drawing (scripts/desktop-frame.py, keep the sizes in step): the whole lid seen straight on, the hinge,
+  // and the base's front edge a little wider than the lid, with its thumb notch and feet
+  const M = 0.3;
+  const BASE_FRONT_W = 32.2;
+  const LID_W = 31.26;
+  const W = BASE_FRONT_W + 2 * M;
+  const H = M + LID_D + 0.2 + BASE_H + 0.35;
+  const appTop = M + PANEL_TOP + STRIP_H;
   return {
     scale,
-    w,
-    h,
-    screen: {
-      x: (half - PANEL_W / 2) * scale,
-      y: (top - appTop) * scale,
-      w: PANEL_W * scale,
-      h: APP_H * scale,
-      r: 0.25 * scale,
-    },
-    body: {
-      x: 0.3 * scale,
-      y: 0.2 * scale,
-      w: BASE_W * scale,
-      h: (top - 0.2 - bottom - 0.35 + BASE_H * 0) * scale,
-      r: 1 * scale,
-    },
-    centre: { x: 0, y: (top + bottom) / 2 },
+    w: Math.round(W * scale),
+    h: Math.round(H * scale),
+    screen: { x: ((W - PANEL_W) / 2) * scale, y: appTop * scale, w: PANEL_W * scale, h: APP_H * scale, r: 0 },
+    body: { x: ((W - LID_W) / 2) * scale, y: M * scale, w: LID_W * scale, h: (LID_D + 0.2 + BASE_H) * scale, r: 0.9 * scale },
+    centre: { x: 0, y: 0 },
   };
 }
 

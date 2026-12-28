@@ -638,6 +638,79 @@ const DEFS: Record<
       await page.waitForTimeout(1000);
     },
   ],
+  /** the simple Now Playing on a phone: the mini player's artwork opens it */
+  "now-playing-phone": [
+    "phone",
+    "dark",
+    async (page, base) => {
+      await openFeatured(page, base);
+      await page.locator("#tanda-1 li[data-song]").nth(1).getByTestId("row-play").click();
+      await page.getByTestId("mini-cover").click();
+      await page.getByTestId("now-playing").waitFor({ timeout: 15_000 });
+      await page.waitForTimeout(2500);
+    },
+  ],
+  /** the Booth's Now Playing on the Mac: the night playing, the next tanda beside it */
+  "booth-now": [
+    "desktop",
+    "dark",
+    async (page, base) => {
+      await nightPlaying(page, base);
+      await playSecondSong(page);
+      await page.getByTestId("booth-now").first().scrollIntoViewIfNeeded();
+      await page.mouse.move(1270, 790);
+      await page.waitForTimeout(2000);
+    },
+  ],
+  /** Library search: a misspelt name still finds the orchestra */
+  "library-search": [
+    "desktop",
+    "light",
+    async (page, base) => {
+      await page.goto(`${base}/library`, { waitUntil: "networkidle" });
+      await page.locator("#library-search").first().fill("di sarly 1941");
+      await page.getByTestId("library-row").nth(3).waitFor({ timeout: 20_000 });
+      await page.mouse.move(1270, 790);
+      await page.waitForTimeout(1500);
+    },
+  ],
+  /** Rooms: the invite with its code and QR, for DJs on the same Wi-Fi */
+  "rooms-invite": [
+    "desktop",
+    "light",
+    async (page, base) => {
+      await openFeatured(page, base);
+      await page.goto(`${base}/rooms`, { waitUntil: "networkidle" });
+      await page.getByTestId("room-user").fill("Ana");
+      await page.getByTestId("room-name").fill("Saturday milonga");
+      await page.locator("#room-create").click();
+      await page.getByTestId("room-tandas").waitFor({ timeout: 20_000 });
+      await page.getByRole("button", { name: "Invite" }).first().click();
+      await page.getByTestId("room-invite").getByTestId("qr-code").waitFor({ timeout: 15_000 });
+      await page.waitForTimeout(1000);
+    },
+  ],
+  /** Settings → Library: sync through iCloud or any folder a sync service copies */
+  "sync-folder": [
+    "desktop",
+    "light",
+    async (page, base) => {
+      await page.goto(`${base}/settings?section=library`, { waitUntil: "networkidle" });
+      const sync = page.getByTestId("sync-settings");
+      await sync.waitFor({ timeout: 20_000 });
+      // sync on: the ways it travels (iCloud, a folder) show under the code
+      await page.getByTestId("sync-start").click();
+      await page.getByTestId("sync-status").waitFor({ timeout: 20_000 });
+      await page.waitForTimeout(1500);
+      // (turning it on offers the link sheet: closed for the picture)
+      await page.getByRole("button", { name: "Done" }).first().click().catch(() => undefined);
+      await page.waitForTimeout(800);
+      await sync.evaluate((el) => el.scrollIntoView({ block: "start" }));
+      await page.evaluate(() => window.scrollBy(0, -90));
+      await page.mouse.move(1270, 790);
+      await page.waitForTimeout(1000);
+    },
+  ],
   /** the app in Turkish (Settings → Language → Auto follows the browser); TDJ_URL_TR points at another build if needed */
   turkish: ["desktop", "light", (page, base) => resultArc(page, process.env.TDJ_URL_TR ?? base)],
 };
