@@ -292,11 +292,19 @@ function Booth() {
     let frame = 0;
     // 2026-11: on two columns the page holds still and each column scrolls on its own between the chip row (the
     // grid's top, below any banner) and the transport: the grid's top is measured at the page's own top
+    // a write to the root's variables restyles the whole night (~5,400 elements, ~40 ms): never mid-motion (the
+    // page's ResizeObserver fires in the slide's first frames, when main takes its wider width), and only a change
+    const moving = () =>
+      root.dataset.sidebarAnimating !== undefined || root.dataset.sidebarResizing !== undefined;
+    const put = (k: string, v: string) => {
+      if (root.style.getPropertyValue(k) !== v) root.style.setProperty(k, v);
+    };
     const measure = () => {
       frame = 0;
+      if (moving()) return; // `settled` re-measures when it ends
       const grid = document.querySelector<HTMLElement>(".booth-grid");
       if (grid)
-        root.style.setProperty(
+        put(
           "--booth-grid-top",
           `${Math.max(0, Math.round(grid.getBoundingClientRect().top + window.scrollY))}px`,
         );
@@ -305,8 +313,8 @@ function Booth() {
       const page = document.querySelector<HTMLElement>(".booth");
       if (page) {
         const r = page.getBoundingClientRect();
-        root.style.setProperty("--bx-l", `${Math.round(r.left)}px`);
-        root.style.setProperty("--bx-r", `${Math.max(0, Math.round(window.innerWidth - r.right))}px`);
+        put("--bx-l", `${Math.round(r.left)}px`);
+        put("--bx-r", `${Math.max(0, Math.round(window.innerWidth - r.right))}px`);
       }
     };
     const soon = () => {
@@ -323,7 +331,7 @@ function Booth() {
     // ResizeObserver never reports; the sidebar's state on the root, set when its motion ends, re-measures (never
     // mid-motion: a measure in a moving frame would lay the night out again, the cost the slide avoids)
     const settled = () => {
-      if (root.dataset.sidebarAnimating === undefined && root.dataset.sidebarResizing === undefined) soon();
+      if (!moving()) soon();
     };
     const mo = typeof MutationObserver === "function" ? new MutationObserver(settled) : null;
     mo?.observe(root, {
