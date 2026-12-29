@@ -1,12 +1,9 @@
-A new look, closer to Apple Music and the system's glass.
+A new design, closer to Apple Music, and T-DJ no longer needs any server.
 
-- iPhone: the mini player is a glass capsule above a floating tab bar. Scroll and the bar shrinks to one tab with the player beside it. Tap the title for the seek bar and Previous / Next.
-- Compose opens like an album: a large cover, Play the night and Export side by side.
-- Library opens with shelves: orchestras by recordings and your recent nights.
-- Mac and iPad: a floating glass sidebar with search, tighter rows with a mouse, Settings laid out like System Settings.
-- Sheets follow your finger and can be flicked away; pages rise in; menus grow from their button.
-- Now Playing follows your finger: drag it down to put it away. The title rises in when the song changes.
-- Booth: a Reading size setting (Standard, Large, Largest) for the titles and clocks, and a short plate that names the key you pressed.
-- Booth: a "This file" block for your own files: format, sample rate, bitrate, loudness and peaks, with one warning when a file is poor.
-- Rows glide after a reorder, and lists show their shape while loading.
-- Continuous corners. Everything stays still under Reduce Motion and Battery saver.
+- Liquid Glass on the bars, sheets and menus; white pages in light mode; Apple-sized buttons, squircle switches and a native search field with compact filters.
+- Two Now Playing screens: a simple one from the mini player (artwork, lyrics line, Up Next, favourite, share, output) and the Booth's full one with tanda, cortina and night progress.
+- Library, Search, orchestra and song pages laid out like Apple Music; search results grouped into Top results, Songs, Orchestras and Singers.
+- Rooms over your own Wi-Fi: open a room and helpers or the floor screen join by QR code. No account, nothing leaves your network.
+- Sync through iCloud or any folder you choose. Share a night as a link or a .tdjnight file.
+- Bring your own Spotify, Google, Dropbox and YouTube keys, with a guided setup and a connection test.
+- Clearer wording, colours that read for colour-blind DJs, and many small fixes.

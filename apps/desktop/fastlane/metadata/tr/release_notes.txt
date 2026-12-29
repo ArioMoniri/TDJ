@@ -1,12 +1,9 @@
-Apple Music'e ve sistemin camına daha yakın, yeni bir görünüm.
+Apple Music'e daha yakın yeni bir tasarım; T-DJ artık hiçbir sunucuya ihtiyaç duymuyor.
 
-- iPhone: mini oynatıcı, yüzen sekme çubuğunun üstünde cam bir kapsül. Kaydırınca çubuk tek sekmeye küçülür, oynatıcı yanına iner. Başlığa dokununca ilerleme çubuğu ve Önceki / Sonraki açılır.
-- Oluştur bir albüm gibi açılır: büyük kapak, yan yana Geceyi çal ve Dışa aktar.
-- Kütüphane raflarla açılır: kayıt sayısına göre orkestralar ve son geceleriniz.
-- Mac ve iPad: aramalı, yüzen cam kenar çubuğu; fareyle daha sık satırlar; Sistem Ayarları düzeninde Ayarlar.
-- Sayfalar parmağınızı izler ve fırlatılarak kapanır; sayfalar yükselerek gelir; menüler düğmesinden büyür.
-- Şimdi Çalıyor parmağınızı izler: aşağı sürükleyip kaldırın. Şarkı değişince başlık yükselerek gelir.
-- Kabin: başlıklar ve saatler için Okuma boyutu ayarı (Standart, Büyük, En büyük) ve bastığınız tuşu adlandıran kısa bir etiket.
-- Kabin: kendi dosyalarınız için "Bu dosya" bölümü: biçim, örnekleme hızı, bit hızı, ses yüksekliği ve tepeler; dosya zayıfsa tek bir uyarı.
-- Yeniden sıralamadan sonra satırlar kayarak yerleşir, listeler yüklenirken biçimini gösterir.
-- Sürekli köşeler; Hareketi Azalt ve Pil tasarrufunda her şey yerinde durur.
+- Çubuklarda, sayfalarda ve menülerde Liquid Glass; açık modda beyaz sayfalar; Apple boyutlarında düğmeler, yuvarlak köşeli anahtarlar ve kompakt süzgeçli yerel arama alanı.
+- İki Şimdi Çalıyor ekranı: mini oynatıcıdan açılan sade ekran (kapak, şarkı sözü satırı, Sıradakiler, favori, paylaş, çıkış) ve tanda, kortina ve gece ilerlemesiyle Booth'un tam ekranı.
+- Kütüphane, Arama, orkestra ve şarkı sayfaları Apple Music düzeninde; arama sonuçları En iyi sonuçlar, Şarkılar, Orkestralar ve Şarkıcılar olarak gruplanır.
+- Kendi Wi-Fi'nizde Odalar: bir oda açın, yardımcılar ya da pist ekranı QR koduyla katılsın. Hesap yok, hiçbir şey ağınızdan çıkmaz.
+- iCloud ya da seçtiğiniz herhangi bir klasörle eşitleme. Bir geceyi bağlantı ya da .tdjnight dosyası olarak paylaşın.
+- Kendi Spotify, Google, Dropbox ve YouTube anahtarlarınız; adım adım kurulum ve bağlantı testi.
+- Daha açık ifadeler, renk körü DJ'lerin de ayırt edebileceği renkler ve pek çok küçük düzeltme.
