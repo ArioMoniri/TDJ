@@ -492,7 +492,7 @@ describe("asset library: plan (Apple's catalog → slots, before anything change
   });
 
   it("fits 16 Duo screenshots into one group of 10: every scene once (open book), then folded ones, with a warning", () => {
-    const { slots, warnings } = plan(
+    const { slots, warnings, notes } = plan(
       readLocal(fixtureDir(), "en-US"),
       catalog(refData({ oneDuoGroup: true })),
     );
@@ -502,7 +502,9 @@ describe("asset library: plan (Apple's catalog → slots, before anything change
     for (const n of ["01", "02", "03", "04", "05", "06", "07", "08"])
       expect(names.some((f) => f.startsWith(n))).toBe(true);
     expect(names.filter((f) => /inner/i.test(f))).toHaveLength(8);
-    expect(warnings.some((w) => /iPhone Duo: 16 screenshots for 10 places/.test(w))).toBe(true);
+    // the choice is Apple's 10-place limit, by design: a note, never a warning
+    expect(notes.some((w) => /iPhone Duo: 16 screenshots for 10 places/.test(w))).toBe(true);
+    expect(warnings.some((w) => /iPhone Duo/.test(w))).toBe(false);
   });
 
   it("refuses a file no spec takes, and an alpha channel where the spec forbids it", () => {

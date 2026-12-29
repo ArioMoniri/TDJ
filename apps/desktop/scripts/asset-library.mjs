@@ -174,7 +174,7 @@ const onPlatform = (cat, groupId, platform) => {
 /**
  * What goes where for one locale: a list of slots { placementType, group, category, kind, files, specs, limit }.
  * Throws (before anything is changed) when a file fits no slot, more than one Duo group, or a slot's limit.
- * @returns {{ slots: Slot[], warnings: string[] }}
+ * @returns {{ slots: Slot[], warnings: string[], notes: string[] }}
  */
 export function plan(local, cat, { platform = "IOS", only = ["duo", "preview", "header"] } = {}) {
   const slots = new Map();
@@ -188,6 +188,8 @@ export function plan(local, cat, { platform = "IOS", only = ["duo", "preview", "
   };
   /** @type {string[]} */
   const warnings = [];
+  /** expected choices made by design (logged, not counted as warnings) */
+  const notes = [];
 
   if (only.includes("duo") && platform === "IOS") {
     for (const f of local.duo) {
@@ -305,8 +307,8 @@ export function plan(local, cat, { platform = "IOS", only = ["duo", "preview", "
       s.files.every((f) => /duo/i.test(f.fileName))
     ) {
       const picked = pickDuo(s.files, s.limit);
-      warnings.push(
-        `iPhone Duo: ${s.files.length} screenshots for ${s.limit} places in ${s.group}; placing ${picked.map((f) => f.fileName).join(", ")}`,
+      notes.push(
+        `iPhone Duo: ${s.files.length} screenshots for ${s.limit} places in ${s.group} (Apple's limit); placing ${picked.map((f) => f.fileName).join(", ")}`,
       );
       s.files = picked;
     }
@@ -317,7 +319,7 @@ export function plan(local, cat, { platform = "IOS", only = ["duo", "preview", "
         `${s.placementType} ${s.group}: ${s.files.length} files, Apple allows ${s.limit} per App Store version`,
       );
   }
-  return { slots: out, warnings };
+  return { slots: out, warnings, notes };
 }
 
 /** The Duo screenshots that fit `limit` places: each scene's open-book (inner) shot, then folded (outer) shots in scene
@@ -636,6 +638,7 @@ export function createSync(deps) {
     const result = { version: version.attributes?.versionString, slots: [], warnings: [] };
     for (const p of plans) {
       log(`${p.locale}:`);
+      for (const n of p.notes ?? []) log(`  note: ${n}`);
       for (const w of p.warnings) {
         log(`  warning: ${w}`);
         result.warnings.push(`${p.locale}: ${w}`);
