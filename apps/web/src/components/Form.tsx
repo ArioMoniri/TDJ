@@ -529,10 +529,12 @@ export function SegmentedRow<K extends string>({
         <span className="block text-pretty" data-row-label>
           {label}
         </span>
-        {sub && <span className="text-footnote block text-[var(--label-2)]">{sub}</span>}
       </span>
       {children}
       <Segmented label={label} {...seg} className="seg-row-control" />
+      {/* 2026-12 (DJ test: the Arc help was squeezed into a 4-line column beside the control): the help text spans
+          the row under the label and the control */}
+      {sub && <span className="seg-row-sub text-footnote block basis-full text-[var(--label-2)]">{sub}</span>}
     </div>
   );
 }

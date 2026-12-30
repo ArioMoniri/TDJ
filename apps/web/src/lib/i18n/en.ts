@@ -547,7 +547,7 @@ export const en = {
   "booth.nextCard.the_rehearsal_has_no_30_s":
     "The rehearsal has no 30 s clip of this song: it is passed over (on the night it plays in full).",
   "booth.nextCard.then_the_cortina_which": "then the cortina {artist} – {title}, which{p1}{p2}",
-  "booth.nextCard.opening_on_the_night": "the opening — plays on the night (no 30 s clip to rehearse)",
+  "booth.nextCard.opening_on_the_night": "the opening, skipped in the rehearsal — plays on the night",
   "booth.nextCard.up_next": "Up next",
   "booth.nextCard.what_the_room_hears_after_this": "What the room hears after this song",
   "booth.nightBar.a_timed_break_after_the_song": "A timed break after the song playing; Play ends it early",
@@ -1400,6 +1400,7 @@ export const en = {
     "How smoothly the songs of this tanda follow each other: tempo, loudness, key, brightness and energy, from the analysed previews. Tap for each transition.",
   "cohesionBadge.no_analysed_audio_on_one_side": "no analysed audio on one side",
   "cohesionBadge.unknown": "unknown",
+  "composeNarrative.elapsed": "{sec} s · usually about {usual} s",
   "composeNarrative.cancel": "Cancel",
   "composeNarrative.composing": "Composing…",
   "composeNarrative.composing_the_night": "Composing the night",
@@ -1508,6 +1509,7 @@ export const en = {
   "composer.family": "Family",
   "composer.family_one_artist_or_genre_family":
     "Family: one artist or genre family all night, each cortina about 8 energy points under the tanda that follows.",
+  "composer.featured_its_own_length": "a DJ's own night, longer than the 4 h default",
   "composer.featured_night": "Featured night",
   "composer.find_songs": "Find songs",
   "composer.flat": "Flat",
@@ -4369,7 +4371,7 @@ export const en = {
   "tandaCard.taste_rested": "played less, heard in your last nights",
   "tandaCard.tanda_2": "Tanda {p1}",
   "tandaCard.tanda_actions": "Tanda {p1} actions",
-  "tandaCard.target": "target {targetEnergy}",
+  "tandaCard.target": "energy · the arc asks {targetEnergy}",
   "tandaCard.the_arc_s_target_energy_for": "The arc's target energy for this slot",
   "tandaCard.the_cortina_after_this_tanda_open":
     "The cortina after this tanda: tap to hear it from its chorus",
@@ -4410,7 +4412,7 @@ export const en = {
   "tandaInspector.show_in_set": "Show in set",
   "tandaInspector.tanda": "Tanda {p1}",
   "tandaInspector.tanda_of": "Tanda {p1} of {length} · {rhythm}",
-  "tandaInspector.target": "· target {p1}",
+  "tandaInspector.target": "· the arc asks {p1}",
   "tandaInspector.tracks": "Tracks",
   "tandaInspector.voice": "Voice",
   "tandaInspector.years": "Years",
@@ -4433,6 +4435,9 @@ export const en = {
   "tandaRules.singer_led_cantor_sides": "Singer-led (cantor sides)",
   "tandaRules.singer_led_the_singer_starts_and":
     "Singer-led: the singer starts and leads. Rhythm-led: the orchestra starts, the singer comes in later",
+  "tandaRules.summary_default": "All on (default)",
+  "tandaRules.summary_changed_one": "1 changed",
+  "tandaRules.summary_changed": "{n} changed",
   "tandaRules.tanda_rules": "Tanda rules",
   "tandaRules.tandas": " tandas",
   "tandaRules.tandas_before_the_same_one_returns":
@@ -6221,7 +6226,7 @@ export const en = {
   "booth.qa.end_rehearsal_times":
     "Rehearsal times: every song counts as its 30 s clip. On the real night the change uses the songs' full lengths.",
   "booth.qa.end_at_preview": "Preview",
-  "booth.qa.opening_rehearsal": "Rehearsal: the opening plays on the night (no clip)",
+  "booth.qa.opening_rehearsal": "Opening — plays on the night (skipped in the rehearsal: no 30 s clip)",
   "booth.fade.cancel_short": "Cancel · {sec} s",
   "adapt.none": "No better tanda for the next slots — keeping the plan",
   // QA 2026-11: the Booth's fix pass

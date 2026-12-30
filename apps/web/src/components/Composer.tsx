@@ -137,7 +137,7 @@ import { ScoreCounter } from "./ScoreCounter";
 import { Sheet } from "./Sheet";
 import { SwapSheet } from "./SwapSheet";
 import { TandaInspector } from "./TandaInspector";
-import { TandaRulesGroup } from "./TandaRules";
+import { TandaRulesGroup, tandaRulesSummary } from "./TandaRules";
 import { TandaSwapSheet } from "./TandaSwapSheet";
 import { Artwork } from "./ui/Artwork";
 import { closingFormatLine, InsertGap } from "./ui/InsertGap";
@@ -431,24 +431,6 @@ const SetupForm = memo(function SetupForm({
             })
           }
         />
-        <SegmentedRow
-          label={tx("composer.cortinas")}
-          tips={{
-            family: tx("composer.one_artist_or_genre_family_all"),
-            matched: tx("composer.each_cortina_picked_for_the_tanda"),
-            constant: tx("composer.one_cortina_repeated_all_night_the"),
-            none: tx("composer.no_cortinas_tandas_follow_each_other"),
-          }}
-          value={cortinaStyle}
-          items={CORTINA_STYLES}
-          onChange={(k) => setOptions({ cortinaStyle: k })}
-        >
-          <PinButton
-            on={isPinned("cortinaStyle")}
-            label={tx("composer.cortina_style")}
-            onToggle={() => togglePin("cortinaStyle")}
-          />
-        </SegmentedRow>
         <PickerRow
           label={tx("composer.la_cumparsita")}
           tip={tx("composer.where_la_cumparsita_the_traditional_last")}
@@ -614,58 +596,88 @@ const SetupForm = memo(function SetupForm({
         />
       </FoldGroup>
 
-      {cortinaStyle !== "none" && (
+      {/* 2026-12 (DJ test: "Cortinas" was both a segmented control in the essentials and this row): one Cortinas
+          row — the style first, then (unless None) what they sound like */}
+      {
         <FoldGroup
           header={tx("composer.cortinas")}
           tip={tx("composer.what_the_cortinas_sound_like_and")}
-          summary={`${CORTINA_TRENDS.find(([k]) => k === (options.cortinaTrend ?? "mixed"))?.[1] ?? ""} · ${fmtSec(options.cortinaLengthSec ?? 45)}`}
+          summary={
+            cortinaStyle === "none"
+              ? (CORTINA_STYLES.find(([k]) => k === "none")?.[1] ?? "")
+              : `${CORTINA_STYLES.find(([k]) => k === cortinaStyle)?.[1] ?? ""} · ${CORTINA_TRENDS.find(([k]) => k === (options.cortinaTrend ?? "mixed"))?.[1] ?? ""} · ${fmtSec(options.cortinaLengthSec ?? 45)}`
+          }
           footer={
-            cortinaStyle === "family"
-              ? tx("composer.family_one_artist_or_genre_family")
-              : cortinaStyle === "constant"
-                ? tx("composer.same_one_cortina_track_repeated_all")
-                : tx("composer.matched_each_cortina_is_picked_for")
+            cortinaStyle === "none"
+              ? tx("composer.no_cortinas_tandas_follow_each_other")
+              : cortinaStyle === "family"
+                ? tx("composer.family_one_artist_or_genre_family")
+                : cortinaStyle === "constant"
+                  ? tx("composer.same_one_cortina_track_repeated_all")
+                  : tx("composer.matched_each_cortina_is_picked_for")
           }
           id="cortinas"
         >
           <SegmentedRow
-            label={tx("composer.flavour")}
+            label={tx("composer.cortina_style")}
             tips={{
-              mixed: tx("composer.a_mix_of_today_s_hits"),
-              trend: tx("composer.songs_people_know_from_the_radio"),
-              classic: tx("composer.older_songs_everyone_recognises"),
+              family: tx("composer.one_artist_or_genre_family_all"),
+              matched: tx("composer.each_cortina_picked_for_the_tanda"),
+              constant: tx("composer.one_cortina_repeated_all_night_the"),
+              none: tx("composer.no_cortinas_tandas_follow_each_other"),
             }}
-            value={options.cortinaTrend ?? "mixed"}
-            items={CORTINA_TRENDS}
-            onChange={(k) => setOptions({ cortinaTrend: k })}
-          />
-          <MultiPickerRow
-            label={tx("composer.cultures")}
-            tip={tx("composer.where_the_cortina_songs_come_from")}
-            values={cultures}
-            items={CULTURES}
-            min={1}
-            onChange={(v) => setOptions({ cortinaCultures: v.length ? v : ["global"] })}
-            footer={tx("composer.at_least_one_culture_stays_chosen")}
-          />
-          <StepperRow
-            label={tx("composer.length")}
-            tip={tx("composer.how_many_seconds_each_cortina_plays")}
-            value={options.cortinaLengthSec ?? 45}
-            unit=" s"
-            min={20}
-            max={90}
-            step={5}
-            onChange={(v) => setOptions({ cortinaLengthSec: v })}
+            value={cortinaStyle}
+            items={CORTINA_STYLES}
+            onChange={(k) => setOptions({ cortinaStyle: k })}
           >
             <PinButton
-              on={isPinned("cortinaLengthSec")}
-              label={tx("composer.cortina_length")}
-              onToggle={() => togglePin("cortinaLengthSec")}
+              on={isPinned("cortinaStyle")}
+              label={tx("composer.cortina_style")}
+              onToggle={() => togglePin("cortinaStyle")}
             />
-          </StepperRow>
+          </SegmentedRow>
+          {cortinaStyle !== "none" && (
+            <>
+              <SegmentedRow
+                label={tx("composer.flavour")}
+                tips={{
+                  mixed: tx("composer.a_mix_of_today_s_hits"),
+                  trend: tx("composer.songs_people_know_from_the_radio"),
+                  classic: tx("composer.older_songs_everyone_recognises"),
+                }}
+                value={options.cortinaTrend ?? "mixed"}
+                items={CORTINA_TRENDS}
+                onChange={(k) => setOptions({ cortinaTrend: k })}
+              />
+              <MultiPickerRow
+                label={tx("composer.cultures")}
+                tip={tx("composer.where_the_cortina_songs_come_from")}
+                values={cultures}
+                items={CULTURES}
+                min={1}
+                onChange={(v) => setOptions({ cortinaCultures: v.length ? v : ["global"] })}
+                footer={tx("composer.at_least_one_culture_stays_chosen")}
+              />
+              <StepperRow
+                label={tx("composer.length")}
+                tip={tx("composer.how_many_seconds_each_cortina_plays")}
+                value={options.cortinaLengthSec ?? 45}
+                unit=" s"
+                min={20}
+                max={90}
+                step={5}
+                onChange={(v) => setOptions({ cortinaLengthSec: v })}
+              >
+                <PinButton
+                  on={isPinned("cortinaLengthSec")}
+                  label={tx("composer.cortina_length")}
+                  onToggle={() => togglePin("cortinaLengthSec")}
+                />
+              </StepperRow>
+            </>
+          )}
         </FoldGroup>
-      )}
+      }
 
       <FoldGroup
         header={tx("composer.night_rules")}
@@ -871,6 +883,7 @@ const SetupForm = memo(function SetupForm({
       <FoldGroup
         header={tx("composer.tanda_rules")}
         tip={tx("composer.rules_inside_each_tanda_one_voice")}
+        summary={tandaRulesSummary(options.tandaRules)}
         bare
         id="tanda-rules-fold"
       >
@@ -912,13 +925,13 @@ const SetupForm = memo(function SetupForm({
         <Tip text={tx("composer.compose_the_night_with_these_settings")}>
           <button
             type="button"
-            className="btn btn-primary min-h-[44px]"
+            className="btn btn-primary compose-hero min-h-[56px] text-[17px] font-semibold"
             onClick={onCompose}
             disabled={busy}
             aria-label={tx("composer.compose_with_these_settings")}
             data-testid="form-compose"
           >
-            <Disc3 size={18} aria-hidden /> {tx("composer.compose")}
+            <Disc3 size={20} aria-hidden /> {tx("composer.compose")}
           </button>
         </Tip>
       </div>
@@ -2118,25 +2131,19 @@ export function Composer() {
       {hydrated && !livePlaylist && (
         <section
           className="group-inset mt-2 mb-2 p-4"
-          aria-labelledby="first-run-title"
+          aria-label={tx("composer.a_night_composed")}
           data-testid="first-run"
         >
-          <h2 id="first-run-title" className="text-title2 font-bold">
-            {tx("composer.a_night_composed")}
-          </h2>
-          <p className="text-subhead mt-1 text-[var(--label-2)]">
+          {/* 2026-12 (DJ test: "Compose" over "A night, composed" and two sentences saying the same): one line */}
+          <p className="text-subhead text-[var(--label-2)]" data-testid="first-run-steps">
             {tx("composer.hours_of_tandas_with_cortinas_scored", { hours, p1: nightEraLabel({ options }) })}
-          </p>
-          {/* 2026-12 (unslop #21/#60): the three numbered tiles said less than one sentence does */}
-          <p className="text-footnote mt-3 text-[var(--label-2)]" data-testid="first-run-steps">
-            {tx("composer.first_run_steps")}
           </p>
           <div className="mt-5 hidden flex-wrap items-center gap-3 sm:flex">
             <Tip text={tx("composer.compose_a_whole_night_now_with")}>
               <button
                 type="button"
                 ref={heroRef}
-                className="btn btn-primary min-h-[50px]"
+                className="btn btn-primary compose-hero min-h-[56px] px-7 text-[17px] font-semibold"
                 onClick={() => run()}
                 disabled={busy}
                 data-testid="hero-compose"
@@ -2169,7 +2176,7 @@ export function Composer() {
                   <span className="block truncate">{FEATURED[0].title}</span>
                   {/* 2026-12: one line like its siblings (it slides when cut), read from the night itself */}
                   <span className="text-footnote block text-[var(--label-2)]" data-testid="featured-card-sub">
-                    <FitText text={featuredSub} />
+                    <FitText text={`${featuredSub} · ${tx("composer.featured_its_own_length")}`} />
                   </span>
                 </span>
                 <span className="sr-only">{tx("featuredCard.open")}</span>

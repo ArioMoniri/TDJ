@@ -1663,15 +1663,17 @@ select.field {
   /* concentric (2026-12, the owner: "the button nearly touches the capsule"): the dock is a 56 px capsule, its
      Compose a 44 px capsule inset 6 px on every side (inner radius = outer − inset); the label's 16 px lead matches
      the button's own text padding */
-  min-height: 56px;
-  padding: 6px 6px 6px 16px;
+  /* 2026-12 (the owner: "make the Compose button larger, it is the main button"): a 68 px capsule, its 56 px
+     Compose inset 6 px (still concentric) */
+  min-height: 68px;
+  padding: 6px 6px 6px 20px;
   border-radius: 999px;
 }
 :root:not([data-booth]) main .compose-dock .btn:not(.np-ctl),
 .compose-dock .btn {
-  min-height: 44px;
-  height: 44px;
-  padding: 0 16px;
+  min-height: 56px;
+  height: 56px;
+  padding: 0 28px;
   border: 0;
   border-radius: 999px;
   corner-shape: round;
@@ -3561,7 +3563,7 @@ html.i18n-pending body {
      The one variable every bottom-of-page element clears (e2e/wave4-transitions.spec.ts: the guide box) */
   --bottom-chrome: calc(var(--chrome-stack) + 16px);
   /* the one compact floating action (Compose on an empty page) sits 10 px above the tab capsule */
-  --fab-h: 50px;
+  --fab-h: 56px;
   /* fluid page gutter: 16 on a phone, up to 32 on wide windows */
   --gutter: clamp(1rem, 0.25rem + 3vw, 2rem);
 }
@@ -4498,4 +4500,47 @@ html:has([data-testid="now-view"]) .app-toast {
 }
 .kfield-masked::selection {
   background: transparent;
+}
+
+/* 2026-12: the main action presses like one — a slight scale and dim, springing back without a bounce; nothing moves
+   under Reduce Motion */
+.btn.compose-hero {
+  gap: 10px;
+  min-width: 200px;
+  transition:
+    transform 0.32s cubic-bezier(0.2, 0.9, 0.3, 1),
+    filter 0.18s ease,
+    background-color 0.18s ease;
+}
+.btn.compose-hero:not(:disabled):hover {
+  filter: brightness(1.06);
+}
+.btn.compose-hero:not(:disabled):active {
+  transform: scale(0.97);
+  filter: brightness(0.9);
+  transition-duration: 0.08s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn.compose-hero,
+  .btn.compose-hero:not(:disabled):active {
+    transform: none;
+    transition: filter 0.18s ease;
+  }
+}
+/* the Mac's compact toolbar buttons (redesign-glass.css: a 32 px fill in a 44 px box, 13 px text) do not apply to the
+   main action: Compose is a full 56 px capsule with 17 px semibold text */
+:root:not([data-booth]) main .btn.compose-hero:not(.np-ctl) {
+  min-height: 56px;
+  height: 56px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 999px;
+  corner-shape: round;
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 600;
+}
+:root:not([data-booth]) main .btn.compose-hero svg {
+  width: 20px;
+  height: 20px;
 }

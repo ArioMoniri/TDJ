@@ -25,7 +25,7 @@ import { SELECT_TANDA_EVENT } from "./Sidebar";
 import { Artwork } from "./ui/Artwork";
 import { PlayRow } from "./ui/PlayRow";
 import { TandaArt } from "./ui/TandaArt";
-import { isMixedTanda, TandaTypeBadge } from "./ui/TandaTypeBadge";
+import { isMixedTanda, rhythmWord, TandaTypeBadge } from "./ui/TandaTypeBadge";
 import { Tip } from "./ui/Tip";
 import { useDragReorder } from "./ui/useDragReorder";
 
@@ -99,7 +99,11 @@ export function TandaInspector({
           <TandaArt tanda={t} size={56} testId="inspector-art" />
           <div className="min-w-0 flex-1">
             <p className="text-footnote text-[var(--label-2)]">
-              {tx("tandaInspector.tanda_of", { p1: i + 1, length: playlist.tandas.length, rhythm: t.rhythm })}
+              {tx("tandaInspector.tanda_of", {
+                p1: i + 1,
+                length: playlist.tandas.length,
+                rhythm: rhythmWord(t.rhythm),
+              })}
             </p>
             <h2 className="text-title3 truncate" data-testid="inspector-title">
               {t.orchestra}
@@ -262,7 +266,9 @@ export function TandaInspector({
               trailing={
                 onMoveTrack &&
                 !t.locked && (
-                  <>
+                  // 2026-12 (DJ test: "Energy …" cut while a wide gap sat before the handle): handle and menu as one
+                  // tight trailing cluster (each still a 44 px target), so the sub-line keeps the room
+                  <span className="-mr-3 -ml-2 flex shrink-0 items-center">
                     <button
                       type="button"
                       className="drag-handle icon-btn icon-btn-bare -my-2 h-11 w-11 shrink-0 text-[var(--label-3)]"
@@ -274,7 +280,7 @@ export function TandaInspector({
                     </button>
                     <Menu
                       label={tx("play.song_actions", { title: s.title })}
-                      className="icon-btn-bare -my-2 -mr-3 h-11 w-11"
+                      className="icon-btn-bare -my-2 h-11 w-11"
                       items={[
                         {
                           label: tx("play.move_up"),
@@ -306,7 +312,7 @@ export function TandaInspector({
                         },
                       ]}
                     />
-                  </>
+                  </span>
                 )
               }
             />

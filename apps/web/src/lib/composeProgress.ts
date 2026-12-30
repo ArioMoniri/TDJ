@@ -17,7 +17,7 @@ export const COMPOSE_STEPS = lazy(
 /** where each step starts, as a share of the expected time (measured on the 4 h golden set) */
 const STARTS = [0, 0.3, 0.45, 0.55];
 const KEY = "tdj-compose-ms";
-export const DEFAULT_COMPOSE_MS = 9000;
+export const DEFAULT_COMPOSE_MS = 15000;
 
 /** the step at `elapsed` ms of an expected `expected` ms, and the bar's share (never full before the answer) */
 export function composeStep(elapsed: number, expected: number): { step: number; share: number } {

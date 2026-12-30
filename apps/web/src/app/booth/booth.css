@@ -2734,8 +2734,10 @@ html[data-booth] {
     bottom: max(12px, env(safe-area-inset-bottom, 0px));
     height: 64px;
     min-height: 64px;
-    padding: 0 6px 0 8px;
-    gap: 4px;
+    /* 2026-12 (DJ test at 393 px: "orazón" / "Carl…"): the 44 px buttons sit edge to edge (each keeps its target),
+       so the title gets the room the gaps took */
+    padding: 0 4px 0 8px;
+    gap: 0;
     justify-content: flex-start;
     border-radius: 22px;
     box-shadow:
@@ -2753,7 +2755,7 @@ html[data-booth] {
     min-height: 48px;
     max-width: none;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     padding: 0 4px 0 0;
     text-align: left;
     border-radius: 12px;
@@ -2764,7 +2766,7 @@ html[data-booth] {
     display: none;
   }
   .booth .booth-strip > .booth-strip-now-phone .booth-art {
-    --art: 40px;
+    --art: 36px;
     flex: none;
     border-radius: 8px;
   }
@@ -2818,6 +2820,16 @@ html[data-booth] {
     z-index: 29;
     pointer-events: none;
     background: linear-gradient(to bottom, rgb(var(--bg-grouped) / 0), rgb(var(--bg-grouped)) 28px);
+  }
+}
+/* 2026-12 (DJ test at 393 px: "orazón" / "Carl…", 59 px left for the song beside five 44 px buttons): on an
+   iPhone the cover steps aside so the title and artist read from their first letter (Now playing shows the cover) */
+@media (min-width: 360px) and (max-width: 439.98px) {
+  .booth .booth-strip > .booth-strip-now-phone .booth-art {
+    display: none;
+  }
+  .booth .booth-strip > .booth-strip-now-phone {
+    padding-left: 6px;
   }
 }
 /* the iPhone SE (≤ 359 px): the title steps aside, the cover stays */
