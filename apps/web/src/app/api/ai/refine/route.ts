@@ -1,6 +1,7 @@
 import {
   type ComposeOptions,
   DJ_RULES,
+  explainNight,
   type Feedback,
   type Playlist,
   type Refinement,
@@ -258,9 +259,13 @@ The "note" may also record something worth remembering about this DJ or room, in
 ${DJ_RULES}${houseRulesBlock(body.houseRules ?? body.overrides?.guide?.houseRules)}
 
 WHAT YOU REMEMBER ABOUT THIS DJ:
-${body.memory && typeof body.memory === "object" ? summarizeMemory(body.memory) : "No memory yet."}`;
+${body.memory && typeof body.memory === "object" ? summarizeMemory(body.memory) : "No memory yet."}
+
+Before you answer, plan silently: check the DJ's rules above, what you remember about this DJ (their likes, avoids, praised tandas, recent nights and feedback) and the engine's reasoning for each tanda. Then reply with the JSON; its "note" says in one sentence why, by one of those (a rule, the DJ's taste, or the engine's reason), never by generic taste.`;
   const user = `Current options: ${JSON.stringify(base)}\n\nRequest: ${instruction}${
-    body.playlist?.tandas ? `\n\nCurrent set:\n${toSetList(body.playlist).slice(0, 4000)}` : ""
+    body.playlist?.tandas
+      ? `\n\nCurrent set:\n${toSetList(body.playlist).slice(0, 4000)}\n\nWhy the engine chose each tanda:\n${explainNight(body.playlist, 1500)}`
+      : ""
   }`;
   try {
     const text = await complete({ ...ai, system, user, json: true, maxTokens: 800 });

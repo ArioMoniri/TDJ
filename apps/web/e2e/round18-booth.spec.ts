@@ -95,7 +95,7 @@ test("the booth's lengths are the featured night's Spotify recordings, and every
   // the rehearsal: never a clip of another recording; what it cannot rehearse is named with the reason
   // (round 21: the DJ's sides found through the Spotify connector carry no preview yet — the clip audit counts them)
   await expect(page.getByTestId("booth-skipped")).toContainText(
-    /\d+ not rehearsable: no clip of the Spotify recording/,
+    /\d+ songs can't be rehearsed: Spotify has no clip of them/,
   );
   const missing = await page
     .locator('[data-plan-index][data-source="missing"] .booth-row-title')

@@ -21,6 +21,15 @@ html[data-floor] body > :not(#tdj-floor) {
   --floor-tango: #ff6b8e;
   --floor-vals: #4fd1c5;
   --floor-milonga: #a78bfa;
+  /* the few neutrals the screen uses, named once */
+  --floor-ink: #0b0b10;
+  --floor-mute: #c7c7cc;
+  --floor-mute-2: #a1a1a6;
+  --floor-gone: rgb(251 251 253 / 0.5);
+  --floor-track: rgb(251 251 253 / 0.18);
+  --floor-raise: color-mix(in srgb, #fff 7%, var(--floor-bg));
+  --floor-raise-2: color-mix(in srgb, #fff 6%, var(--floor-bg));
+  --floor-veil: rgb(7 7 10 / 0.68);
   position: fixed;
   inset: 0;
   z-index: 200;
@@ -46,31 +55,6 @@ html[data-floor] body > :not(#tdj-floor) {
 .floor[data-idle] {
   cursor: none;
 }
-.floor-glow {
-  position: absolute;
-  /* (2026-12: the side's colour — its artwork's from Now playing's cache, else the orchestra's hue — top left, the
-     rhythm's tone bottom right; a cortina has no colour of its own: calm) */
-  inset: -20%;
-  background:
-    radial-gradient(
-      40% 50% at 25% 25%,
-      color-mix(in srgb, var(--floor-art, var(--floor-tone)) 55%, transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-      50% 50% at 80% 85%,
-      color-mix(in srgb, var(--floor-tone) 16%, transparent),
-      transparent 70%
-    );
-  filter: blur(40px);
-  transition: background 1.2s ease;
-  animation: floor-glow 60s ease-in-out infinite alternate;
-}
-@keyframes floor-glow {
-  to {
-    transform: translate3d(4%, -3%, 0) scale(1.05);
-  }
-}
 .floor-drift {
   position: relative;
   width: min(92vw, 1680px);
@@ -91,12 +75,10 @@ html[data-floor] body > :not(#tdj-floor) {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .floor-glow,
   .floor-drift {
     animation: none;
   }
 }
-:root[data-power="saver"] .floor-glow,
 :root[data-power="saver"] .floor-drift {
   animation: none;
 }
@@ -168,7 +150,7 @@ html[data-floor] body > :not(#tdj-floor) {
   padding: 0.18em 0.75em;
   border-radius: 999px;
   background: var(--floor-tone);
-  color: #0b0b10;
+  color: var(--floor-ink);
   font-weight: 800;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -323,7 +305,7 @@ html[data-floor] body > :not(#tdj-floor) {
   box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--seg) 22%, var(--floor-bg));
 }
 .floor-seg[data-on] {
-  color: #0b0b10;
+  color: var(--floor-ink);
   background: var(--seg);
   box-shadow:
     0 0 0 2px var(--floor-text),
@@ -424,7 +406,7 @@ html[data-floor] body > :not(#tdj-floor) {
 .floor-lyric-prev {
   font-size: clamp(16px, min(2.2vw, 3.4vh), 44px);
   font-weight: 600;
-  color: rgb(251 251 253 / 0.5);
+  color: var(--floor-gone);
   line-height: 1.2;
 }
 .floor-lyric-now {
@@ -483,7 +465,7 @@ html[data-floor] body > :not(#tdj-floor) {
 .floor-bar {
   height: clamp(4px, 0.7vh, 10px);
   border-radius: 999px;
-  background: rgb(251 251 253 / 0.18);
+  background: var(--floor-track);
   overflow: hidden;
 }
 .floor-bar > i {
@@ -573,22 +555,22 @@ html[data-floor] body > :not(#tdj-floor) {
   gap: 0.25em;
   padding: 0.25em;
   border-radius: 0.9em;
-  background: color-mix(in srgb, #fff 7%, var(--floor-bg));
+  background: var(--floor-raise);
   font-size: clamp(13px, min(1.6vw, 2.6vh), 32px);
 }
 .floor-seg {
   border-radius: 0.65em;
-  color: #c7c7cc;
+  color: var(--floor-mute);
   background: transparent;
   box-shadow: none;
 }
 .floor-seg[data-past] {
-  color: #a1a1a6;
-  background: color-mix(in srgb, #fff 6%, var(--floor-bg));
+  color: var(--floor-mute-2);
+  background: var(--floor-raise-2);
   box-shadow: none;
 }
 .floor-seg[data-on] {
-  color: #0b0b10;
+  color: var(--floor-ink);
   background: var(--seg);
   box-shadow: 0 0.15em 0.6em color-mix(in srgb, var(--seg) 35%, transparent);
 }
@@ -631,4 +613,279 @@ html[data-floor] body > :not(#tdj-floor) {
 .floor-empty-action:focus-visible {
   outline: 2px solid var(--floor-text);
   outline-offset: 3px;
+}
+/* ===== 2026-12 — redesign v2 (the owner: "more catchy … maybe some animation"). One hero (the orchestra), the rest
+   a calm step down; a backdrop tinted by the artwork that drifts in the rhythm's own slow pattern (tango a long
+   diagonal, vals a slow turn, milonga a sway) and warms as the tanda goes on (--floor-pos, set once per song); the
+   orchestra's name rises in word by word when the song changes. GPU-cheap: transform and opacity only, no animated
+   filter, no blur at all; Reduce motion = a fade, Battery saver = nothing moves. ===== */
+.floor-aura {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.floor-aura > i {
+  position: absolute;
+  display: block;
+  will-change: transform;
+}
+.floor-aura-art {
+  inset: -30% 20% 10% -30%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--floor-art, var(--floor-tone)) 62%, transparent),
+    transparent
+  );
+  animation: aura-tango 48s ease-in-out infinite alternate;
+}
+.floor-aura-tone {
+  inset: 25% -30% -40% 30%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--floor-tone) 34%, transparent),
+    transparent
+  );
+  /* the tanda goes on: its tone comes up a little with each song */
+  opacity: calc(0.35 + 0.65 * var(--floor-pos, 0));
+  transition: opacity 2.4s ease;
+  animation: aura-tango 64s ease-in-out -20s infinite alternate-reverse;
+}
+/* a soft light leak crossing the room once a minute and a half */
+.floor-aura-leak {
+  inset: -20% auto -20% -40%;
+  width: 40%;
+  background: linear-gradient(
+    100deg,
+    transparent,
+    color-mix(in srgb, var(--floor-art, var(--floor-tone)) 14%, transparent) 45%,
+    color-mix(in srgb, var(--floor-text) 4%, transparent) 50%,
+    transparent 60%
+  );
+  transform: translate3d(0, 0, 0) rotate(8deg);
+  animation: aura-leak 90s linear infinite;
+}
+@keyframes aura-tango {
+  from {
+    transform: translate3d(-4%, -3%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(6%, 5%, 0) scale(1.08);
+  }
+}
+@keyframes aura-vals {
+  from {
+    transform: rotate(0turn) translate3d(6%, 0, 0) rotate(0turn);
+  }
+  to {
+    transform: rotate(1turn) translate3d(6%, 0, 0) rotate(-1turn);
+  }
+}
+@keyframes aura-milonga {
+  from {
+    transform: translate3d(-5%, 0, 0);
+  }
+  to {
+    transform: translate3d(5%, 1%, 0);
+  }
+}
+@keyframes aura-leak {
+  from {
+    transform: translate3d(0, 0, 0) rotate(8deg);
+  }
+  to {
+    transform: translate3d(380%, 0, 0) rotate(8deg);
+  }
+}
+.floor[data-rhythm="vals"] .floor-aura-art {
+  animation: aura-vals 60s linear infinite;
+}
+.floor[data-rhythm="vals"] .floor-aura-tone {
+  animation: aura-vals 84s linear infinite reverse;
+}
+.floor[data-rhythm="milonga"] .floor-aura-art {
+  animation: aura-milonga 14s ease-in-out infinite alternate;
+}
+.floor[data-rhythm="milonga"] .floor-aura-tone {
+  animation: aura-milonga 18s ease-in-out -7s infinite alternate-reverse;
+}
+/* a cortina: the colour drains, nothing drifts — the room's cue to clear the floor */
+.floor[data-kind="cortina"] .floor-aura > i,
+.floor[data-kind="idle"] .floor-aura > i,
+.floor[data-kind="waiting"] .floor-aura > i {
+  animation: none;
+}
+.floor[data-kind="cortina"] .floor-aura-leak {
+  display: none;
+}
+
+/* the opt-in video backdrop: muted, dimmed under a scrim so the words keep their contrast */
+.floor-videobg {
+  position: absolute;
+  inset: 0;
+  opacity: 0.32;
+  pointer-events: none;
+}
+.floor-videobg > * {
+  width: 100%;
+  height: 100%;
+}
+.floor-videobg iframe {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: max(100vw, 177.78vh);
+  height: max(100vh, 56.25vw);
+  transform: translate(-50%, -50%);
+}
+.floor-videobg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--floor-veil);
+}
+:root[data-power="saver"] .floor-videobg,
+:root.power-saver .floor-videobg {
+  display: none;
+}
+
+/* the hierarchy: the orchestra is the one hero; the title a clear second; everything else a quiet third */
+.floor-head {
+  font-size: clamp(13px, min(1.6vw, 2.6vh), 32px);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.floor-rhythm {
+  padding: 0.22em 0.8em;
+  font-size: 0.92em;
+  letter-spacing: 0.14em;
+}
+.floor-eyebrow,
+.floor-songtitle {
+  letter-spacing: -0.005em;
+}
+.floor-songtitle {
+  font-size: clamp(20px, min(3.4vw, 5vh), 72px);
+  font-weight: 500;
+  color: var(--floor-tone);
+}
+.floor-orchestra {
+  font-size: clamp(34px, min(8vw, 10.5vh), 184px);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  margin-block: 0.04em 0.06em;
+}
+.floor-word {
+  display: inline-block;
+  white-space: pre;
+  animation: floor-word-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 90ms + 120ms);
+}
+@keyframes floor-word-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 0.35em, 0);
+  }
+}
+.floor-songtitle,
+.floor-singer,
+.floor-eyebrow {
+  animation: floor-fade 0.9s ease both;
+}
+.floor-singer {
+  font-size: clamp(18px, min(3vw, 4.6vh), 64px);
+  font-weight: 500;
+}
+.floor-count-line {
+  font-size: clamp(16px, min(2.2vw, 3.4vh), 44px);
+  font-weight: 700;
+  color: var(--floor-dim);
+}
+.floor-advice {
+  font-size: clamp(15px, min(2vw, 3.2vh), 40px);
+  font-weight: 600;
+  color: var(--floor-text);
+}
+.floor-clock {
+  font-size: clamp(16px, min(2.2vw, 3.4vh), 44px);
+}
+.floor-clock-nums {
+  font-weight: 700;
+}
+.floor-foot {
+  font-size: clamp(15px, min(1.9vw, 3vh), 40px);
+}
+.floor-then {
+  font-weight: 700;
+}
+.floor-left {
+  font-weight: 700;
+}
+.floor-lyric-now {
+  font-size: clamp(22px, min(3.8vw, 5.8vh), 80px);
+  font-weight: 700;
+}
+.floor-lyric-page {
+  font-size: clamp(18px, min(2.6vw, 4vh), 48px);
+  font-weight: 600;
+}
+.floor-lyrics {
+  border-inline-start-color: color-mix(in srgb, var(--floor-tone) 45%, transparent);
+}
+
+/* the cortina: a distinct state — a huge countdown, the words under it, the colour drained */
+.floor-cortina-big {
+  font-size: clamp(64px, min(16vw, 22vh), 320px);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--floor-text);
+  opacity: 0.92;
+}
+.floor-cortina .floor-title {
+  font-size: clamp(24px, min(4.4vw, 7vh), 96px);
+  color: var(--floor-tone);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floor-aura > i,
+  .floor-aura-leak {
+    animation: none;
+  }
+  .floor-word {
+    animation: floor-fade 0.6s ease both;
+    animation-delay: 0s;
+  }
+}
+:root[data-power="saver"] .floor-aura > i,
+:root.power-saver .floor-aura > i,
+:root[data-power="saver"] .floor-word,
+:root.power-saver .floor-word,
+:root[data-power="saver"] .floor-songtitle,
+:root.power-saver .floor-songtitle,
+:root[data-power="saver"] .floor-singer,
+:root.power-saver .floor-singer,
+:root[data-power="saver"] .floor-eyebrow,
+:root.power-saver .floor-eyebrow {
+  animation: none;
+}
+:root[data-power="saver"] .floor-aura-leak,
+:root.power-saver .floor-aura-leak {
+  display: none;
+}
+/* a tall screen (a phone upright): the width is the limit — the hero takes it */
+@media (max-aspect-ratio: 3 / 4) {
+  .floor-orchestra {
+    font-size: clamp(34px, min(13vw, 8vh), 184px);
+  }
+  .floor-songtitle {
+    font-size: clamp(20px, min(6vw, 4vh), 72px);
+  }
+  .floor-singer {
+    font-size: clamp(18px, min(5.4vw, 3.6vh), 64px);
+  }
+  .floor-count-line {
+    font-size: clamp(16px, min(5vw, 3.4vh), 44px);
+  }
 }

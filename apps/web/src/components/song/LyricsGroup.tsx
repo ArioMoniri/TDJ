@@ -190,7 +190,16 @@ export function LyricsGroup({
           </button>
         </div>
       ) : err ? (
-        <NoLyrics song={song} text={t("song.lyrics_unreachable")} onFind={(m) => setFinding(m)} />
+        <NoLyrics
+          song={song}
+          text={
+            typeof navigator !== "undefined" && navigator.onLine === false
+              ? t("song.lyrics_offline")
+              : t("song.lyrics_unreachable")
+          }
+          onFind={(m) => setFinding(m)}
+          onRetry={() => setRev((r) => r + 1)}
+        />
       ) : !l ? (
         <div className="cell text-[var(--label-2)]">{t("song.lyrics_loading")}</div>
       ) : l.state === "none" || l.state === "instrumental" ? (
@@ -504,10 +513,12 @@ function NoLyrics({
   song,
   text,
   onFind,
+  onRetry,
 }: {
   song: Song;
   text: string;
   onFind: (m: "find" | "paste") => void;
+  onRetry?: () => void;
 }) {
   return (
     <div className="lyrics-empty cell block" data-testid="song-lyrics-empty">
@@ -519,6 +530,16 @@ function NoLyrics({
         {text}
       </p>
       <div className="mt-2 flex flex-wrap justify-center gap-2">
+        {onRetry && (
+          <button
+            type="button"
+            className="btn btn-ghost min-h-11 px-4"
+            onClick={onRetry}
+            data-testid="song-lyrics-retry"
+          >
+            {t("song.lyrics_retry")}
+          </button>
+        )}
         <button
           type="button"
           className="btn btn-ghost min-h-11 px-4"

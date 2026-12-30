@@ -1660,8 +1660,21 @@ select.field {
   align-items: center;
   gap: 12px;
   margin-top: 20px;
+  /* concentric (2026-12, the owner: "the button nearly touches the capsule"): the dock is a 56 px capsule, its
+     Compose a 44 px capsule inset 6 px on every side (inner radius = outer − inset); the label's 16 px lead matches
+     the button's own text padding */
+  min-height: 56px;
   padding: 6px 6px 6px 16px;
   border-radius: 999px;
+}
+:root:not([data-booth]) main .compose-dock .btn:not(.np-ctl),
+.compose-dock .btn {
+  min-height: 44px;
+  height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  corner-shape: round;
 }
 @media (max-width: 599.98px) {
   .compose-dock {

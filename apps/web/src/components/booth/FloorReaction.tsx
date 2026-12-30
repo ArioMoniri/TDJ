@@ -96,7 +96,8 @@ export function FloorReaction({
               aria-hidden
               fill={r === "full" && pressed === r ? "currentColor" : "none"}
             />
-            {!compact && <span>{t(key)}</span>}
+            {/* the glyph is the heart: the words drop the "♥" the string carries elsewhere */}
+            {!compact && <span>{t(key).replace(/\s*♥$/, "")}</span>}
           </button>
         );
       })}
