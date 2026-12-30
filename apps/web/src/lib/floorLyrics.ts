@@ -33,6 +33,9 @@ export function floorLyricsView(
   clock: { positionSec: number; lengthSec: number },
 ): FloorLyricsView | null {
   if (!l) return null;
+  // another recording of the work (LRCLIB had none of this orchestra or singer): its words are not what is sung now
+  // (an estribillista sings one refrain, a cantor the whole text), so the dancers see nothing rather than wrong words
+  if (l.match?.kind === "work") return null;
   const lines = l.state === "synced" ? (l.lines ?? []) : [];
   if (lines.some((x) => x.text.trim())) {
     const i = activeLine(lines, recSec, offsetSec);
