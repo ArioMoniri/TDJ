@@ -527,7 +527,7 @@ test.describe("pages", () => {
 test.describe("press, toasts, menus", () => {
   test.setTimeout(180_000);
 
-  test("a button gives 3 % under the press and comes back; a row too; nothing of it in the Booth", async ({
+  test("a button gives 4 % under the press and comes back; a row too; nothing of it in the Booth", async ({
     browser,
   }) => {
     const ctx = await context(browser, DESK);
@@ -542,7 +542,7 @@ test.describe("press, toasts, menus", () => {
     const b = (await btn.boundingBox())!;
     await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
     await page.mouse.down();
-    await expect.poll(() => scaleOf('[data-probe="btn"]'), { timeout: 2000 }).toBe("0.97");
+    await expect.poll(() => scaleOf('[data-probe="btn"]'), { timeout: 2000 }).toBe("0.96");
     expect(
       await page.evaluate(() =>
         Number(getComputedStyle(document.querySelector('[data-probe="btn"]')!).opacity),
@@ -552,13 +552,13 @@ test.describe("press, toasts, menus", () => {
     await page.mouse.move(5, 5);
     await page.mouse.up();
     await expect.poll(() => scaleOf('[data-probe="btn"]'), { timeout: 2000 }).toMatch(/^(none|1)$/);
-    // the release takes its time: ~220 ms on the spring, the press 100 ms
+    // the release takes its time: ~250 ms with no overshoot, the press 80 ms
     const timing = await page.evaluate(() => {
       const cs = getComputedStyle(document.querySelector('[data-probe="btn"]')!);
       const props = cs.transitionProperty.split(",").map((p) => p.trim());
       return cs.transitionDuration.split(",")[props.indexOf("scale")]?.trim();
     });
-    expect(timing).toBe("0.22s");
+    expect(timing).toBe("0.25s");
     // a row
     const rowEl = page.getByRole("button", { name: /How this set scored/ }).first();
     await rowEl.scrollIntoViewIfNeeded();
@@ -566,7 +566,7 @@ test.describe("press, toasts, menus", () => {
     const r = (await rowEl.boundingBox())!;
     await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
     await page.mouse.down();
-    await expect.poll(() => scaleOf('[data-probe="row"]'), { timeout: 2000 }).toBe("0.97");
+    await expect.poll(() => scaleOf('[data-probe="row"]'), { timeout: 2000 }).toBe("0.96");
     await page.mouse.move(5, 5);
     await page.mouse.up();
 

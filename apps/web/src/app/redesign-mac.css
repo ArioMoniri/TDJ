@@ -325,7 +325,9 @@
   /* (the button itself keeps the app's one press transition, redesign-motion.css §2: only the round control's
      painted disc needs its own) */
   :root:not([data-booth]) .toolbar-row .icon-btn:not(.icon-btn-bare)::before {
-    transition: background var(--dur-xs) var(--ease-settle);
+    transition:
+      background var(--dur-xs) var(--ease-settle),
+      scale var(--tap-out) var(--ease-release);
   }
   @media (hover: hover) and (pointer: fine) {
     :root:not([data-booth]) .toolbar-row .btn-ghost:not(:disabled):hover,

@@ -22,7 +22,7 @@
   --ease-spring: var(--ease-ios);
   /* press: a row tints (.cell-tap), a button dims, a round control and a picture also give a little */
   --press-scale: 0.96;
-  --press-scale-s: 0.92;
+  --press-scale-s: 0.9;
   /* Tailwind's own transition utilities (`transition-transform`, `transition-opacity` …) follow the tokens, so a
      bare utility is never a 150 ms ease-in-out of its own and goes still with the calm modes */
   --default-transition-duration: var(--dur-xs);
@@ -92,7 +92,7 @@
 .booth-art-tap,
 .pressable {
   transition:
-    transform var(--motion-pop) var(--ease-spring),
+    transform var(--motion-pop) cubic-bezier(0.25, 1, 0.5, 1),
     opacity var(--motion-quick) var(--ease-settle),
     color var(--motion-quick) var(--ease-settle);
 }

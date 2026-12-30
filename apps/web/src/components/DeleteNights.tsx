@@ -4,6 +4,7 @@ import { useEffect, useMemo } from "react";
 import { APP } from "@/lib/app/target";
 import { haptic } from "@/lib/haptics";
 import { t } from "@/lib/i18n";
+import { collapseOut } from "@/lib/motion";
 import {
   closeDeleteNights,
   deleteNights,
@@ -47,7 +48,8 @@ export function DeleteNights() {
     haptic(10);
     const ids = go.map((h) => h.id);
     closeDeleteNights();
-    deleteNights(ids);
+    // the sheet goes back into its trigger while the rows fold away; the Undo toast comes with the delete
+    collapseOut(ids, () => deleteNights(ids));
   };
   return (
     <Sheet
