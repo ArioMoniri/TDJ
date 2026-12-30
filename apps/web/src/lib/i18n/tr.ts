@@ -7423,4 +7423,12 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "errors.copy_log_send": "Hâlâ olmuyor mu? Aşağıdaki kaydı kopyalayıp bildiriminizle gönderin.",
   "settings.tdj_blocked_request":
     "T-DJ {name} hizmetine ulaşamadı ({reason}). Sorun uygulamada, anahtarınızda değil.",
+  "welcome.title": "T-DJ'ye hoş geldiniz",
+  "welcome.hint": "Başlamak için iğneyi plağın üzerine sürükleyin.",
+  "welcome.playing": "Milonganız burada başlıyor: tandalar, kortinalar ve gecenin akışı.",
+  "welcome.drop": "İğneyi bırak",
+  "welcome.begin": "Başla",
+  "welcome.skip": "Geç",
+  "welcome.sound_off": "Ses kapalı",
+  "welcome.sound_on": "Ses açık",
 };

@@ -330,6 +330,7 @@ export function Nav() {
             href="/"
             className="flex min-h-11 min-w-11 shrink-0 items-center gap-2.5 pl-1"
             aria-label={t("nav.t_dj_home")}
+            data-welcome-target
           >
             <Logo size={28} />
             {fit < 1 && (

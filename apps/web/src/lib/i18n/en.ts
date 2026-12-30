@@ -7197,6 +7197,14 @@ export const en = {
   "errors.copy_log_send": "Still stuck? Copy the log below and send it with your report.",
   "settings.tdj_blocked_request":
     "T-DJ couldn't reach {name} ({reason}). This is the app's side, not your key.",
+  "welcome.title": "Welcome to T-DJ",
+  "welcome.hint": "Drag the needle onto the record to begin.",
+  "welcome.playing": "Your milonga starts here: tandas, cortinas and the night's arc.",
+  "welcome.drop": "Drop the needle",
+  "welcome.begin": "Begin",
+  "welcome.skip": "Skip",
+  "welcome.sound_off": "Sound off",
+  "welcome.sound_on": "Sound on",
 } as const;
 
 export type MsgKey = keyof typeof en;
