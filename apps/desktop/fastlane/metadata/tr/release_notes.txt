@@ -1,9 +1,5 @@
-Apple Music'e daha yakın yeni bir tasarım; T-DJ artık hiçbir sunucuya ihtiyaç duymuyor.
-
-- Çubuklarda, sayfalarda ve menülerde Liquid Glass; açık modda beyaz sayfalar; Apple boyutlarında düğmeler, yuvarlak köşeli anahtarlar ve kompakt süzgeçli yerel arama alanı.
-- İki Şimdi Çalıyor ekranı: mini oynatıcıdan açılan sade ekran (kapak, şarkı sözü satırı, Sıradakiler, favori, paylaş, çıkış) ve tanda, kortina ve gece ilerlemesiyle Booth'un tam ekranı.
-- Kütüphane, Arama, orkestra ve şarkı sayfaları Apple Music düzeninde; arama sonuçları En iyi sonuçlar, Şarkılar, Orkestralar ve Şarkıcılar olarak gruplanır.
-- Kendi Wi-Fi'nizde Odalar: bir oda açın, yardımcılar ya da pist ekranı QR koduyla katılsın. Hesap yok, hiçbir şey ağınızdan çıkmaz.
-- iCloud ya da seçtiğiniz herhangi bir klasörle eşitleme. Bir geceyi bağlantı ya da .tdjnight dosyası olarak paylaşın.
-- Kendi Spotify, Google, Dropbox ve YouTube anahtarlarınız; adım adım kurulum ve bağlantı testi.
-- Daha açık ifadeler, renk körü DJ'lerin de ayırt edebileceği renkler ve pek çok küçük düzeltme.
+• Spotify girişi yeniden çalışıyor. Bir bağlantı başarısız olursa sayfa artık kimin reddettiğini söylüyor; "Günlüğü kopyala" adımları tam olarak veriyor.
+• Pist ekranı: şarkı sözleri satır satır şarkıyı izliyor; şarkının süresi ve kalan zaman görünüyor.
+• Kenar çubuğundaki Bu gece'nin kendi menüsü var: yeniden adlandır, çoğalt, kaydet, dışa aktar veya temizle.
+• Kabin: daha net bir gece kartı; Başlangıç/Bitiş artık "2:51'in 2:41'i çalar" diyor ve bitiş için bir ayarlayıcı var.
+• Spotify, Google, Dropbox ve YouTube için daha sade kurulum ve hata sayfaları; yardım etiketleri hep pencerenin içinde kalıyor.

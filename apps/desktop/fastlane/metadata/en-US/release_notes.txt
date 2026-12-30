@@ -1,9 +1,5 @@
-A new design, closer to Apple Music, and T-DJ no longer needs any server.
-
-- Liquid Glass on the bars, sheets and menus; white pages in light mode; Apple-sized buttons, squircle switches and a native search field with compact filters.
-- Two Now Playing screens: a simple one from the mini player (artwork, lyrics line, Up Next, favourite, share, output) and the Booth's full one with tanda, cortina and night progress.
-- Library, Search, orchestra and song pages laid out like Apple Music; search results grouped into Top results, Songs, Orchestras and Singers.
-- Rooms over your own Wi-Fi: open a room and helpers or the floor screen join by QR code. No account, nothing leaves your network.
-- Sync through iCloud or any folder you choose. Share a night as a link or a .tdjnight file.
-- Bring your own Spotify, Google, Dropbox and YouTube keys, with a guided setup and a connection test.
-- Clearer wording, colours that read for colour-blind DJs, and many small fixes.
+• Spotify sign-in works again. If a connection fails, the sheet now says who refused it, and "Copy log" gives the exact steps.
+• Floor screen: lyrics follow the song line by line, with the song's length and time left.
+• Tonight in the sidebar has its own menu: rename, duplicate, save, export or clear.
+• Booth: a clearer night card, and Cue/Stop now reads "Plays 2:41 of 2:51" with an end-time stepper.
+• Cleaner setup and error sheets for Spotify, Google, Dropbox and YouTube; help tags always stay inside the window.
