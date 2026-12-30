@@ -925,13 +925,13 @@ const SetupForm = memo(function SetupForm({
         <Tip text={tx("composer.compose_the_night_with_these_settings")}>
           <button
             type="button"
-            className="btn btn-primary min-h-[44px]"
+            className="btn btn-primary compose-hero min-h-[56px] text-[17px] font-semibold"
             onClick={onCompose}
             disabled={busy}
             aria-label={tx("composer.compose_with_these_settings")}
             data-testid="form-compose"
           >
-            <Disc3 size={18} aria-hidden /> {tx("composer.compose")}
+            <Disc3 size={20} aria-hidden /> {tx("composer.compose")}
           </button>
         </Tip>
       </div>
@@ -2143,7 +2143,7 @@ export function Composer() {
               <button
                 type="button"
                 ref={heroRef}
-                className="btn btn-primary min-h-[50px]"
+                className="btn btn-primary compose-hero min-h-[56px] px-7 text-[17px] font-semibold"
                 onClick={() => run()}
                 disabled={busy}
                 data-testid="hero-compose"
