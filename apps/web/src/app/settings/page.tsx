@@ -51,6 +51,7 @@ import {
 } from "@/components/Form";
 import { KeyboardSettings } from "@/components/KeyboardSettings";
 import { ModelConnections } from "@/components/ModelConnections";
+import { ModelRow } from "@/components/ModelPicker";
 import { NightClosingGroup } from "@/components/NightClosing";
 import { OwnerContributions } from "@/components/OwnerContributions";
 import { PowerSaverGroup } from "@/components/PowerSaver";
@@ -64,7 +65,8 @@ import { DataSources } from "@/components/ui/DataSources";
 import { KeyLink } from "@/components/ui/KeyLink";
 import { Tip } from "@/components/ui/Tip";
 import { activeAcp } from "@/lib/ai/client";
-import { KEY_PLACEHOLDER, MODEL_SUGGESTIONS } from "@/lib/ai/models";
+import { chosenModel, readCache } from "@/lib/ai/modelList";
+import { KEY_PLACEHOLDER } from "@/lib/ai/models";
 import { chooseKeyProvider, keyOf, withKey } from "@/lib/ai/settings";
 import { saveAiKey } from "@/lib/app/boot";
 import { APP, KEYCHAIN_KEY } from "@/lib/app/target";
@@ -80,7 +82,6 @@ import { LEGACY_SECTIONS, type LegacySectionId, type SectionId, sectionOf } from
 import { useStore } from "@/lib/store";
 import { toast } from "@/lib/toast";
 import {
-  AI_DEFAULT_MODEL,
   AI_PROVIDERS,
   type AiProvider,
   CORTINA_STOP_RANGE,
@@ -319,7 +320,7 @@ export default function Settings({ searchParams }: { searchParams: Promise<Searc
           "content-type": "application/json",
           "x-ai-provider": ai.provider,
           "x-ai-key": ai.key,
-          "x-ai-model": ai.model,
+          "x-ai-model": chosenModel(ai.provider, ai.model, readCache(ai.provider)),
           "x-ai-workspace": ai.workspace ?? "",
         },
         body: JSON.stringify({ test: true }),
@@ -980,27 +981,12 @@ export default function Settings({ searchParams }: { searchParams: Promise<Searc
                   label={tx(`guide.ai_key.link_${ai.provider}`)}
                   testId="ai-key-link"
                 />
-                <FieldRow
-                  label={tx("settings.model")}
-                  sub={tx("settings.leave_blank_for_the_default")}
-                  id="ai-model"
-                >
-                  <input
-                    id="ai-model"
-                    list="ai-model-list"
-                    className="field field-value min-w-0 flex-1 font-mono"
-                    placeholder={AI_DEFAULT_MODEL[ai.provider]}
-                    value={ai.model}
-                    onChange={(e) => setAi({ model: e.target.value.trim() })}
-                    autoComplete="off"
-                    spellCheck={false}
-                  />
-                  <datalist id="ai-model-list">
-                    {MODEL_SUGGESTIONS[ai.provider].map((m) => (
-                      <option key={m} value={m} />
-                    ))}
-                  </datalist>
-                </FieldRow>
+                <ModelRow
+                  provider={ai.provider}
+                  keyValue={ai.key}
+                  model={ai.model}
+                  onChoose={(m) => setAi({ model: m })}
+                />
                 {ai.provider === "anthropic" && (
                   <FieldRow
                     label={tx("settings.organisation_id")}
