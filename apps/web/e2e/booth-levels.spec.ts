@@ -159,13 +159,13 @@ test.describe("2026-11 the level meter and Auto master", () => {
       expect(Number(p)).toBeLessThan(-0.5);
     }
     // short-term loudness near the night's target (−16 LUFS, the clip normalised by its gain)
-    await expect(page.getByTestId("booth-meter-lufs")).toHaveText(/^-1[2-9] LUFS$/, { timeout: 5000 });
+    await expect(page.getByTestId("booth-meter-lufs")).toHaveText(/^[-−]1[2-9] LUFS$/, { timeout: 5000 });
     await expect(page.getByTestId("booth-clip")).toHaveCount(0);
     // the Mixer: the same meter with its numbers, the normalisation and the room door
     await page.getByTestId("booth-controls-toggle").click();
     const panel = page.getByTestId("booth-controls");
     await expect(panel.getByTestId("ctl-meter")).toBeVisible();
-    await expect(panel.getByTestId("ctl-meter-nums")).toHaveText(/^-1[2-9] LUFS$/);
+    await expect(panel.getByTestId("ctl-meter-nums")).toHaveText(/^[-−]1[2-9] LUFS$/);
     await expect(panel.getByTestId("ctl-meter-nums")).toHaveAttribute(
       "title",
       /Short-term [-−]?\d+\.\d LUFS · Peak [-−]?\d+\.\d dBFS/,
@@ -417,7 +417,7 @@ test("Spotify in the page (Web Playback SDK): the side's estimated level and the
   const applied = Number(await est.getAttribute("data-applied"));
   expect(applied).toBeCloseTo(-16 - lufs, 1);
   await expect(page.getByTestId("booth-meter-est-text")).toHaveText(
-    `${lufs.toFixed(1)} LUFS · turned down ${Math.abs(applied).toFixed(1)} dB`,
+    `${lufs.toFixed(1).replace("-", "−")} LUFS · turned down ${Math.abs(applied).toFixed(1)} dB`,
   );
   await expect(est).toContainText("estimate from Deezer");
   // a static bar (an estimate, striped), never a live one; nothing says "not available"
@@ -451,7 +451,7 @@ test("Spotify in the page (Web Playback SDK): the side's estimated level and the
   await page.getByTestId("booth-controls-toggle").click();
   const panel = page.getByTestId("booth-controls");
   await expect(panel.getByTestId("ctl-meter-est-text")).toHaveText(
-    `${lufs.toFixed(1)} LUFS · turned down ${Math.abs(applied).toFixed(1)} dB`,
+    `${lufs.toFixed(1).replace("-", "−")} LUFS · turned down ${Math.abs(applied).toFixed(1)} dB`,
   );
   await ctx.close();
 });
@@ -483,12 +483,12 @@ test("Spotify Connect: the side's level from data instead of a dead meter, and S
   const est = page.getByTestId("booth-meter-est");
   await expect(est).toHaveAttribute("data-from", /^(catalogue|deezer)$/);
   // Connect has no per-item gain: the level, and that it is not changed here
-  await expect(page.getByTestId("booth-meter-est-text")).toHaveText(/^-\d+\.\d LUFS · not changed here$/);
+  await expect(page.getByTestId("booth-meter-est-text")).toHaveText(/^[-−]\d+\.\d LUFS · not changed here$/);
   await expect(page.getByTestId("booth-meter")).toHaveCount(0);
   await expect(page.locator("body")).not.toContainText("not available");
   await page.getByTestId("booth-controls-toggle").click();
   const panel = page.getByTestId("booth-controls");
-  await expect(panel.getByTestId("ctl-meter-est-text")).toHaveText(/^-\d+\.\d LUFS · not changed here$/);
+  await expect(panel.getByTestId("ctl-meter-est-text")).toHaveText(/^[-−]\d+\.\d LUFS · not changed here$/);
   await panel.getByTestId("ctl-room").click();
   const sheet = page.getByTestId("booth-room-sheet");
   await expect(sheet.getByTestId("mix-meter-est")).toHaveAttribute("data-from", /^(catalogue|deezer)$/);

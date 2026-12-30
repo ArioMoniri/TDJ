@@ -380,7 +380,7 @@ test.describe("phone 390 × 844", () => {
     const s = await measure();
     expect(s.wide).toBe(0);
     expect(s.overflow).toBe(0);
-    await page.getByRole("button", { name: "Close" }).tap();
+    await mix.getByRole("button", { name: "Close", exact: true }).tap();
     await expect(mix).toHaveCount(0);
     // Stop: one tap, the confirm, Stop now
     await page.getByTestId("booth-stop").tap();
