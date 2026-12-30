@@ -457,7 +457,8 @@ describe("round 23: Spotify Connect where the browser can't play (iPhone Safari)
     expect(a.roomState().remote).toBe("iphone");
     expect(a.roomState().remoteName).toBe("iPhone");
     expect(banners.at(-1)).toContain("iPhone");
-    expect(a.capabilities.fade).toBe(false);
+    // 2026-12: the device reports supports_volume, so it fades with volume ramps
+    expect(a.capabilities.fade).toBe(true);
     const { r, ev } = req(URI_A, { durationSec: 45 });
     a.startItem(r);
     await vi.advanceTimersByTimeAsync(100);
@@ -589,7 +590,7 @@ describe("2026-11: an iPad in Safari plays through the Spotify app (Spotify Conn
     vi.stubGlobal("navigator", { userAgent: IPAD_SAFARI, maxTouchPoints: 0 });
     expect(isAppleMobile(IPAD_SAFARI)).toBe(false);
   });
-  it("on an iPad the browser is never the player: no SDK, the iPad's own Spotify app is picked, no fades", async () => {
+  it("on an iPad the browser is never the player: no SDK, the iPad's own Spotify app is picked (fades: its volume)", async () => {
     vi.stubGlobal("navigator", { userAgent: IPAD_SAFARI, maxTouchPoints: 5 });
     const sp = spotify({
       devices: () => [dev("tv", { type: "TV" }), dev("ipad", { type: "Tablet", name: "iPad" })],
@@ -600,7 +601,7 @@ describe("2026-11: an iPad in Safari plays through the Spotify app (Spotify Conn
     await a.connect();
     expect(loadSdk).not.toHaveBeenCalled();
     expect(a.roomState().remote).toBe("ipad");
-    expect(a.capabilities.fade).toBe(false);
+    expect(a.capabilities.fade).toBe(true);
   });
   it("Premium with no device: availability stays Spotify (the booth asks for a device, never 30 s clips)", async () => {
     vi.stubGlobal("navigator", { userAgent: IPAD_SAFARI, maxTouchPoints: 5 });
@@ -668,7 +669,7 @@ describe("2026-11: Spotify Connect — volume, confirmation, re-attach", () => {
   it("the device's level is read when the night starts; Mute sends 0 and unmute restores 80 (never 100)", async () => {
     const { a, vols } = connect();
     await a.connect();
-    expect(a.capabilities).toEqual({ fade: false, volume: true, gain: false });
+    expect(a.capabilities).toEqual({ fade: true, volume: true, gain: false, instant: true });
     expect(a.deviceBaseVolume()).toBe(80);
     a.setMaster(0, { resync: true });
     await a.volumeSettled();
@@ -917,7 +918,7 @@ describe("2026-11: the Mac app (no Widevine in its WebKit view) plays through th
     expect(loadSdk).not.toHaveBeenCalled();
     expect(a.roomState().browserUnusable).toBe(true);
     expect(a.roomState().remote).toBe("mac");
-    expect(a.capabilities.fade).toBe(false);
+    expect(a.capabilities.fade).toBe(true);
     expect(a.capabilities.gain).toBe(false);
   });
 
@@ -1151,5 +1152,172 @@ describe("2026-12: a lost connection is never called an expired session", () => 
     const a = adapter(s.fetchImpl);
     await Promise.all([ask(a), ask(a)]);
     expect(s.asked()).toBe(1);
+  });
+});
+
+/**
+ * 2026-12 — the owner: "Spotify plays the night on Ario's MacBook Pro. Start, pause, next and timing work; fades
+ * don't." A Connect device that reports `supports_volume` fades through stepped `PUT /me/player/volume` ramps:
+ * coalesced to at most 4 requests a second, a 429 honoured (Retry-After), called off on a skip, the DJ's level
+ * restored after the fade and on an error. A device without volume control keeps the cut at the planned second.
+ */
+describe("2026-12: fades on a Spotify Connect device (volume ramps)", () => {
+  const mac = (o: Record<string, unknown> = {}) =>
+    dev("mac", { type: "Computer", name: "Ario's MacBook Pro", is_active: true, ...o });
+  function rig(
+    o: { supports?: boolean; volume?: number; put?: (pct: number, n: number) => Response | undefined } = {},
+  ) {
+    let volume = o.volume ?? 80;
+    const puts: Array<{ pct: number; at: number }> = [];
+    const order: string[] = [];
+    const sp = spotify({
+      devices: () => [mac({ supports_volume: o.supports !== false })],
+      handlers: {
+        "GET /me/player": () =>
+          json({
+            is_playing: true,
+            progress_ms: 4000,
+            item: { uri: URI_A, duration_ms: 170_000 },
+            device: {
+              id: "mac",
+              name: "Ario's MacBook Pro",
+              volume_percent: o.supports === false ? null : volume,
+              supports_volume: o.supports !== false,
+            },
+          }),
+        "PUT /me/player/volume": (c, n) => {
+          const pct = Number(/volume_percent=(\d+)/.exec(c.url)![1]);
+          const r = o.put?.(pct, n);
+          if (r) return r;
+          puts.push({ pct, at: Date.now() });
+          order.push(`vol ${pct}`);
+          volume = pct;
+          return undefined;
+        },
+        "PUT /me/player/pause": () => {
+          order.push("pause");
+          return undefined;
+        },
+      },
+    });
+    const a = new SpotifyAdapter({
+      fetchImpl: sp.fetchImpl,
+      loadSdk: vi.fn(),
+      app: true,
+      probeSdk: async () => false,
+    });
+    return { a, sp, puts, order };
+  }
+  /** no more than `max` requests in any one-second window */
+  const maxPerSecond = (ts: number[]) =>
+    Math.max(0, ...ts.map((t) => ts.filter((u) => u >= t && u < t + 1000).length));
+
+  it("a device that supports volume can fade; one that does not keeps cuts", async () => {
+    const yes = rig();
+    await yes.a.connect();
+    expect(yes.a.capabilities).toEqual({ fade: true, volume: true, gain: false, instant: true });
+    const no = rig({ supports: false });
+    await no.a.connect();
+    expect(no.a.capabilities.fade).toBe(false);
+    expect(no.a.capabilities.volume).toBe(false);
+  });
+
+  it("a 4 s fade-out ramps down in steps (≤ 4 req/s), ends at the planned second, pauses, then restores 80", async () => {
+    vi.useFakeTimers();
+    const { a, puts, order } = rig();
+    await a.connect();
+    const { r, ev } = req(URI_A, { durationSec: 20, fadeOutSec: 4 });
+    const t0 = Date.now();
+    a.startItem(r);
+    await vi.advanceTimersByTimeAsync(15_900);
+    expect(puts).toHaveLength(0);
+    await vi.advanceTimersByTimeAsync(4_300);
+    expect(ev.ended).toBe(1);
+    const ramp = puts.slice(0, order.indexOf("pause"));
+    expect(ramp.at(-1)!.at - t0).toBeLessThanOrEqual(20_000);
+    expect(ramp.length).toBeGreaterThanOrEqual(8);
+    expect(ramp.length).toBeLessThanOrEqual(17);
+    expect(maxPerSecond(ramp.map((p) => p.at))).toBeLessThanOrEqual(4);
+    // monotonic down
+    for (let i = 1; i < ramp.length; i++) expect(ramp[i]!.pct).toBeLessThanOrEqual(ramp[i - 1]!.pct);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(order).toContain("pause");
+    expect(order.at(-1)).toBe("vol 80");
+    expect(order.lastIndexOf("pause")).toBeLessThan(order.lastIndexOf("vol 80"));
+  });
+
+  it("a fade-in starts silent and ramps up to the DJ's level", async () => {
+    vi.useFakeTimers();
+    const { a, sp, puts } = rig();
+    await a.connect();
+    const h = a.startItem(req(URI_A, { fadeInSec: 2 }).r);
+    await vi.advanceTimersByTimeAsync(3000);
+    const first = puts[0]!;
+    expect(first.pct).toBe(0);
+    const play = sp.calls.findIndex((c) => c.url.includes("/me/player/play"));
+    const firstVol = sp.calls.findIndex((c) => c.url.includes("/me/player/volume"));
+    expect(firstVol).toBeLessThan(play);
+    expect(puts.at(-1)!.pct).toBe(80);
+    expect(maxPerSecond(puts.map((p) => p.at))).toBeLessThanOrEqual(4);
+    h.cancel(true);
+  });
+
+  it("a 429 waits Retry-After and sends only the latest level", async () => {
+    vi.useFakeTimers();
+    quiet();
+    let limited = 0;
+    const { a, puts } = rig({
+      put: (_p, n) => {
+        if (n === 2) {
+          limited++;
+          return new Response(null, { status: 429, headers: { "retry-after": "2" } });
+        }
+        return undefined;
+      },
+    });
+    await a.connect();
+    const { r } = req(URI_A, { durationSec: 6, fadeOutSec: 4 });
+    a.startItem(r);
+    await vi.advanceTimersByTimeAsync(2000 + 300);
+    const before = puts.length;
+    // the 429 came on the second PUT (≈ 2.25 s): nothing more for 2 s
+    await vi.advanceTimersByTimeAsync(1600);
+    expect(limited).toBe(1);
+    expect(puts.length).toBe(before);
+    await vi.advanceTimersByTimeAsync(4000);
+    expect(puts.at(-1)!.pct).toBe(80);
+  });
+
+  it("a skip during a fade calls it off: the next song plays at the DJ's level", async () => {
+    vi.useFakeTimers();
+    const { a, puts } = rig();
+    await a.connect();
+    const one = a.startItem(req(URI_A, { durationSec: 10, fadeOutSec: 4 }).r);
+    await vi.advanceTimersByTimeAsync(7_500);
+    expect(puts.length).toBeGreaterThan(0);
+    one.cancel(true);
+    const two = a.startItem(req(URI_B).r);
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(puts.at(-1)!.pct).toBe(80);
+    const n = puts.length;
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(puts.length).toBe(n);
+    two.cancel(true);
+  });
+
+  it("Spotify refuses the volume mid-fade: fades turn off, the song still ends at its planned second", async () => {
+    vi.useFakeTimers();
+    quiet();
+    const { a } = rig({
+      put: (_p, n) =>
+        n >= 2 ? spotifyError(403, "Cannot control device volume", "VOLUME_CONTROL_DISALLOW") : undefined,
+    });
+    await a.connect();
+    const { r, ev } = req(URI_A, { durationSec: 10, fadeOutSec: 4 });
+    a.startItem(r);
+    await vi.advanceTimersByTimeAsync(8_000);
+    expect(a.capabilities.fade).toBe(false);
+    await vi.advanceTimersByTimeAsync(2_200);
+    expect(ev.ended).toBe(1);
   });
 });

@@ -738,7 +738,10 @@ export function Sidebar() {
               ))}
             </div>
           </LayoutGroup>
-          <p className="text-caption2 truncate px-3 pt-2 text-[var(--label-3)]" data-testid="sidebar-credit">
+          <p
+            className="side-credit text-caption2 truncate px-3 pt-3 pb-1 text-[var(--label-3)]"
+            data-testid="sidebar-credit"
+          >
             {tx("about.developed_by")}
           </p>
         </div>
@@ -890,7 +893,7 @@ function RecentRow({ s }: { s: HistorySnapshot }) {
   const label = deleteLabel(s);
   const del = () => !why && askDeleteNights([s.id]);
   return (
-    <li ref={ref} className="side-recent" data-testid="sidebar-recent-row">
+    <li ref={ref} className="side-recent" data-testid="sidebar-recent-row" data-night={s.id}>
       <SwipeRow
         actions={[
           {

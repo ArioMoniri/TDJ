@@ -1,6 +1,7 @@
 "use client";
 import { t as tx } from "@/lib/i18n";
 import type { HostCalls, HostError, SpotifyAccess, WireRequest, WireResponse } from "./host";
+import { nativeCommand } from "./workerFetch";
 
 /**
  * The page's side of the native bridge: Tauri commands of src-tauri (src/commands.rs, src/secrets.rs, src/net.rs)
@@ -100,7 +101,8 @@ export async function saveOwnSpotifyClientId(id: string): Promise<void> {
 /** What the engine worker asks the page to do natively (lib/app/host.ts). */
 export function nativeHost(origFetch: typeof fetch): HostCalls {
   return {
-    fetch: (r) => invoke<WireResponse>("net_fetch", { req: r }),
+    // a lyrics search with the DJ's key goes to its own command; every other lookup to net_fetch (lib/app/workerFetch.ts)
+    fetch: (r) => invoke<WireResponse>(nativeCommand(r.url), { req: r }),
     ask: async (ai, req) => (await import("./ai")).deviceAsk(ai, req),
     sql: async (op, query, values) => {
       await loadDb();

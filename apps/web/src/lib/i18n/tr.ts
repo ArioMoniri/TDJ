@@ -1259,6 +1259,25 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "booth.sources.preview.no_clip_of_the_spotify_recording": "Bu parça için Spotify kaydının klibi yok",
   "booth.sources.preview.no_preview_available_right_now": "Şu anda önizleme yok",
   "booth.sources.preview.preview_request_failed": "Önizleme isteği başarısız oldu ({status})",
+  "booth.sources.spotify.plays_on_device_fades":
+    "Gece Spotify ile {name} üzerinde çalıyor. Kısmalar cihazın sesiyle yapılır.",
+  "booth.sources.spotify.how_to_fix": "Nasıl düzeltilir",
+  "booth.fadesHelp.title": "Spotify'da kısmalar",
+  "booth.fadesHelp.intro":
+    "T-DJ bir şarkıyı çalan cihazın sesini adım adım düşürerek kısar. {name} buna izin vermiyor; her şarkı ve kortina planlanan saniyede durur. Zamanlama ve sıra etkilenmez.",
+  "booth.fadesHelp.this_device": "Bu cihaz",
+  "booth.fadesHelp.options": "Kısmaları geri getirmenin yolları",
+  "booth.fadesHelp.in_tdj_title": "T-DJ'in kendisinde çal",
+  "booth.fadesHelp.in_tdj_body":
+    "T-DJ'i bir bilgisayarda Chrome, Edge veya Firefox ile açın: kendi Spotify çalarına dönüşür ve yumuşak kısar. Mac uygulamasında, iPhone ve iPad'de olmaz; web görünümlerinde Spotify'ın gerektirdiği Widevine yok.",
+  "booth.fadesHelp.device_title": "Sese izin veren bir cihaz seçin",
+  "booth.fadesHelp.device_body":
+    "Mac veya PC'deki Spotify uygulaması ve çoğu hoparlör T-DJ'in sesi ayarlamasına izin verir. iPhone ve iPad'deki Spotify vermez.",
+  "booth.fadesHelp.change_device": "Cihazı Değiştir",
+  "booth.fadesHelp.crossfade_title": "Spotify'ın Crossfade'i (son çare)",
+  "booth.fadesHelp.crossfade_body":
+    "Spotify uygulamasında: Ayarlar › Oynatma › Crossfade. Yalnızca Spotify kendiliğinden sonrakine geçtiğinde karıştırır; T-DJ'in kortina kesmeleri kesme olarak kalır ve tanda içindeki şarkılar da birbirine karışır. 2–4 sn'de tutun ya da kapalı bırakın.",
+  "booth.fadesHelp.footer": "Gece sesine izin veren bir cihazda çalınca kısmalar hemen geri gelir.",
   "booth.sources.spotify.change_device": "Değiştir",
   "booth.sources.spotify.could_not_connect_to_spotify": "Spotify'a bağlanılamadı",
   "booth.sources.spotify.could_not_load_the_spotify_player": "Spotify oynatıcısı yüklenemedi",
@@ -1277,7 +1296,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "booth.sources.spotify.not_logged_in_with_spotify": "Spotify ile giriş yapılmadı.",
   "booth.sources.spotify.open_spotify": "Spotify'ı aç",
   "booth.sources.spotify.plays_on_device":
-    "Gece Spotify ile {name} üzerinde çalıyor. Başlatma, duraklatma, sonraki ve zamanlama çalışır; kısmalar çalışmaz.",
+    "Gece Spotify ile {name} üzerinde çalıyor. Bu cihaz T-DJ'in sesini ayarlamasına izin vermiyor; şarkılar kısılmak yerine planlanan saniyede durur.",
   "booth.sources.spotify.reconnect_spotify_to_play_full_songs":
     "Tam şarkıları çalmak için Spotify'ı yeniden bağlayın (girişte çalma izni yok).",
   "booth.sources.spotify.spotify_answered": "Spotify {status} yanıtını verdi",
@@ -5944,6 +5963,8 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "floor.waiting_title": "Milonga birazdan başlıyor",
   "floor.waiting_sub": "Bu ekran DJ'in Kabin'ini izler.",
   "floor.connecting": "Kabin bekleniyor…",
+  "floor.empty_hint": "Bu cihazda Kabin'de bir gece başlatın; bu ekran onu piste gösterir.",
+  "floor.open_booth": "Kabin'i aç",
   "floor.connecting_room": "{code} odası izleniyor…",
   "floor.break": "Kısa bir ara",
   "floor.closing": "Gecenin son şarkısı",

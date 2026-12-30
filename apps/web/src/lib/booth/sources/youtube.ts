@@ -85,7 +85,7 @@ export class YoutubeAdapter implements SourceAdapter, ExternalPlayer {
     this.factory = o.factory ?? defaultFactory;
     this.matches = o.matches ?? loadMatches;
     const noVolume = o.noVolume ?? (isAppleMobile() || isPhone());
-    this.capabilities = { fade: !noVolume, volume: !noVolume, gain: !noVolume };
+    this.capabilities = { fade: !noVolume, volume: !noVolume, gain: !noVolume, instant: false };
     this.onBanner = o.onBanner;
     this.confirmMs = o.confirmMs ?? 4000;
   }

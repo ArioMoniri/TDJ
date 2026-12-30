@@ -123,6 +123,8 @@ export class SpotifyApiError extends Error {
     readonly reason: string | undefined,
     readonly apiMessage: string | undefined,
     readonly op: string,
+    /** a 429's Retry-After (s), when the caller handles the back-off itself */
+    readonly retryAfterSec?: number,
   ) {
     super(
       tx("booth.sources.spotify.spotify_answered_detail", {
@@ -274,7 +276,7 @@ export class SpotifyAdapter implements SourceAdapter, ExternalPlayer {
    * 2026-11: what the night's device can do — fades (the SDK's volume steps), the volume at all (a Connect device's
    * `supports_volume`: the iOS Spotify app has none) and the per-item gain (only the SDK applies it).
    */
-  capabilities: Required<ExternalCapabilities> = { fade: true, volume: true, gain: true };
+  capabilities: Required<ExternalCapabilities> = { fade: true, volume: true, gain: true, instant: false };
   external: ExternalPlayer = this;
   /** the latest Spotify errors (newest last), for diagnosis */
   readonly log: SpotifyLogEntry[] = [];
@@ -304,6 +306,18 @@ export class SpotifyAdapter implements SourceAdapter, ExternalPlayer {
   private remoteVolumeOk: boolean | null = null;
   private wantResync = false;
   private volumeRun: Promise<void> | null = null;
+  /* 2026-12 — fades on a Connect device: stepped volume ramps (see `flushVolume`) */
+  /** the playing item's fade multiplier (0…1) on top of the output gain; 1 between fades */
+  private fadeLevel = 1;
+  /** false once Spotify refused a volume step on the night's device: its fades become cuts again */
+  private remoteFadeOk = true;
+  /** the item about to start that set the level before its play (a fade-in) */
+  private preLevel: Live | null = null;
+  /** the last volume request (ms) and the end of a 429's Retry-After */
+  private lastVolumeAt = 0;
+  private volumeBackoffUntil = 0;
+  /** the shortest gap between two volume requests: ≤ 4 a second, well inside Spotify's rate limit */
+  volumeGapMs = 250;
   private premium: boolean | null = null;
   private onBanner: Options["onBanner"];
   private onLog: Options["onLog"];
@@ -521,7 +535,7 @@ export class SpotifyAdapter implements SourceAdapter, ExternalPlayer {
     method: "GET" | "PUT" | "POST",
     path: string,
     body?: unknown,
-    ctx: { op?: string; uri?: string; quiet?: boolean } = {},
+    ctx: { op?: string; uri?: string; quiet?: boolean; own429?: boolean } = {},
   ): Promise<Response> {
     let fresh = false;
     let refused: string | undefined;
@@ -562,6 +576,16 @@ export class SpotifyAdapter implements SourceAdapter, ExternalPlayer {
         fresh = true;
         refused = t;
         continue;
+      }
+      if (r.status === 429 && ctx.own429) {
+        const after = Number(r.headers.get("retry-after") ?? "1");
+        throw new SpotifyApiError(
+          429,
+          err.reason,
+          err.apiMessage,
+          err.op,
+          Number.isFinite(after) ? after : 1,
+        );
       }
       if (r.status === 429) {
         const after = Number(r.headers.get("retry-after") ?? "1");
@@ -814,8 +838,8 @@ export class SpotifyAdapter implements SourceAdapter, ExternalPlayer {
   /** the night's device decides what the booth may promise (fades, volume, gain) */
   private syncCaps() {
     const connect = !!this.remote || this.sdkUnusable;
-    this.capabilities.fade = this.sdkFades && !connect;
     this.capabilities.gain = !connect;
+    this.capabilities.instant = connect;
     if (!connect) this.capabilities.volume = true;
     else {
       const d = this.remote ? this.devices.find((x) => x.id === this.remote) : this.pick(this.devices);
@@ -823,6 +847,21 @@ export class SpotifyAdapter implements SourceAdapter, ExternalPlayer {
         ? (this.remoteVolumeOk ?? d?.supportsVolume ?? true)
         : (d?.supportsVolume ?? false);
     }
+    // 2026-12: a Connect device that lets T-DJ set its volume fades with volume ramps; one that doesn't cuts
+    this.capabilities.fade = connect ? this.capabilities.volume && this.remoteFadeOk : this.sdkFades;
+  }
+  /** 2026-12: what the night's device can do, in one line; without fades, "How to fix" opens the options */
+  private bannerDevice(name: string) {
+    if (this.capabilities.fade)
+      this.onBanner?.(tx("booth.sources.spotify.plays_on_device_fades", { name }), {
+        label: tx("booth.sources.spotify.change_device"),
+        run: openRoom,
+      });
+    else
+      this.onBanner?.(tx("booth.sources.spotify.plays_on_device", { name }), {
+        label: tx("booth.sources.spotify.how_to_fix"),
+        run: openFadesHelp,
+      });
   }
   private selectRemote(d: SpotifyDevice) {
     if (this.remote !== d.id) {
@@ -830,14 +869,13 @@ export class SpotifyAdapter implements SourceAdapter, ExternalPlayer {
       this.appliedPct = null;
       this.appliedGain = 1;
       this.remoteVolumeOk = null;
+      this.remoteFadeOk = true;
+      this.fadeLevel = 1;
     }
     this.remote = d.id;
     this.syncCaps();
     this.emit();
-    this.onBanner?.(tx("booth.sources.spotify.plays_on_device", { name: d.name }), {
-      label: tx("booth.sources.spotify.change_device"),
-      run: openRoom,
-    });
+    this.bannerDevice(d.name);
   }
 
   /**
@@ -1139,9 +1177,12 @@ export class SpotifyAdapter implements SourceAdapter, ExternalPlayer {
     const dev = this.remote;
     if (!s || !dev || (s.deviceId && s.deviceId !== dev)) return null;
     if (s.supportsVolume !== null && s.supportsVolume !== this.remoteVolumeOk) {
+      const was = this.capabilities.fade;
       this.remoteVolumeOk = s.supportsVolume;
       this.syncCaps();
       this.emit();
+      if (was !== this.capabilities.fade)
+        this.bannerDevice(this.snap.remoteName ?? s.deviceName ?? "Spotify");
     }
     if (s.supportsVolume === false || s.volume === null) return null;
     const v = s.volume;
@@ -1160,39 +1201,89 @@ export class SpotifyAdapter implements SourceAdapter, ExternalPlayer {
   private flushVolume(): Promise<void> {
     if (this.volumeRun) return this.volumeRun;
     this.volumeRun = (async () => {
+      // the run must yield once before it can end, or `finally` would clear `volumeRun` before it is assigned
+      await Promise.resolve();
       try {
-        for (let i = 0; i < 50; i++) {
+        for (let i = 0; i < 400; i++) {
           const dev = this.remote;
           if (!dev || !this.capabilities.volume) return;
-          const g = this.outGain;
           if (this.baseVolume === null || this.wantResync) {
             this.wantResync = false;
-            await this.readVolume();
+            // never read the level mid-ramp: the device reflects a fade step, not the DJ's level
+            if (this.fadeLevel === 1 || this.baseVolume === null) await this.readVolume();
             if (!this.capabilities.volume) return;
           }
           if (this.baseVolume === null) return;
+          // 2026-12: ≤ 4 requests a second and a 429's Retry-After; the latest level wins after the wait
+          const wait = Math.max(this.lastVolumeAt + this.volumeGapMs, this.volumeBackoffUntil) - now();
+          if (wait > 0) await sleep(wait);
+          if (this.remote !== dev) continue;
+          const g = this.outGain * this.fadeLevel;
           const pct = Math.max(0, Math.min(100, Math.round(this.baseVolume * g)));
           if (pct !== this.appliedPct) {
-            const ok = await this.api(
+            this.lastVolumeAt = now();
+            const err = await this.api(
               "PUT",
               `/me/player/volume?volume_percent=${pct}&device_id=${encodeURIComponent(dev)}`,
               undefined,
-              { op: "volume", quiet: true },
+              { op: "volume", quiet: true, own429: true },
             ).then(
-              () => true,
-              () => false,
+              () => null,
+              (e: unknown) => e,
             );
-            if (!ok) return;
+            if (err) {
+              if (err instanceof SpotifyApiError && err.status === 429) {
+                this.volumeBackoffUntil = now() + Math.min(30, Math.max(1, err.retryAfterSec ?? 1)) * 1000;
+                continue;
+              }
+              // refused (VOLUME_CONTROL_DISALLOW, a 403/404 on volume): no more ramps on this device; the playing
+              // song still ends at its planned second (its timers don't depend on the steps)
+              if (
+                err instanceof SpotifyApiError &&
+                err.status >= 400 &&
+                err.status < 500 &&
+                this.capabilities.fade
+              ) {
+                this.remoteFadeOk = false;
+                this.syncCaps();
+                this.emit();
+              }
+              return;
+            }
             this.appliedPct = pct;
           }
           this.appliedGain = g;
-          if (this.outGain === g && !this.wantResync) return;
+          if (this.outGain * this.fadeLevel === g && !this.wantResync) return;
         }
       } finally {
         this.volumeRun = null;
       }
     })();
     return this.volumeRun;
+  }
+  /**
+   * 2026-12 — a Connect item's fade level (`Live.applyVolume`): a volume ramp step. Only the item that plays (or the
+   * one about to start, `pre`) moves it; the steps coalesce in `flushVolume`.
+   */
+  _remoteLevel(l: Live, level: number, pre = false): Promise<void> {
+    if (!this.remote || !this.capabilities.fade) return Promise.resolve();
+    if (!pre && this.owner !== l) return Promise.resolve();
+    if (pre) this.preLevel = l;
+    const v = Math.max(0, Math.min(1, level));
+    if (v === this.fadeLevel) return this.volumeRun ?? Promise.resolve();
+    this.fadeLevel = v;
+    return this.flushVolume();
+  }
+  /** the item that owned a ramp is over: the DJ's level comes back (after the pause it asked for, never before) */
+  private restoreLevel(paused: Promise<unknown> | null) {
+    if (this.fadeLevel === 1) return;
+    const back = () => {
+      if (this.owner || (this.preLevel && !this.preLevel.done)) return;
+      this.fadeLevel = 1;
+      void this.flushVolume();
+    };
+    if (paused) void paused.then(back, back);
+    else back();
   }
   /** the device's level the master's 0 dB stands for (null until read) */
   deviceBaseVolume(): number | null {
@@ -1230,13 +1321,17 @@ export class SpotifyAdapter implements SourceAdapter, ExternalPlayer {
   /** `l` started playing: it owns the device; an earlier item still running or waiting is over */
   _began(l: Live) {
     this.owner = l;
+    if (this.preLevel === l) this.preLevel = null;
     for (const o of [...this.lives]) if (o !== l && o.seq < l.seq && o.due) o.superseded();
     this.syncWaitPoll();
     this.emit();
   }
-  _ended(l: Live) {
+  _ended(l: Live, paused: Promise<unknown> | null = null) {
     this.lives.delete(l);
-    if (this.owner === l) this.owner = null;
+    if (this.owner === l) {
+      this.owner = null;
+      if (this.remote) this.restoreLevel(paused);
+    }
     this.syncWaitPoll();
     this.emit();
   }
@@ -1420,6 +1515,9 @@ class Live implements ExternalHandle {
     this.busy = true;
     try {
       if (!this.a._remote()) this.applyVolume();
+      // 2026-12: a fade-in on a Connect device starts silent: the 0 goes out before the play (≤ 0.4 s wait)
+      else if (this.level < 1) await Promise.race([this.a._remoteLevel(this, this.level, true), sleep(400)]);
+      if (this.done) return;
       await this.a.playUri(this.req.uri, this.req.positionSec * 1000);
       if (this.done) return;
       this.begin(false);
@@ -1443,7 +1541,7 @@ class Live implements ExternalHandle {
     this.pos = this.req.positionSec;
     this.clock.set(this.req.positionSec, true);
     this.a._began(this);
-    if (!this.a._remote()) this.applyVolume();
+    this.applyVolume();
     if (!attached && this.req.fadeInSec && this.a.capabilities.fade) this.fade(this.req.fadeInSec, true);
     const remote = !!this.a._remote();
     this.poll = setInterval(() => void this.tick(), remote ? 1000 : 250);
@@ -1499,7 +1597,11 @@ class Live implements ExternalHandle {
     this.a._pullForward(this);
   }
   applyVolume() {
-    if (this.a._remote() || (!this.a._isOwner(this) && this.started)) return;
+    if (this.a._remote()) {
+      void this.a._remoteLevel(this, this.level);
+      return;
+    }
+    if (!this.a._isOwner(this) && this.started) return;
     void this.a
       ._player()
       ?.setVolume(this.level * this.gain * this.a._master())
@@ -1700,7 +1802,7 @@ class Live implements ExternalHandle {
     if (this.done) return;
     this.done = true;
     this.waiting = false;
-    if (pause) void this.a.pauseDevice();
+    const paused = pause ? this.a.pauseDevice().catch(() => {}) : null;
     if (this.timer) clearTimeout(this.timer);
     if (this.poll) clearInterval(this.poll);
     if (this.fadeTimer) clearInterval(this.fadeTimer);
@@ -1709,7 +1811,7 @@ class Live implements ExternalHandle {
     this.poll = null;
     this.fadeTimer = null;
     this.stopTimer = null;
-    this.a._ended(this);
+    this.a._ended(this, paused);
   }
 }
 
@@ -1735,6 +1837,11 @@ export function openSpotifyApp() {
   if (typeof window === "undefined") return;
   if (inNativeApp()) void openExternal("spotify:", { fallback: "https://open.spotify.com" });
   else window.location.href = "spotify:";
+}
+/** 2026-12: the "How to fix" sheet for fades on a Spotify Connect device (components/booth/SpotifyFadesHelp.tsx) */
+export const FADES_HELP_EVENT = "tdj:booth-spotify-fades-help";
+function openFadesHelp() {
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(FADES_HELP_EVENT));
 }
 function openRoom() {
   if (typeof window !== "undefined") window.dispatchEvent(new Event(OPEN_ROOM_EVENT));
