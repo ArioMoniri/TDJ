@@ -513,7 +513,7 @@ test("Now playing on an iPhone Duo open: a toast comes in under the bar, never o
   await page.getByTestId("booth-now-full").click();
   const view = page.getByTestId("now-view");
   await expect(view).toBeVisible();
-  await raise(page, "Rehearsal: the opening plays on the night (no clip)");
+  await raise(page, "Opening — plays on the night (skipped in the rehearsal: no 30 s clip)");
   const toast = page.getByTestId("toast");
   await expect(toast).toBeVisible();
   await page.waitForTimeout(400);

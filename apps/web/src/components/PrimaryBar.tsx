@@ -45,7 +45,7 @@ export function PrimaryBar({
         type="button"
         onClick={onCompose}
         disabled={busy}
-        className="btn btn-primary h-[var(--fab-h)] min-h-0 w-full px-5 text-[17px] font-semibold shadow-[0_6px_20px_rgb(0_0_0/0.18)]"
+        className="btn btn-primary compose-hero h-[var(--fab-h)] min-h-0 w-full px-5 text-[17px] font-semibold shadow-[0_6px_20px_rgb(0_0_0/0.18)]"
         animate={errorNudge}
         transition={{ duration: 0.28, ease: EASE.inOut }}
         data-testid="bar-compose"

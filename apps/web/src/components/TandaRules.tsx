@@ -14,6 +14,16 @@ const TONES: Array<[NonNullable<TandaRules["tone"]>, string]> = lazy(() => [
   ["inside", t("tandaRules.inside_tandas_too")],
 ]);
 
+/** 2026-12 (DJ test: the Compose row "Tanda rules" showed no value): its summary — the defaults, or how many changed */
+export function tandaRulesSummary(value: TandaRules | undefined): string {
+  const r = { ...DEFAULT_TANDA_RULES, ...(value ?? {}) } as Record<string, unknown>;
+  const d = DEFAULT_TANDA_RULES as Record<string, unknown>;
+  const changed = Object.keys(r).filter((k) => r[k] !== d[k]).length;
+  return changed
+    ? t(changed === 1 ? "tandaRules.summary_changed_one" : "tandaRules.summary_changed", { n: changed })
+    : t("tandaRules.summary_default");
+}
+
 /**
  * Round 21 — "Tanda rules": the coherence rules every tanda keeps (all on by default), shown in the Composer and in
  * Settings; they travel with the night's options (and so with every saved night) and every path that edits a tanda

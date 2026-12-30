@@ -22,26 +22,31 @@ const TICK_MS = 200;
 /** The four-step narrative while composing; shows only when `busy` persists past 900 ms. */
 export function useSteps(busy: boolean) {
   const [visible, setVisible] = useState(false);
-  const [state, setState] = useState({ step: 0, share: 0 });
+  const [state, setState] = useState({ step: 0, share: 0, sec: 0 });
+  const [expectedSec, setExpectedSec] = useState(0);
   useEffect(() => {
     if (!busy) {
       setVisible(false);
-      setState({ step: 0, share: 0 });
+      setState({ step: 0, share: 0, sec: 0 });
       return;
     }
     const t0 = Date.now();
     const expected = expectedComposeMs();
+    setExpectedSec(Math.round(expected / 1000));
     const show = setTimeout(() => setVisible(true), SHOW_AFTER_MS);
     const tick = setInterval(() => {
-      const next = composeStep(Date.now() - t0, expected);
-      setState((s) => (s.step === next.step && Math.abs(s.share - next.share) < 0.01 ? s : next));
+      const ms = Date.now() - t0;
+      const next = { ...composeStep(ms, expected), sec: Math.floor(ms / 1000) };
+      setState((s) =>
+        s.step === next.step && s.sec === next.sec && Math.abs(s.share - next.share) < 0.01 ? s : next,
+      );
     }, TICK_MS);
     return () => {
       clearTimeout(show);
       clearInterval(tick);
     };
   }, [busy]);
-  return { visible, step: state.step, share: state.share };
+  return { visible, step: state.step, share: state.share, sec: state.sec, expectedSec };
 }
 
 /**
@@ -50,7 +55,7 @@ export function useSteps(busy: boolean) {
  */
 export function ComposeProgress({ busy, onCancel }: { busy: boolean; onCancel: () => void }) {
   const reduced = useReducedMotion();
-  const { visible, step, share } = useSteps(busy);
+  const { visible, step, share, sec, expectedSec } = useSteps(busy);
   return (
     <AnimatePresence>
       {busy && visible && (
@@ -68,6 +73,14 @@ export function ComposeProgress({ busy, onCancel }: { busy: boolean; onCancel: (
             <span className="min-w-0 flex-1">
               <span className="text-subhead block font-semibold" data-testid="compose-progress-step">
                 {STEPS[step]}…
+                {/* 2026-12 (DJ test: the bar sat near the end for 10 s and looked stuck): the seconds tick, against
+                    how long this browser's composes usually take */}
+                <span
+                  className="ml-2 font-normal tabular-nums text-[var(--label-2)]"
+                  data-testid="compose-progress-time"
+                >
+                  {t("composeNarrative.elapsed", { sec, usual: expectedSec })}
+                </span>
               </span>
               <ol className="text-caption1 mt-0.5 flex flex-wrap gap-x-1.5 text-[var(--label-2)]" aria-hidden>
                 {STEPS.map((x, k) => (
