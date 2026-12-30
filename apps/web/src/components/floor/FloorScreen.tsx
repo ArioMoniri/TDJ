@@ -1,11 +1,13 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { placeholderFor } from "@/lib/artwork";
 import { type FloorStage, type FloorState, floorPosition, floorRemaining, floorTimes } from "@/lib/floor";
 import { watchFloor } from "@/lib/floorBus";
+import { floorClock, floorLyricsView } from "@/lib/floorLyrics";
 import { t } from "@/lib/i18n";
-import { type LyricLine, loadLyrics } from "@/lib/lyrics";
-import { activeLine } from "@/lib/lyricsSync";
+import { type Lyrics, loadLyrics } from "@/lib/lyrics";
+import { artColors, backdropTint } from "@/lib/nowPlaying";
 import { useNowPrefs, watchNowPrefs } from "@/lib/nowPrefs";
 import { useMarks } from "@/lib/songMarks";
 import { loadMatches } from "@/lib/youtubeMatches";
@@ -102,6 +104,15 @@ export function FloorScreen({
     };
   }, [takeover]);
   const tone = s?.kind === "cortina" ? "cortina" : (s?.rhythm ?? "tango");
+  // the side's colour behind it: the artwork's (Now playing's cache, never computed here) or the orchestra's hue;
+  // a cortina stays calm (no colour of its own). Once per song, nothing per frame.
+  const songId = s?.songId ?? null;
+  const orchestra = s?.kind === "cortina" ? "" : (s?.orchestra ?? "");
+  const art = useMemo(() => {
+    if (!orchestra) return undefined;
+    const rgb = songId ? artColors.peek(songId) : null;
+    return rgb ? backdropTint(rgb, true) : `hsl(${placeholderFor(orchestra).hue} 55% 32%)`;
+  }, [songId, orchestra]);
   const tree = (
     <div
       id={takeover ? "tdj-floor" : undefined}
@@ -110,6 +121,7 @@ export function FloorScreen({
       data-kind={s?.kind ?? "waiting"}
       data-rhythm={tone}
       data-idle={idle || undefined}
+      style={art ? ({ "--floor-art": art } as React.CSSProperties) : undefined}
     >
       <div className="floor-glow" aria-hidden />
       <main className="floor-drift">
@@ -251,6 +263,7 @@ function Song({ s, now, extras }: { s: FloorState; now: number; extras: boolean 
           <p className="floor-singer" lang="es" data-testid="floor-singer">
             {who.singer || t("floor.instrumental")}
           </p>
+          <SongClock s={s} now={now} />
           {s.n > 0 && s.k >= 0 && (
             <section className="floor-place" aria-label={t("floor.song_of", { k: s.k + 1, n: s.n })}>
               <div className="floor-count-line">
@@ -304,14 +317,39 @@ function Song({ s, now, extras }: { s: FloorState; now: number; extras: boolean 
   );
 }
 
-/** the synced lyrics' sounding line and the next (or the matched video, muted), when this device has them */
+/** the song's length and where it is: a thin line and large tabular numbers, read from across the floor */
+function SongClock({ s, now }: { s: FloorState; now: number }) {
+  const c = floorClock(s, floorPosition(s, now));
+  if (!c) return null;
+  return (
+    <div className="floor-clock" data-testid="floor-progress">
+      <div className="floor-bar" aria-hidden>
+        <i style={{ transform: `scaleX(${c.share})` }} />
+      </div>
+      <div className="floor-clock-nums">
+        <span data-testid="floor-progress-time">
+          {c.elapsed} / {c.length}
+        </span>
+        <span className="floor-clock-left" data-testid="floor-song-left">
+          {c.left}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The lyrics LRCLIB (or the DJ's own) gives at run time — nothing is kept beyond that cache. Synced: the line sounding
+ * now, bright, between the one gone (faint) and the next (dim), following the playing second; plain: a calm block, a
+ * stanza at a time through the song; none: nothing at all. Or the matched video, muted.
+ */
 function Extras({ s, now }: { s: FloorState; now: number }) {
-  const [lines, setLines] = useState<LyricLine[] | null>(null);
+  const [lyrics, setLyrics] = useState<Lyrics | null>(null);
   const video = useMemo(() => (s.songId ? (loadMatches()[s.songId] ?? null) : null), [s.songId]);
   const sRef = useRef(s);
   sRef.current = s;
   useEffect(() => {
-    setLines(null);
+    setLyrics(null);
     if (!s.songId || !s.singer) return;
     let live = true;
     loadLyrics({
@@ -321,14 +359,13 @@ function Extras({ s, now }: { s: FloorState; now: number }) {
       singer: s.singer,
       durationSec: s.lengthSec,
     })
-      .then((l) => live && setLines(l.state === "synced" ? (l.lines ?? null) : null))
+      .then((l) => live && setLyrics(l))
       .catch(() => {});
     return () => {
       live = false;
     };
   }, [s.songId, s.title, s.orchestra, s.singer, s.lengthSec]);
   const offset = useMarks((m) => (s.songId ? (m.marks[s.songId]?.lyricsOffsetSec ?? 0) : 0));
-  const rec = floorPosition(s, now) + s.srcStartSec;
   const position = useMemo(
     () => () => {
       const x = sRef.current;
@@ -342,14 +379,37 @@ function Extras({ s, now }: { s: FloorState; now: number }) {
         <SyncedVideo songId={s.songId} videoId={video} position={position} />
       </div>
     );
-  if (!lines) return null;
-  const i = activeLine(lines, rec, offset);
-  const cur = lines[i]?.text;
-  const next = lines.slice(i + 1).find((l) => l.text.trim())?.text;
+  const pos = floorPosition(s, now);
+  const v = floorLyricsView(lyrics, pos + s.srcStartSec, offset, {
+    positionSec: pos,
+    lengthSec: s.lengthSec,
+  });
+  if (!v) return null;
+  if (v.kind === "plain")
+    return (
+      <div className="floor-lyrics" data-testid="floor-lyrics" data-kind="plain" lang="es" aria-live="off">
+        <div className="floor-lyric-page" key={v.page} data-testid="floor-lyrics-plain">
+          {v.lines.map((l, i) => (
+            <p key={i}>{l}</p>
+          ))}
+        </div>
+      </div>
+    );
   return (
-    <div className="floor-lyrics" data-testid="floor-lyrics" lang="es" aria-live="off">
-      <p className="floor-lyric-now">{cur || "♪"}</p>
-      {next && <p className="floor-lyric-next">{next}</p>}
+    <div className="floor-lyrics" data-testid="floor-lyrics" data-kind="synced" lang="es" aria-live="off">
+      <p className="floor-lyric-prev" key={`p${v.index}`}>
+        {v.prev ?? "\u00a0"}
+      </p>
+      {v.now ? (
+        <p className="floor-lyric-now" key={`n${v.index}`} data-testid="floor-lyric-now">
+          {v.now}
+        </p>
+      ) : null}
+      {v.next && (
+        <p className="floor-lyric-next" key={`x${v.index}`} data-testid="floor-lyric-next">
+          {v.next}
+        </p>
+      )}
     </div>
   );
 }

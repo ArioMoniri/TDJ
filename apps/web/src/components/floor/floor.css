@@ -41,17 +41,20 @@ html[data-floor] body > :not(#tdj-floor) {
 }
 .floor[data-rhythm="cortina"] {
   --floor-tone: var(--stage-last);
+  --floor-art: #2a2a33;
 }
 .floor[data-idle] {
   cursor: none;
 }
 .floor-glow {
   position: absolute;
+  /* (2026-12: the side's colour — its artwork's from Now playing's cache, else the orchestra's hue — top left, the
+     rhythm's tone bottom right; a cortina has no colour of its own: calm) */
   inset: -20%;
   background:
     radial-gradient(
       40% 50% at 25% 25%,
-      color-mix(in srgb, var(--floor-tone) 30%, transparent),
+      color-mix(in srgb, var(--floor-art, var(--floor-tone)) 55%, transparent),
       transparent 70%
     ),
     radial-gradient(
@@ -179,7 +182,8 @@ html[data-floor] body > :not(#tdj-floor) {
 }
 @media (min-aspect-ratio: 4 / 3) and (min-width: 1000px) {
   .floor-song[data-extras] .floor-body:has(.floor-lyrics, .floor-video) {
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    column-gap: clamp(24px, 4vw, 96px);
     align-items: center;
   }
 }
@@ -398,19 +402,119 @@ html[data-floor] body > :not(#tdj-floor) {
   transform: scaleY(1.6);
 }
 
+/* 2026-12 — the lyrics beside the song (the owner: "the lyrics don't work"): the line sounding now large and bright,
+   the one gone faint above it, the next dim below; a calm cross-fade as a line changes (no slide, no bounce). Plain
+   lyrics: a stanza at a time. Every word ≥ 4.5:1 on the backdrop (the faint line is decoration, aria-hidden text
+   that also reads in the synced list of the Booth). Reduce motion and Battery saver: no fade. */
 .floor-lyrics {
   text-align: start;
   min-width: 0;
+  display: grid;
+  align-content: center;
+  gap: 0.35em;
+  padding-inline-start: clamp(0px, 3vw, 64px);
+  border-inline-start: 2px solid var(--floor-faint);
+}
+.floor-lyric-prev {
+  font-size: clamp(16px, min(2.2vw, 3.4vh), 44px);
+  font-weight: 600;
+  color: rgb(251 251 253 / 0.5);
+  line-height: 1.2;
 }
 .floor-lyric-now {
-  font-size: clamp(20px, min(3.6vw, 5.6vh), 76px);
-  font-weight: 700;
-  line-height: 1.12;
+  font-size: clamp(24px, min(4.4vw, 6.6vh), 96px);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
 }
 .floor-lyric-next {
-  font-size: clamp(16px, min(2.4vw, 3.8vh), 50px);
+  font-size: clamp(18px, min(2.8vw, 4.2vh), 58px);
+  font-weight: 600;
   color: var(--floor-dim);
-  margin-top: 0.3em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.floor-lyric-page {
+  display: grid;
+  gap: 0.25em;
+  font-size: clamp(18px, min(3vw, 4.4vh), 60px);
+  font-weight: 650;
+  line-height: 1.2;
+}
+.floor-lyric-prev,
+.floor-lyric-now,
+.floor-lyric-next,
+.floor-lyric-page {
+  animation: floor-fade 0.6s cubic-bezier(0.25, 0.1, 0.25, 1) both;
+}
+@keyframes floor-fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (max-width: 999px), (max-aspect-ratio: 4 / 3) {
+  .floor-lyrics {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+    padding-top: clamp(8px, 2vh, 24px);
+    border-top: 1px solid var(--floor-faint);
+  }
+  .floor-lyric-prev {
+    display: none;
+  }
+}
+
+/* the song's clock: a thin line and large tabular numbers (1:12 / 2:51 · −1:39), read from across the floor */
+.floor-clock {
+  margin-top: clamp(8px, 1.8vh, 24px);
+  display: grid;
+  gap: 0.4em;
+  font-size: clamp(18px, min(2.8vw, 4.2vh), 56px);
+  font-variant-numeric: tabular-nums;
+  max-width: 28em;
+}
+.floor-bar {
+  height: clamp(4px, 0.7vh, 10px);
+  border-radius: 999px;
+  background: rgb(251 251 253 / 0.18);
+  overflow: hidden;
+}
+.floor-bar > i {
+  display: block;
+  height: 100%;
+  background: var(--floor-text);
+  transform-origin: left center;
+  transition: transform 0.25s linear;
+}
+.floor-clock-nums {
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
+  font-weight: 800;
+}
+.floor-clock-left {
+  color: var(--floor-tone);
+}
+@media (prefers-reduced-motion: reduce) {
+  .floor-lyric-prev,
+  .floor-lyric-now,
+  .floor-lyric-next,
+  .floor-lyric-page {
+    animation: none;
+  }
+  .floor-bar > i {
+    transition: none;
+  }
+}
+:root[data-power="saver"] .floor-lyric-prev,
+:root[data-power="saver"] .floor-lyric-now,
+:root[data-power="saver"] .floor-lyric-next,
+:root[data-power="saver"] .floor-lyric-page {
+  animation: none;
+}
+:root[data-power="saver"] .floor-bar > i {
+  transition: none;
 }
 .floor-video {
   width: min(100%, 960px);

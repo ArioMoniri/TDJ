@@ -374,6 +374,34 @@ describe("the Booth's side: fire and forget", () => {
     stop3();
   });
 
+  it("the screen hears the engine's live second, not the store's frame-ticked one (a hidden Booth page)", async () => {
+    // the owner's Floor screen sat on the first line of the lyrics: the store's `position` is ticked by animation
+    // frames, which stop while the Booth's window is hidden or covered (the Floor window over it, full screen)
+    const { calls, f } = slowFetch();
+    const b = booth({ position: 0 });
+    let live = 0;
+    const stop = startFloorBroadcast(b.like, {
+      room: () => room,
+      nightId: () => "n1",
+      fetch: f,
+      livePosition: () => ({ planIndex: 0, sec: live }),
+    });
+    expect(bodyOf(calls[0]!).playing.screen.positionSec).toBe(0);
+    calls[0]!.answer({ playing: null, hearts: {}, now: Date.now() });
+    live = 42;
+    await tick(6000);
+    expect(bodyOf(calls.at(-1)!).playing.screen.positionSec).toBe(42);
+    // another item than the store's: the store's own second stands
+    live = 7;
+    b.set({ planIndex: 1, position: 3 });
+    const stop2 = startFloorBroadcast(b.like, {
+      fetch: f,
+      livePosition: () => ({ planIndex: 0, sec: live }),
+    });
+    stop2();
+    stop();
+  });
+
   it("the DJ's key goes with what the Booth says; `atServer` once the first answer gave the server's clock", async () => {
     const { calls, f } = slowFetch();
     const b = booth();

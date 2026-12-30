@@ -1,5 +1,5 @@
 "use client";
-import { useBooth } from "./booth/store";
+import { boothEngine, useBooth } from "./booth/store";
 import { nightIdOf } from "./favourites";
 import { openFloorScreen, startFloorBroadcast } from "./floorBus";
 import { t } from "./i18n";
@@ -15,6 +15,10 @@ export function startBoothFloor(): () => void {
     room: () => {
       const c = roomClient();
       return c ? { server: c.server, code: c.code, user: c.user, token: c.token } : null;
+    },
+    livePosition: () => {
+      const e = boothEngine();
+      return e?.live || e?.paused ? { planIndex: e.planIndex, sec: e.position() } : null;
     },
     nightId: () => {
       const p = useBooth.getState().playlist;

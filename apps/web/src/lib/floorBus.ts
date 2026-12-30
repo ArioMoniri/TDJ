@@ -54,6 +54,12 @@ export function startFloorBroadcast(
     fetch?: typeof fetch;
     clock?: ServerClock;
     now?: () => number;
+    /**
+     * 2026-12 — the engine's own second (and the item it is in). The store's `position` is ticked by animation
+     * frames, which stop while the Booth's page is hidden or covered (the Floor window full screen over it): the
+     * screen then heard the same second every beat and its lyrics sat on the first line. Read live when given.
+     */
+    livePosition?: () => { planIndex: number; sec: number } | null;
   } = {},
 ): () => void {
   const ch = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(FLOOR_CHANNEL) : null;
@@ -118,7 +124,15 @@ export function startFloorBroadcast(
     }
   };
   const say = (force = false) => {
-    const st = booth.getState();
+    const st0 = booth.getState();
+    let live: { planIndex: number; sec: number } | null = null;
+    try {
+      live = o.livePosition?.() ?? null;
+    } catch {}
+    const st =
+      live && live.planIndex === st0.planIndex && Number.isFinite(live.sec)
+        ? { ...st0, position: Math.max(0, live.sec) }
+        : st0;
     const s = floorOf(st);
     // the recording's second of the item's start (cue in, cut head): the screen's lyrics and video line up
     const rec = s.songId ? st.positionOf?.(s.songId) : null;
