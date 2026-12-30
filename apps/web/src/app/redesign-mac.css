@@ -576,3 +576,12 @@
     border-radius: 999px;
   }
 }
+
+/* A short window (iPad landscape with the keyboard, a small Mac window): the credit line gives its 29 px back to the
+   nav so the scroll keeps ≥ 150 px over the compact player and the 44 px rows. Height-only media query: nothing
+   recomputes during the sidebar's slide. */
+@media (max-height: 560px) {
+  .side-credit {
+    display: none;
+  }
+}
