@@ -1050,6 +1050,11 @@ export const en = {
   "booth.songSheet.play_this_version_tonight_instead_the":
     "Play this version tonight instead (the tanda keeps its place)",
   "booth.songSheet.plays": "Plays {p1}",
+  "booth.songSheet.plays_of": "Plays {p1} of {p2}",
+  "booth.songSheet.trim_helper": "Trim the start or end for tonight.",
+  "booth.songSheet.ends_at": "Ends at {p1}",
+  "booth.songSheet.end_earlier": "End 1 s earlier",
+  "booth.songSheet.end_later": "End 1 s later",
   "booth.songSheet.plays_next": "{title} plays next",
   "booth.songSheet.pre_listen_2": "Pre-listen {p1} {p2}",
   "booth.songSheet.pre_listen_in_headphones": "Pre-listen in headphones",

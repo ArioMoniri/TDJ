@@ -1217,6 +1217,11 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "booth.songSheet.play_this_version_tonight_instead_the":
     "Bu gece yerine bu versiyonu çal (tanda yerini korur)",
   "booth.songSheet.plays": "Çalma süresi {p1}",
+  "booth.songSheet.plays_of": "{p2} içinden {p1} çalar",
+  "booth.songSheet.trim_helper": "Bu gece için başını ya da sonunu kırpın.",
+  "booth.songSheet.ends_at": "Bitiş {p1}",
+  "booth.songSheet.end_earlier": "1 sn erken bitir",
+  "booth.songSheet.end_later": "1 sn geç bitir",
   "booth.songSheet.plays_next": "Sırada {title} çalacak",
   "booth.songSheet.pre_listen_2": "Ön dinleme {p1} {p2}",
   "booth.songSheet.pre_listen_in_headphones": "Kulaklıkta ön dinle",

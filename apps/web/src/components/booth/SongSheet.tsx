@@ -390,6 +390,17 @@ function CueEditor({
       }
     >
       <div className="cell block">
+        <p className="booth-cue-head" data-testid="booth-cue-plays">
+          <span className="text-headline tabular-nums">
+            {t("booth.songSheet.plays_of", {
+              p1: durationLabel(local.outSec - local.inSec),
+              p2: durationLabel(dur),
+            })}
+          </span>
+          <span className="text-footnote block text-[var(--label-2)]">
+            {t("booth.songSheet.trim_helper")}
+          </span>
+        </p>
         <Waveform
           peaks={peaks}
           durationSec={dur}
@@ -402,7 +413,6 @@ function CueEditor({
           <span data-testid="booth-cue-in-label">
             {t("booth.songSheet.cue", { p1: durationLabel(local.inSec) })}
           </span>
-          <span>{t("booth.songSheet.plays", { p1: durationLabel(local.outSec - local.inSec) })}</span>
           <span data-testid="booth-cue-out-label">
             {t("booth.songSheet.stop", { p1: durationLabel(local.outSec) })}
           </span>
@@ -422,6 +432,36 @@ function CueEditor({
           });
         }}
       />
+      <div className="cell flex items-center gap-2" data-testid="booth-end-point">
+        <span className="min-w-0 flex-1">
+          <span className="block">{t("booth.songSheet.ends_at", { p1: durationLabel(local.outSec) })}</span>
+        </span>
+        <fieldset
+          className="booth-stepper"
+          aria-label={t("booth.songSheet.ends_at", { p1: durationLabel(local.outSec) })}
+        >
+          <button
+            type="button"
+            aria-label={t("booth.songSheet.end_earlier")}
+            disabled={readOnly || local.outSec - 1 <= local.inSec}
+            onClick={() =>
+              change({ inSec: local.inSec, outSec: Math.max(local.inSec + 1, Math.round(local.outSec) - 1) })
+            }
+          >
+            −
+          </button>
+          <button
+            type="button"
+            aria-label={t("booth.songSheet.end_later")}
+            disabled={readOnly || local.outSec >= dur}
+            onClick={() =>
+              change({ inSec: local.inSec, outSec: Math.min(dur, Math.round(local.outSec) + 1) })
+            }
+          >
+            +
+          </button>
+        </fieldset>
+      </div>
       <button
         type="button"
         className="cell cell-tap w-full text-left"

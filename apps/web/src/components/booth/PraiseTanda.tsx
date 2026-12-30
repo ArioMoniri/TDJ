@@ -73,7 +73,10 @@ export function PraiseTanda({
         data-testid={`${testPrefix}-praise`}
       >
         <Star size={16} strokeWidth={2} aria-hidden fill={praised ? "currentColor" : "none"} />
-        {!compact && <span>{praised ? t("praise.praised") : t("praise.action")}</span>}
+        {/* one star glyph: the icon (the string's own ★ stays for tooltips and assistive tech) */}
+        {!compact && (
+          <span>{(praised ? t("praise.praised") : t("praise.action")).replace(/\s*★\s*/g, " ").trim()}</span>
+        )}
       </button>
       <Sheet
         open={open}

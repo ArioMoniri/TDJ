@@ -3287,3 +3287,267 @@ html[data-booth]:has([data-testid="booth-empty"]) {
     border-radius: 14px;
   }
 }
+
+/* ---------- 2026-12 (owner, Mac screenshot): the night card, Apple-native. Presentation only.
+   The clock and the time to La Cumparsita on one baseline (each label above its number, one size and weight); the
+   chips as one quiet secondary line; the two groups as an equal-width two-column grid of 44 px buttons that never
+   truncate, or, in a narrow card (container query), one inset grouped list. The compact running row (≥ 900 px)
+   keeps its glyph row. ---------- */
+.booth-night-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 4px 16px;
+}
+.booth-night-row > :first-child {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  gap: 4px;
+}
+.booth-night-row > :first-child > :not(.booth-clock) {
+  font-size: 13px;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--label-2);
+}
+.booth-night-row > .text-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+:where(.booth) .booth-night .booth-clock,
+:where(.booth) .booth-night .booth-big {
+  font-size: var(--booth-timer-l);
+  line-height: 1;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+:where(.booth) .booth-night .booth-big {
+  color: var(--label-2);
+}
+.booth .booth-night > .mt-2 {
+  margin-top: 12px;
+  column-gap: 0;
+  row-gap: 2px;
+  font-size: var(--text-footnote, 13px);
+  color: var(--label-2);
+}
+.booth .booth-night > .mt-2 > .booth-chip {
+  background: transparent;
+  padding: 0;
+  min-height: 0;
+  border-radius: 0;
+  font-size: inherit;
+  font-weight: 500;
+  color: var(--label-2);
+}
+.booth .booth-night > .mt-2 > .booth-chip[class*="system-gold"] {
+  color: var(--system-gold);
+}
+.booth .booth-night > .mt-2 > .booth-chip.text-\[var\(--tint\)\] {
+  color: var(--tint-text, var(--tint));
+}
+.booth .booth-night > .mt-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  column-gap: 16px;
+}
+:where(.booth) .booth-night .booth-clock {
+  white-space: nowrap;
+}
+.booth-night {
+  container: booth-night / inline-size;
+}
+@container booth-night (max-width: 459.98px) {
+  .booth-night-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .booth-night-row > .text-right {
+    align-items: flex-start;
+    text-align: start;
+  }
+}
+.booth-night-group {
+  margin-top: 16px;
+}
+.booth-night-group > legend {
+  margin-bottom: 8px;
+}
+@media (max-width: 899.98px) {
+  .booth .booth-night .booth-night-group {
+    container: booth-night-group / inline-size;
+  }
+  .booth .booth-night .booth-night-group > .booth-night-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .booth .booth-night .booth-night-group .booth-tool {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 12px;
+    gap: 8px;
+    justify-content: flex-start;
+    text-align: start;
+    border-radius: 12px;
+    box-shadow: inset 0 0 0 1px var(--separator);
+  }
+  .booth .booth-night .booth-night-group .booth-tool > svg {
+    flex: none;
+  }
+  .booth .booth-night .booth-night-group .booth-tool-l {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.25;
+  }
+  /* a narrow card: one inset grouped list (44 pt rows, glyph, label, chevron) */
+  @container booth-night-group (max-width: 379.98px) {
+    .booth .booth-night .booth-night-group > .booth-night-actions {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--booth-fill-strong);
+    }
+    .booth .booth-night .booth-night-group .booth-tool {
+      border-radius: 0;
+      box-shadow: none;
+      background: transparent;
+    }
+    .booth .booth-night .booth-night-group .booth-tool + .booth-tool {
+      box-shadow: inset 0 1px 0 var(--separator);
+    }
+    .booth .booth-night .booth-night-group .booth-tool::after {
+      content: "";
+      flex: none;
+      margin-inline-start: auto;
+      width: 7px;
+      height: 7px;
+      border: solid var(--label-3);
+      border-width: 2px 2px 0 0;
+      transform: rotate(45deg);
+    }
+  }
+}
+.booth .booth-night:not([data-compact]) .booth-night-group {
+  container: booth-night-group / inline-size;
+}
+.booth .booth-night:not([data-compact]) .booth-night-group > .booth-night-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.booth .booth-night:not([data-compact]) .booth-night-group .booth-tool {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  gap: 8px;
+  justify-content: flex-start;
+  text-align: start;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px var(--separator);
+}
+.booth .booth-night:not([data-compact]) .booth-night-group .booth-tool > svg {
+  flex: none;
+}
+.booth .booth-night:not([data-compact]) .booth-night-group .booth-tool-l {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+/* a narrow card: one inset grouped list (44 pt rows, glyph, label, chevron) */
+@container booth-night-group (max-width: 379.98px) {
+  .booth .booth-night:not([data-compact]) .booth-night-group > .booth-night-actions {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--booth-fill-strong);
+  }
+  .booth .booth-night:not([data-compact]) .booth-night-group .booth-tool {
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+  .booth .booth-night:not([data-compact]) .booth-night-group .booth-tool + .booth-tool {
+    box-shadow: inset 0 1px 0 var(--separator);
+  }
+  .booth .booth-night:not([data-compact]) .booth-night-group .booth-tool::after {
+    content: "";
+    flex: none;
+    margin-inline-start: auto;
+    width: 7px;
+    height: 7px;
+    border: solid var(--label-3);
+    border-width: 2px 2px 0 0;
+    transform: rotate(45deg);
+  }
+}
+
+/* ---------- 2026-12: the song sheet's cue and stop (presentation): the played length as the headline, a
+   native-looking ±1 s stepper for the end ---------- */
+.booth-cue-head {
+  margin: 0 0 8px;
+}
+.booth-stepper {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: inline-flex;
+  flex: none;
+  border-radius: 10px;
+  background: var(--fill-3);
+  overflow: hidden;
+}
+.booth-stepper > button {
+  min-width: 48px;
+  min-height: 44px;
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--label);
+}
+.booth-stepper > button + button {
+  box-shadow: inset 1px 0 0 var(--separator);
+}
+.booth-stepper > button:disabled {
+  color: var(--label-3);
+}
+
+/* ---------- 2026-12: the Controls bar as an Apple toolbar (presentation): the disclosure title leads, the capsules
+   and the trailing icon buttons never overlap (a capsule shrinks before it crowds them), the first row of cards
+   is never clipped under the head ---------- */
+.booth .booth-ctl-head {
+  justify-content: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+.booth .booth-ctl-head > .booth-ctl-toggle {
+  flex: none;
+}
+.booth .booth-ctl-head > .booth-ctl-more {
+  flex: 0 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: inline-block;
+  line-height: 44px;
+}
+.booth .booth-ctl-head > .booth-ctl-more > svg {
+  display: inline;
+  vertical-align: -3px;
+  margin-inline-start: 4px;
+}
+.booth .booth-ctl-head > :not(.booth-ctl-toggle):not(.booth-ctl-more) {
+  flex: none;
+}
+.booth .booth-ctl-body {
+  padding-top: 4px;
+  scroll-padding-top: 8px;
+}
