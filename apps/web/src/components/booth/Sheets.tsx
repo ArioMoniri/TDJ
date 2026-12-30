@@ -1,5 +1,6 @@
 "use client";
 import { CORTINA_EDIT_RANGES } from "@tdj/core";
+import { Check } from "lucide-react";
 import { useRef, useState } from "react";
 import { STOP_NOW_SEC, TRANSPORT_RANGES } from "@/lib/booth/engine";
 import { MIX_EXPLAIN, MIX_PRESETS, type MixPresetId, presetOf } from "@/lib/booth/mix";
@@ -99,7 +100,7 @@ function MixStepper({
         <span className="block">{label}</span>
         <span className="text-footnote block text-[var(--label-2)]">{explain}</span>
       </span>
-      <span className="cell-value tabular-nums">
+      <span className="cell-value booth-mix-value tabular-nums">
         {display ?? (unit === " s" ? fmtSec(value) : `${value}${unit}`)}
       </span>
       <Stepper label={label} value={value} unit={unit === " s" ? secUnit() : unit} {...stepper} />
@@ -152,7 +153,7 @@ export function LevelsSheet({
       open={open}
       onClose={onClose}
       title={tx("booth.sheets.mix")}
-      trailing={tx("booth.sheets.done")}
+      closeX
       detents={["medium", "large"]}
       testId="booth-levels-sheet"
     >
@@ -311,13 +312,15 @@ export function LevelsSheet({
           onChange={(v) => set({ stopFadeSec: v })}
         />
         {onEditTransitions && (
-          <ActionRow
+          <Row
             label={tx("booth.sheets.edit_transitions")}
             tip={tx("booth.sheets.edit_transitions_hint")}
+            chevron
             onClick={() => {
               onClose();
               onEditTransitions();
             }}
+            data-testid="booth-mix-edit-transitions"
           />
         )}
       </Group>
@@ -378,7 +381,10 @@ export function LevelsSheet({
             max={6}
             step={1}
             onChange={act.setMaster}
-            display={tx("booth.sheets.db", { p1: master > 0 ? "+" : "", master })}
+            display={tx("booth.sheets.db", {
+              p1: master > 0 ? "+" : master < 0 ? "−" : "",
+              master: Math.abs(master),
+            })}
             testId="booth-master"
             className="w-full"
             disabled={!caps.volume}
@@ -594,11 +600,7 @@ export function ShortcutsSheet({ open, onClose }: { open: boolean; onClose: () =
       <Group header={tx("keys.group_booth")} footer={tx("booth.sheets.shortcuts_are_ignored_while_a_text")}>
         {ACTIONS.filter((a) => a.group === "booth").map(row)}
         {FIXED_KEYS.map(([k, d]) => (
-          <Row
-            key={k}
-            label={d}
-            value={<kbd className="text-footnote rounded bg-[var(--fill-3)] px-1.5 py-0.5">{k}</kbd>}
-          />
+          <Row key={k} label={d} value={<kbd className="keycap">{k}</kbd>} />
         ))}
       </Group>
       <Group header={tx("keys.group_edit")} footer={tx("keys.sheet_footer")}>
@@ -640,8 +642,10 @@ export function BreakSheet({ open, onClose }: { open: boolean; onClose: () => vo
             key={m}
             label={tx("booth.sheets.minutes", { m })}
             onClick={() => setMin(m)}
-            value={min === m ? "✓" : undefined}
-          />
+            aria-pressed={min === m}
+          >
+            {min === m && <Check size={18} strokeWidth={2.5} className="text-[var(--tint)]" aria-label="✓" />}
+          </Row>
         ))}
         <ActionRow
           label={tx("booth.sheets.break_for_min_after_this_song", { min })}

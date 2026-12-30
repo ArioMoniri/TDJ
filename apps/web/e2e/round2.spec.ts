@@ -141,17 +141,17 @@ test("settings: switching the model provider changes the default model and survi
 }) => {
   await page.goto("/settings?section=ai");
   // round 22: a blank model is the provider's default from the model config (Anthropic's newest Claude model)
-  const model = page.locator("#ai-model");
-  await expect(model).toHaveValue("");
-  await expect(model).toHaveAttribute("placeholder", "claude-opus-5-5");
+  // 2026-12: the Model row names the default (the built-in one until the provider's list has been read)
+  const model = page.getByTestId("ai-model-value");
+  await expect(model).toHaveText(/Default \(claude-opus-5-5\)/);
   await page.getByRole("radio", { name: "OpenAI" }).click();
-  await expect(model).toHaveAttribute("placeholder", "gpt-5.2");
+  await expect(model).toHaveText(/gpt-5\.2/);
   await page.locator("#ai-key").fill("sk-test");
   await page.getByRole("radio", { name: "Gemini" }).click();
-  await expect(model).toHaveAttribute("placeholder", "gemini-4-argon");
+  await expect(model).toHaveText(/gemini-4-argon/);
   await page.reload();
   await expect(page.getByRole("radio", { name: "Gemini" })).toHaveAttribute("aria-checked", "true");
-  await expect(page.locator("#ai-model")).toHaveAttribute("placeholder", "gemini-4-argon");
+  await expect(page.getByTestId("ai-model-value")).toHaveText(/gemini-4-argon/);
   // the OpenAI key is kept for when the DJ switches back
   await page.getByRole("radio", { name: "OpenAI" }).click();
   await expect(page.locator("#ai-key")).toHaveValue("sk-test");
