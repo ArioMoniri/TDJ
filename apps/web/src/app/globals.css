@@ -4163,14 +4163,17 @@ html:has([data-testid="now-view"]) .app-toast {
      untouched); its glass is clipped to a panel 8 px in from the window, and its content steps in with it. No
      shadow: a clipped panel slides on the compositor at the frame rate the flat one had. */
   .side-aside {
-    clip-path: inset(8px 0 8px 8px round var(--radius-l));
-    padding: 8px 0 8px 8px;
+    /* on the Mac app the panel starts under the title strip, so the traffic lights sit above it, never on its
+       rounded corner (owner screenshot, 2026-12-30) */
+    --side-top: max(8px, calc(var(--titlebar-inset) + 4px));
+    clip-path: inset(var(--side-top) 0 8px 8px round var(--radius-l));
+    padding: var(--side-top) 0 8px 8px;
     border-right-color: transparent;
   }
   .side-aside::after {
     content: "";
     position: absolute;
-    inset: 8px 0 8px 8px;
+    inset: var(--side-top) 0 8px 8px;
     border: var(--separator-w) solid rgb(var(--text) / 0.1);
     border-radius: var(--radius-l);
     pointer-events: none;
