@@ -18,6 +18,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   type KeyboardEvent,
+  memo,
   type PointerEvent,
   type ReactNode,
   useCallback,
@@ -240,7 +241,12 @@ function SideLink({
  * words typed (its own field takes them from the address, lib/usePageQuery.ts); Esc clears, then leaves the field.
  * Nothing is searched while typing and nothing leaves the device from here.
  */
-function SideSearch() {
+/*
+ * memo: the sidebar re-renders in a collapse's first moving frame, and React re-sets a controlled <input>'s `name` and
+ * `type` on every render of it; an `input` in the CSS's `:has()` arguments then restyled and laid out the whole night
+ * (~100 ms) in that frame. Nothing it shows depends on the sidebar's state.
+ */
+const SideSearch = memo(function SideSearch() {
   const router = useRouter();
   const path = usePathname();
   const [q, setQ] = useState("");
@@ -290,7 +296,7 @@ function SideSearch() {
       </form>
     </search>
   );
-}
+});
 
 /**
  * macOS / iPadOS sidebar (Music, Finder, Notes): sections with headers (Library; Tonight, the current night's tandas
@@ -761,19 +767,24 @@ export function Sidebar() {
       {/* collapsed: one button brings it back, in the page toolbar's row (centred on the title's line) and in the
           rail the collapsed sidebar leaves (`--sidebar-w`), so the title keeps the content's edge; clear of the
           traffic lights on the Mac app. Its wrapper is the fixed box: an in-flow wrapper pushed the page down 24 px */}
-      {state.collapsed && (
-        <Tip text={tx("sidebar.show_sidebar_s")} className="side-show">
-          <button
-            type="button"
-            className="icon-btn icon-btn-glass"
-            aria-label={tx("sidebar.show_sidebar")}
-            onClick={() => setCollapsed(false)}
-            data-testid="sidebar-show"
-          >
-            <PanelLeft size={20} strokeWidth={1.75} aria-hidden />
-          </button>
-        </Tip>
-      )}
+      {/* always mounted, shown by a class: adding or removing a box in <body> laid the whole night out again
+          (~90 ms) in the slide's first frame; a visibility change only repaints it */}
+      <Tip
+        text={tx("sidebar.show_sidebar_s")}
+        className={state.collapsed ? "side-show" : "side-show side-show-off"}
+      >
+        <button
+          type="button"
+          className="icon-btn icon-btn-glass"
+          aria-label={tx("sidebar.show_sidebar")}
+          aria-hidden={state.collapsed ? undefined : true}
+          tabIndex={state.collapsed ? undefined : -1}
+          onClick={() => setCollapsed(false)}
+          data-testid="sidebar-show"
+        >
+          <PanelLeft size={20} strokeWidth={1.75} aria-hidden />
+        </button>
+      </Tip>
     </>
   );
 }

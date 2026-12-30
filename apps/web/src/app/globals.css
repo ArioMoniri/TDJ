@@ -2083,6 +2083,10 @@ html[data-sidebar="collapsed"]:not([data-sidebar-animating]) [data-testid="sideb
     display: inline-flex;
   }
 }
+.side-show-off {
+  visibility: hidden;
+  pointer-events: none;
+}
 .side-head {
   display: flex;
   align-items: baseline;
