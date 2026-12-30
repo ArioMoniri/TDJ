@@ -60,7 +60,8 @@ async function targets(page: Page) {
     const out: string[] = [];
     for (const el of document.querySelectorAll<HTMLElement>('[data-testid="model-picker"] button')) {
       const b = el.getBoundingClientRect();
-      if (b.width && b.height && b.height < 43.5) out.push(`${el.textContent?.trim().slice(0, 30)}: ${b.height}`);
+      if (b.width && b.height && b.height < 43.5)
+        out.push(`${el.textContent?.trim().slice(0, 30)}: ${b.height}`);
     }
     return out;
   });
@@ -110,12 +111,18 @@ for (const [size, use] of SIZES) {
       await page.locator("#ai-key").fill(["sk", "or", "fake0000fake0000"].join("-"));
       await expect(page.getByTestId("ai-model-value")).toHaveText("Default (Anthropic: Claude Sonnet 5.5)");
       await page.getByTestId("ai-model").click();
-      await expect(page.locator('[data-testid="model-picker"] [data-testid^="model-option-"]')).toHaveCount(9);
+      await expect(page.locator('[data-testid="model-picker"] [data-testid^="model-option-"]')).toHaveCount(
+        9,
+      );
       await page.getByTestId("model-picker-all").click();
-      await expect(page.locator('[data-testid="model-picker"] [data-testid^="model-option-"]')).toHaveCount(15);
+      await expect(page.locator('[data-testid="model-picker"] [data-testid^="model-option-"]')).toHaveCount(
+        15,
+      );
       await page.locator("#model-picker-search").fill("model-12");
       await expect(page.getByTestId("model-option-lab12/model-12")).toBeVisible();
-      await expect(page.locator('[data-testid="model-picker"] [data-testid^="model-option-lab"]')).toHaveCount(1);
+      await expect(
+        page.locator('[data-testid="model-picker"] [data-testid^="model-option-lab"]'),
+      ).toHaveCount(1);
       await page.getByTestId("model-picker").getByRole("button", { name: "Done" }).click();
       await expect(page.getByTestId("model-picker")).toBeHidden();
 

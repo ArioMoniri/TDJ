@@ -4476,3 +4476,13 @@ html:has([data-testid="now-view"]) .app-toast {
 .kfield-wrap {
   padding-bottom: 12px;
 }
+/* a hidden key reads as calm dots, never as a blank selection bar (WKWebView draws password text in the
+   selection colour when the field is selected after a paste) */
+.kfield-masked {
+  letter-spacing: 0.12em;
+  color: var(--label);
+  -webkit-text-fill-color: var(--label);
+}
+.kfield-masked::selection {
+  background: transparent;
+}

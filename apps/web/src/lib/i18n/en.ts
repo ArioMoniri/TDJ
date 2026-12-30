@@ -7177,6 +7177,9 @@ export const en = {
   "guide.paste_placeholder": "Paste here",
   "guide.clear_field": "Clear",
   "guide.paste": "Paste",
+  "guide.show_key": "Show key",
+  "guide.hide_key": "Hide key",
+  "guide.key_summary": "Looks right · ends in {end} · {count} characters",
   "guide.looks_right": "Looks right.",
   "errors.copied": "Copied",
   "errors.copy_x": "Copy {what}",
@@ -7219,6 +7222,14 @@ export const en = {
   "modelPicker.tag_most_capable": "Most capable",
   "modelPicker.tag_balanced": "Balanced",
   "modelPicker.tag_fastest": "Fastest",
+  "welcome.title": "Welcome to T-DJ",
+  "welcome.hint": "Drag the needle onto the record to begin.",
+  "welcome.playing": "Your milonga starts here: tandas, cortinas and the night's arc.",
+  "welcome.drop": "Drop the needle",
+  "welcome.begin": "Begin",
+  "welcome.skip": "Skip",
+  "welcome.sound_off": "Sound off",
+  "welcome.sound_on": "Sound on",
 } as const;
 
 export type MsgKey = keyof typeof en;
