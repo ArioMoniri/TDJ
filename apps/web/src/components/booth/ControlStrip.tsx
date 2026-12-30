@@ -16,6 +16,7 @@ import {
   Square,
   StepForward,
   TrendingDown,
+  Volume2,
   VolumeX,
 } from "lucide-react";
 import {
@@ -471,6 +472,24 @@ export function ControlStrip({
             testId="booth-master"
             disabled={!caps.volume}
           />
+          {/* 1.1.7: below 1400 px the fader folds into one Volume button; its popover grows from it (iPad) */}
+          <VolumePop disabled={!caps.volume}>
+            <Fader
+              label={tx("booth.controlStrip.master_volume")}
+              hint={tx("booth.controlStrip.the_whole_output_to_the_room")}
+              value={master}
+              min={-30}
+              max={6}
+              step={1}
+              onChange={act.setMaster}
+              display={tx("booth.controlStrip.db", {
+                p1: master > 0 ? "+" : master < 0 ? "−" : "",
+                master: Math.abs(master),
+              })}
+              testId="booth-master-pop"
+              disabled={!caps.volume}
+            />
+          </VolumePop>
           <TBtn
             label={
               caps.volume
@@ -630,6 +649,63 @@ const both =
  * A transport button: the glyph, the word under it (from 820 px), the explanation on hover / long-press. Every one is
  * the same cell (booth.css). With `confirmKey`, mid-night it is press-and-hold (Confirm.tsx): a ring fills in 0.6 s.
  */
+/** The master volume as one button and a popover (a strip too narrow for the fader). Nothing runs while closed. */
+function VolumePop({ disabled, children }: { disabled?: boolean; children: ReactNode }) {
+  const [open, setOpen] = useState<{ x: number; y: number } | null>(null);
+  const root = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: Event) => {
+      if (!root.current?.contains(e.target as Node)) setOpen(null);
+    };
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.stopPropagation();
+      setOpen(null);
+    };
+    document.addEventListener("pointerdown", away, true);
+    window.addEventListener("keydown", key, true);
+    return () => {
+      document.removeEventListener("pointerdown", away, true);
+      window.removeEventListener("keydown", key, true);
+    };
+  }, [open]);
+  const label = tx("booth.controlStrip.master_volume");
+  return (
+    <span ref={root} className="booth-vol booth-wide-only">
+      <button
+        type="button"
+        className="booth-tbtn"
+        aria-label={label}
+        aria-expanded={!!open}
+        disabled={disabled}
+        onClick={(e) => {
+          // the strip clips what overflows it: the popover is fixed, placed once from the button at the press
+          const r = e.currentTarget.getBoundingClientRect();
+          setOpen((o) => (o ? null : { x: r.left + r.width / 2, y: r.top }));
+        }}
+        data-testid="booth-volume-btn"
+      >
+        <Volume2 size={20} strokeWidth={2} aria-hidden />
+        <span className="booth-tbtn-l" aria-hidden>
+          {tx("booth.controlStrip.volume_short")}
+        </span>
+      </button>
+      {open && (
+        <span
+          className="booth-vol-pop"
+          role="dialog"
+          aria-label={label}
+          data-testid="booth-volume-pop"
+          style={{ left: open.x, top: open.y }}
+        >
+          {children}
+        </span>
+      )}
+    </span>
+  );
+}
+
 function TBtn({
   label,
   ariaLabel,

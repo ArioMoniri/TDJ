@@ -58,7 +58,7 @@ export const t = {
  * Press (redesign-motion.css `--tap-*`): everything tappable gives 3 % and dims in 100 ms, and springs back in
  * 220 ms. The numbers live in CSS, where the press is; these are for a script that has to match them.
  */
-export const press = { scale: 0.97, inMs: 100, outMs: 220 } as const;
+export const press = { scale: 0.96, inMs: 80, outMs: 250 } as const;
 
 /** Stagger: 28 ms per item, capped at 12. Use as `transition={{ ...t.enter, delay: staggerDelay(i) }}`. */
 export const STAGGER_MS = 28;
@@ -214,3 +214,47 @@ export const DUR = {
 } as const;
 export const EASE = { out: ease.settle, in: ease.in, inOut: ease.inOut, linear: [0, 0, 1, 1] } as const;
 export const SPRING = { snappy: spring.snappy, gentle: spring.gentle, sheet: spring.sheet } as const;
+
+/**
+ * A row deleted with an Undo folds away before it leaves its list: its height and its opacity go to nothing, once
+ * (~240 ms, the sheet curve), then `done` runs (the delete itself, which brings the Undo toast). Reduce Motion: a fade
+ * only; Battery saver: nothing, `done` at once. Rows are found by `data-night` (the sidebar's Recent nights); a list
+ * with an exit of its own (History's) is left to it.
+ */
+export function collapseOut(ids: readonly string[], done: () => void): void {
+  if (typeof document === "undefined" || document.documentElement.classList.contains("power-saver"))
+    return void done();
+  const rows = ids.flatMap((id) => [
+    ...document.querySelectorAll<HTMLElement>(`[data-night="${CSS.escape(id)}"]`),
+  ]);
+  if (rows.length === 0) return void done();
+  const fadeOnly = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const runs = rows.map((el) => {
+    el.classList.add("row-collapsing");
+    const h = el.getBoundingClientRect().height;
+    const frames = fadeOnly
+      ? [{ opacity: 1 }, { opacity: 0 }]
+      : [
+          { height: `${h}px`, opacity: 1, scale: "1" },
+          { height: "0px", opacity: 0, scale: "0.98" },
+        ];
+    return el.animate(frames, {
+      duration: fadeOnly ? 150 : 240,
+      easing: "cubic-bezier(0.32, 0.72, 0, 1)",
+      fill: "forwards",
+    }).finished;
+  });
+  let called = false;
+  const finish = () => {
+    if (called) return;
+    called = true;
+    done();
+    // (the row is gone from the list; one kept by the delete — never here — gets its height back)
+    for (const el of rows) {
+      el.classList.remove("row-collapsing");
+      for (const a of el.getAnimations()) a.cancel();
+    }
+  };
+  Promise.all(runs).then(finish, finish);
+  setTimeout(finish, 400);
+}

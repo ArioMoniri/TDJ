@@ -893,7 +893,7 @@ function RecentRow({ s }: { s: HistorySnapshot }) {
   const label = deleteLabel(s);
   const del = () => !why && askDeleteNights([s.id]);
   return (
-    <li ref={ref} className="side-recent" data-testid="sidebar-recent-row">
+    <li ref={ref} className="side-recent" data-testid="sidebar-recent-row" data-night={s.id}>
       <SwipeRow
         actions={[
           {

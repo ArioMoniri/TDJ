@@ -45,27 +45,32 @@
      is small, so it gives more (8 %), on the same clock.
    - Not in the Booth (`html[data-booth]`): there every control answers exactly as it did (motion.css's press). */
 :root {
-  --tap-scale: 0.97;
+  /* 2026-12 pass 2 (the owner: "better animations of clicking ✕ … through all buttons"): down in 80 ms, back in
+     250 ms on a curve that never overshoots (UI chrome does not bounce). A round control keeps its circle and its
+     hit area: only its glyph gives. */
+  --tap-scale: 0.96;
   --tap-scale-s: 0.92;
-  --tap-dim: 0.72;
-  --tap-in: 100ms;
-  --tap-out: 220ms;
+  --tap-glyph: 0.88;
+  --tap-dim: 0.7;
+  --tap-in: 80ms;
+  --tap-out: 250ms;
+  --ease-release: cubic-bezier(0.25, 1, 0.5, 1);
 }
 html:not([data-booth]) :is(.btn, .btn-plain, .icon-btn, .pressable, .pressable-s, [data-press]) {
   transition:
-    scale var(--tap-out) var(--ease-spring),
+    scale var(--tap-out) var(--ease-release),
     opacity var(--tap-out) var(--ease-settle),
     background-color var(--dur-xs) var(--ease-settle),
     color var(--dur-xs) var(--ease-settle);
 }
-html:not([data-booth]) :is(.chip, .cell-tap) {
+html:not([data-booth]) :is(.chip, .cell-tap, .tab-item) {
   transition:
-    scale var(--tap-out) var(--ease-spring),
+    scale var(--tap-out) var(--ease-release),
     background-color var(--dur-xs) var(--ease-settle),
     color var(--dur-xs) var(--ease-settle);
 }
 html:not([data-booth])
-  :is(.btn, .btn-plain, .chip, .cell-tap, .pressable, [data-press]):active:not(
+  :is(.btn, .btn-plain, .chip, .cell-tap, .tab-item, .pressable, [data-press]):active:not(
     :disabled,
     [aria-disabled="true"],
     :has(
@@ -89,7 +94,7 @@ html:not([data-booth])
   transition-duration: var(--tap-in);
 }
 html:not([data-booth])
-  :is(.icon-btn, .pressable-s):active:not(
+  :is(.pressable-s):active:not(
     :disabled,
     [aria-disabled="true"],
     :has(
@@ -136,6 +141,48 @@ html:not([data-booth])
   opacity: var(--tap-dim);
 }
 
+/* a round control (✕, •••, a row's actions): the button itself never scales, so its 44 px hit area never shrinks
+   under the finger; its drawn circle (::before) and its glyph give inside it, and the whole control dims */
+html:not([data-booth]) .icon-btn > :is(svg, img, span, i),
+html:not([data-booth]) .icon-btn::before {
+  transition:
+    scale var(--tap-out) var(--ease-release),
+    background-color var(--dur-xs) var(--ease-settle);
+}
+html:not([data-booth]) .icon-btn:active:not(:disabled, [aria-disabled="true"])::before {
+  scale: var(--tap-scale-s);
+  transition-duration: var(--tap-in);
+}
+html:not([data-booth]) .icon-btn:active:not(:disabled, [aria-disabled="true"]) > :is(svg, img, span, i) {
+  scale: var(--tap-glyph);
+  transition-duration: var(--tap-in);
+}
+/* a segment, a menu item: a fill or a dim only (a segment that shrank would leave its thumb) */
+html:not([data-booth]) :is(.seg, .menu-item, [role="menuitem"]) {
+  transition:
+    opacity var(--tap-out) var(--ease-settle),
+    background-color var(--dur-xs) var(--ease-settle);
+}
+html:not([data-booth])
+  :is(.seg, .menu-item, [role="menuitem"]):active:not(:disabled, [aria-disabled="true"]) {
+  opacity: var(--tap-dim);
+  transition-duration: var(--tap-in);
+}
+/* hover (a pointer only): a quiet fill on a round control, never a raised box or a shadow */
+@media (hover: hover) and (pointer: fine) {
+  html:not([data-booth])
+    .icon-btn:not(.icon-btn-glass, .icon-btn-send):hover:not(:disabled, [aria-disabled="true"])::before {
+    background-color: var(--fill-3);
+  }
+}
+
+/* a row deleted with an Undo (lib/motion.ts collapseOut): it folds away (height + opacity, once, ~240 ms) before
+   it leaves the list, so the rows below close the gap instead of jumping */
+.row-collapsing {
+  overflow: hidden;
+  pointer-events: none;
+}
+
 /* under a finger a row waits a moment before it gives: the start of a scroll is not a press (UIKit's own delay) */
 @media (hover: none) {
   html:not([data-booth]) :is(.cell-tap, .chip):active {
@@ -143,7 +190,7 @@ html:not([data-booth])
   }
 }
 /* the presses these two had of their own (a transform) give way to the one above */
-html:not([data-booth]) :is(.icon-btn, .chip, .pressable, .pressable-s):active:not(:disabled) {
+html:not([data-booth]) :is(.icon-btn, .chip, .tab-item, .pressable, .pressable-s):active:not(:disabled) {
   transform: none;
 }
 
@@ -173,6 +220,7 @@ html:not([data-booth]) :is(.icon-btn, .chip, .pressable, .pressable-s):active:no
     --tap-out: 0ms;
     --tap-scale: 1;
     --tap-scale-s: 1;
+    --tap-glyph: 1;
   }
   .song-menu[data-placement] {
     animation: none !important;
@@ -183,6 +231,7 @@ html:not([data-booth]) :is(.icon-btn, .chip, .pressable, .pressable-s):active:no
   --tap-out: 0ms;
   --tap-scale: 1;
   --tap-scale-s: 1;
+  --tap-glyph: 1;
 }
 :root.power-saver .song-menu[data-placement] {
   animation: none !important;
