@@ -1,6 +1,6 @@
 "use client";
 import { type Cortina, cortinaDurationSec, type Song } from "@tdj/core";
-import { Headphones, Square, Volume2 } from "lucide-react";
+import { Headphones, ListEnd, Play, Square, Volume2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { spotifyLengthSec } from "@/lib/booth/clips";
 import { cortinaHookOf, cortinaStartOf } from "@/lib/booth/cortinaStart";
@@ -13,7 +13,7 @@ import { parseClock } from "@/lib/seek";
 import { measureBufferTiming, useMarks, withMeasurement } from "@/lib/songMarks";
 import { useStore } from "@/lib/store";
 import { toast } from "@/lib/toast";
-import { ActionRow, Group } from "../Form";
+import { ActionRow, Group, Row } from "../Form";
 import { Sheet } from "../Sheet";
 import { SongDetails } from "../song/SongDetails";
 import { Artwork } from "../ui/Artwork";
@@ -150,7 +150,7 @@ export function SongSheet({
                 {/* 2026-11: it cuts the room's song — the first tap arms it, the second plays (Confirm.tsx) */}
                 <ArmButton
                   armKey={`play-now:${i}`}
-                  className="cell cell-tap w-full justify-center text-[var(--tint)] disabled:text-[var(--label-3)]"
+                  className="cell cell-tap booth-action-row w-full text-left text-[var(--tint)] disabled:text-[var(--label-3)]"
                   disabled={i === planIndex}
                   onConfirm={() => {
                     // 2026-11: the room's song changes now (the store no longer waits on an interrupted context)
@@ -166,10 +166,12 @@ export function SongSheet({
                   // the sheet opens with the focus here (never on Cancel): Enter plays it in the room
                   data-autofocus={i !== planIndex || undefined}
                 >
-                  {t("booth.songSheet.play_now_in_the_room")}
+                  <Play size={18} fill="currentColor" strokeWidth={0} aria-hidden />
+                  <span className="min-w-0 flex-1">{t("booth.songSheet.play_now_in_the_room")}</span>
                 </ArmButton>
-                <ActionRow
-                  label={t("booth.songSheet.play_next")}
+                <button
+                  type="button"
+                  className="cell cell-tap booth-action-row w-full text-left text-[var(--tint)] disabled:text-[var(--label-3)]"
                   disabled={i === planIndex}
                   onClick={() => {
                     // 2026-11: after the running song; Up Next and the set list show it; Undo puts the plan back
@@ -180,7 +182,10 @@ export function SongSheet({
                     onClose();
                   }}
                   id="booth-play-next"
-                />
+                >
+                  <ListEnd size={18} strokeWidth={2} aria-hidden />
+                  <span className="min-w-0 flex-1">{t("booth.songSheet.play_next")}</span>
+                </button>
               </>
             ) : (
               <ActionRow
@@ -283,13 +288,14 @@ export function SongSheet({
           )}
           {onTransition && canTransition && (
             <Group footer={t("booth.songSheet.transition_footer")}>
-              <ActionRow
+              <Row
                 label={t("booth.songSheet.transition")}
-                tip={t("booth.songSheet.transition_footer")}
+                chevron
                 onClick={() => {
                   onClose();
                   onTransition(i);
                 }}
+                data-testid="booth-song-transition"
               />
             </Group>
           )}

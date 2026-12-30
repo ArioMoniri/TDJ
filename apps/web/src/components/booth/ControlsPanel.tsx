@@ -433,7 +433,9 @@ export function ControlsPanel({
                   <Minus size={18} strokeWidth={2.25} aria-hidden />
                 </Btn>
                 <span className="booth-ctl-trim-v tabular-nums" data-testid="ctl-trim-value">
-                  {t("booth.controls.trim_value", { db: `${trim > 0 ? "+" : ""}${trim}` })}
+                  {t("booth.controls.trim_value", {
+                    db: `${trim > 0 ? "+" : trim < 0 ? "−" : ""}${Math.abs(trim)}`,
+                  })}
                 </span>
                 <Btn
                   label={t("booth.controls.trim_up")}
@@ -499,7 +501,10 @@ export function ControlsPanel({
             max={6}
             step={1}
             onChange={a.setMaster}
-            display={t("booth.controlStrip.db", { p1: master > 0 ? "+" : "", master })}
+            display={t("booth.controlStrip.db", {
+              p1: master > 0 ? "+" : master < 0 ? "−" : "",
+              master: Math.abs(master),
+            })}
             testId="ctl-master"
             disabled={!caps.volume}
             hint={caps.volume ? undefined : t("booth.connect.no_volume_why")}

@@ -2360,8 +2360,7 @@ html[data-booth] {
   margin-left: 4px;
   color: var(--tint);
   font: inherit;
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  text-decoration: none;
 }
 
 /* ---------- the transition trigger: only the gap pill between two rows (the rows keep their own taps) ---------- */
@@ -3207,9 +3206,10 @@ html[data-booth]:has([data-testid="booth-empty"]) {
     line-height: 1.2;
     text-align: center;
   }
-  /* (the words say it: the three glyphs beside them go, the row stays three equal buttons) */
-  [data-testid="booth-now"] > .booth-floor > .booth-floor-btn > svg {
-    display: none;
+  /* 1.1.7: the glyph sits above its words (the same three buttons as the iPad, three equal columns) */
+  [data-testid="booth-now"] > .booth-floor > .booth-floor-btn {
+    flex-direction: column;
+    gap: 2px;
   }
 }
 
@@ -3562,4 +3562,60 @@ html[data-booth]:has([data-testid="booth-empty"]) {
 .booth .booth-ctl-body {
   padding-top: 4px;
   scroll-padding-top: 8px;
+}
+
+/* 1.1.7 Booth native pass: action rows (Music's "Play Next"), keycaps, the floor menu grows from its trigger */
+.booth-action-row {
+  gap: 12px;
+  justify-content: flex-start;
+}
+.booth-action-row > svg {
+  flex: none;
+  width: 22px;
+}
+.booth-mix-value {
+  color: var(--label-2);
+  min-width: 3.5ch;
+  text-align: right;
+}
+.keycap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.75rem;
+  height: 1.5rem;
+  padding: 0 0.45rem;
+  border-radius: 6px;
+  font:
+    500 0.8125rem / 1 ui-rounded,
+    -apple-system,
+    system-ui,
+    sans-serif;
+  color: var(--label);
+  background: rgb(var(--bg-cell));
+  border: var(--separator-w, 1px) solid var(--separator);
+  box-shadow: 0 1px 0 var(--separator);
+}
+.booth-floor-pop {
+  transform-origin: calc(100% - 22px) 0;
+  animation: booth-pop-in 240ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+@keyframes booth-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.72);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .booth-floor-pop {
+    animation: booth-fade-in 120ms linear;
+  }
+}
+@keyframes booth-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+:root.power-saver .booth-floor-pop {
+  animation: none;
 }

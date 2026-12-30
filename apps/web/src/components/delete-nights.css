@@ -95,3 +95,68 @@
 .side-tonight-head {
   gap: 0;
 }
+
+/* 2026-12 (the owner: the ••• and ✕ crowd the title and sit low): the ✕'s Tip wrapper was an in-flow inline box
+   after the row, a second line that grew the item to 68 px, so both buttons centred on 68 px, not the 44 px row.
+   Out of the flow (a zero-width box on the trailing edge) the item is the row's height and both centre on it; the
+   trailing area is reserved (8 px clear of the title, 4 px between the two, 4 px from the edge). */
+li.side-recent > span:not(.side-recent-more) {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 0;
+}
+.side-recent-x {
+  right: 4px;
+}
+.side-recent-more {
+  right: 36px;
+}
+.side-recent-more .side-recent-x {
+  right: auto;
+}
+.side-recent:hover .side-row,
+.side-recent:focus-within .side-row,
+.side-tonight-head:hover .side-head-btn,
+.side-tonight-head:focus-within .side-head-btn {
+  padding-right: 72px;
+}
+
+/* 2026-12 — confirmation sheets (components/ConfirmActions.tsx): a centred stack under the card, Apple style */
+.confirm-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  margin: 16px 16px 4px;
+}
+:root .confirm-actions .confirm-btn {
+  width: 100%;
+  min-height: 50px;
+  height: 50px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  justify-content: center;
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+.confirm-actions .confirm-destructive {
+  background: var(--destructive);
+  color: #fff;
+}
+@media (hover: hover) {
+  .confirm-actions .confirm-destructive:not(:disabled):hover {
+    background: color-mix(in srgb, var(--destructive) 88%, #000);
+  }
+}
+.confirm-note {
+  margin: 4px 8px 0;
+  text-align: center;
+  font-size: var(--text-footnote);
+  line-height: 1.35;
+  color: var(--label-2);
+}
+/* the card above the actions is the night itself: no hairline, no row-action under it */
+.confirm-card .section-foot {
+  text-align: center;
+}

@@ -18,6 +18,7 @@ import type {
   Slot,
   Song,
   Tanda,
+  TasteFactor,
 } from "./index";
 import { familyBand, goldenClassOf, isColour } from "./knowledge";
 import {
@@ -1891,7 +1892,31 @@ export function buildTanda(
         ? " · heatmap: good year"
         : ` · heatmap: ${heat.label} year`
     : "";
-  const reason = `${slot.phase}: ${st ?? "balanced"} ${chosen.orchestra}${chosen.singer ? ` with ${chosen.singer}` : " instrumental"}${yearLabel}, energy ${energy} for target ${slot.targetEnergy}${heatNote}${band === "best" ? " · the family's best years" : ""}`;
+  // 2026-12 (taste.test.ts): the DJ's own signals on this family in this slot (never the repo-level store)
+  const chosenKey = familyKey({ ...chosen, rhythm: slot.rhythm as Song["rhythm"] });
+  const taste: TasteFactor[] = [];
+  const lf = o.learned ? learnedFamilyFactor(o.learned, chosenKey, candidateYears(chosen)) : 1;
+  if (lf !== 1) taste.push({ kind: "learned", factor: Math.round(lf * 100) / 100 });
+  const ff = o.favourites || o.learned?.praise?.length ? favOf(chosen) : 1;
+  if (ff !== 1) taste.push({ kind: "floor", factor: Math.round(ff * 100) / 100 });
+  if (o.recent?.tandaKeys?.includes(`${chosen.orchestraId}|${chosen.singer ?? ""}|${slot.rhythm}`))
+    taste.push({ kind: "rested", factor: 0.4 });
+  const tasteNote = taste.length
+    ? ` · your taste: ${taste
+        .map((f) =>
+          f.kind === "learned"
+            ? f.factor > 1
+              ? "a family you choose"
+              : "a family you replace"
+            : f.kind === "floor"
+              ? f.factor > 1
+                ? "it filled your floor"
+                : "it emptied your floor"
+              : "played in your last nights",
+        )
+        .join(", ")}`
+    : "";
+  const reason = `${slot.phase}: ${st ?? "balanced"} ${chosen.orchestra}${chosen.singer ? ` with ${chosen.singer}` : " instrumental"}${yearLabel}, energy ${energy} for target ${slot.targetEnergy}${heatNote}${band === "best" ? " · the family's best years" : ""}${tasteNote}`;
   return {
     index: slot.index,
     rhythm: slot.rhythm as DanceRhythm,
@@ -1903,6 +1928,7 @@ export function buildTanda(
     era,
     songs,
     energy,
+    ...(taste.length ? { taste } : {}),
     energyCurve: curve,
     targetEnergy: slot.targetEnergy,
     phase: slot.phase,

@@ -464,7 +464,10 @@ export function ControlStrip({
             max={6}
             step={1}
             onChange={act.setMaster}
-            display={tx("booth.controlStrip.db", { p1: master > 0 ? "+" : "", master })}
+            display={tx("booth.controlStrip.db", {
+              p1: master > 0 ? "+" : master < 0 ? "−" : "",
+              master: Math.abs(master),
+            })}
             testId="booth-master"
             disabled={!caps.volume}
           />

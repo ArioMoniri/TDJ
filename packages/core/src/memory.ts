@@ -1,5 +1,5 @@
 import { normTitle } from "./energy";
-import { sideSetKey } from "./learn";
+import { praiseList, sideSetKey } from "./learn";
 import { forgetLike, learnFromLike, likedShapeDefaults } from "./likes";
 import type { AgentMemory, ComposeOptions, LearnedPreferences, Playlist } from "./types";
 
@@ -160,6 +160,30 @@ export function summarizeMemory(memory?: AgentMemory | null, max = 1200): string
         .map((f) => [...f.feedback, f.instruction].filter(Boolean).join(", "))
         .join(" / ")}`,
     );
+  // 2026-12 (taste.test.ts): the families the DJ's edits, rated nights and praise lean to and away from (names only)
+  const LP = memory.learned;
+  if (LP) {
+    const fam = new Map<string, number>();
+    const add = (k: string, w: number) => fam.set(k, (fam.get(k) ?? 0) + w);
+    for (const [k, w] of Object.entries(LP.families ?? {})) add(k, w);
+    for (const n of Object.values(LP.likes ?? {}))
+      for (const [k, w] of Object.entries(n.families ?? {})) add(k.slice(0, k.lastIndexOf("|")), w);
+    for (const pr of praiseList(LP)) add(pr.family, 1);
+    const say = (k: string) => {
+      const [o, singer, rhythm] = k.split("|");
+      return `${o}${singer ? ` with ${singer}` : " instrumental"} ${rhythm ?? ""}`.trim();
+    };
+    const rows = [...fam.entries()].sort((a, b) => b[1] - a[1]);
+    const likes = rows.filter(([, w]) => w > 0.05).slice(0, 6);
+    const avoids = rows
+      .filter(([, w]) => w < -0.05)
+      .slice(-4)
+      .reverse();
+    if (likes.length) L.push(`Likes: ${likes.map(([k]) => say(k)).join("; ")}`);
+    if (avoids.length) L.push(`Avoids: ${avoids.map(([k]) => say(k)).join("; ")}`);
+    const praised = praiseList(LP).length;
+    if (praised) L.push(`Praised ${praised} tanda${praised === 1 ? "" : "s"} in past nights`);
+  }
   const p = memory.preferences;
   const keys = Object.keys(p).filter((k) => k !== "rules" && k !== "context");
   if (keys.length)
@@ -182,4 +206,16 @@ export function recentFromMemory(
   return tandaKeys.length || titles.length
     ? { tandaKeys, titles, ...(sideSets.length ? { sideSets } : {}) }
     : undefined;
+}
+
+/**
+ * 2026-12 — the engine's own reasoning per tanda (Tanda.reason: slot, style, energy for target, heatmap, the DJ's
+ * taste), compact for an AI prompt so the model judges the night from the factors that built it.
+ */
+export function explainNight(p: { tandas: Array<{ reason?: string }> }, max = 2500): string {
+  const out = p.tandas
+    .map((t, i) => (t.reason ? `${String(i + 1).padStart(2, "0")}. ${t.reason}` : null))
+    .filter(Boolean)
+    .join("\n");
+  return out.length > max ? `${out.slice(0, max)}…` : out || "No engine notes.";
 }
