@@ -8,10 +8,12 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
 import { createPortal } from "react-dom";
+import { type Box, placeTagEl } from "@/lib/tipPlace";
 
 /** Fired to take every help tag and hint away at once (a panel opening over the controls they would cover). */
 export const HIDE_HINTS_EVENT = "tdj:hide-hints";
@@ -91,7 +93,8 @@ export function useTip<T extends HTMLElement = HTMLElement>(text: ReactNode | un
   const id = useId();
   const ref = useRef<T | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [at, setAt] = useState<{ x: number; y: number; above: boolean; touch?: boolean } | null>(null);
+  const [at, setAt] = useState<{ box: Box; above: boolean; touch?: boolean } | null>(null);
+  const tagRef = useRef<HTMLSpanElement | null>(null);
   const clear = useCallback(() => {
     if (timer.current) clearTimeout(timer.current);
     timer.current = null;
@@ -102,18 +105,17 @@ export function useTip<T extends HTMLElement = HTMLElement>(text: ReactNode | un
     if (!el || !r || capturing()) return;
     const above = r.bottom + 64 > window.innerHeight;
     if (above ? coversShield(el, r.top - 64, r.top) : coversShield(el, r.bottom, r.bottom + 64)) return;
-    setAt({
-      x: Math.min(window.innerWidth - 16, Math.max(16, r.left + r.width / 2)),
-      y: above ? r.top - 8 : r.bottom + 8,
-      above,
-      touch,
-    });
+    setAt({ box: { left: r.left, top: r.top, width: r.width, height: r.height }, above, touch });
   }, []);
   const hide = useCallback(() => {
     clear();
     setAt(null);
   }, [clear]);
   useEffect(() => () => clear(), [clear]);
+  // 2026-12: measured once rendered, then kept whole inside the viewport and below the title strip (lib/tipPlace.ts)
+  useLayoutEffect(() => {
+    if (at && tagRef.current) placeTagEl(tagRef.current, at.box, at.above ? "above" : "below");
+  }, [at]);
   // a pending tag (the hover's rest, a focus) never lands after the hints were taken away
   useEffect(() => {
     window.addEventListener(HIDE_HINTS_EVENT, clear);
@@ -168,13 +170,10 @@ export function useTip<T extends HTMLElement = HTMLElement>(text: ReactNode | un
           <span
             role="tooltip"
             id={id}
+            ref={tagRef}
             className="tip-tag text-footnote"
             data-testid="tip"
-            style={{
-              left: at.x,
-              top: at.y,
-              transform: `translate(-50%, ${at.above ? "-100%" : "0"})`,
-            }}
+            style={{ left: at.box.left, top: at.box.top + at.box.height + 8 }}
           >
             {typeof text === "string" ? forPointer(text, !!at.touch) : text}
           </span>,

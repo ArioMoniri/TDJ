@@ -85,3 +85,9 @@
   color: var(--label-2);
   margin-right: 4px;
 }
+
+/* 2026-12 ("tonight should also be crud able"): the Tonight header takes the Recent nights' "•••" and ✕ */
+.side-tonight-head:hover .side-head-btn,
+.side-tonight-head:focus-within .side-head-btn {
+  padding-right: 66px;
+}

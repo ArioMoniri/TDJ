@@ -16,14 +16,33 @@
   text-align: center;
   animation: tip-in var(--dur-xs, 120ms) ease-out;
 }
+/* 2026-12: grows from its anchor's side (lib/tipPlace.ts sets data-side); Reduce Motion fades only */
+.tip-tag[data-side="below"] {
+  transform-origin: top center;
+}
+.tip-tag[data-side="above"] {
+  transform-origin: bottom center;
+}
+.tip-tag[data-side="trailing"] {
+  transform-origin: left center;
+}
+.tip-tag[data-side="leading"] {
+  transform-origin: right center;
+}
 @keyframes tip-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+@keyframes tip-fade {
   from {
     opacity: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .tip-tag {
-    animation: none;
+    animation-name: tip-fade;
   }
 }
 

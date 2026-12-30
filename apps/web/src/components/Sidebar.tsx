@@ -1,9 +1,30 @@
 "use client";
-import { ChevronRight, Clock, PanelLeft, Search, Trash2, Volume2, X } from "lucide-react";
+import {
+  Archive,
+  ChevronRight,
+  Clock,
+  Copy,
+  PanelLeft,
+  Pencil,
+  Search,
+  Share,
+  SquareArrowOutUpRight,
+  Trash2,
+  Volume2,
+  X,
+} from "lucide-react";
 import { LayoutGroup, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { type KeyboardEvent, type PointerEvent, useCallback, useEffect, useRef, useState } from "react";
+import {
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { FitText } from "@/components/ui/FitText";
 import {
   COMPACT_H,
@@ -23,9 +44,18 @@ import { orchestraName } from "@/lib/orchestraName";
 import { usePlayer } from "@/lib/player";
 import { useStore } from "@/lib/store";
 import { toast } from "@/lib/toast";
-import type { HistorySnapshot } from "@/lib/types";
+import {
+  askClearTonight,
+  duplicateTonight,
+  renameTonight,
+  saveTonight,
+  tonightEntry,
+  tonightLocked,
+  useTonightExport,
+} from "@/lib/tonight";
+import type { HistorySnapshot, Playlist } from "@/lib/types";
 import { Logo } from "./Logo";
-import { Menu } from "./Menu";
+import { Menu, type MenuItem } from "./Menu";
 import { useNightMenuItems } from "./NightRowMenu";
 import { NAV_MAIN, NAV_MAIN_TITLE, NAV_PINNED } from "./navItems";
 import { SwipeRow } from "./SwipeRow";
@@ -548,7 +578,7 @@ export function Sidebar() {
           {playlist && playlist.tandas.length > 0 && (
             <section aria-labelledby="side-tonight" data-testid="sidebar-tonight">
               {/* a Finder-style disclosure: the Tonight list folds away (remembered on this device) */}
-              <h2 className="side-head" id="side-tonight">
+              <TonightHead playlist={playlist}>
                 <button
                   type="button"
                   className="side-head-btn flex min-h-11 w-full items-center gap-1 text-left"
@@ -577,7 +607,7 @@ export function Sidebar() {
                     </span>
                   </span>
                 </button>
-              </h2>
+              </TonightHead>
               <ol className="flex flex-col gap-0.5" id="side-tonight-list" hidden={!tonightOpen}>
                 {playlist.tandas.map((t, i) => {
                   const now = i === nowTanda;
@@ -745,6 +775,93 @@ export function Sidebar() {
         </Tip>
       )}
     </>
+  );
+}
+
+/**
+ * 2026-12 (the owner: "that tonight should also be crud able from list"): the Tonight header takes a Recent night's
+ * affordances — "•••" and ✕ on hover and focus, the same menu on right-click or a long press: Open in Compose,
+ * Rename…, Duplicate, Save to History, Export…, Clear Tonight… (asked once, lib/tonight.ts). While the Booth plays
+ * this night Clear is off, with the reason; nothing here ever touches the playing tanda.
+ */
+function TonightHead({ playlist, children }: { playlist: Playlist; children: ReactNode }) {
+  const ref = useRef<HTMLHeadingElement>(null);
+  const router = useRouter();
+  const why = tonightLocked(playlist);
+  const entry = useStore((s) =>
+    s.currentEntry ? s.history.find((h) => h.id === s.currentEntry) : undefined,
+  );
+  const saved = !!entry && entry.playlist.id === playlist.id && !!tonightEntry();
+  const name = playlist.name || tx("booth.load.untitled");
+  const items: MenuItem[] = [
+    {
+      label: tx("tonight.open"),
+      icon: SquareArrowOutUpRight,
+      testId: "tonight-menu-open",
+      onClick: () => router.push("/#result"),
+    },
+    { label: tx("tonight.rename"), icon: Pencil, testId: "tonight-menu-rename", onClick: renameTonight },
+    {
+      label: tx("tonight.duplicate"),
+      icon: Copy,
+      testId: "tonight-menu-duplicate",
+      onClick: () => void duplicateTonight(),
+    },
+    {
+      label: tx("tonight.save"),
+      icon: Archive,
+      testId: "tonight-menu-save",
+      checked: saved,
+      onClick: () => void saveTonight(),
+    },
+    {
+      label: tx("tonight.export"),
+      icon: Share,
+      testId: "tonight-menu-export",
+      onClick: () => useTonightExport.setState({ open: true }),
+    },
+    {
+      label: tx("tonight.clear"),
+      icon: Trash2,
+      destructive: true,
+      divider: true,
+      disabled: !!why,
+      subtitle: why ?? undefined,
+      testId: "tonight-menu-clear",
+      onClick: askClearTonight,
+    },
+  ];
+  return (
+    <h2
+      ref={ref}
+      className="side-head side-recent side-tonight-head"
+      id="side-tonight"
+      data-testid="sidebar-tonight-head"
+    >
+      {children}
+      <span className="side-recent-more" data-testid="sidebar-tonight-more">
+        <Menu
+          label={tx("tonight.actions_of", { title: name })}
+          tip={tx("nights.actions")}
+          className="side-recent-x icon-btn-bare"
+          contextRef={ref}
+          items={items}
+        />
+      </span>
+      <Tip text={why ?? tx("tonight.clear")}>
+        <button
+          type="button"
+          className="side-recent-x icon-btn icon-btn-bare"
+          aria-label={tx("tonight.clear")}
+          aria-disabled={why ? true : undefined}
+          data-protected={why ? "" : undefined}
+          onClick={() => (why ? toast(why) : askClearTonight())}
+          data-testid="sidebar-tonight-clear"
+        >
+          <X size={14} strokeWidth={2.25} aria-hidden />
+        </button>
+      </Tip>
+    </h2>
   );
 }
 

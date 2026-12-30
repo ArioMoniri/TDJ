@@ -38,6 +38,7 @@ import { RoomSync } from "@/components/RoomSync";
 import { RuleConfirmSheet } from "@/components/RuleConfirmSheet";
 import { SongHosts } from "@/components/song/SongHosts";
 import { ThemeSync } from "@/components/ThemeSync";
+import { TitleTips } from "@/components/ui/TitleTips";
 
 const sans = Inter({ subsets: ["latin"], variable: "--font-sans-loaded", display: "swap" });
 const serif = Fraunces({
@@ -130,6 +131,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <RequestSheet />
             <DeleteNights />
             <NightActions />
+            <TitleTips />
             <PrintCommand />
           </ToolbarProvider>
         </LocaleRoot>

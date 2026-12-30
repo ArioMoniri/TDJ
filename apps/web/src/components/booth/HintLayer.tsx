@@ -1,7 +1,8 @@
 "use client";
 import "../ui/indicators.css";
 import { useReducedMotion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type Box, placeTagEl } from "@/lib/tipPlace";
 import { coversShield, forPointer, HIDE_HINTS_EVENT, keyboardFocus } from "../ui/Tip";
 
 /**
@@ -10,7 +11,14 @@ import { coversShield, forPointer, HIDE_HINTS_EVENT, keyboardFocus } from "../ui
  * One fixed bubble, so a scrolling list never clips it.
  */
 export function HintLayer() {
-  const [hint, setHint] = useState<{ text: string; x: number; y: number; below: boolean } | null>(null);
+  const [hint, setHint] = useState<{ text: string; x: number; y: number; below: boolean; box: Box } | null>(
+    null,
+  );
+  const tagRef = useRef<HTMLDivElement | null>(null);
+  // 2026-12: measured once rendered and kept whole inside the viewport and below the title strip (lib/tipPlace.ts)
+  useLayoutEffect(() => {
+    if (hint && tagRef.current) placeTagEl(tagRef.current, hint.box, hint.below ? "below" : "above");
+  }, [hint]);
   const reduced = useReducedMotion();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const swallow = useRef(false);
@@ -38,7 +46,13 @@ export function HintLayer() {
           // its element now explains something else (React keeps the node: Play becomes Pause in place)
           if (anchor && (!anchor.isConnected || anchor.dataset.hint !== anchorHint)) hide();
         }, 250);
-      setHint({ text, x: r.left + r.width / 2, y: below ? r.bottom + 8 : r.top - 8, below });
+      setHint({
+        text,
+        x: r.left + r.width / 2,
+        y: below ? r.bottom + 8 : r.top - 8,
+        below,
+        box: { left: r.left, top: r.top, width: r.width, height: r.height },
+      });
     };
     const clear = () => {
       if (timer.current) clearTimeout(timer.current);
@@ -169,6 +183,7 @@ export function HintLayer() {
   if (!hint) return null;
   return (
     <div
+      ref={tagRef}
       className="booth-hint"
       role="tooltip"
       data-testid="booth-hint"

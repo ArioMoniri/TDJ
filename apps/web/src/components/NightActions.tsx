@@ -1,10 +1,14 @@
 "use client";
+import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { t } from "@/lib/i18n";
 import { cancelPlayAsk, confirmPlayAsk, renameNight, usePlayAsk, useRenameAsk } from "@/lib/nightActions";
 import { useStore } from "@/lib/store";
+import { clearTonight, closeClearTonight, useTonightClear, useTonightExport } from "@/lib/tonight";
 import { Group } from "./Form";
 import { Sheet } from "./Sheet";
+
+const ExportSheet = dynamic(() => import("./ExportSheet").then((m) => m.ExportSheet), { ssr: false });
 
 /**
  * 2026-11 — the two sheets every place shares for a night (lib/nightActions.ts), mounted once in the layout:
@@ -17,6 +21,8 @@ export function NightActions() {
     <>
       <PlayAskSheet />
       <RenameSheet />
+      <ClearTonightSheet />
+      <TonightExport />
     </>
   );
 }
@@ -104,6 +110,54 @@ function RenameSheet() {
             autoComplete="off"
           />
         </label>
+      </Group>
+    </Sheet>
+  );
+}
+
+/** 2026-12: Export… from the sidebar's Tonight menu (lib/tonight.ts) */
+function TonightExport() {
+  const open = useTonightExport((s) => s.open);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    if (open) setMounted(true);
+  }, [open]);
+  return mounted ? (
+    <ExportSheet open={open} onClose={() => useTonightExport.setState({ open: false })} />
+  ) : null;
+}
+
+/** 2026-12: Clear Tonight…, asked once (the sidebar's Tonight menu, lib/tonight.ts); its History entry stays */
+function ClearTonightSheet() {
+  const open = useTonightClear((s) => s.open);
+  const name = useStore((s) => s.playlist?.name);
+  return (
+    <Sheet
+      open={open}
+      onClose={closeClearTonight}
+      title={t("tonight.clear_title")}
+      detents={["medium"]}
+      testId="tonight-clear-ask"
+      hideCancel
+    >
+      <Group footer={t("tonight.clear_footer", { name: name || t("booth.load.untitled") })}>
+        <button
+          type="button"
+          className="cell cell-tap w-full justify-center font-semibold"
+          data-autofocus
+          onClick={closeClearTonight}
+          data-testid="tonight-clear-cancel"
+        >
+          {t("tonight.clear_cancel")}
+        </button>
+        <button
+          type="button"
+          className="cell cell-tap w-full justify-center font-semibold text-[var(--destructive)]"
+          onClick={() => clearTonight()}
+          data-testid="tonight-clear-confirm"
+        >
+          {t("tonight.clear_confirm")}
+        </button>
       </Group>
     </Sheet>
   );
