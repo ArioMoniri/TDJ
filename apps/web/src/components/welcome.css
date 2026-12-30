@@ -1,0 +1,268 @@
+/* First-launch welcome (Welcome.tsx). A stage, not chrome: content colours, glass only on the Skip control.
+   Motion: transforms and opacity only (no filter animation); the spin is one CSS animation that ends on unmount. */
+.welcome {
+  --lx: 50%;
+  --ly: 28%;
+  --tilt: 0deg;
+  --ease-chrome: cubic-bezier(0.32, 0.72, 0, 1);
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: rgb(11 10 16);
+  color: #f6f1e8;
+  overscroll-behavior: contain;
+  touch-action: none;
+}
+
+/* the stage light: a warm pool that follows the pointer, and two beams that lean toward it */
+.welcome-lights {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(42vmax 32vmax at var(--lx) var(--ly), rgb(255 196 120 / 0.2), transparent 70%),
+    radial-gradient(60vmax 30vmax at 50% 108%, rgb(201 66 106 / 0.28), transparent 70%);
+}
+.welcome-beam {
+  position: absolute;
+  top: -10%;
+  width: 34vmax;
+  height: 120%;
+  transform-origin: 50% 0;
+  background: linear-gradient(to bottom, rgb(255 222 170 / 0.22), transparent 80%);
+  clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%);
+  transition: transform 600ms var(--ease-chrome);
+}
+.welcome-beam-l {
+  left: 8%;
+  transform: rotate(calc(-18deg + var(--tilt)));
+}
+.welcome-beam-r {
+  right: 8%;
+  transform: rotate(calc(18deg + var(--tilt)));
+}
+
+.welcome-skip {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font: 500 15px / 1 var(--font-sans, system-ui);
+  color: #f6f1e8;
+  z-index: 2;
+}
+
+.welcome-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: min(92vw, 560px);
+  padding: 16px;
+}
+.welcome-art {
+  position: relative;
+  width: min(80vw, 46vh, 420px);
+  aspect-ratio: 1;
+}
+.welcome-gramophone {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.welcome-front {
+  pointer-events: none;
+}
+.welcome-horn {
+  transform-origin: 300px 260px;
+  transition: transform 500ms var(--ease-chrome);
+}
+.welcome-art:hover .welcome-horn {
+  transform: rotate(-2deg) scale(1.02);
+}
+
+/* the record lies on the cabinet: a flat disc seen from the front (rotateX), turning in its own plane */
+.welcome-record-slot {
+  position: absolute;
+  left: 15%;
+  top: 37%;
+  width: 55%;
+  aspect-ratio: 1;
+}
+.welcome-record-tilt {
+  width: 100%;
+  height: 100%;
+  transform: perspective(600px) rotateX(70deg);
+  transition: transform 620ms var(--ease-chrome);
+}
+.welcome[data-phase="leave"] .welcome-record-tilt {
+  transform: none;
+}
+.welcome-record {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.welcome-record[data-spin] {
+  animation: welcome-spin 1.8s linear infinite; /* 33⅓ rpm */
+}
+@keyframes welcome-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+.welcome-arm {
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  transition: transform 520ms var(--ease-chrome);
+}
+.welcome-arm[data-dragging] {
+  cursor: grabbing;
+  transition: none;
+}
+.welcome[data-phase="spin"] .welcome-arm,
+.welcome[data-phase="leave"] .welcome-arm {
+  pointer-events: none;
+}
+.welcome-head {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 240ms var(--ease-chrome);
+}
+.welcome-arm:hover .welcome-head,
+.welcome-arm[data-dragging] .welcome-head {
+  transform: scale(1.15);
+}
+/* the needle breathes until it is played: a hint, not a loop forever (three times) */
+.welcome[data-phase="play"]:not([data-still]) .welcome-head {
+  animation: welcome-nudge 1.6s var(--ease-chrome) 600ms 3;
+}
+@keyframes welcome-nudge {
+  50% {
+    transform: scale(1.18);
+  }
+}
+
+.welcome-copy {
+  text-align: center;
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+}
+.welcome-title {
+  font: 600 clamp(28px, 4.6vw, 44px) / 1.1 var(--font-display, Georgia, serif);
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+.welcome-sub {
+  margin: 0;
+  max-width: 34ch;
+  font: 400 17px / 1.45 var(--font-sans, system-ui);
+  color: rgb(246 241 232 / 0.72);
+}
+.welcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+.welcome-begin,
+.welcome-sound {
+  min-height: 44px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font: 600 16px / 1 var(--font-sans, system-ui);
+  transition:
+    scale 220ms var(--ease-chrome),
+    background-color 160ms ease;
+}
+.welcome-begin {
+  background: #e0557a;
+  color: #0b0a10;
+}
+.welcome-begin:hover {
+  background: #ea6c8d;
+}
+.welcome-sound {
+  background: rgb(246 241 232 / 0.08);
+  color: #f6f1e8;
+  font-weight: 500;
+}
+.welcome-sound[aria-pressed="true"] {
+  background: rgb(246 241 232 / 0.18);
+}
+.welcome-begin:active,
+.welcome-sound:active {
+  scale: 0.97;
+}
+.welcome :focus-visible {
+  outline: 2px solid #f3d08a;
+  outline-offset: 3px;
+}
+
+/* the cinematic open: dark, then the light comes up and the gramophone rises into it */
+.welcome[data-phase="intro"] .welcome-lights {
+  animation: welcome-light-up 1300ms ease-out both;
+}
+.welcome[data-phase="intro"] .welcome-art {
+  animation: welcome-rise 1300ms var(--ease-chrome) 200ms both;
+}
+.welcome[data-phase="intro"] .welcome-copy {
+  animation: welcome-fade 700ms ease-out 800ms both;
+}
+@keyframes welcome-light-up {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes welcome-rise {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.96);
+  }
+}
+@keyframes welcome-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Reduce Motion / Battery saver: no tracking, no spin, no intro; fades only */
+.welcome[data-still] .welcome-beam,
+.welcome[data-still] .welcome-arm,
+.welcome[data-still] .welcome-horn,
+.welcome[data-still] .welcome-record-tilt {
+  transition: opacity 200ms ease;
+}
+.welcome[data-still] .welcome-art:hover .welcome-horn {
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .welcome * {
+    animation: none !important;
+  }
+}
+
+@media (max-height: 560px) {
+  .welcome-art {
+    width: min(60vw, 38vh, 300px);
+  }
+}
+
+/* the stage is always dark, whatever the app's theme: the Skip glass stays dark so its label reads */
+.welcome .welcome-skip.glass {
+  background-color: rgb(40 36 50 / 0.55);
+  color: #f6f1e8;
+}
