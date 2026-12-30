@@ -99,6 +99,21 @@ export async function installTauriMock(ctx: BrowserContext, o: MockOptions): Pro
         return null;
       case "net_fetch":
         return cannedFetch(String((args.req as { url: string }).url));
+      case "lyrics_fetch": {
+        // the native lyrics search (src-tauri net.rs → lyrics_target): exact paths, the key from the "Keychain"
+        const u = new URL(String((args.req as { url: string }).url));
+        const provider =
+          u.host === "api.musixmatch.com" && u.pathname === "/ws/1.1/matcher.lyrics.get"
+            ? "musixmatch"
+            : u.host === "api.genius.com" && u.pathname === "/search"
+              ? "genius"
+              : null;
+        if (!provider) return { error: { message: "The app does not contact that site.", status: 403 } };
+        if (!secrets.has(`lyrics.${provider}`)) return { error: { message: "No key saved.", status: 401 } };
+        return provider === "genius"
+          ? json(200, { response: { hits: [] } })
+          : json(200, { message: { header: { status_code: 404 } } });
+      }
       case "model_fetch": {
         // the native side of the provider layer: the page's own request, the key from the "Keychain"
         const r = args.req as { url: string; headers?: Record<string, string>; body?: string };

@@ -2051,7 +2051,7 @@ describe("2026-11: Spotify Connect transport (instant, coalesced skips)", () => 
     pos: number;
   };
   const inPlace = { ok: true };
-  function connectAdapter(fade = false) {
+  function connectAdapter(fade = false, instant?: boolean) {
     const starts: Ext[] = [];
     const masters: Array<{ g: number; resync: boolean }> = [];
     const sp: SourceAdapter = {
@@ -2067,7 +2067,7 @@ describe("2026-11: Spotify Connect transport (instant, coalesced skips)", () => 
       },
       release() {},
       external: {
-        capabilities: { fade, volume: true, gain: false },
+        capabilities: { fade, volume: true, gain: false, ...(instant === undefined ? {} : { instant }) },
         startItem(r) {
           const x: Ext = { r, cancels: [], stops: [], seeks: [], retimes: [], pos: r.positionSec + 5 };
           starts.push(x);
@@ -2101,8 +2101,8 @@ describe("2026-11: Spotify Connect transport (instant, coalesced skips)", () => 
     ctx = new FakeCtx();
     inPlace.ok = true;
   });
-  async function night(fade = false, transitions?: Record<string, TransitionEdit>) {
-    const { sp, starts, masters } = connectAdapter(fade);
+  async function night(fade = false, transitions?: Record<string, TransitionEdit>, instant?: boolean) {
+    const { sp, starts, masters } = connectAdapter(fade, instant);
     const plan = build(set({ thirdTanda: true }), transitions ? { transitions } : {});
     const events: EngineEvent[] = [];
     const e = new BoothEngine(ctx, {
@@ -2143,6 +2143,19 @@ describe("2026-11: Spotify Connect transport (instant, coalesced skips)", () => 
     expect(e.state).toBe("playing");
     await new Promise((r) => setTimeout(r, 5));
     expect(e.starting).toBe(false);
+  });
+
+  it("2026-12: a Connect device that fades (volume ramps) still skips with one play — no pause, no fade first", async () => {
+    const { e, starts } = await night(true, undefined, true);
+    const first = starts[0]!;
+    const before = nowStarts(starts).length;
+    await e.nextNow();
+    await new Promise((r) => setTimeout(r, BoothEngine.SKIP_COALESCE_MS + 30));
+    const plays = nowStarts(starts).slice(before);
+    expect(plays).toHaveLength(1);
+    expect(plays[0]!.r.uri).toBe("spotify:track:a2");
+    expect(first.cancels).toEqual([true]);
+    expect(first.stops).toEqual([]);
   });
 
   it("Next → Previous → Next within the window sends exactly one play, for the final target", async () => {

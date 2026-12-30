@@ -87,6 +87,11 @@ export interface ExternalCapabilities {
   fade: boolean;
   volume?: boolean;
   gain?: boolean;
+  /**
+   * 2026-12: the device switches tracks itself (Spotify Connect): a skip or a seek is one play request, never a
+   * pause and a fade first — even when it can fade (volume ramps for planned fades). Absent: `!fade` decides.
+   */
+  instant?: boolean;
 }
 
 export interface SourceAdapter {

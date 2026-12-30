@@ -17,6 +17,7 @@ const COMMANDS: &[&str] = &[
     "secret_delete",
     "net_fetch",
     "model_fetch",
+    "lyrics_fetch",
     "acp_spawn",
     "acp_write",
     "acp_read",
