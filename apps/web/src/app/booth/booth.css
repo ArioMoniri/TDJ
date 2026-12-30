@@ -3619,12 +3619,12 @@ html[data-booth]:has([data-testid="booth-empty"]) {
 
 /* 1.1.7: the master volume as one button below 1400 px (the fader shows from 1400); its popover grows from it */
 .booth-vol {
-  position: relative;
   display: none;
 }
+/* (contents: the button is a transport cell like the others, the same width) */
 @media (min-width: 600px) and (max-width: 1399px) {
   .booth-vol {
-    display: inline-flex;
+    display: contents;
   }
 }
 .booth-vol-pop {
