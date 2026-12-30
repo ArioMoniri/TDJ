@@ -464,3 +464,42 @@ test("the Floor screen on another device follows the room's booth", async ({ bro
   await dj.close();
   await tv.close();
 });
+
+test("Now playing tabs show content for a tango and during a cortina, without ever opening Song info", async ({
+  page,
+}) => {
+  await toBooth(page);
+  await page.getByTestId("booth-start").click();
+  await expect.poll(() => booth(page, (b) => b.getState().state), { timeout: 30000 }).toBe("playing");
+  await page.getByTestId("booth-now-full").click();
+  const view = page.getByTestId("now-view");
+  await expect(view).toBeVisible();
+  // a tango: the lyrics come by themselves (the song sheet was never opened)
+  const lyr = view.getByTestId("now-panel-lyrics");
+  const anyway = lyr.getByTestId("song-lyrics-anyway");
+  if (await anyway.isVisible().catch(() => false)) await anyway.click();
+  await expect(lyr.getByTestId("song-lyrics")).toHaveAttribute("data-state", /synced|plain/, {
+    timeout: 20000,
+  });
+  // a cortina: the tabs name it and offer the next tanda's first song
+  await booth(page, (b) => {
+    const s = b.getState();
+    return s.playNow(s.plan.items.findIndex((x, i) => i > s.planIndex && x.kind === "cortina"));
+  });
+  await expect.poll(() => booth(page, (b) => b.getState().state), { timeout: 15000 }).toBe("cortina");
+  await expect(view.getByTestId("now-tabs-cortina")).toBeVisible();
+  await expect(view.getByTestId("now-tabs-next")).toContainText("Next:");
+  for (const [tab, id] of [
+    ["lyrics", "song-lyrics"],
+    ["video", "now-panel-video"],
+    ["rhythm", "rhythm-lane"],
+    ["about", "now-panel-about"],
+  ] as const) {
+    await view.getByTestId(`now-tab-${tab}`).click();
+    const panel = view.getByTestId(`now-panel-${tab}`);
+    await expect(panel).toBeVisible();
+    await expect(panel.getByText(/\S/).first()).toBeVisible();
+    if (id !== `now-panel-${tab}`) await expect(panel.getByTestId(id)).toBeVisible();
+  }
+  expect(await booth(page, (b) => b.getState().state)).toBe("cortina");
+});
