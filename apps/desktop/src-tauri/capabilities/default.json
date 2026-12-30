@@ -21,6 +21,7 @@
     "allow-secret-has",
     "allow-secret-delete",
     "allow-net-fetch",
+    "allow-lyrics-fetch",
     "allow-model-fetch",
     "allow-acp-spawn",
     "allow-acp-write",

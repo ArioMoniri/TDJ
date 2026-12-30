@@ -22,6 +22,26 @@ export function pageDirect(raw: string): boolean {
   }
 }
 
+/**
+ * The two lyrics searches the DJ starts with their own key (lib/api/lyrics.ts). Their APIs answer no browser (no
+ * CORS), and net_fetch never carries a key, so they go to the app's own `lyrics_fetch` (src-tauri/src/net.rs →
+ * lyrics_target): these exact paths, GET only, the DJ's key put in from the Keychain in place of the page's mark.
+ */
+export const LYRICS_NATIVE: ReadonlyArray<readonly [host: string, path: string]> = [
+  ["api.musixmatch.com", "/ws/1.1/matcher.lyrics.get"],
+  ["api.genius.com", "/search"],
+];
+
+/** the native command a worker lookup goes to */
+export function nativeCommand(raw: string): "lyrics_fetch" | "net_fetch" {
+  try {
+    const u = new URL(raw);
+    if (u.protocol === "https:" && !u.port && !u.username && !u.password)
+      if (LYRICS_NATIVE.some(([h, p]) => h === u.hostname && p === u.pathname)) return "lyrics_fetch";
+  } catch {}
+  return "net_fetch";
+}
+
 /** A request T-DJ itself could not make or refused (no connection, a host it does not contact): never the provider's answer. */
 export class DeviceNetError extends Error {
   status?: number;
