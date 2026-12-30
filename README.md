@@ -27,7 +27,12 @@ from an index of about 19,000 recordings, then lets me change what I don't like 
 - **Web**: self-host only; there is no public instance. Run your own ([docs/SELF_DEPLOY.md](docs/SELF_DEPLOY.md)).
 - English and Turkish.
 
-New in 1.1.6: I redesigned the app. Light mode is white, the bars and sheets are Liquid Glass, and the pages
+New in 1.1.7: Spotify sign-in works again, and when a connection fails a sheet says why and keeps a Connection
+log you can copy. The Floor screen shows lyrics line by line with a song clock. Tonight has a ••• menu in the
+sidebar, the Booth opens on a night card with the clock and a countdown to the end, and Cue and Stop say which
+song plays (Plays X of Y), with a stepper for the time the night ends.
+
+In 1.1.6 I redesigned the app. Light mode is white, the bars and sheets are Liquid Glass, and the pages
 look like the rest of your Mac or iPhone. There are two Now Playing screens, a simple one and one for the Booth.
 Rooms work over your own Wi-Fi, sync can go through iCloud or any folder, and a night can be shared as a link or
 a file.
