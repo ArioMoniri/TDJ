@@ -24,6 +24,7 @@ import { haptic } from "@/lib/haptics";
 import { makeSnapshot } from "@/lib/history";
 import { t as tx } from "@/lib/i18n";
 import { lengthOf, tandaTotal, totalText } from "@/lib/lengths";
+import { lengthText } from "@/lib/nightName";
 import { nightItems, PlayListContext } from "@/lib/playback";
 import { useStore } from "@/lib/store";
 import { toast } from "@/lib/toast";
@@ -31,10 +32,8 @@ import { metaLine, yearSpan, yearText } from "@/lib/year";
 
 /** where the Mac / iPad app leaves a .tdjnight it was asked to open (apps/desktop: links::DeepLink::NightFile) */
 const APP_FILE_KEY = "tdj-night-file";
-const fmtMin = (sec: number) => {
-  const m = Math.round(sec / 60);
-  return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60 ? `${m % 60} min` : ""}`.trim() : tx("night.min", { m });
-};
+// 2026-12 (DJ test: 3 h 56 min in the sidebar, 3 h 57 min here): the one rounding every night length uses (floored)
+const fmtMin = (sec: number) => lengthText(sec);
 
 /**
  * Open a shared night (ROADMAP §13): from a link (the night in the fragment, or a short link this site keeps),

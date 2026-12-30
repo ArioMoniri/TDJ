@@ -710,7 +710,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "booth.nextCard.the_rehearsal_has_no_30_s":
     "Provada bu şarkının 30 sn'lik klibi yok: atlanıyor (gece tam olarak çalar).",
   "booth.nextCard.then_the_cortina_which": "ardından kortina {artist} – {title}{p1}{p2}",
-  "booth.nextCard.opening_on_the_night": "açılış — gecede çalar (prova için 30 sn'lik klip yok)",
+  "booth.nextCard.opening_on_the_night": "açılış, provada atlanır — gecede çalar",
   "booth.nextCard.up_next": "Sırada",
   "booth.nextCard.what_the_room_hears_after_this": "Bu şarkıdan sonra salonun duyacağı",
   "booth.nightBar.a_timed_break_after_the_song": "Çalan şarkıdan sonra süreli bir ara; Çal onu erken bitirir",
@@ -1552,6 +1552,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
     "Bu tandanın şarkılarının birbirini ne kadar yumuşak izlediği: analiz edilmiş önizlemelerden tempo, ses yüksekliği, ton, parlaklık ve enerji. Her geçiş için dokunun.",
   "cohesionBadge.no_analysed_audio_on_one_side": "bir tarafta analiz edilmiş ses yok",
   "cohesionBadge.unknown": "bilinmiyor",
+  "composeNarrative.elapsed": "{sec} sn · genelde yaklaşık {usual} sn",
   "composeNarrative.cancel": "Vazgeç",
   "composeNarrative.composing": "Oluşturuluyor…",
   "composeNarrative.composing_the_night": "Gece oluşturuluyor",
@@ -1661,6 +1662,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "composer.family": "Aile",
   "composer.family_one_artist_or_genre_family":
     "Aile: bütün gece tek bir sanatçı ya da tür ailesi; her kortina ardından gelen tandanın yaklaşık 8 enerji puanı altında.",
+  "composer.featured_its_own_length": "bir DJ'in kendi gecesi, 4 saatlik varsayılandan uzun",
   "composer.featured_night": "Öne çıkan gece",
   "composer.find_songs": "Şarkı bul",
   "composer.flat": "Düz",
@@ -4555,7 +4557,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "tandaCard.tanda": "{p1}. tanda",
   "tandaCard.tanda_2": "{p1}. tanda",
   "tandaCard.tanda_actions": "{p1}. tanda işlemleri",
-  "tandaCard.target": "hedef {targetEnergy}",
+  "tandaCard.target": "enerji · eğri {targetEnergy} istiyor",
   "tandaCard.the_arc_s_target_energy_for": "Eğrinin bu yer için hedef enerjisi",
   "tandaCard.the_cortina_after_this_tanda_open":
     "Bu tandadan sonraki kortina: nakaratından dinlemek için dokunun",
@@ -4596,7 +4598,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "tandaInspector.show_in_set": "Sette göster",
   "tandaInspector.tanda": "{p1}. tanda",
   "tandaInspector.tanda_of": "Tanda {p1}/{length} · {rhythm}",
-  "tandaInspector.target": "· hedef {p1}",
+  "tandaInspector.target": "· eğri {p1} istiyor",
   "tandaInspector.tracks": "Parçalar",
   "tandaInspector.voice": "Ses",
   "tandaInspector.years": "Yıllar",
@@ -4620,6 +4622,9 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "tandaRules.singer_led_cantor_sides": "Şarkıcı öncelikli (cantor kayıtlar)",
   "tandaRules.singer_led_the_singer_starts_and":
     "Şarkıcı öncelikli: şarkıcı başlar ve yönetir. Ritim öncelikli: orkestra başlar, şarkıcı sonra girer",
+  "tandaRules.summary_default": "Hepsi açık (varsayılan)",
+  "tandaRules.summary_changed_one": "1 değişti",
+  "tandaRules.summary_changed": "{n} değişti",
   "tandaRules.tanda_rules": "Tanda kuralları",
   "tandaRules.tandas": " tanda",
   "tandaRules.tandas_before_the_same_one_returns":
@@ -6410,7 +6415,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "booth.qa.end_rehearsal_times":
     "Prova süreleri: her şarkı 30 sn'lik klibiyle sayılır. Asıl gecede değişiklik şarkıların tam uzunluklarıyla yapılır.",
   "booth.qa.end_at_preview": "Önizle",
-  "booth.qa.opening_rehearsal": "Prova: açılış gecede çalar (klip yok)",
+  "booth.qa.opening_rehearsal": "Açılış — gecede çalar (provada atlanır: 30 sn'lik klip yok)",
   "booth.fade.cancel_short": "İptal · {sec} sn",
   "adapt.none": "Sıradaki yerler için daha iyi bir tanda yok — plan aynen kalıyor",
   // QA 2026-11: the Booth's fix pass

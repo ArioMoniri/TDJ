@@ -38,6 +38,7 @@ export function NextCard({
   const skipped = useBooth((s) => s.skipped);
   const bypassed = useBooth((s) => s.bypassed);
   const rehearsal = useBooth((s) => s.rehearsal);
+  const started = useBooth((s) => s.started);
   const decoding = useBooth((s) => s.decoding);
   const playlist = useBooth((s) => s.playlist);
   const holdBefore = useBooth((s) => s.holdBefore);
@@ -98,18 +99,6 @@ export function NextCard({
         {t("booth.nextCard.up_next")}
         {decoding === next ? t("booth.nextCard.decoding") : ""}
       </p>
-      {/* 2026-12 (presentation): in Rehearsal an opening La Cumparsita with no clip is listed first, with its note —
-          it plays on the night; the rehearsal passes over it (nothing about playback changes here) */}
-      {plan && planIndex <= 1 && openingWithoutClip(plan.items, sources, rehearsal) && plan.items[0] && (
-        <p
-          className="booth-next-opening text-footnote mt-1 text-[var(--label-2)]"
-          data-testid="booth-next-opening"
-        >
-          <span className="font-semibold text-[var(--label)]">{plan.items[0].title}</span>
-          {" · "}
-          {t("booth.nextCard.opening_on_the_night")}
-        </p>
-      )}
       {item ? (
         <>
           {/* 2026-11 (DJ review: the eyebrow repeated the orchestra and year the next tanda's card shows again): where
@@ -161,6 +150,22 @@ export function NextCard({
               <Repeat2 size={16} strokeWidth={2} aria-hidden />
             </button>
           )}
+          {/* 2026-12 (DJ test: the opening's note sat over Up next, so the card read "next: La Cumparsita" while tanda 1
+              played): before Start only, under the real next song, worded as what the rehearsal passes over */}
+          {plan &&
+            planIndex === 0 &&
+            !started &&
+            openingWithoutClip(plan.items, sources, rehearsal) &&
+            plan.items[0] && (
+              <p
+                className="booth-next-opening text-footnote mt-1 text-[var(--label-2)]"
+                data-testid="booth-next-opening"
+              >
+                <span className="font-semibold text-[var(--label)]">{plan.items[0].title}</span>
+                {" · "}
+                {t("booth.nextCard.opening_on_the_night")}
+              </p>
+            )}
           {noSource && (
             <p className="text-footnote text-[var(--label-2)]" data-testid="booth-next-nosource">
               {rehearsal
