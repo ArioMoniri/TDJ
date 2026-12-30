@@ -4463,3 +4463,26 @@ html:has([data-testid="now-view"]) .app-toast {
     color: #30d158;
   }
 }
+/* the guide's blocks (steps card, sign-in, Test connection, More options) never touch: 16 pt between them,
+   and the key field's Save keeps 16 pt off the bottom of its card */
+[data-testid^="guide-body-"] {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+[data-testid^="guide-body-"] > * {
+  margin-block: 0;
+}
+.kfield-wrap {
+  padding-bottom: 12px;
+}
+/* a hidden key reads as calm dots, never as a blank selection bar (WKWebView draws password text in the
+   selection colour when the field is selected after a paste) */
+.kfield-masked {
+  letter-spacing: 0.12em;
+  color: var(--label);
+  -webkit-text-fill-color: var(--label);
+}
+.kfield-masked::selection {
+  background: transparent;
+}

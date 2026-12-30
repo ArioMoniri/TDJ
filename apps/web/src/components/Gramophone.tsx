@@ -9,7 +9,7 @@ const MAX = 170;
 const ARM_AT = 56;
 
 /** A soft vinyl crackle, generated (no file): sparse clicks over a faint hiss, looped. */
-function crackleBuffer(ctx: AudioContext): AudioBuffer {
+export function crackleBuffer(ctx: AudioContext): AudioBuffer {
   const len = Math.floor(ctx.sampleRate * 2);
   const buf = ctx.createBuffer(1, len, ctx.sampleRate);
   const d = buf.getChannelData(0);

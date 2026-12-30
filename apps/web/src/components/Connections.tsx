@@ -8,6 +8,8 @@ import {
   Cloud,
   Disc,
   ExternalLink,
+  Eye,
+  EyeOff,
   HardDrive,
   Library,
   ListVideo,
@@ -98,6 +100,7 @@ import { parseCode } from "@/lib/sync/code";
 import { toast } from "@/lib/toast";
 import { ConnLogPanel } from "./ErrorSheet";
 import { ActionRow, FoldGroup, Group, Row, Tile } from "./Form";
+import { ModelRow } from "./ModelPicker";
 import { Sheet } from "./Sheet";
 import { Segmented } from "./ui";
 
@@ -752,6 +755,21 @@ function GuideSheet({
         </Group>
       )}
 
+      {service === "ai" && g && steps.some((x) => x.action === "paste") && (
+        <Group footer={t("modelPicker.footer")} data-testid="guide-model">
+          <ModelRow
+            provider={aiProvider}
+            keyValue={keyOf(settings, aiProvider).key}
+            model={keyOf(settings, aiProvider).model}
+            onChoose={(m) =>
+              useStore.getState().setSettings(withKey(useStore.getState().settings, aiProvider, { model: m }))
+            }
+            fetchOnMount
+            id="guide-ai-model"
+          />
+        </Group>
+      )}
+
       {steps.some((x) => x.action === "signin") && (
         <div className="guide-primary">
           <button
@@ -1033,6 +1051,8 @@ function PasteField({
               : "";
   // a public ID is shown as saved; a key never comes back into the field
   const [draft, setDraft] = useState(secret ? "" : saved);
+  // a pasted secret stays hidden; the eye shows it, and the line under the field names its end and length
+  const [reveal, setReveal] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   // biome-ignore lint/correctness/useExhaustiveDependencies: another provider's key is another field
@@ -1123,8 +1143,8 @@ function PasteField({
         <span className="kfield-line">
           <input
             id={fieldId}
-            type={secret ? "password" : "text"}
-            className={`kfield-input${draft ? " kfield-filled" : ""}`}
+            type={secret && !reveal ? "password" : "text"}
+            className={`kfield-input${draft ? " kfield-filled" : ""}${secret && !reveal && draft ? " kfield-masked" : ""}`}
             placeholder={hint ? t("guide.saved_hint", { hint }) : t("guide.paste_placeholder")}
             value={draft}
             onChange={(e) => {
@@ -1139,11 +1159,26 @@ function PasteField({
           />
           {verdict === "ok" && <Check size={17} className="kfield-ok shrink-0" aria-hidden />}
           {verdict === "bad" && <CircleAlert size={17} className="kfield-bad shrink-0" aria-hidden />}
+          {secret && draft && (
+            <button
+              type="button"
+              className="kfield-clear"
+              onClick={() => setReveal((r) => !r)}
+              aria-label={t(reveal ? "guide.hide_key" : "guide.show_key")}
+              aria-pressed={reveal}
+              data-testid={`${fieldId}-reveal`}
+            >
+              {reveal ? <EyeOff size={17} aria-hidden /> : <Eye size={17} aria-hidden />}
+            </button>
+          )}
           {draft ? (
             <button
               type="button"
               className="kfield-clear"
-              onClick={() => setDraft("")}
+              onClick={() => {
+                setDraft("");
+                setReveal(false);
+              }}
               aria-label={t("guide.clear_field")}
             >
               <CircleX size={17} aria-hidden />
@@ -1160,7 +1195,13 @@ function PasteField({
           {error || t(`guide.invalid.${kind}`)}
         </p>
       )}
-      {!error && verdict === "ok" && <p className="kfield-msg kfield-msg-ok">{t("guide.looks_right")}</p>}
+      {!error && verdict === "ok" && (
+        <p className="kfield-msg kfield-msg-ok" data-testid={`${fieldId}-ok`}>
+          {secret
+            ? t("guide.key_summary", { end: cleaned.slice(-4), count: cleaned.length })
+            : t("guide.looks_right")}
+        </p>
+      )}
       <button
         type="button"
         className="btn btn-primary mt-3 w-full"
