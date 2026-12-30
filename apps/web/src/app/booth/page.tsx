@@ -585,7 +585,9 @@ function Booth() {
     return (
       <div data-testid="booth-empty" className="booth-empty">
         <PageHeader title={t("booth.booth")} trailing={<NightMenu />} />
+        {/* gate 2026-12-30: no 300 ms grace here: the choices below sit under it, so a late entrance read as a gap */}
         <EmptyState
+          grace={0}
           action={
             <span className="booth-empty-ctas">
               <button

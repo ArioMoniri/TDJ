@@ -5720,6 +5720,8 @@ export const en = {
   "floor.waiting_title": "The milonga begins soon",
   "floor.waiting_sub": "This screen follows the DJ's Booth.",
   "floor.connecting": "Waiting for the Booth…",
+  "floor.empty_hint": "Start a night in the Booth on this device and this screen shows it to the floor.",
+  "floor.open_booth": "Open the Booth",
   "floor.connecting_room": "Following room {code}…",
   "floor.break": "A short break",
   "floor.closing": "The last song of the night",

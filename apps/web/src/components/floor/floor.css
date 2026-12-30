@@ -607,3 +607,28 @@ html[data-floor] body > :not(#tdj-floor) {
 :root.power-saver .floor-seg {
   transition: none;
 }
+
+/* the waiting screen with no night here (gate 2026-12-30): one clear way to the Booth, a solid capsule (no glass on
+   the floor's content); the hidden idle cursor comes back over it */
+.floor-empty-hint {
+  max-width: 34ch;
+  font-size: clamp(16px, min(1.6vw, 2.6vh), 28px);
+}
+.floor-empty-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-top: 3vh;
+  padding: 0 24px;
+  border-radius: 999px;
+  background: #e0557a;
+  color: #0b0a10;
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.floor-empty-action:focus-visible {
+  outline: 2px solid var(--floor-text);
+  outline-offset: 3px;
+}

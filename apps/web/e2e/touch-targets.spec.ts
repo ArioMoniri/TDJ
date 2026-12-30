@@ -51,13 +51,9 @@ const report = (list: SmallTarget[]) => list.map((s) => `${s.what} ${s.w}×${s.h
  * a coarse pointer in tr-text.spec.ts). Every other control keeps its 44 px on a desktop too.
  */
 const MAC_LISTS = [
-  ".side-aside a.side-row",
   ".side-aside .side-brand-link",
-  ".side-aside .side-hide",
   ".side-aside .side-head-btn",
   ".side-aside .side-search-field input",
-  ".settings-nav .settings-nav-row",
-  ".settings-search .search-field input",
 ];
 
 /** Sizes are read at rest: an entrance still running (a toast dropping in, a sheet rising) scales its controls. */

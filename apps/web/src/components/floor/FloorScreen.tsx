@@ -161,6 +161,15 @@ function Waiting({ room, connected }: { room?: { code: string } | null; connecte
             ? t("floor.connecting_room", { code: room.code })
             : t("floor.connecting")}
       </p>
+      {/* gate 2026-12-30: no night on this device and no room: say what to do, with the one way there */}
+      {!room && (
+        <>
+          <p className="floor-sub floor-empty-hint">{t("floor.empty_hint")}</p>
+          <a href="/booth" className="floor-empty-action" data-testid="floor-open-booth">
+            {t("floor.open_booth")}
+          </a>
+        </>
+      )}
     </div>
   );
 }

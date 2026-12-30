@@ -5938,6 +5938,8 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "floor.waiting_title": "Milonga birazdan başlıyor",
   "floor.waiting_sub": "Bu ekran DJ'in Kabin'ini izler.",
   "floor.connecting": "Kabin bekleniyor…",
+  "floor.empty_hint": "Bu cihazda Kabin'de bir gece başlatın; bu ekran onu piste gösterir.",
+  "floor.open_booth": "Kabin'i aç",
   "floor.connecting_room": "{code} odası izleniyor…",
   "floor.break": "Kısa bir ara",
   "floor.closing": "Gecenin son şarkısı",
