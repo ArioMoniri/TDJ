@@ -536,7 +536,7 @@ export const en = {
     "The level every song is evened out to, so the room never jumps.",
   "booth.mix.tight": "Tight",
   "booth.music_folder": "Music folder",
-  "booth.nextCard.decoding": " · decoding…",
+  "booth.nextCard.decoding": " · getting ready…",
   "booth.nextCard.end_of_the_night": "End of the night",
   "booth.nextCard.holds_before_this_tanda_birthday_vals": "holds before this tanda (birthday vals)",
   "booth.nextCard.next": "Next",
@@ -617,7 +617,7 @@ export const en = {
   "booth.media.opening": "Opening · {rhythm}",
   "booth.media.tanda": "Tanda {tanda} of {tandas} · {rhythm} · song {k} of {n}",
   "booth.nowCard.not_rehearsable_no_clip_of_the":
-    "{length} not rehearsable: no clip of the Spotify recording",
+    "{length} songs can't be rehearsed: Spotify has no clip of them",
   "booth.nowCard.nothing_to_play_this_song_from": "Nothing to play this song from: passed over",
   "booth.nowCard.now_playing": "Now playing",
   "booth.nowCard.of": "{p1} of {length}",

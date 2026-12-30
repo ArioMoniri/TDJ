@@ -168,7 +168,7 @@ test.describe("2026-11 the level meter and Auto master", () => {
     await expect(panel.getByTestId("ctl-meter-nums")).toHaveText(/^-1[2-9] LUFS$/);
     await expect(panel.getByTestId("ctl-meter-nums")).toHaveAttribute(
       "title",
-      /Short-term -?\d+\.\d LUFS · Peak -?\d+\.\d dBFS/,
+      /Short-term [-−]?\d+\.\d LUFS · Peak [-−]?\d+\.\d dBFS/,
     );
     const box = await panel.getByTestId("ctl-room").boundingBox();
     expect(box!.width).toBeGreaterThanOrEqual(44);

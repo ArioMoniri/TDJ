@@ -21,7 +21,9 @@ const MIN = -60;
 const pos = (db: number, w: number) => ((Math.max(MIN, Math.min(0, db)) - MIN) / -MIN) * w;
 
 export const fmtDb = (v: number | null | undefined, digits = 1): string =>
-  v === null || v === undefined || !Number.isFinite(v) ? "–" : `${v > 0 ? "+" : ""}${v.toFixed(digits)}`;
+  v === null || v === undefined || !Number.isFinite(v)
+    ? "–"
+    : `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(digits)}`;
 
 /** where a side's level comes from, in words ("estimate from Deezer", "measured from your file") */
 export const levelFromText = (s: Pick<SongLoudness, "from">): string =>
