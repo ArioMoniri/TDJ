@@ -50,3 +50,7 @@ export function originIn(
   const y = Math.min(box.height, Math.max(0, p.y - box.top));
   return `${Math.round(x)}px ${Math.round(y)}px`;
 }
+
+// installed as soon as the client loads this module, not when the first sheet mounts: the press that opens the
+// very first sheet (before any Sheet has rendered) must be seen too, or that sheet grows from its own centre
+if (typeof window !== "undefined") watchTriggers();
