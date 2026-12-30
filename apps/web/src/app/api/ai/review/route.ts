@@ -1,4 +1,4 @@
-import { DJ_RULES, summarizeMemory, toSetList } from "@tdj/core";
+import { DJ_RULES, explainNight, summarizeMemory, toSetList } from "@tdj/core";
 import { NextResponse } from "next/server";
 import { crossOriginResponse, noStore } from "@/lib/server/guard";
 import {
@@ -67,8 +67,8 @@ export async function POST(req: Request) {
       body.memory && typeof body.memory === "object" ? summarizeMemory(body.memory) : "No memory yet.";
     const text = await complete({
       ...ai,
-      system: `${SYSTEM}${houseRulesBlock(body.houseRules ?? body.overrides?.guide?.houseRules)}\n\nWHAT YOU REMEMBER ABOUT THIS DJ:\n${memory}`,
-      user: `${body.question || "Review this set and tell me the three most valuable improvements."}\n\nSET LIST:\n${toSetList(body.playlist)}`,
+      system: `${SYSTEM}${houseRulesBlock(body.houseRules ?? body.overrides?.guide?.houseRules)}\n\nWHAT YOU REMEMBER ABOUT THIS DJ:\n${memory}\n\nBefore you answer, plan silently: check the DJ's rules above, what you remember about this DJ (their likes, avoids, praised tandas, recent nights and feedback) and the engine's reasoning for each tanda. Then answer, and justify each point by one of those (a rule, the DJ's taste, or the engine's reason), never by generic taste.`,
+      user: `${body.question || "Review this set and tell me the three most valuable improvements."}\n\nSET LIST:\n${toSetList(body.playlist)}\n\nWHY THE ENGINE CHOSE EACH TANDA:\n${explainNight(body.playlist)}`,
     });
     return withCookie(
       NextResponse.json({ text, model: ai.model || "default", provider: ai.provider, shared: r.shared }),

@@ -39,6 +39,7 @@ import { RuleConfirmSheet } from "@/components/RuleConfirmSheet";
 import { SongHosts } from "@/components/song/SongHosts";
 import { ThemeSync } from "@/components/ThemeSync";
 import { TitleTips } from "@/components/ui/TitleTips";
+import { Welcome } from "@/components/Welcome";
 
 const sans = Inter({ subsets: ["latin"], variable: "--font-sans-loaded", display: "swap" });
 const serif = Fraunces({
@@ -118,6 +119,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <GlobalToast />
             <PrelistenSheet />
             <UpdateWatch />
+            <Welcome />
             <EditKeys />
             <RuleConfirmSheet />
             <Suspense>
