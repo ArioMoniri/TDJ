@@ -1092,6 +1092,24 @@ export const en = {
   "booth.sources.preview.no_clip_of_the_spotify_recording": "No clip of the Spotify recording for this item",
   "booth.sources.preview.no_preview_available_right_now": "No preview available right now",
   "booth.sources.preview.preview_request_failed": "Preview request failed ({status})",
+  "booth.sources.spotify.plays_on_device_fades": "Spotify plays the night on {name}. Fades use its volume.",
+  "booth.sources.spotify.how_to_fix": "How to fix",
+  "booth.fadesHelp.title": "Fades on Spotify",
+  "booth.fadesHelp.intro":
+    "T-DJ fades a song by stepping the playing device's volume. {name} doesn't allow that, so each song and cortina stops at its planned second. Timing and order are unaffected.",
+  "booth.fadesHelp.this_device": "This device",
+  "booth.fadesHelp.options": "Ways to get fades",
+  "booth.fadesHelp.in_tdj_title": "Play in T-DJ itself",
+  "booth.fadesHelp.in_tdj_body":
+    "Open T-DJ in Chrome, Edge or Firefox on a computer: it becomes its own Spotify player and fades smoothly. Not possible in the Mac app or on iPhone and iPad, whose web view lacks Widevine, which Spotify needs.",
+  "booth.fadesHelp.device_title": "Pick a device that allows volume",
+  "booth.fadesHelp.device_body":
+    "The Spotify app on a Mac or PC and most speakers let T-DJ set the volume. Spotify on iPhone and iPad doesn't.",
+  "booth.fadesHelp.change_device": "Change Device",
+  "booth.fadesHelp.crossfade_title": "Spotify's Crossfade (last resort)",
+  "booth.fadesHelp.crossfade_body":
+    "In the Spotify app: Settings › Playback › Crossfade. It only blends when Spotify moves on by itself, so T-DJ's cortina cuts stay cuts, and it also blends songs inside a tanda. Keep it at 2–4 s, or leave it off.",
+  "booth.fadesHelp.footer": "Fades come back as soon as the night plays on a device that allows its volume.",
   "booth.sources.spotify.change_device": "Change",
   "booth.sources.spotify.could_not_connect_to_spotify": "Could not connect to Spotify",
   "booth.sources.spotify.could_not_load_the_spotify_player": "Could not load the Spotify player",
@@ -1111,7 +1129,7 @@ export const en = {
   "booth.sources.spotify.not_logged_in_with_spotify": "Not logged in with Spotify.",
   "booth.sources.spotify.open_spotify": "Open Spotify",
   "booth.sources.spotify.plays_on_device":
-    "Spotify plays the night on {name}. Start, pause, next and timing work; fades don't.",
+    "Spotify plays the night on {name}. It doesn't let T-DJ set its volume, so songs stop at their planned second instead of fading.",
   "booth.sources.spotify.reconnect_spotify_to_play_full_songs":
     "Reconnect Spotify to play full songs (the login lacks the playback permission).",
   "booth.sources.spotify.spotify_answered": "Spotify answered {status}",
