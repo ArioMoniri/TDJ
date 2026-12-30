@@ -214,6 +214,13 @@ function humanError(provider: AiProvider, status: number, raw: unknown): string 
   if (/not scoped to a workspace|anthropic-workspace-id/i.test(text))
     return tx("settings.this_key_belongs_to_an_organisation");
   if (status === 429 && /site owner|organiser/i.test(text)) return text;
+  // the app's own refusal (src-tauri/src/net.rs), never the provider's: not "the key was rejected"
+  if (
+    /does not contact that site|Only https requests to a model provider|Only a model completion|No connection\./.test(
+      text,
+    )
+  )
+    return tx("settings.tdj_blocked_request", { name, reason: text.replace(/\.$/, "") });
   if (
     status === 401 ||
     status === 403 ||

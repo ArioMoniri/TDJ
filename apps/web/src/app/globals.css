@@ -4220,3 +4220,242 @@ html:has([data-testid="now-view"]) .app-toast {
     box-shadow: 0 8px 40px rgb(0 0 0 / 0.18);
   }
 }
+
+/* 1.1.7: error and refusal sheets (components/ErrorSheet.tsx), Apple-style: glyph, title in the bar, one sentence,
+   the provider's words in a quiet box, a compact numbered grouped list, one filled primary at the bottom */
+.err-sheet {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  padding: 4px 16px 20px;
+}
+.err-glyph {
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 9999px;
+  margin-top: 4px;
+}
+.err-warn {
+  background: rgb(255 149 0 / 0.14);
+  color: #c76a00;
+}
+.err-error {
+  background: rgb(255 59 48 / 0.13);
+  color: #d70015;
+}
+.err-info {
+  background: rgb(var(--tint-rgb) / 0.13);
+  color: var(--tint);
+}
+@media (prefers-color-scheme: dark) {
+  .err-warn {
+    color: #ffb340;
+  }
+  .err-error {
+    color: #ff6961;
+  }
+}
+.err-message {
+  text-align: center;
+  font-size: var(--text-subhead, 15px);
+  line-height: 1.4;
+  color: var(--label-2);
+  text-wrap: pretty;
+  margin-bottom: 4px;
+}
+.err-said {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--fill-4, rgb(120 120 128 / 0.08));
+  font-size: var(--text-footnote, 13px);
+  line-height: 1.35;
+  color: var(--label-2);
+}
+.err-said-who {
+  font-weight: 600;
+  color: var(--label-3);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.err-list {
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  background: var(--fill-4, rgb(120 120 128 / 0.08));
+  overflow: hidden;
+}
+.err-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 8px 8px 16px;
+  font-size: var(--text-subhead, 15px);
+  line-height: 1.35;
+  color: var(--label);
+}
+.err-row + .err-row {
+  box-shadow: inset 0 0.5px 0 var(--separator, rgb(60 60 67 / 0.29));
+}
+.err-row-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  overflow-wrap: anywhere;
+}
+.err-row-label {
+  font-size: var(--text-footnote, 13px);
+  color: var(--label-2);
+}
+.err-num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: var(--fill-3);
+  color: var(--label-2);
+  font-size: 12px;
+  font-weight: 600;
+}
+.err-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.err-log-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.err-log pre {
+  max-height: 220px;
+  overflow: auto;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--fill-4, rgb(120 120 128 / 0.08));
+  font:
+    11px / 1.45 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  white-space: pre-wrap;
+  word-break: break-all;
+  color: var(--label-2);
+}
+.err-note {
+  font-size: var(--text-footnote, 13px);
+  color: var(--label-3);
+  text-align: center;
+}
+
+/* 1.1.7: a key / Client ID field in a connector sheet, Apple-style: an inset grouped cell with its label, system
+   font (monospace only for a pasted value), a caret and a hairline, never a thick ring; Paste inside when empty, a
+   clear (x) when filled, a live ✓ / ! with one line; Save is the full-width primary under it */
+.kfield-wrap {
+  margin-top: 10px;
+}
+.kfield {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 0 0 14px;
+  border-radius: 12px;
+  background: var(--fill-4, rgb(120 120 128 / 0.08));
+  box-shadow: inset 0 0 0 0.5px var(--separator, rgb(60 60 67 / 0.29));
+  cursor: text;
+  transition: box-shadow var(--dur-xs, 120ms);
+}
+.kfield:focus-within {
+  box-shadow: inset 0 0 0 1px rgb(var(--tint-rgb) / 0.55);
+}
+.kfield[data-state="bad"] {
+  box-shadow: inset 0 0 0 1px rgb(255 59 48 / 0.45);
+}
+.kfield-label {
+  font-size: var(--text-footnote, 13px);
+  color: var(--label-2);
+}
+.kfield-line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+}
+.kfield-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: var(--text-body, 17px);
+  color: var(--label);
+  caret-color: var(--tint);
+  outline: none;
+  min-height: 44px;
+  padding: 0;
+}
+.kfield-input:focus,
+.kfield-input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.kfield-input::placeholder {
+  color: var(--label-3);
+}
+.kfield-filled {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 15px;
+}
+.kfield-ok {
+  color: #248a3d;
+}
+.kfield-bad {
+  color: var(--destructive, #d70015);
+}
+.kfield-paste {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--tint);
+  font-size: var(--text-subhead, 15px);
+  font-weight: 500;
+}
+.kfield-clear {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--label-3);
+}
+.kfield-msg {
+  margin-top: 6px;
+  padding-left: 14px;
+  font-size: var(--text-footnote, 13px);
+}
+.kfield-msg-bad {
+  color: var(--destructive, #d70015);
+}
+.kfield-msg-ok {
+  color: var(--label-2);
+}
+.guide-primary {
+  padding: 4px 16px 20px;
+}
+@media (prefers-color-scheme: dark) {
+  .kfield-ok {
+    color: #30d158;
+  }
+}

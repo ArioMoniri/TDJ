@@ -7391,4 +7391,31 @@ export const tr: Partial<Record<MsgKey, string>> = {
     "Düşük kalite: yaklaşık {n} kb/sn. Büyük bir ses sisteminde cılız duyulabilir; daha iyi bir dosya arayın.",
   "booth.thisFile.warn_low_sample_rate":
     "Düşük örnekleme hızı: {hz} Hz. Tiz sesler eksik; daha iyi bir dosya arayın.",
+  "guide.paste_failed": "T-DJ panoyu okuyamadı. ⌘V ile yapıştırın.",
+  "guide.saved_hint": "Kayıtlı · {hint}",
+  "guide.paste_placeholder": "Buraya yapıştırın",
+  "guide.clear_field": "Temizle",
+  "guide.paste": "Yapıştır",
+  "guide.looks_right": "Doğru görünüyor.",
+  "errors.copied": "Kopyalandı",
+  "errors.copy_x": "{what} kopyala",
+  "errors.show_details": "Ayrıntıları göster",
+  "errors.hide_details": "Ayrıntıları gizle",
+  "errors.log_empty": "Henüz kayıt yok. Giriş yapın ya da bağlantıyı test edin, sonra buraya yeniden bakın.",
+  "errors.log_private":
+    "Yalnızca bu cihazda tutulur, hiçbir yere gönderilmez. Belirteç, kod ya da anahtar içermez.",
+  "errors.copy_log": "Kaydı kopyala",
+  "errors.log_copied": "Kayıt kopyalandı",
+  "errors.spotify_said": "Spotify'ın kendi sözleri",
+  "errors.redirect_uri": "Yönlendirme URI'si",
+  "errors.open_spotify_dashboard": "Spotify panelini aç",
+  "errors.tdj_could_not_reach": "T-DJ {who} hizmetine ulaşamadı",
+  "errors.tdj_could_not_reach_body": "Sorun T-DJ tarafında, {who} hesabınızda değil: {reason}",
+  "errors.no_connection": "bağlantı yok.",
+  "errors.check_connection": "Bu cihazın çevrimiçi olduğunu kontrol edin.",
+  "errors.update_app":
+    "T-DJ'yi App Store'dan güncelleyin: yeni sürümler bu tür bağlantı sorunlarını giderir.",
+  "errors.copy_log_send": "Hâlâ olmuyor mu? Aşağıdaki kaydı kopyalayıp bildiriminizle gönderin.",
+  "settings.tdj_blocked_request":
+    "T-DJ {name} hizmetine ulaşamadı ({reason}). Sorun uygulamada, anahtarınızda değil.",
 };

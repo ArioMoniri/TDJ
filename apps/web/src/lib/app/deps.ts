@@ -7,6 +7,16 @@ import type { ReferencePlaylist } from "@/lib/types";
 import type { HostCalls, HostError } from "./host";
 import type { DeviceRuntime } from "./server/runtime";
 import { DeviceStore, migrate, type SqlDriver } from "./store";
+import { DeviceNetError } from "./workerFetch";
+
+/** the native client's refusal (a NetError: no connection, a host it does not contact) is T-DJ's, not a provider's */
+const asNetError = (e: unknown): never => {
+  const o = e as { message?: unknown; status?: unknown } | null;
+  throw new DeviceNetError(
+    o && typeof o === "object" && o.message ? String(o.message) : String(e),
+    typeof o?.status === "number" ? o.status : undefined,
+  );
+};
 
 export type AppDeps = ApiDeps & {
   host: HostCalls;
@@ -60,14 +70,14 @@ export function appDeps(files: DataFiles, host: HostCalls): AppDeps {
       });
       const r = await (signal
         ? Promise.race([
-            call,
+            call.catch(asNetError),
             new Promise<never>((_, no) =>
               signal.addEventListener("abort", () =>
                 no(new DOMException("The operation was aborted.", "AbortError")),
               ),
             ),
           ])
-        : call);
+        : call.catch(asNetError));
       return new Response(r.status === 204 || r.status === 304 ? null : r.body, {
         status: r.status,
         headers: r.headers,

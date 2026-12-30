@@ -415,6 +415,18 @@ pub fn now_ms() -> u64 {
 
 #[cfg(test)]
 mod tests {
+    /// 1.1.6: /api/spotify/me's /v1/me reached net_fetch and was refused here ("The app does not contact that
+    /// site.", 403), which the page read as Spotify refusing the account. Spotify's Web API is called by the web
+    /// view itself with the DJ's token (apps/web/src/lib/app/workerFetch.ts); net_fetch never carries a bearer
+    /// token, so it must stay refused here, with T-DJ's own words.
+    #[test]
+    fn spotify_web_api_is_not_a_native_lookup() {
+        let e = allowed_fetch("https://api.spotify.com/v1/me", "GET").unwrap_err();
+        assert_eq!(e.status, 403);
+        assert!(e.message.contains("does not contact"));
+        assert!(allowed_fetch("https://accounts.spotify.com/api/token", "POST").is_err());
+    }
+
     use super::*;
     use serde_json::json;
 

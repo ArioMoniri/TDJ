@@ -4,6 +4,7 @@ import {
   Bot,
   Check,
   CircleAlert,
+  CircleX,
   Cloud,
   Disc,
   ExternalLink,
@@ -95,6 +96,7 @@ import { useStore } from "@/lib/store";
 import { useSync } from "@/lib/sync/client";
 import { parseCode } from "@/lib/sync/code";
 import { toast } from "@/lib/toast";
+import { ConnLogPanel } from "./ErrorSheet";
 import { ActionRow, FoldGroup, Group, Row, Tile } from "./Form";
 import { Sheet } from "./Sheet";
 import { Segmented } from "./ui";
@@ -506,7 +508,7 @@ export function Connections() {
             setStartWith(null);
           }}
           title={label(s)}
-          trailing={t("connections.done")}
+          closeX
           testId={`guide-sheet-${s}`}
           initialFocus="title"
         >
@@ -635,17 +637,8 @@ function GuideSheet({
           />
         ) : null;
       case "signin":
-        return (
-          <button
-            type="button"
-            className="btn btn-primary mt-2 min-h-11 w-full"
-            onClick={() => void doSignIn()}
-            disabled={busy}
-            data-testid={`guide-signin-${service}`}
-          >
-            {busy ? <LoaderCircle size={16} className="animate-spin" aria-hidden /> : signinLabel}
-          </button>
-        );
+        // (1.1.7: the one primary of the sheet, under the steps: guideSignin below)
+        return null;
       case "code":
         return code !== null || via !== "server" ? (
           <div className="mt-2 flex min-w-0 items-center gap-2">
@@ -759,6 +752,20 @@ function GuideSheet({
         </Group>
       )}
 
+      {steps.some((x) => x.action === "signin") && (
+        <div className="guide-primary">
+          <button
+            type="button"
+            className="btn btn-primary w-full"
+            onClick={() => void doSignIn()}
+            disabled={busy}
+            data-testid={`guide-signin-${service}`}
+          >
+            {busy ? <LoaderCircle size={16} className="animate-spin" aria-hidden /> : signinLabel}
+          </button>
+        </div>
+      )}
+
       {service === "spotify" && shown === "spotify" && via === "server" && !facts.connected.spotify && (
         <Seats
           facts={facts}
@@ -824,6 +831,15 @@ function GuideSheet({
               chevron
               onClick={() => go("/settings?section=ai")}
               id="guide-open-ai"
+            />
+          )}
+          {(service === "spotify" ||
+            service === "dropbox" ||
+            service === "google_drive" ||
+            service === "youtube") && (
+            <ConnLogPanel
+              service={service === "google_drive" || service === "youtube" ? "google" : service}
+              id={`guide-log-${service}`}
             />
           )}
           {signedIn && (
@@ -1088,46 +1104,76 @@ function PasteField({
   };
   const fieldId = `guide-field-${guideId}`;
   const hint = secret && saved ? keyHint(saved) || t("guide.saved_keychain") : "";
+  const cleaned = kind === "spotify_client_id" ? cleanSpotifyClientId(draft) : draft.trim();
+  // live check by shape: a glyph and one line, as the DJ types or pastes
+  const verdict: "empty" | "ok" | "bad" = !cleaned ? "empty" : invalid(cleaned) ? "bad" : "ok";
+  const canSave = !busy && verdict === "ok" && (secret || cleaned !== saved);
+  const paste = async () => {
+    try {
+      const v = (await navigator.clipboard.readText()).trim();
+      if (v) setDraft(v);
+    } catch {
+      toast(t("guide.paste_failed"));
+    }
+  };
   return (
-    <div className="mt-2" data-testid={`guide-paste-${guideId}`}>
-      <div className="flex min-w-0 items-center gap-2">
-        <input
-          id={fieldId}
-          type={secret ? "password" : "text"}
-          className="field min-h-11 min-w-0 flex-1 font-mono"
-          aria-label={name}
-          placeholder={hint ? `${name} · ${hint}` : name}
-          value={draft}
-          onChange={(e) => setDraft(e.target.value.trim())}
-          onKeyDown={(e) => e.key === "Enter" && draft && void save(draft)}
-          autoComplete="off"
-          autoCapitalize="off"
-          spellCheck={false}
-          data-testid={fieldId}
-        />
-        <button
-          type="button"
-          className="btn btn-ghost min-h-11 shrink-0 px-3"
-          onClick={() => void save(draft)}
-          disabled={busy || !draft || (!secret && draft === saved)}
-          data-testid={`${fieldId}-save`}
-        >
-          {busy ? <LoaderCircle size={16} className="animate-spin" aria-hidden /> : t("guide.save")}
-        </button>
-      </div>
-      {error && (
-        <p
-          className="text-footnote mt-1 text-[var(--destructive)]"
-          role="alert"
-          data-testid={`${fieldId}-error`}
-        >
-          {error}
+    <div className="kfield-wrap" data-testid={`guide-paste-${guideId}`}>
+      <label className="kfield" htmlFor={fieldId} data-state={verdict}>
+        <span className="kfield-label">{name}</span>
+        <span className="kfield-line">
+          <input
+            id={fieldId}
+            type={secret ? "password" : "text"}
+            className={`kfield-input${draft ? " kfield-filled" : ""}`}
+            placeholder={hint ? t("guide.saved_hint", { hint }) : t("guide.paste_placeholder")}
+            value={draft}
+            onChange={(e) => {
+              setError("");
+              setDraft(e.target.value.trim());
+            }}
+            onKeyDown={(e) => e.key === "Enter" && canSave && void save(draft)}
+            autoComplete="off"
+            autoCapitalize="off"
+            spellCheck={false}
+            data-testid={fieldId}
+          />
+          {verdict === "ok" && <Check size={17} className="kfield-ok shrink-0" aria-hidden />}
+          {verdict === "bad" && <CircleAlert size={17} className="kfield-bad shrink-0" aria-hidden />}
+          {draft ? (
+            <button
+              type="button"
+              className="kfield-clear"
+              onClick={() => setDraft("")}
+              aria-label={t("guide.clear_field")}
+            >
+              <CircleX size={17} aria-hidden />
+            </button>
+          ) : (
+            <button type="button" className="kfield-paste" onClick={() => void paste()}>
+              {t("guide.paste")}
+            </button>
+          )}
+        </span>
+      </label>
+      {(error || verdict === "bad") && (
+        <p className="kfield-msg kfield-msg-bad" role="alert" data-testid={`${fieldId}-error`}>
+          {error || t(`guide.invalid.${kind}`)}
         </p>
       )}
+      {!error && verdict === "ok" && <p className="kfield-msg kfield-msg-ok">{t("guide.looks_right")}</p>}
+      <button
+        type="button"
+        className="btn btn-primary mt-3 w-full"
+        onClick={() => void save(draft)}
+        disabled={!canSave}
+        data-testid={`${fieldId}-save`}
+      >
+        {busy ? <LoaderCircle size={16} className="animate-spin" aria-hidden /> : t("guide.save")}
+      </button>
       {saved && kind !== "sync_code" && (
         <button
           type="button"
-          className="btn-plain mt-1 min-h-11 text-[var(--destructive)]"
+          className="btn-plain mt-1 w-full text-[var(--destructive)]"
           onClick={() => {
             setDraft("");
             void save("");

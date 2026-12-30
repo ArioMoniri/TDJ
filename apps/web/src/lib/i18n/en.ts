@@ -7167,6 +7167,31 @@ export const en = {
     "Low quality: about {n} kbps. It can sound thin on a big system; look for a better file.",
   "booth.thisFile.warn_low_sample_rate":
     "Low sample rate: {hz} Hz. The high notes are missing; look for a better file.",
+  "guide.paste_failed": "T-DJ could not read the clipboard. Paste with ⌘V.",
+  "guide.saved_hint": "Saved · {hint}",
+  "guide.paste_placeholder": "Paste here",
+  "guide.clear_field": "Clear",
+  "guide.paste": "Paste",
+  "guide.looks_right": "Looks right.",
+  "errors.copied": "Copied",
+  "errors.copy_x": "Copy {what}",
+  "errors.show_details": "Show details",
+  "errors.hide_details": "Hide details",
+  "errors.log_empty": "Nothing logged yet. Sign in or test the connection, then look here again.",
+  "errors.log_private": "Kept on this device only, never sent anywhere. No tokens, codes or keys.",
+  "errors.copy_log": "Copy log",
+  "errors.log_copied": "Log copied",
+  "errors.spotify_said": "Spotify's own words",
+  "errors.redirect_uri": "Redirect URI",
+  "errors.open_spotify_dashboard": "Open Spotify dashboard",
+  "errors.tdj_could_not_reach": "T-DJ couldn't reach {who}",
+  "errors.tdj_could_not_reach_body": "This is T-DJ's side, not your {who} account: {reason}",
+  "errors.no_connection": "no connection.",
+  "errors.check_connection": "Check that this device is online.",
+  "errors.update_app": "Update T-DJ from the App Store: newer builds fix connection problems like this.",
+  "errors.copy_log_send": "Still stuck? Copy the log below and send it with your report.",
+  "settings.tdj_blocked_request":
+    "T-DJ couldn't reach {name} ({reason}). This is the app's side, not your key.",
 } as const;
 
 export type MsgKey = keyof typeof en;

@@ -936,7 +936,7 @@ test("env-absent fallback: without server credentials Spotify is set up with the
   await expect(sheet.getByTestId("guide-body-spotify")).toHaveAttribute("data-guide", "spotify_own");
   await expect(sheet).toContainText("/callback");
   await sheet.getByTestId("guide-field-spotify_own").fill("not-a-client-id");
-  await sheet.getByTestId("guide-field-spotify_own-save").click();
+  await expect(sheet.getByTestId("guide-field-spotify_own-save")).toBeDisabled();
   await expect(sheet.getByTestId("guide-field-spotify_own-error")).toBeVisible();
   expect(
     await page.evaluate(
@@ -950,7 +950,7 @@ test("env-absent fallback: without server credentials Spotify is set up with the
   }
   expect(toSpotify).toEqual([]);
   await expect(page).toHaveURL(/\/settings/);
-  await sheet.getByRole("button", { name: "Done" }).click();
+  await sheet.getByRole("button", { name: "Close", exact: true }).click();
   // nothing configured anywhere: the folded panel points the site owner at the in-app setup, and has no row for
   // a service the list above already has
   await page.locator("#connections-legacy > .fold-head").click();
@@ -2045,7 +2045,7 @@ test("Settings (direct): Google and Dropbox each have one row with the account; 
   await expect(dbx.locator("#guide-status-dropbox")).toContainText("Test Dropbox");
   await dbx.locator("#guide-advanced-dropbox > .fold-head").click();
   await expect(dbx.locator("#guide-signout-dropbox")).toBeVisible();
-  await dbx.getByRole("button", { name: "Done" }).click();
+  await dbx.getByRole("button", { name: "Close", exact: true }).click();
   // what the list does not cover: which Google permission is given, one at a time
   await page.locator("#connections-legacy > .fold-head").click();
   await page.locator("#connector-google-permissions").click();

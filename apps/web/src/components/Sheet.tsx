@@ -36,6 +36,7 @@ export function Sheet({
   testId,
   footer,
   hideCancel = false,
+  closeX = false,
   initialFocus = "control",
 }: {
   open: boolean;
@@ -53,6 +54,8 @@ export function Sheet({
   footer?: ReactNode;
   /** an alert with one answer: no Cancel on desktop */
   hideCancel?: boolean;
+  /** 1.1.7: one Close (×) glass button top-trailing on every size, no Cancel/Done pair (error and setup sheets) */
+  closeX?: boolean;
   /**
    * 2026-11: where the focus goes when the sheet opens with no field to type in: the first control (default), or
    * the title (a sheet of actions: no button looks pressed on open, the screen reader starts at the title)
@@ -203,7 +206,8 @@ export function Sheet({
           setDetent={setDetent}
           canMedium={canMedium}
           width={width}
-          hideCancel={hideCancel}
+          hideCancel={hideCancel || closeX}
+          closeX={closeX}
           trailingNode={trailingNode}
           footer={footer}
           more={more}
@@ -234,6 +238,7 @@ function SheetShell({
   canMedium,
   width,
   hideCancel,
+  closeX,
   trailingNode,
   footer,
   more,
@@ -252,6 +257,7 @@ function SheetShell({
   canMedium: boolean;
   width: number;
   hideCancel: boolean;
+  closeX: boolean;
   trailingNode: ReactNode;
   footer?: ReactNode;
   more: boolean;
@@ -359,7 +365,7 @@ function SheetShell({
             </h2>
             <div className="absolute right-2 flex items-center gap-1">
               {trailingNode}
-              {isPhone && !trailingNode && (
+              {(isPhone || closeX) && !trailingNode && (
                 <button
                   type="button"
                   className="icon-btn icon-btn-glass"

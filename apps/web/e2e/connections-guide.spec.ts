@@ -154,7 +154,7 @@ for (const [size, use] of SIZES) {
       // a value that is not a key is refused by its shape, in words
       const field = page.getByTestId("guide-field-youtube_key");
       await field.fill("not-a-key");
-      await page.getByTestId("guide-field-youtube_key-save").click();
+      await expect(page.getByTestId("guide-field-youtube_key-save")).toBeDisabled();
       await expect(page.getByTestId("guide-field-youtube_key-error")).toContainText("starts with AIza");
 
       await field.fill(FAKE_KEY);
@@ -213,7 +213,7 @@ for (const [size, use] of SIZES) {
       await expect(body).toHaveAttribute("data-guide", "spotify_own");
       // typed again: refused by its shape, with the reason, and not kept
       await page.getByTestId("guide-field-spotify_own").fill("not-a-client-id");
-      await page.getByTestId("guide-field-spotify_own-save").click();
+      await expect(page.getByTestId("guide-field-spotify_own-save")).toBeDisabled();
       await expect(page.getByTestId("guide-field-spotify_own-error")).toBeVisible();
       const signin = body.getByTestId("guide-signin-spotify");
       if ((await signin.count()) > 0 && (await signin.isEnabled())) await signin.click();
@@ -339,7 +339,7 @@ for (const [size, use] of SIZES) {
 
       // a Client ID by its shape; never a secret
       await page.getByTestId("guide-field-spotify_own").fill("my secret");
-      await page.getByTestId("guide-field-spotify_own-save").click();
+      await expect(page.getByTestId("guide-field-spotify_own-save")).toBeDisabled();
       await expect(page.getByTestId("guide-field-spotify_own-error")).toContainText("32 letters and digits");
 
       // nothing signed in: the test says so and asks nobody

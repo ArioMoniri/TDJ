@@ -1,4 +1,5 @@
 "use client";
+import { logConn } from "@/lib/connections/connLog";
 import { t } from "@/lib/i18n";
 import { useStore } from "@/lib/store";
 import { toast } from "@/lib/toast";
@@ -82,7 +83,19 @@ export async function appLogin(provider: string, next = "/settings"): Promise<vo
   } catch {}
   // the native side finishes the sign-in itself when the deep link comes back (an older build: the page does)
   await invoke("spotify_begin", { clientId, state: p.state, verifier: p.verifier, next }).catch(() => {});
-  await invoke("open_external", { url: p.url }).catch(() => toast(t("login.could_not_open_the_browser_for")));
+  const opened = await invoke("open_external", { url: p.url }).then(
+    () => true,
+    () => false,
+  );
+  logConn({
+    service: "spotify",
+    step: "authorize opened",
+    target: p.url,
+    ok: opened,
+    layer: "app",
+    detail: `client …${clientId.slice(-4)}`,
+  });
+  if (!opened) toast(t("login.could_not_open_the_browser_for"));
 }
 
 /** Puts the native session's access token in the store (the Booth, Listen, rows and Fill read it there). */
@@ -95,6 +108,14 @@ export async function finishAppLogin(query: string): Promise<{ next: string } | 
   const saved = takePending();
   if (!saved) return { error: t("login.this_sign_in_was_not_started") };
   const r = readCallback(query, saved.state);
+  logConn({
+    service: "spotify",
+    step: "callback received",
+    target: `tdj://spotify-callback?${query.replace(/^\?/, "")}`,
+    ok: !("error" in r),
+    layer: "error" in r ? "provider" : "app",
+    detail: "error" in r ? `state check / provider: ${r.error}` : "state ok",
+  });
   if ("error" in r)
     return {
       error:
@@ -108,7 +129,29 @@ export async function finishAppLogin(query: string): Promise<{ next: string } | 
       form: tokenBody({ clientId: saved.clientId, code: r.code, verifier: saved.verifier }).toString(),
     });
     if (access?.access) applyAccess(access);
+    logConn({
+      service: "spotify",
+      step: "token exchange",
+      target: "https://accounts.spotify.com/api/token",
+      ok: !!access?.access,
+      layer: "provider",
+    });
   } catch (e) {
+    const o = e as { message?: string; status?: number };
+    logConn({
+      service: "spotify",
+      step: "token exchange",
+      target: "https://accounts.spotify.com/api/token",
+      ok: false,
+      status: o?.status,
+      layer:
+        o?.status === 403 && /does not contact/.test(o?.message ?? "")
+          ? "tdj"
+          : o?.status === 503
+            ? "network"
+            : "provider",
+      detail: o?.message ?? String(e),
+    });
     return { error: (e as { message?: string })?.message ?? t("login.could_not_finish_connecting") };
   }
   await forgetConnectors();

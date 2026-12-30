@@ -4,6 +4,7 @@ import { type AppDeps, appDeps, deviceRuntime } from "@/lib/app/deps";
 import type { HostCalls, HostError } from "@/lib/app/host";
 import { dispatch } from "@/lib/app/routes";
 import { setDeviceRuntime } from "@/lib/app/server/runtime";
+import { workerFetch } from "@/lib/app/workerFetch";
 
 /**
  * The apps' engine (TDJ_TARGET=app): every /api/* request of the page is answered here, off the main thread, with
@@ -22,6 +23,8 @@ type In =
     }
   | { type: "host"; id: number; ok: boolean; value?: unknown; error?: HostError };
 
+/** the worker's own fetch (the web view's), before it is replaced below */
+const pageFetch: typeof fetch = globalThis.fetch.bind(globalThis);
 const post = (m: unknown, transfer: Transferable[] = []) =>
   (self as unknown as Worker).postMessage(m, transfer);
 
@@ -68,8 +71,8 @@ self.onmessage = async (e: MessageEvent<In>) => {
       // the server routes the app runs unchanged (lib/app/deviceRoutes.ts) read the index and the model from here,
       // and their outbound lookups (/api/fill) use this worker's fetch: the app's native client
       setDeviceRuntime(deviceRuntime(d));
-      globalThis.fetch = ((input: RequestInfo | URL, init?: RequestInit) =>
-        d.fetch(input instanceof Request ? input.url : String(input), init)) as typeof fetch;
+      // (Spotify's Web API goes from the web view itself, with the DJ's token: lib/app/workerFetch.ts)
+      globalThis.fetch = workerFetch(d.fetch, pageFetch);
       markReady(d);
       post({ type: "ready" });
     } catch (err) {

@@ -30,6 +30,7 @@ import { spotifyMatch, spotifyPlaylist } from "@/lib/api/spotify";
 import { spotifyCover } from "@/lib/api/spotifyCover";
 import { tandaSet } from "@/lib/api/tandaSet";
 import { t } from "@/lib/i18n";
+import { ApiError } from "@/lib/providerApi";
 import { localRoomResponse, setLocalRoomCatalog } from "@/lib/roomsLocal";
 import { profile } from "@/lib/spotifyWeb";
 import type { AgentMemory, AppOverrides, HistorySnapshot } from "@/lib/types";
@@ -38,6 +39,7 @@ import type { AppDeps } from "./deps";
 import { DEVICE_ROUTES } from "./deviceRoutes";
 import type { WireRequest } from "./host";
 import { KEYCHAIN_KEY } from "./target";
+import { isDeviceNetError } from "./workerFetch";
 
 type Handler = (req: Request, d: AppDeps) => Promise<Response>;
 type Method = "GET" | "POST" | "PUT";
@@ -119,13 +121,48 @@ async function spotifyMe(_req: Request, d: AppDeps): Promise<Response> {
       ...(s.scopes?.length ? { scopes: s.scopes } : {}),
     });
   } catch (e) {
-    // a Spotify app in Development Mode answers 403 for a DJ it has not listed ("User not registered in the
-    // Developer Dashboard"): Settings explains it and offers "Use my own Spotify app"
-    const status = (e as { status?: number }).status;
+    // only Spotify's own answer can say it refuses the account: a Spotify app in Development Mode answers 403 for a
+    // DJ it has not listed ("User not registered in the Developer Dashboard"). T-DJ's own failures (no connection,
+    // a host the native client does not contact: DeviceNetError) are reported as unreachable, never as Spotify's.
     const msg = (e as Error).message ?? "";
-    const notListed = status === 403 || /not (be )?registered|developer dashboard/i.test(msg);
-    return jsonNoStore({ hosted, user: null, error: msg, ...(notListed ? { notListed: true } : {}) });
+    if (!(e instanceof ApiError)) {
+      const st = (e as { status?: number }).status;
+      const layer = isDeviceNetError(e) && st && st !== 503 ? "tdj" : "network";
+      return jsonNoStore({
+        hosted,
+        user: null,
+        error: msg,
+        unreachable: true,
+        layer,
+        ...(st ? { status: st } : {}),
+      });
+    }
+    const notListed = spotifyRefusesAccount(e.status, e.body);
+    return jsonNoStore({
+      hosted,
+      user: null,
+      error: spotifySaidText(e.body) || msg,
+      layer: "provider",
+      status: e.status,
+      ...(notListed ? { notListed: true } : {}),
+      ...(e.status >= 500 ? { unreachable: true } : {}),
+    });
   }
+}
+
+/** Spotify's JSON error message ({"error":{"message":…}}), or "" when the body is not Spotify's. */
+export function spotifySaidText(body: string): string {
+  try {
+    const j = JSON.parse(body) as { error?: { message?: unknown } | string; error_description?: unknown };
+    if (typeof j.error === "object" && typeof j.error?.message === "string") return j.error.message;
+    if (typeof j.error_description === "string") return j.error_description;
+  } catch {}
+  return "";
+}
+/** a 403 from Spotify itself (its JSON error, or its Development Mode wording) */
+export function spotifyRefusesAccount(status: number, body: string): boolean {
+  if (status !== 403) return false;
+  return !!spotifySaidText(body) || /not (be )?registered|developer dashboard/i.test(body);
 }
 
 async function spotifyAccess(req: Request, d: AppDeps): Promise<Response> {

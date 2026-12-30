@@ -1,21 +1,35 @@
 "use client";
-import { ArrowRightLeft, HardDrive, KeyRound, ListVideo, UserRound, Webhook } from "lucide-react";
+import {
+  ArrowRightLeft,
+  HardDrive,
+  KeyRound,
+  ListVideo,
+  UserRound,
+  UserX,
+  Webhook,
+  WifiOff,
+} from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
 import { appLogin } from "@/lib/app/login";
 import { nativeInfo, spotifyClient } from "@/lib/app/native";
 import { APP } from "@/lib/app/target";
 import { t } from "@/lib/i18n";
+import { openExternal } from "@/lib/openLink";
 import { directLogout, type GoogleFeature, googleLoginUrl, useConnectors } from "@/lib/spotify";
-import { refusalChecklist, spotifyRefusalText } from "@/lib/spotifyOwnApp";
+import { APP_REDIRECT, refusalChecklist, spotifyRefusalText } from "@/lib/spotifyOwnApp";
 import { spotifySaid } from "@/lib/spotifySaid";
 import { useStore } from "@/lib/store";
 import { toast } from "@/lib/toast";
 import { OPEN_GUIDE } from "./Connections";
+import { ConnLogPanel, ErrorSheet } from "./ErrorSheet";
 import { ActionRow, Group, Row, Tile } from "./Form";
 import { Sheet } from "./Sheet";
 
+const SPOTIFY_DASHBOARD = "https://developer.spotify.com/dashboard";
+
 const DRIVE_COLOR = "#1fa463";
 const YOUTUBE_COLOR = "#ff0000";
+const tile = (color: string, icon: ReactNode) => <Tile color={color}>{icon}</Tile>;
 const DROPBOX_COLOR = "#0061ff";
 const GOOGLE_COLOR = "#4285f4";
 
@@ -91,7 +105,7 @@ function arrivalToast(connected: string | null, error: string | null, said?: str
 export function Connectors() {
   const { overrides, updateOverrides } = useStore();
   const { spotify, google, dropbox, reload } = useConnectors();
-  const [open, setOpen] = useState<"google" | "webhook" | "notlisted" | null>(null);
+  const [open, setOpen] = useState<"google" | "webhook" | "notlisted" | "unreachable" | null>(null);
   const [pub, setPub] = useState<PublicStatus | null>(null);
   const [otherWays, setOtherWays] = useState(false);
   const [requestCopied, setRequestCopied] = useState(false);
@@ -108,12 +122,12 @@ export function Connectors() {
   const showDirect = !APP || linked;
   /** apps: whether the DJ signs in through their own Spotify app (the refusal sheet words it for that) */
   const [ownApp, setOwnApp] = useState(false);
-  const [appTail, setAppTail] = useState("");
+  const [appId, setAppId] = useState("");
   useEffect(() => {
     if (APP && open === "notlisted")
       void spotifyClient().then((c) => {
         setOwnApp(c.own);
-        setAppTail(c.id.slice(-4));
+        setAppId(c.id);
       });
   }, [open]);
   const [retrying, setRetrying] = useState(false);
@@ -124,7 +138,13 @@ export function Connectors() {
       if (s?.user) {
         setOpen(null);
         toast(arrivalToast("spotify", null));
-      } else toast(t("connectors.spotify_still_refuses"));
+      } else if (s?.reason) {
+        setOpen("unreachable");
+        toast(t("errors.tdj_could_not_reach", { who: "Spotify" }));
+      } else {
+        if (s?.notListed) setOpen("notlisted");
+        toast(t("connectors.spotify_still_refuses"));
+      }
     } finally {
       setRetrying(false);
     }
@@ -148,6 +168,12 @@ export function Connectors() {
   useEffect(() => {
     if (notListed) setOpen("notlisted");
   }, [notListed]);
+  // 1.1.7: T-DJ itself could not reach Spotify (its own allowlist, no connection): a sheet that says so, never
+  // "Spotify did not let you in"
+  const ownReason = APP ? (spotify?.reason ?? "") : "";
+  useEffect(() => {
+    if (ownReason) setOpen("unreachable");
+  }, [ownReason]);
   const copyRequest = async () => {
     try {
       await navigator.clipboard.writeText(seatRequest(location.origin));
@@ -180,7 +206,6 @@ export function Connectors() {
       setBusy(null);
     }
   };
-  const tile = (color: string, icon: ReactNode) => <Tile color={color}>{icon}</Tile>;
   const googleUser = google?.user ?? null;
   const granted = (f: GoogleFeature) => google?.scopes?.[f] ?? false;
   const googleHere = showDirect && !!google?.hosted;
@@ -324,89 +349,127 @@ export function Connectors() {
         )}
       </Sheet>
 
+      {APP && (
+        <ErrorSheet
+          open={open === "notlisted"}
+          onClose={() => {
+            setOpen(null);
+            setOtherWays(false);
+          }}
+          testId="spotify-not-listed"
+          title={t("connectors.spotify_did_not_let_you_in")}
+          glyph={<UserX size={28} strokeWidth={2} />}
+          message={t(ownApp ? "connectors.app_refused_own" : "connectors.app_refused_built_in")}
+          said={
+            spotify?.refusal
+              ? { who: t("errors.spotify_said"), text: spotifySaid(spotify.refusal) }
+              : undefined
+          }
+          facts={
+            appId
+              ? [
+                  {
+                    label: t("connectors.spotify_app_used"),
+                    value: t(ownApp ? "connectors.app_yours_ending" : "connectors.app_built_in_ending", {
+                      tail: appId.slice(-4),
+                    }),
+                    copy: ownApp ? appId : undefined,
+                    id: "not-listed-app-used",
+                  },
+                  { label: t("errors.redirect_uri"), value: APP_REDIRECT, copy: APP_REDIRECT },
+                ]
+              : undefined
+          }
+          steps={ownApp ? refusalChecklist({ app: true }).map((text) => ({ text })) : undefined}
+          primary={
+            ownApp
+              ? {
+                  label: t("connectors.try_again"),
+                  onClick: () => void retrySpotify(),
+                  busy: retrying,
+                  id: "not-listed-retry",
+                }
+              : {
+                  label: t("guide.spotify_own.title"),
+                  id: "not-listed-own-app",
+                  onClick: () => {
+                    setOpen(null);
+                    window.dispatchEvent(
+                      new CustomEvent(OPEN_GUIDE, { detail: { service: "spotify", guide: "spotify_own" } }),
+                    );
+                  },
+                }
+          }
+          secondary={[
+            ...(ownApp
+              ? [
+                  {
+                    label: t("errors.open_spotify_dashboard"),
+                    onClick: () => void openExternal(SPOTIFY_DASHBOARD),
+                    id: "not-listed-dashboard",
+                  },
+                  {
+                    label: t("connectors.log_in_again"),
+                    onClick: () => {
+                      setOpen(null);
+                      void appLogin("spotify", "/settings?section=connections");
+                    },
+                    id: "not-listed-login",
+                  },
+                ]
+              : []),
+            {
+              label: otherWays ? t("connectors.hide_other_ways") : t("connectors.other_ways"),
+              onClick: () => setOtherWays((v) => !v),
+              id: "not-listed-other",
+            },
+          ]}
+        >
+          {otherWays && <OtherWays google={google} dropbox={dropbox} />}
+          <ConnLogPanel service="spotify" id="not-listed-log" />
+        </ErrorSheet>
+      )}
+
+      {APP && (
+        <ErrorSheet
+          open={open === "unreachable"}
+          onClose={() => setOpen(null)}
+          testId="spotify-unreachable"
+          tone="error"
+          title={t("errors.tdj_could_not_reach", { who: "Spotify" })}
+          glyph={<WifiOff size={28} strokeWidth={2} />}
+          message={t("errors.tdj_could_not_reach_body", {
+            who: "Spotify",
+            reason: spotify?.reason ?? t("errors.no_connection"),
+          })}
+          steps={[
+            { text: t("errors.check_connection") },
+            { text: t("errors.update_app") },
+            { text: t("errors.copy_log_send") },
+          ]}
+          primary={{
+            label: t("connectors.try_again"),
+            onClick: () => void retrySpotify(),
+            busy: retrying,
+            id: "unreachable-retry",
+          }}
+        >
+          <ConnLogPanel service="spotify" id="unreachable-log" />
+        </ErrorSheet>
+      )}
+
       <Sheet
-        open={open === "notlisted"}
+        open={!APP && open === "notlisted"}
         onClose={() => {
           setOpen(null);
           setOtherWays(false);
         }}
         title={t("connectors.spotify_did_not_let_you_in")}
-        trailing={t("connectors.done")}
+        closeX
         detents={["medium", "large"]}
         testId="spotify-not-listed"
       >
-        {APP ? (
-          <Group
-            header={t("connectors.why")}
-            footer={t("connectors.app_refused_footer")}
-            data-testid="not-listed-app"
-          >
-            <div className="cell">
-              <span className="whitespace-normal">
-                {t(ownApp ? "connectors.app_refused_own" : "connectors.app_refused_built_in")}
-              </span>
-            </div>
-            {appTail && (
-              <Row
-                label={t("connectors.spotify_app_used")}
-                value={t(ownApp ? "connectors.app_yours_ending" : "connectors.app_built_in_ending", {
-                  tail: appTail,
-                })}
-                id="not-listed-app-used"
-              />
-            )}
-            {spotify?.refusal && (
-              <div className="cell" id="not-listed-said">
-                <span className="whitespace-normal">
-                  <span className="text-ink-muted">{t("connectors.spotify_said")}</span>{" "}
-                  <span className="select-text">{spotifySaid(spotify.refusal)}</span>
-                </span>
-              </div>
-            )}
-            {ownApp &&
-              refusalChecklist({ app: true }).map((line, i) => (
-                <div className="cell" key={line} data-testid="not-listed-check">
-                  <span className="whitespace-normal select-text">
-                    {i + 1}. {line}
-                  </span>
-                </div>
-              ))}
-            {ownApp && (
-              <ActionRow
-                label={t("connectors.try_again")}
-                onClick={retrySpotify}
-                busy={retrying}
-                id="not-listed-retry"
-              />
-            )}
-            {ownApp && (
-              <ActionRow
-                label={t("connectors.log_in_again")}
-                onClick={() => {
-                  setOpen(null);
-                  void appLogin("spotify", "/settings?section=connections");
-                }}
-                id="not-listed-login"
-              />
-            )}
-            <ActionRow
-              label={t(ownApp ? "connectors.open_my_spotify_app_steps" : "guide.spotify_own.title")}
-              onClick={() => {
-                setOtherWays(false);
-                setOpen(null);
-                window.dispatchEvent(
-                  new CustomEvent(OPEN_GUIDE, { detail: { service: "spotify", guide: "spotify_own" } }),
-                );
-              }}
-              id="not-listed-own-app"
-            />
-            <ActionRow
-              label={otherWays ? t("connectors.hide_other_ways") : t("connectors.other_ways")}
-              onClick={() => setOtherWays((v) => !v)}
-              id="not-listed-other"
-            />
-          </Group>
-        ) : (
+        {APP ? null : (
           <Group header={t("connectors.why")} footer={t("connectors.spotify_limits_a_small_app_like")}>
             <div className="cell">
               <span className="whitespace-normal">{t("connectors.this_app_can_let_in_5")}</span>
@@ -456,41 +519,7 @@ export function Connectors() {
             />
           </Group>
         )}
-        {otherWays && (
-          <Group
-            header={t("connectors.other_ways")}
-            footer={t("connectors.the_transfer_service_matches_every_track")}
-            id="not-listed-other-ways"
-          >
-            <Row
-              tile={
-                <Tile color="#1db954">
-                  <ArrowRightLeft size={16} strokeWidth={2} />
-                </Tile>
-              }
-              label={t("connectors.spotify_via_a_transfer_service")}
-              sub={t("connectors.export_send_to_a_csv_for")}
-              value={t("connectors.open_compose")}
-              chevron
-              onClick={() => location.assign("/")}
-              id="not-listed-transfer"
-            />
-            <Row
-              tile={tile(YOUTUBE_COLOR, <ListVideo size={16} strokeWidth={2} />)}
-              label={t("connectors.youtube_playlist")}
-              sub={t("connectors.export_send_to_youtube")}
-              value={google?.hosted ? t("connectors.available") : t("connectors.not_enabled")}
-            />
-            <Row
-              tile={tile(DROPBOX_COLOR, <HardDrive size={16} strokeWidth={2} />)}
-              label={t("connectors.files_to_dropbox_or_drive")}
-              sub={t("connectors.rekordbox_traktor_m3u8_csv")}
-              value={
-                dropbox?.hosted || google?.hosted ? t("connectors.available") : t("connectors.not_enabled")
-              }
-            />
-          </Group>
-        )}
+        {otherWays && <OtherWays google={google} dropbox={dropbox} />}
       </Sheet>
 
       <Sheet
@@ -535,5 +564,48 @@ export function Connectors() {
         )}
       </Sheet>
     </>
+  );
+}
+
+/** Other ways to get a night to Spotify without signing in (the refusal sheets) */
+function OtherWays({
+  google,
+  dropbox,
+}: {
+  google?: { hosted?: boolean } | null;
+  dropbox?: { hosted?: boolean } | null;
+}) {
+  return (
+    <Group
+      header={t("connectors.other_ways")}
+      footer={t("connectors.the_transfer_service_matches_every_track")}
+      id="not-listed-other-ways"
+    >
+      <Row
+        tile={
+          <Tile color="#1db954">
+            <ArrowRightLeft size={16} strokeWidth={2} />
+          </Tile>
+        }
+        label={t("connectors.spotify_via_a_transfer_service")}
+        sub={t("connectors.export_send_to_a_csv_for")}
+        value={t("connectors.open_compose")}
+        chevron
+        onClick={() => location.assign("/")}
+        id="not-listed-transfer"
+      />
+      <Row
+        tile={tile(YOUTUBE_COLOR, <ListVideo size={16} strokeWidth={2} />)}
+        label={t("connectors.youtube_playlist")}
+        sub={t("connectors.export_send_to_youtube")}
+        value={google?.hosted ? t("connectors.available") : t("connectors.not_enabled")}
+      />
+      <Row
+        tile={tile(DROPBOX_COLOR, <HardDrive size={16} strokeWidth={2} />)}
+        label={t("connectors.files_to_dropbox_or_drive")}
+        sub={t("connectors.rekordbox_traktor_m3u8_csv")}
+        value={dropbox?.hosted || google?.hosted ? t("connectors.available") : t("connectors.not_enabled")}
+      />
+    </Group>
   );
 }

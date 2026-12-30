@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+import { logConn, readConnLog } from "@/lib/connections/connLog";
 import { t } from "@/lib/i18n";
 import { bestMatch, type Match, type MatchItem, rejectReason, searchQueries } from "@/lib/match";
 import { grantGone } from "@/lib/providerApi";
@@ -313,17 +314,41 @@ export interface HostedState {
   refusal?: string;
   /** 2026-12: the session is there but Spotify could not be reached to renew it (nothing is signed out for that) */
   unreachable?: boolean;
+  /** 1.1.7: T-DJ's own reason it could not reach Spotify (its allowlist, no connection), never Spotify's words */
+  reason?: string;
+  /** which layer answered the failed /v1/me: Spotify itself, T-DJ, or the network */
+  layer?: "provider" | "tdj" | "network";
 }
 export async function fetchHosted(): Promise<HostedState> {
   try {
     const r = await fetch("/api/spotify/me", { cache: "no-store" });
-    const j = (await r.json()) as HostedState & { error?: string };
+    const j = (await r.json()) as HostedState & { error?: string; status?: number };
+    // a failure, and the first success after one (not every page view)
+    const lastFailed =
+      readConnLog()
+        .filter((e) => e.service === "spotify")
+        .at(-1)?.ok === false;
+    if (j.hosted && (j.error || (j.user && lastFailed)))
+      logConn({
+        service: "spotify",
+        step: "profile (/v1/me)",
+        target: "https://api.spotify.com/v1/me",
+        ok: !!j.user,
+        status: j.user ? 200 : j.status,
+        layer: j.user ? "provider" : (j.layer ?? "provider"),
+        detail: j.error,
+      });
     return {
       hosted: !!j.hosted,
       user: r.ok ? (j.user ?? null) : null,
       token: r.ok ? j.token : undefined,
       scopes: r.ok && Array.isArray(j.scopes) ? j.scopes : undefined,
       ...(j.unreachable || r.status >= 500 ? { unreachable: true } : {}),
+      ...(j.unreachable && j.layer && j.layer !== "provider" && typeof j.error === "string"
+        ? { reason: j.error.slice(0, 200), layer: j.layer }
+        : j.layer
+          ? { layer: j.layer }
+          : {}),
       ...(r.ok && j.notListed && !j.user
         ? {
             notListed: true,
