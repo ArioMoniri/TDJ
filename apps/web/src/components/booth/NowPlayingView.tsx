@@ -24,6 +24,7 @@ import {
 } from "react";
 import { create } from "zustand";
 import { FitText } from "@/components/ui/FitText";
+import { nowSubject } from "@/lib/booth/nowSubject";
 import { durationLabel } from "@/lib/booth/plan";
 import { useBooth } from "@/lib/booth/store";
 import { beatPhase, beatSource, type FloorState, floorOf } from "@/lib/floor";
@@ -215,11 +216,22 @@ function Body({
   const ready = useBooth((s) => s.ready);
   const song = entity && "rhythm" in entity && "orchestraId" in entity ? (entity as Song) : null;
   const id = song?.id ?? "";
+  // what the tabs are about: this song, or during a cortina (or a break) the next tanda's first song
+  const plan = useBooth((s) => s.plan);
+  const entities = useBooth((s) => s.entities);
+  const subject = useMemo(
+    () => nowSubject(plan?.items ?? [], entities, planIndex),
+    [plan, entities, planIndex],
+  );
+  const tabSong = subject.song;
+  const ahead = subject.next;
   const boothPos = useCallback(() => (id ? useBooth.getState().positionOf(id) : null), [id]);
   const [lyrics, setLyrics] = useState<Lyrics | null>(null);
   const [tab, setTab] = useState<Tab>("lyrics");
   // a 30 s clip plays its own seconds, not the recording's: the lane and the lyrics would not line up
   const clip = src === "preview";
+  // the next song's lyrics and lane follow nothing that plays
+  const tabPos = ahead || clip ? undefined : boothPos;
   const len = current
     ? Math.max(0, current.endsAt - current.startedAt)
     : (item?.lengthSec ?? song?.durationSec ?? 180);
@@ -447,28 +459,60 @@ function Body({
               <section className="now-right">
                 <Segmented tab={tab} onTab={setTab} />
                 {/* every panel stays mounted (hidden when not chosen): the lyrics keep their scroll, the video its player */}
+                {subject.cortina && (
+                  <div className="group-inset mb-3" data-testid="now-tabs-cortina">
+                    <div className="cell block">
+                      <p className="text-headline">
+                        {t("floor.cortina")}
+                        {subject.cortina.title ? ` · ${subject.cortina.title}` : ""}
+                      </p>
+                      <p className="text-footnote text-[var(--label-2)]">
+                        {[
+                          subject.cortina.artist,
+                          subject.cortina.lengthSec ? fmtClock(subject.cortina.lengthSec) : "",
+                          live && current
+                            ? t("now.cortina_left", {
+                                p1: fmtClock(Math.max(0, (current.endsAt - Date.now()) / 1000)),
+                              })
+                            : "",
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </p>
+                    </div>
+                  </div>
+                )}
+                {ahead && tabSong && (
+                  <p className="section-foot mb-2" data-testid="now-tabs-next">
+                    {t("now.tabs_next", { p1: tabSong.title })}
+                  </p>
+                )}
                 <Panel id="lyrics" tab={tab}>
-                  {song ? (
-                    <LyricsGroup song={song} big onLyrics={setLyrics} />
+                  {tabSong ? (
+                    <LyricsGroup key={tabSong.id} song={tabSong} big onLyrics={setLyrics} />
                   ) : (
-                    <p className="section-foot">{t("floor.cortina")}</p>
+                    <NowEmpty text={t("now.tabs_nothing")} />
                   )}
-                  {clip && <p className="section-foot">{t("song.clip_not_synced")}</p>}
+                  {clip && !ahead && <p className="section-foot">{t("song.clip_not_synced")}</p>}
                 </Panel>
                 <Panel id="video" tab={tab}>
-                  {song && <NowVideo song={song} position={boothPos} roomVideo={src === "youtube"} />}
+                  {tabSong ? (
+                    <NowVideo song={tabSong} position={tabPos} roomVideo={!ahead && src === "youtube"} />
+                  ) : (
+                    <NowEmpty text={t("now.tabs_nothing")} />
+                  )}
                 </Panel>
                 <Panel id="rhythm" tab={tab}>
-                  {song && (
+                  {tabSong ? (
                     <>
                       <RhythmLane
-                        song={song}
-                        durationSec={len}
-                        position={clip ? undefined : boothPos}
+                        song={tabSong}
+                        durationSec={ahead ? (tabSong.durationSec ?? 180) : len}
+                        position={tabPos}
                         lines={lyrics?.lines}
-                        headSec={item.headSilenceSec ?? 0}
+                        headSec={ahead ? 0 : (item.headSilenceSec ?? 0)}
                       />
-                      <BeatTools song={song} position={clip ? undefined : boothPos} beat={beat} />
+                      <BeatTools song={tabSong} position={tabPos} beat={beat} />
                       <div className="group-inset mt-4" data-testid="now-beat-glow-row">
                         <SwitchRow
                           label={t("now.beat_glow")}
@@ -478,11 +522,17 @@ function Body({
                         />
                       </div>
                     </>
+                  ) : (
+                    <NowEmpty text={t("now.tabs_nothing")} />
                   )}
                 </Panel>
                 <Panel id="about" tab={tab}>
                   {/* the Lyrics and Rhythm tabs already show the lyrics and the lane: About never draws them twice */}
-                  {song && <SongDetails song={song} header={false} shownLyrics={lyrics} />}
+                  {tabSong ? (
+                    <SongDetails song={tabSong} header={false} shownLyrics={lyrics} />
+                  ) : (
+                    <NowEmpty text={t("now.tabs_nothing")} />
+                  )}
                 </Panel>
               </section>
             </div>
@@ -688,6 +738,19 @@ function Segmented({ tab, onTab }: { tab: Tab; onTab: (t: Tab) => void }) {
     </div>
   );
 }
+
+function NowEmpty({ text }: { text: string }) {
+  return (
+    <p className="section-foot text-center" data-testid="now-tab-empty">
+      {text}
+    </p>
+  );
+}
+
+const fmtClock = (sec: number) => {
+  const s = Math.round(sec);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+};
 
 function Panel({ id, tab, children }: { id: Tab; tab: Tab; children: ReactNode }) {
   return (

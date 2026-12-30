@@ -14,7 +14,7 @@
 
     Palette (apps/web/src/app/globals.css, brand/README.md): cream #F6F1E8, ink #0B0A10, rose #C9426A,
     rose on dark #E0557A, deep wine #3A1420. Type: Fraunces 600 (headline), Inter 500 (subtitle), outlined so the export needs no fonts.
-    Motif: vinyl grooves under the app, a bandoneón bellows pleat along the foot, and the logo's tanda step
+    Motif: a gramophone (brass horn, the app icon as its record, a tone arm) under warm stage light, a bandoneón bellows pleat along the foot, and the logo's tanda step
     (slow → up → settle) as the guide from the app to Applications.
   -->
   <defs>
@@ -31,6 +31,24 @@
       <rect width="660" height="400" fill="#fff"/>
       <rect x="0" y="236" width="660" height="88" fill="url(#rail-fade)"/>
     </mask>
+    <radialGradient id="stage-light" cx="330" cy="96" r="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFD9A0" stop-opacity="0.55"/>
+      <stop offset="0.45" stop-color="#F2A86B" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#F2A86B" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="pool" cx="480" cy="200" r="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFE2B8" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#FFE2B8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F6D894"/>
+      <stop offset="0.55" stop-color="#C9923F"/>
+      <stop offset="1" stop-color="#7A4E1C"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE7C2" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#FFE7C2" stop-opacity="0"/>
+    </linearGradient>
   </defs>
 
   <!-- canvas: cream, with a hairline of vinyl grooves bleeding off the top right -->
@@ -61,6 +79,24 @@
   <!-- stage: the mid-tone band that carries the icons and their labels -->
   <rect x="24" y="104" width="612" height="212" rx="22" fill="#A76273"/>
   <g clip-path="url(#stage-clip)" mask="url(#label-rail)">
+    <!-- 2026-12 stage lights: two warm beams from the top edge and a pool over the drop target (static: Finder shows no animation) -->
+    <path d="M300 104 L336 104 L420 316 L196 316 Z" fill="url(#beam)"/>
+    <path d="M520 104 L548 104 L606 316 L430 316 Z" fill="url(#beam)" opacity="0.7"/>
+    <rect x="24" y="104" width="612" height="212" fill="url(#stage-light)"/>
+    <circle cx="480" cy="200" r="96" fill="url(#pool)"/>
+    <!-- gramophone, hand drawn: brass horn flaring up and left from behind the record, tone arm resting on its rim -->
+    <g>
+      <path d="M118 236 C 96 220, 84 196, 74 168" fill="none" stroke="url(#brass)" stroke-width="9" stroke-linecap="round"/>
+      <path d="M78 176 C 62 150, 44 128, 30 116 C 30 150, 40 186, 58 206 C 66 196, 72 186, 78 176 Z" fill="url(#brass)"/>
+      <ellipse cx="44" cy="160" rx="10" ry="40" transform="rotate(-38 44 160)" fill="#3A1420" fill-opacity="0.85"/>
+      <path d="M30 116 C 30 150, 40 186, 58 206" fill="none" stroke="#FFF1CF" stroke-opacity="0.7" stroke-width="1.2"/>
+    </g>
+    <g>
+      <circle cx="292" cy="128" r="9" fill="url(#brass)"/>
+      <circle cx="292" cy="128" r="3" fill="#3A1420"/>
+      <path d="M292 128 L282 166 L262 186" fill="none" stroke="url(#brass)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="252" y="182" width="14" height="10" rx="2.5" transform="rotate(42 259 187)" fill="#F6D894"/>
+    </g>
     <!-- the record under the app icon: fine grooves, label groove and spindle ring -->
     <g fill="none" stroke="#F6F1E8" stroke-opacity="0.13" stroke-width="0.75">
       <circle cx="180" cy="200" r="88"/>
@@ -84,10 +120,10 @@
   <path d="M446.20 263.57 A72 72 0 1 1 513.80 263.57" fill="none" stroke="#F6F1E8" stroke-opacity="0.6"
         stroke-width="1.5" stroke-dasharray="5 7" stroke-linecap="round"/>
 
-  <!-- guide: the logo's tanda step (slow → up → settle), leaving the record towards Applications -->
-  <g fill="none" stroke="#F6F1E8" stroke-width="5" stroke-linejoin="miter">
-    <path d="M272 214 H322 V186 H392"/>
-    <path d="M382 175 L396 186 L382 197" stroke-linecap="square"/>
+  <!-- guide: a clear drag arrow from the record to Applications (an arc, so it reads as a motion) -->
+  <g fill="none" stroke="#F6F1E8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M276 214 C 318 170, 362 170, 396 196" stroke-width="5"/>
+    <path d="M380 184 L398 198 L376 204" stroke-width="5"/>
   </g>
 
   <!-- subtitle -->
