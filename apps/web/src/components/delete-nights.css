@@ -91,3 +91,7 @@
 .side-tonight-head:focus-within .side-head-btn {
   padding-right: 66px;
 }
+/* (the ••• and ✕ sit over the trailing edge, out of the flow: no flex gap may take the meta's width from the button) */
+.side-tonight-head {
+  gap: 0;
+}

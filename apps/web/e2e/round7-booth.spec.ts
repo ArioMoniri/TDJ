@@ -156,7 +156,8 @@ test("booth: the plan for a composed set, time to Cumparsita, the app's appearan
   // (2026-11, the iPhone Duo layout: a window from 900 px wide and under 760 px tall — this 1280 × 720 one — keeps the
   // compact Now card, its title at 22 px; a taller window has the full card's 34 px title)
   expect(m.title).toBe("22px");
-  expect(m.big).toBe("44px");
+  // (2026-12, the night card: the countdown to La Cumparsita sits on the clock's baseline at the clock's 40 px)
+  expect(m.big).toBe("40px");
   await page.setViewportSize({ width: 1440, height: 900 });
   await expect
     .poll(() =>

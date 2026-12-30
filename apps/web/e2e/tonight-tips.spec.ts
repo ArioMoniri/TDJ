@@ -12,6 +12,9 @@ const SHOTS = process.env.SIDEBAR_SHOTS;
 async function tonight(page: Page) {
   await page.goto("/?featured=golden-double-peak");
   await expect(page.getByTestId("sidebar-tonight-head")).toBeVisible({ timeout: 60_000 });
+  // the featured night has replaced the form and the page has settled (a host measured before moves under the mouse)
+  await expect(page.locator("#result")).toBeVisible({ timeout: 90_000 });
+  await page.waitForTimeout(500);
 }
 
 test("Tonight: the menu's actions, Clear asked once with an Undo", async ({ page }) => {
