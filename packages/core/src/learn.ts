@@ -401,3 +401,35 @@ export function describeLearned(
     );
   return out;
 }
+
+/**
+ * 2026-12 — the DJ's taste per orchestra, from the DJ's own learned store (hand edits and praised tandas; thumbs on
+ * whole nights stay the family nudge of likes.ts): net positive = "liked", net negative = "avoided", absent otherwise. Compose keeps the seed-drawn night mood
+ * of a liked orchestra from burying it, and of an avoided one from raising it (`tastedBias`); the repo-level store
+ * (the featured night) is not read here, so a night without the DJ's memory is the night it always was.
+ */
+export function tasteOrchestras(L: LearnedPreferences | null | undefined): Map<string, "liked" | "avoided"> {
+  const net = new Map<string, number>();
+  const add = (key: string, w: number) => {
+    const id = key.split("|")[0];
+    if (id) net.set(id, (net.get(id) ?? 0) + w);
+  };
+  for (const [k, w] of Object.entries(L?.families ?? {})) add(k, w);
+  // (thumbs on whole nights are left out: a like stays the family nudge likes.ts gives it, never an orchestra's mood)
+  for (const p of praiseList(L)) add(p.family, 1);
+  const out = new Map<string, "liked" | "avoided">();
+  for (const [id, w] of net)
+    if (w > 0.05) out.set(id, "liked");
+    else if (w < -0.05) out.set(id, "avoided");
+  return out;
+}
+
+/** the bounds of the taste on the night mood (compose.ts nightBias, drawn 0.5–1.6) */
+export const TASTE_BIAS = { likedMin: 1, avoidedMax: 0.85 } as const;
+/** a night mood under the DJ's taste: a liked orchestra's never under likedMin, an avoided one's never over avoidedMax */
+export const tastedBias = (raw: number, taste: "liked" | "avoided" | undefined) =>
+  taste === "liked"
+    ? Math.max(raw, TASTE_BIAS.likedMin)
+    : taste === "avoided"
+      ? Math.min(raw, TASTE_BIAS.avoidedMax)
+      : raw;

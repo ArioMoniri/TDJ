@@ -388,6 +388,22 @@ function TandaCardImpl({
                     </span>
                   </Tip>
                 )}
+                {/* 2026-12: which of the DJ's own signals moved this tanda (Tanda.taste, the factors the draw used) */}
+                {t.taste?.length ? (
+                  <span className="text-caption1 basis-full text-[var(--label-2)]" data-testid="tanda-why">
+                    {tx("tandaCard.why_taste", {
+                      list: t.taste
+                        .map((f) =>
+                          tx(
+                            f.kind === "rested"
+                              ? "tandaCard.taste_rested"
+                              : `tandaCard.taste_${f.kind}_${f.factor > 1 ? "up" : "down"}`,
+                          ),
+                        )
+                        .join(" · "),
+                    })}
+                  </span>
+                ) : null}
                 {t.bypass && (
                   <span
                     className="text-caption1 inline-flex rounded-full bg-[var(--fill-3)] px-2 py-0.5 font-medium text-[var(--label-2)]"

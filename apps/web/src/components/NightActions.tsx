@@ -5,6 +5,7 @@ import { t } from "@/lib/i18n";
 import { cancelPlayAsk, confirmPlayAsk, renameNight, usePlayAsk, useRenameAsk } from "@/lib/nightActions";
 import { useStore } from "@/lib/store";
 import { clearTonight, closeClearTonight, useTonightClear, useTonightExport } from "@/lib/tonight";
+import { ConfirmActions } from "./ConfirmActions";
 import { Group } from "./Form";
 import { Sheet } from "./Sheet";
 
@@ -39,30 +40,18 @@ function PlayAskSheet() {
       hideCancel
     >
       {ask && (
-        <Group
-          footer={t("nights.play_ask_footer", {
+        <ConfirmActions
+          label={t("nights.play_ask_replace")}
+          cancelLabel={t("nights.play_ask_cancel")}
+          onConfirm={() => void confirmPlayAsk()}
+          onCancel={cancelPlayAsk}
+          confirmTestId="play-in-booth-replace"
+          cancelTestId="play-in-booth-cancel"
+          note={t("nights.play_ask_footer", {
             playing: ask.playing,
             name: ask.playlist.name || t("booth.load.untitled"),
           })}
-        >
-          <button
-            type="button"
-            className="cell cell-tap w-full justify-center font-semibold"
-            data-autofocus
-            onClick={cancelPlayAsk}
-            data-testid="play-in-booth-cancel"
-          >
-            {t("nights.play_ask_cancel")}
-          </button>
-          <button
-            type="button"
-            className="cell cell-tap w-full justify-center font-semibold text-[var(--destructive)]"
-            onClick={() => void confirmPlayAsk()}
-            data-testid="play-in-booth-replace"
-          >
-            {t("nights.play_ask_replace")}
-          </button>
-        </Group>
+        />
       )}
     </Sheet>
   );
@@ -140,25 +129,15 @@ function ClearTonightSheet() {
       testId="tonight-clear-ask"
       hideCancel
     >
-      <Group footer={t("tonight.clear_footer", { name: name || t("booth.load.untitled") })}>
-        <button
-          type="button"
-          className="cell cell-tap w-full justify-center font-semibold"
-          data-autofocus
-          onClick={closeClearTonight}
-          data-testid="tonight-clear-cancel"
-        >
-          {t("tonight.clear_cancel")}
-        </button>
-        <button
-          type="button"
-          className="cell cell-tap w-full justify-center font-semibold text-[var(--destructive)]"
-          onClick={() => clearTonight()}
-          data-testid="tonight-clear-confirm"
-        >
-          {t("tonight.clear_confirm")}
-        </button>
-      </Group>
+      <ConfirmActions
+        label={t("tonight.clear_confirm")}
+        cancelLabel={t("tonight.clear_cancel")}
+        onConfirm={() => clearTonight()}
+        onCancel={closeClearTonight}
+        confirmTestId="tonight-clear-confirm"
+        cancelTestId="tonight-clear-cancel"
+        note={t("tonight.clear_footer", { name: name || t("booth.load.untitled") })}
+      />
     </Sheet>
   );
 }
