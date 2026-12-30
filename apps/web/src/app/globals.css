@@ -4463,3 +4463,16 @@ html:has([data-testid="now-view"]) .app-toast {
     color: #30d158;
   }
 }
+/* the guide's blocks (steps card, sign-in, Test connection, More options) never touch: 16 pt between them,
+   and the key field's Save keeps 16 pt off the bottom of its card */
+[data-testid^="guide-body-"] {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+[data-testid^="guide-body-"] > * {
+  margin-block: 0;
+}
+.kfield-wrap {
+  padding-bottom: 12px;
+}
