@@ -7,9 +7,9 @@ on:
       stage: { description: "SST stage", default: "production", required: true }
       commit: { description: "Commit SHA to deploy (default: branch head)", default: "", required: false }
       action:
-        description: "deploy, or remove (tears the stage down; type the stage name in confirm)"
+        description: "deploy, remove (tears the stage down), or cleanup (deletes what remove left: the stage's IAM roles and DynamoDB tables); type the stage name in confirm for remove and cleanup"
         type: choice
-        options: [deploy, remove]
+        options: [deploy, remove, cleanup]
         default: deploy
       confirm: { description: "For remove: the stage name again", default: "", required: false }
   # release-apps.yml deploys the web from the release commit, so web and apps share one version
@@ -56,8 +56,29 @@ jobs:
         run: |
           [ "$CONFIRM" = "$STAGE" ] || { echo "::error::type the stage name ($STAGE) in confirm to remove it"; exit 1; }
           TDJ_ALLOW_REMOVE=1 npx sst remove --stage "$STAGE"
+      - name: Clean up what remove left (IAM roles, DynamoDB tables)
+        if: ${{ inputs.action == 'cleanup' }}
+        env:
+          STAGE: ${{ inputs.stage }}
+          CONFIRM: ${{ inputs.confirm }}
+        run: |
+          set -euo pipefail
+          [ "$CONFIRM" = "$STAGE" ] || { echo "::error::type the stage name ($STAGE) in confirm to clean it up"; exit 1; }
+          # SST role names start with the app and stage, cut to 64 characters (tdj-production-… or produ-…)
+          SHORT=${STAGE:0:5}
+          ROLES=$(aws iam list-roles --query "Roles[?starts_with(RoleName, 'tdj-${STAGE}-') || starts_with(RoleName, '${SHORT}-Web')].RoleName" --output text)
+          for R in $ROLES; do
+            [ "$R" = "tdj-github-deploy" ] && continue
+            for P in $(aws iam list-attached-role-policies --role-name "$R" --query 'AttachedPolicies[].PolicyArn' --output text); do aws iam detach-role-policy --role-name "$R" --policy-arn "$P"; done
+            for P in $(aws iam list-role-policies --role-name "$R" --query 'PolicyNames[]' --output text); do aws iam delete-role-policy --role-name "$R" --policy-name "$P"; done
+            aws iam delete-role --role-name "$R" && echo "deleted role $R" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+          for T in $(aws dynamodb list-tables --query "TableNames[?starts_with(@, 'tdj-${STAGE}-')]" --output text); do
+            aws dynamodb delete-table --table-name "$T" >/dev/null && echo "deleted table $T" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+          echo "left: $(aws iam list-roles --query "length(Roles[?starts_with(RoleName, 'tdj-${STAGE}-') || starts_with(RoleName, '${SHORT}-Web')])" --output text) roles, $(aws dynamodb list-tables --query "length(TableNames[?starts_with(@, 'tdj-${STAGE}-')])" --output text) tables" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Deploy with SST
-        if: ${{ inputs.action != 'remove' }}
+        if: ${{ inputs.action == 'deploy' || inputs.action == '' }}
         run: npx sst deploy --stage ${{ inputs.stage || 'production' }}
         env:
           # Settings -> About and /api/version report this commit (the root package.json has the version)
@@ -83,8 +104,10 @@ jobs:
           PIPEDREAM_CLIENT_SECRET: ${{ secrets.PIPEDREAM_CLIENT_SECRET }}
           PIPEDREAM_ENVIRONMENT: ${{ vars.PIPEDREAM_ENVIRONMENT }}
       - name: Print URL
+        if: ${{ inputs.action == 'deploy' || inputs.action == '' }}
         run: cat .sst/outputs.json 2>/dev/null || true
       - name: Version check (/api/version)
+        if: ${{ inputs.action == 'deploy' || inputs.action == '' }}
         env:
           EXPECT: ${{ inputs.expect_version }}
         run: |
@@ -98,6 +121,7 @@ jobs:
       # unlock the in-app configuration. It lives in SSM as a SecureString, expires after a day, and is deleted the
       # moment a passphrase is chosen. Once a passphrase exists no new code is issued (the summary says so).
       - name: Owner setup code
+        if: ${{ inputs.action == 'deploy' || inputs.action == '' }}
         env:
           STAGE: ${{ inputs.stage || 'production' }}
         run: |
