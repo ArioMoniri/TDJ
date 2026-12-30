@@ -23,6 +23,8 @@
   background: var(--fill-4);
   color: var(--label);
   max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
 }
 .booth-out > .booth-out-word {
   letter-spacing: 0.04em;
@@ -976,9 +978,16 @@ html[data-booth] {
     --primary-w: 152px;
   }
 }
+/* 1.1.7: Fade and Crossfade stay on the narrower row as glyphs (iPad), their words in the hint and the name */
 @container strip (max-width: 900px) {
-  .booth-strip .booth-roomy-only {
+  .booth-strip .booth-strip-sep.booth-roomy-only {
     display: none;
+  }
+  .booth .booth-strip .booth-tbtn.booth-roomy-only > .booth-tbtn-l {
+    display: none;
+  }
+  .booth-strip .booth-tbtn.booth-roomy-only {
+    min-width: 44px;
   }
 }
 @container strip (max-width: 720px) {
@@ -3606,4 +3615,55 @@ html[data-booth]:has([data-testid="booth-empty"]) {
 }
 :root.power-saver .booth-floor-pop {
   animation: none;
+}
+
+/* 1.1.7: the master volume as one button below 1400 px (the fader shows from 1400); its popover grows from it */
+.booth-vol {
+  position: relative;
+  display: none;
+}
+@media (min-width: 600px) and (max-width: 1399px) {
+  .booth-vol {
+    display: inline-flex;
+  }
+}
+.booth-vol-pop {
+  position: fixed;
+  z-index: 70;
+  width: 260px;
+  translate: -50% calc(-100% - 10px);
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgb(var(--bg-cell));
+  border: var(--separator-w, 1px) solid var(--separator);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.28);
+  transform-origin: 50% 100%;
+  animation: booth-pop-in 240ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.booth-vol-pop .booth-fader {
+  display: flex !important;
+  width: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .booth-vol-pop {
+    animation: booth-fade-in 120ms linear;
+  }
+}
+:root.power-saver .booth-vol-pop {
+  animation: none;
+}
+
+/* 1.1.7: the Mix sheet's last footnote rests whole above the sheet's edge and the home indicator */
+[data-testid="booth-levels-sheet"] .sheet-body {
+  padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  scroll-padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+}
+/* (below 1400 px Fade and Crossfade are glyphs: their words were cut to "Crossfad" beside the Volume button) */
+@media (min-width: 600px) and (max-width: 1399px) {
+  .booth .booth-strip .booth-tbtn.booth-roomy-only > .booth-tbtn-l {
+    display: none;
+  }
+  .booth-strip .booth-tbtn.booth-roomy-only {
+    min-width: 44px;
+  }
 }

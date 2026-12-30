@@ -505,6 +505,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "booth.controlStrip.hold_after_this_song": "Bu şarkıdan sonra beklet",
   "booth.controlStrip.hold_after_this_song_it_finishes":
     "Bu şarkıdan sonra beklet: şarkı biter, sıradaki Çal'ı bekler (h)",
+  "booth.controlStrip.volume_short": "Ses",
   "booth.controlStrip.master_volume": "Ana ses",
   "booth.controlStrip.mix": "Miks",
   "booth.controlStrip.mix_levels_and_fades": "Miks: seviyeler ve geçişler",
@@ -700,7 +701,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
     "Her şarkının eşitlendiği seviye; böylece salonda ses hiç sıçramaz.",
   "booth.mix.tight": "Sıkı",
   "booth.music_folder": "Müzik klasörü",
-  "booth.nextCard.decoding": " · çözülüyor…",
+  "booth.nextCard.decoding": " · hazırlanıyor…",
   "booth.nextCard.end_of_the_night": "Gecenin sonu",
   "booth.nextCard.holds_before_this_tanda_birthday_vals": "bu tandadan önce bekler (doğum günü valsi)",
   "booth.nextCard.next": "Sıradaki",
@@ -780,8 +781,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "booth.media.cortina": "Kortina · tanda {tanda}/{tandas}",
   "booth.media.opening": "Açılış · {rhythm}",
   "booth.media.tanda": "Tanda {tanda}/{tandas} · {rhythm} · şarkı {k}/{n}",
-  "booth.nowCard.not_rehearsable_no_clip_of_the":
-    "{length} parça prova edilemiyor: Spotify kaydının klibi yok",
+  "booth.nowCard.not_rehearsable_no_clip_of_the": "{length} şarkı prova edilemiyor: Spotify'da klibi yok",
   "booth.nowCard.nothing_to_play_this_song_from": "Bu şarkıyı çalacak kaynak yok: atlandı",
   "booth.nowCard.now_playing": "Şimdi çalıyor",
   "booth.nowCard.of": "{p1}/{length}",

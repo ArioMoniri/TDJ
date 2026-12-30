@@ -338,6 +338,7 @@ export const en = {
   "booth.controlStrip.hold_after_this_song": "Hold after this song",
   "booth.controlStrip.hold_after_this_song_it_finishes":
     "Hold after this song: it finishes, the next one waits for Play (h)",
+  "booth.controlStrip.volume_short": "Volume",
   "booth.controlStrip.master_volume": "Master volume",
   "booth.controlStrip.mix": "Mix",
   "booth.controlStrip.mix_levels_and_fades": "Mix: levels and fades",

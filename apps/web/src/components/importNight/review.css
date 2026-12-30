@@ -44,7 +44,8 @@
   border-radius: 999px;
   white-space: nowrap;
 }
-@media (max-width: 1439.98px) {
+/* 1.1.7: by the row's own width, not the window's (an iPad landscape keeps the words, like the Mac) */
+@container booth-head (max-width: 799.98px) {
   .booth-head-row .booth-rules-btn {
     width: 44px;
     padding: 0;
