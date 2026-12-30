@@ -7,7 +7,6 @@ import { t } from "@/lib/i18n";
 import { useSaving } from "@/lib/power";
 import { useStore } from "@/lib/store";
 import { shouldShowWelcome, WELCOME_FORCE, WELCOME_SEEN } from "@/lib/welcome";
-import { GlassRefraction } from "./GlassRefraction";
 import { crackleBuffer } from "./Gramophone";
 import "./welcome.css";
 
@@ -244,14 +243,7 @@ function Stage({ onDone }: { onDone: () => void }) {
         <span className="welcome-beam welcome-beam-l" />
         <span className="welcome-beam welcome-beam-r" />
       </div>
-      <button
-        type="button"
-        className="welcome-skip glass"
-        onClick={leave}
-        data-fade
-        data-testid="welcome-skip"
-      >
-        <GlassRefraction mode="rim" />
+      <button type="button" className="welcome-skip" onClick={leave} data-fade data-testid="welcome-skip">
         {t("welcome.skip")}
       </button>
 
@@ -341,8 +333,15 @@ function Stage({ onDone }: { onDone: () => void }) {
                 rx="4"
                 fill="#E9C46A"
               />
-              {/* a generous invisible grab area round the head (≥ 44 px on screen) */}
-              <circle cx={PIVOT.x - 113} cy={PIVOT.y + 2} r="30" fill="transparent" />
+              {/* a generous invisible grab area round the head: r 36 of 400 units stays ≥ 44 px wide down to a 245 px stage (≈ 56 px on a 393 px phone) */}
+              <circle
+                cx={PIVOT.x - 113}
+                cy={PIVOT.y + 2}
+                r="36"
+                fill="transparent"
+                pointerEvents="all"
+                data-testid="welcome-needle-hit"
+              />
             </g>
           </svg>
         </div>

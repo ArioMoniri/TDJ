@@ -9,7 +9,7 @@ use std::sync::Mutex;
 pub const SERVICE: &str = "com.ariomoniri.tdj";
 
 /// Names the page may write: one model key per provider, the DJ's own Spotify Client ID and the DJ's own YouTube key
-/// (byo.rs). Spotify tokens and the Dropbox / Google refresh tokens are written by `net.rs` and `byo.rs` only.
+/// (byo.rs), and the two lyrics keys (lyrics_fetch). Spotify tokens and the Dropbox / Google refresh tokens are written by `net.rs` and `byo.rs` only.
 pub fn page_may_write(name: &str) -> bool {
     matches!(
         name,
@@ -19,6 +19,8 @@ pub fn page_may_write(name: &str) -> bool {
             | "ai.openrouter"
             | SPOTIFY_OWN_CLIENT
             | "byo.youtube"
+            | "lyrics.musixmatch"
+            | "lyrics.genius"
     )
 }
 

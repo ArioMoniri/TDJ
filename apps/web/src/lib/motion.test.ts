@@ -23,8 +23,8 @@ describe("menuPop", () => {
 });
 
 describe("press", () => {
-  it("3 % in 100 ms, back in 220 ms", () => {
-    expect(press).toEqual({ scale: 0.97, inMs: 100, outMs: 220 });
+  it("4 % in 80 ms, back in 250 ms", () => {
+    expect(press).toEqual({ scale: 0.96, inMs: 80, outMs: 250 });
   });
 });
 
@@ -73,5 +73,14 @@ describe("fromHistory", () => {
     expect(fromHistory(400)).toBe(true);
     expect(fromHistory(1500)).toBe(false);
     expect(fromHistory(Number.POSITIVE_INFINITY)).toBe(false);
+  });
+});
+
+describe("collapseOut", () => {
+  it("runs the delete at once where nothing may travel (no DOM)", async () => {
+    const { collapseOut } = await import("./motion");
+    let n = 0;
+    collapseOut(["a"], () => n++);
+    expect(n).toBe(1);
   });
 });

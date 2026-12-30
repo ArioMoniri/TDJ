@@ -42,6 +42,32 @@ export const useLyricsSources = create<LyricsSourcesState>()(
   ),
 );
 
+/** the Keychain entry of a lyrics source's key in the apps (src-tauri secrets.rs → page_may_write) */
+export const lyricsKeyName = (p: "musixmatch" | "genius") => `lyrics.${p}`;
+
+/**
+ * The apps keep a lyrics key in the Keychain and the page only the mark (lib/app/target.ts → KEYCHAIN_KEY), as for
+ * model keys: the native side puts the key in (src-tauri lyrics_fetch). "" removes it.
+ */
+export async function saveLyricsKey(p: "musixmatch" | "genius", value: string): Promise<void> {
+  const { invoke } = await import("./app/native");
+  const { KEYCHAIN_KEY } = await import("./app/target");
+  const v = value.trim();
+  if (v) await invoke("secret_set", { name: lyricsKeyName(p), value: v });
+  else await invoke("secret_delete", { name: lyricsKeyName(p) });
+  const st = useLyricsSources.getState();
+  st.set({ [p]: { ...st[p], key: v ? KEYCHAIN_KEY : "" } });
+}
+
+/** keys an older app build kept in the page's storage move to the Keychain (lib/app/boot.ts) */
+export async function secureLyricsKeys(): Promise<void> {
+  const { KEYCHAIN_KEY } = await import("./app/target");
+  for (const p of ["musixmatch", "genius"] as const) {
+    const k = useLyricsSources.getState()[p].key;
+    if (k && k !== KEYCHAIN_KEY) await saveLyricsKey(p, k).catch(() => {});
+  }
+}
+
 export interface LyricsCandidate {
   key: string;
   source: "lrclib" | "musixmatch" | "genius";

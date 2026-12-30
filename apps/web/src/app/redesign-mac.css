@@ -216,13 +216,18 @@
     width: 24px;
     height: 24px;
   }
+  /* gate 2026-12-30: a 44 px hit area round the 32 px glyph well (Apple's sidebar: compact paint, full-size target);
+     the hover fill is painted 32 × 32 in the middle, no extra element */
   .side-hide {
-    width: 32px;
-    height: 32px;
+    width: 44px;
+    height: 44px;
+    margin: -6px -6px -6px 0;
     border-radius: 8px;
+    background: no-repeat center / 32px 32px linear-gradient(transparent, transparent);
   }
   .side-hide:hover {
-    background: rgb(var(--text) / 0.06);
+    background-image: linear-gradient(rgb(var(--text) / 0.06), rgb(var(--text) / 0.06));
+    background-color: transparent;
     color: var(--label);
   }
   .side-search-field {
@@ -251,6 +256,23 @@
     height: 16px;
   }
   .side-row:not([aria-current="page"]):hover {
+    background: rgb(var(--text) / 0.055);
+  }
+  /* gate 2026-12-30: the destinations are 44 px targets (never overlapping); the
+     selection pill and the hover fill keep the source list's 30 px look, painted inset 7 px top and bottom */
+  .side-aside .side-row:not(.side-tanda) {
+    min-height: 44px;
+  }
+  .side-aside .side-row:not(.side-tanda) > .side-pill {
+    top: 7px;
+    bottom: 7px;
+  }
+  .side-aside .side-row:not(.side-tanda):not([aria-current="page"]):hover {
+    background:
+      no-repeat center / 100% calc(100% - 14px)
+      linear-gradient(rgb(var(--text) / 0.055), rgb(var(--text) / 0.055));
+  }
+  .side-recent .side-row:not([aria-current="page"]):hover {
     background: rgb(var(--text) / 0.055);
   }
   .side-row.side-tanda,
@@ -325,7 +347,9 @@
   /* (the button itself keeps the app's one press transition, redesign-motion.css §2: only the round control's
      painted disc needs its own) */
   :root:not([data-booth]) .toolbar-row .icon-btn:not(.icon-btn-bare)::before {
-    transition: background var(--dur-xs) var(--ease-settle);
+    transition:
+      background var(--dur-xs) var(--ease-settle),
+      scale var(--tap-out) var(--ease-release);
   }
   @media (hover: hover) and (pointer: fine) {
     :root:not([data-booth]) .toolbar-row .btn-ghost:not(:disabled):hover,
@@ -481,8 +505,10 @@
       outline: var(--focus-ring);
       outline-offset: -1px;
     }
+    /* gate 2026-12-30: the capsule stays 30 px, the field you click is 44 px (the input runs 7 px past it, unpainted) */
     .settings-search .search-field input {
-      min-height: 30px;
+      min-height: 44px;
+      margin-block: -7px;
       font-size: 13px;
     }
     .settings-search .search-field input:focus-visible {
@@ -506,7 +532,7 @@
     }
     .settings-nav-row {
       --tile: 22px;
-      min-height: 32px;
+      min-height: 44px;
       padding: 0 8px;
       gap: 8px;
       border-radius: 8px;

@@ -2,11 +2,22 @@ import type { ApiDeps } from "./deps";
 import { bad, bodyJson, jsonNoStore } from "./http";
 
 /**
+ * A request the app itself refused or could not make (lib/app/workerFetch.ts → DeviceNetError): 401 is the app's
+ * "no key saved for this source" (src-tauri lyrics_fetch), so the DJ is sent to the key; anything else (no
+ * connection, a timeout) is "couldn't reach", never "key rejected".
+ */
+export function deviceFailure(e: unknown): "key" | "error" {
+  const o = e as { device?: unknown; status?: unknown } | null;
+  return o && typeof o === "object" && o.device === true && o.status === 401 ? "key" : "error";
+}
+
+/**
  * POST /api/lyrics { provider, key, title, artist, durationSec? } — the opt-in lyrics sources with the DJ's own key
  * (Settings → Connections → Lyrics). Their APIs do not answer a browser (no CORS), so this passes one search
  * through: the key comes with the request and is used for that call only — never stored, never logged.
  * - musixmatch: the official API's matcher (its free tier gives part of the text, which says so); its copyright
  *   line and tracking pixel come back with the words, as its terms ask;
+ * In the apps the key is the Keychain's mark and the native side puts the DJ's key in (src-tauri lyrics_fetch).
  * - genius: the official search API, which gives songs and their page URLs only (credits and a link — the words
  *   are never fetched from its pages).
  */
@@ -91,7 +102,7 @@ export async function lyricsSource(req: Request, d: ApiDeps): Promise<Response> 
       return jsonNoStore({ state: "ok", hits });
     }
     return bad("unknown provider");
-  } catch {
-    return jsonNoStore({ state: "error" });
+  } catch (e) {
+    return jsonNoStore({ state: deviceFailure(e) });
   }
 }

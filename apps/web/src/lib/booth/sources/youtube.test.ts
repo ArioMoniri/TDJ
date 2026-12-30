@@ -100,7 +100,7 @@ describe("2026-11: YouTube in the Booth (the official IFrame player, visible)", 
     vi.useFakeTimers();
     const y = fakeYt();
     const a = new YoutubeAdapter({ factory: y.factory, matches, noVolume: true });
-    expect(a.capabilities).toEqual({ fade: false, volume: false, gain: false });
+    expect(a.capabilities).toEqual({ fade: false, volume: false, gain: false, instant: false });
     const { r, ev } = req(youtubeUri("dQw4w9WgXcQ"), { durationSec: 30, fadeInSec: 2, fadeOutSec: 4 });
     a.startItem(r);
     a.setMaster(0.3);
