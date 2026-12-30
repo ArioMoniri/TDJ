@@ -900,7 +900,7 @@ for (const [name, opts, o] of DEVICES) {
         const bb = (await pop.getByTestId(`set-1-menu-floor-${r}`).boundingBox())!;
         expect(bb.height).toBeGreaterThanOrEqual(43.5);
       }
-      await expect(pop.getByTestId("set-1-menu-floor-full")).toHaveText("Floor full ♥");
+      await expect(pop.getByTestId("set-1-menu-floor-full")).toHaveText("Floor full");
       if (SHOTS) await page.screenshot({ path: `${SHOTS}/tanda-head-${name}-floor-menu.png` });
       await pop.getByTestId("set-1-menu-floor-full").click();
       await expect(pop).toHaveCount(0);

@@ -100,6 +100,7 @@ import { parseCode } from "@/lib/sync/code";
 import { toast } from "@/lib/toast";
 import { ConnLogPanel } from "./ErrorSheet";
 import { ActionRow, FoldGroup, Group, Row, Tile } from "./Form";
+import { ModelRow } from "./ModelPicker";
 import { Sheet } from "./Sheet";
 import { Segmented } from "./ui";
 
@@ -751,6 +752,21 @@ function GuideSheet({
               );
             })}
           </ol>
+        </Group>
+      )}
+
+      {service === "ai" && g && steps.some((x) => x.action === "paste") && (
+        <Group footer={t("modelPicker.footer")} data-testid="guide-model">
+          <ModelRow
+            provider={aiProvider}
+            keyValue={keyOf(settings, aiProvider).key}
+            model={keyOf(settings, aiProvider).model}
+            onChoose={(m) =>
+              useStore.getState().setSettings(withKey(useStore.getState().settings, aiProvider, { model: m }))
+            }
+            fetchOnMount
+            id="guide-ai-model"
+          />
         </Group>
       )}
 

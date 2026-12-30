@@ -157,13 +157,20 @@ pub fn model_target(raw: &str, method: &str) -> Result<(Url, &'static str), NetE
         return Err(NetError::new("The app does not contact that site.", 403));
     };
     let path = url.path();
-    let ok = match provider {
-        "anthropic" => path == "/v1/messages",
-        "openai" => path == "/v1/chat/completions",
-        "openrouter" => path == "/api/v1/chat/completions",
-        _ => path.starts_with("/v1beta/models/") && path.ends_with(":generateContent"),
+    // a completion (POST), or the provider's list of models (GET, Settings → Model): nothing else
+    let ok = match (provider, method) {
+        ("anthropic", "POST") => path == "/v1/messages",
+        ("openai", "POST") => path == "/v1/chat/completions",
+        ("openrouter", "POST") => path == "/api/v1/chat/completions",
+        ("gemini", "POST") => {
+            path.starts_with("/v1beta/models/") && path.ends_with(":generateContent")
+        }
+        ("anthropic" | "openai", "GET") => path == "/v1/models",
+        ("openrouter", "GET") => path == "/api/v1/models",
+        ("gemini", "GET") => path == "/v1beta/models",
+        _ => false,
     };
-    if !ok || method != "POST" {
+    if !ok {
         return Err(NetError::new("Only a model completion is allowed.", 405));
     }
     Ok((url, provider))
@@ -218,29 +225,35 @@ pub async fn model_fetch(
     let method = req.method.as_deref().unwrap_or("POST").to_ascii_uppercase();
     let (url, _) = model_target(&req.url, &method)?;
     let mut b = client
-        .post(url)
+        .request(
+            if method == "GET" {
+                reqwest::Method::GET
+            } else {
+                reqwest::Method::POST
+            },
+            url,
+        )
         .timeout(MODEL_TIMEOUT)
         .header("user-agent", UA);
     for (k, v) in model_headers(provider, &req.headers, key) {
         b = b.header(k, v);
     }
-    let r = b
-        .body(req.body.unwrap_or_default())
-        .send()
-        .await
-        .map_err(|e| {
-            if e.is_timeout() {
-                NetError::new(
-                    "The model took too long; try again or ask a shorter question.",
-                    504,
-                )
-            } else {
-                NetError::new(
-                    "Can't reach the model provider. Check your connection.",
-                    502,
-                )
-            }
-        })?;
+    if method != "GET" {
+        b = b.body(req.body.unwrap_or_default());
+    }
+    let r = b.send().await.map_err(|e| {
+        if e.is_timeout() {
+            NetError::new(
+                "The model took too long; try again or ask a shorter question.",
+                504,
+            )
+        } else {
+            NetError::new(
+                "Can't reach the model provider. Check your connection.",
+                502,
+            )
+        }
+    })?;
     let status = r.status().as_u16();
     let mut headers = BTreeMap::new();
     for k in KEEP_MODEL_RESPONSE {
@@ -532,6 +545,49 @@ mod tests {
         assert!(t("https://u:p@api.anthropic.com/v1/messages").is_err());
         assert_eq!(
             model_target("https://api.anthropic.com/v1/messages", "GET")
+                .unwrap_err()
+                .status,
+            405
+        );
+    }
+
+    #[test]
+    fn model_lists_are_read_with_get_on_the_exact_path_only() {
+        let g = |u: &str| model_target(u, "GET").map(|(_, p)| p);
+        assert_eq!(
+            g("https://api.anthropic.com/v1/models?limit=1000"),
+            Ok("anthropic")
+        );
+        assert_eq!(g("https://api.openai.com/v1/models"), Ok("openai"));
+        assert_eq!(g("https://openrouter.ai/api/v1/models"), Ok("openrouter"));
+        assert_eq!(
+            g("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000"),
+            Ok("gemini")
+        );
+        assert_eq!(
+            g("https://api.openai.com/v1/models/gpt-6")
+                .unwrap_err()
+                .status,
+            405
+        );
+        assert_eq!(
+            g("https://api.openai.com/v1/files").unwrap_err().status,
+            405
+        );
+        assert_eq!(
+            g("https://api.openai.com/v1/chat/completions")
+                .unwrap_err()
+                .status,
+            405
+        );
+        assert_eq!(
+            model_target("https://api.openai.com/v1/models", "POST")
+                .unwrap_err()
+                .status,
+            405
+        );
+        assert_eq!(
+            model_target("https://api.openai.com/v1/models", "DELETE")
                 .unwrap_err()
                 .status,
             405
