@@ -232,6 +232,12 @@ export interface Slot {
   peak?: boolean;
 }
 
+/** 2026-12: one of the DJ's signals on a tanda's draw (Tanda.taste) */
+export interface TasteFactor {
+  kind: "learned" | "floor" | "rested";
+  factor: number;
+}
+
 export interface Tanda {
   index: number;
   rhythm: DanceRhythm;
@@ -261,6 +267,12 @@ export interface Tanda {
   note?: string;
   /** why the engine chose it (shown in the UI) */
   reason?: string;
+  /**
+   * 2026-12: which of the DJ's own signals moved this tanda's family in its slot, as the bounded factors the draw
+   * used (learned: the DJ's edits and rated nights; floor: dancer favourites and praise; rested: played in the last
+   * nights). Absent when none did. The "Why this tanda" line reads it.
+   */
+  taste?: TasteFactor[];
   /** reserved for the birthday vals (rules.birthdayValsAt) */
   birthday?: boolean;
   /** built for a planned peak slot (round 9) */

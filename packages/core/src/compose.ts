@@ -16,7 +16,7 @@ import { isDanceableSong, normTitle } from "./energy";
 import { asFavouriteTable, favouritesActive, withPraise } from "./favourites";
 import { withCortinaStarts } from "./hooks";
 import { familyBand, goldenClassOf, isColour, isGoldenNight } from "./knowledge";
-import { mergeLearned } from "./learn";
+import { mergeLearned, tastedBias, tasteOrchestras } from "./learn";
 import {
   COLOUR_ORCHESTRAS,
   CUMPARSITA_PREF,
@@ -582,14 +582,19 @@ function composeOnce(
   }
   // a night's mood for orchestras: every orchestra gets a seed-drawn 0.5–1.6 factor so twelve nights are twelve nights (round 9 widened it)
   const nightBias = new Map<string, number>();
-  for (const id of [...cat.profiles.keys()].sort()) nightBias.set(id, 0.5 + rng.next() * 1.1);
+  // 2026-12 (taste.test.ts): the DJ's own taste bounds the dice — a liked orchestra's mood never under ×1, an avoided
+  // one's never over ×0.85 (the rng draws stay the same, so a night without the DJ's memory is unchanged)
+  const taste = tasteOrchestras(o.learned);
+  for (const id of [...cat.profiles.keys()].sort())
+    nightBias.set(id, tastedBias(0.5 + rng.next() * 1.1, taste.get(id)));
   // tonight's canon (round 9): the night must carry ≥ 3 of the preferred families, but which ones it leans on is
   // drawn per seed (four of the seven), so twelve golden nights do not all open with Canaro–Maida
   // a DJ also leaves someone out: one of the second-rank regulars steps back tonight (×0.25), drawn per seed, so
   // twelve nights are not the same fifteen orchestras in a different order (round 9)
   // (a marathon needs everyone: nights of 5 h and more keep the full bench)
   const absentee = o.hours < 5 ? makeRng((seed ^ 0x27d4eb2f) >>> 0).pick(NIGHT_ABSENTEES) : undefined;
-  if (absentee && nightBias.has(absentee)) nightBias.set(absentee, (nightBias.get(absentee) ?? 1) * 0.25);
+  if (absentee && nightBias.has(absentee) && taste.get(absentee) !== "liked")
+    nightBias.set(absentee, (nightBias.get(absentee) ?? 1) * 0.25);
   const canonAll = o.preferFamilies ?? [];
   if (o.preferFamilies?.length) {
     const crng = makeRng((seed ^ 0x9e3779b9) >>> 0); // its own stream: the tanda draws of a seed stay what they were

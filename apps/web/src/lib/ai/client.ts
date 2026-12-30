@@ -1,5 +1,6 @@
 import { t } from "@/lib/i18n";
 import type { AcpConnection } from "./acp";
+import { chosenModel, readCache } from "./modelList";
 import type { AiProvider } from "./models";
 import { LlmError, type ModelReply, type Relay } from "./provider";
 import { providerFor } from "./providers";
@@ -21,7 +22,14 @@ export function aiHeaders(s: AiSettingsLike): Record<string, string> {
     "content-type": "application/json",
     "x-ai-provider": s.ai.provider,
     "x-ai-key": acp ? "" : s.ai.key,
-    "x-ai-model": acp ? "" : s.ai.model,
+    // a blank model: the default of the list this device last read (Settings → Model), else the server's default
+    "x-ai-model": acp
+      ? ""
+      : chosenModel(
+          s.ai.provider as Exclude<AiProvider, "acp">,
+          s.ai.model,
+          readCache(s.ai.provider as Exclude<AiProvider, "acp">),
+        ),
     "x-ai-workspace": acp ? "" : (s.ai.workspace ?? ""),
   };
 }

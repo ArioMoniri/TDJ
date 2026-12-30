@@ -157,13 +157,20 @@ pub fn model_target(raw: &str, method: &str) -> Result<(Url, &'static str), NetE
         return Err(NetError::new("The app does not contact that site.", 403));
     };
     let path = url.path();
-    let ok = match provider {
-        "anthropic" => path == "/v1/messages",
-        "openai" => path == "/v1/chat/completions",
-        "openrouter" => path == "/api/v1/chat/completions",
-        _ => path.starts_with("/v1beta/models/") && path.ends_with(":generateContent"),
+    // a completion (POST), or the provider's list of models (GET, Settings → Model): nothing else
+    let ok = match (provider, method) {
+        ("anthropic", "POST") => path == "/v1/messages",
+        ("openai", "POST") => path == "/v1/chat/completions",
+        ("openrouter", "POST") => path == "/api/v1/chat/completions",
+        ("gemini", "POST") => {
+            path.starts_with("/v1beta/models/") && path.ends_with(":generateContent")
+        }
+        ("anthropic" | "openai", "GET") => path == "/v1/models",
+        ("openrouter", "GET") => path == "/api/v1/models",
+        ("gemini", "GET") => path == "/v1beta/models",
+        _ => false,
     };
-    if !ok || method != "POST" {
+    if !ok {
         return Err(NetError::new("Only a model completion is allowed.", 405));
     }
     Ok((url, provider))
@@ -218,32 +225,152 @@ pub async fn model_fetch(
     let method = req.method.as_deref().unwrap_or("POST").to_ascii_uppercase();
     let (url, _) = model_target(&req.url, &method)?;
     let mut b = client
-        .post(url)
+        .request(
+            if method == "GET" {
+                reqwest::Method::GET
+            } else {
+                reqwest::Method::POST
+            },
+            url,
+        )
         .timeout(MODEL_TIMEOUT)
         .header("user-agent", UA);
     for (k, v) in model_headers(provider, &req.headers, key) {
         b = b.header(k, v);
     }
-    let r = b
-        .body(req.body.unwrap_or_default())
-        .send()
-        .await
-        .map_err(|e| {
-            if e.is_timeout() {
-                NetError::new(
-                    "The model took too long; try again or ask a shorter question.",
-                    504,
-                )
-            } else {
-                NetError::new(
-                    "Can't reach the model provider. Check your connection.",
-                    502,
-                )
-            }
-        })?;
+    if method != "GET" {
+        b = b.body(req.body.unwrap_or_default());
+    }
+    let r = b.send().await.map_err(|e| {
+        if e.is_timeout() {
+            NetError::new(
+                "The model took too long; try again or ask a shorter question.",
+                504,
+            )
+        } else {
+            NetError::new(
+                "Can't reach the model provider. Check your connection.",
+                502,
+            )
+        }
+    })?;
     let status = r.status().as_u16();
     let mut headers = BTreeMap::new();
     for k in KEEP_MODEL_RESPONSE {
+        if let Some(v) = r.headers().get(k).and_then(|v| v.to_str().ok()) {
+            headers.insert(k.to_string(), v.to_string());
+        }
+    }
+    let body = r.text().await.unwrap_or_default();
+    Ok(WireResponse {
+        status,
+        headers,
+        body,
+    })
+}
+
+// ---------------------------------------------------------------- lyrics_fetch
+
+/// The lyrics sources a DJ connects with their own key (Settings → Connections → Lyrics; apps/web/src/lib/api/lyrics.ts):
+/// the one request each makes, and nothing else. Their APIs answer no browser (no CORS), so the app makes the call.
+pub const LYRICS_HOSTS: [(&str, &str, &str); 2] = [
+    // Musixmatch's matcher: the words of one song, with its copyright line and tracking pixel
+    (
+        "api.musixmatch.com",
+        "musixmatch",
+        "/ws/1.1/matcher.lyrics.get",
+    ),
+    // Genius's search: songs and their page links (never the words)
+    ("api.genius.com", "genius", "/search"),
+];
+pub const LYRICS_TIMEOUT: Duration = Duration::from_secs(10);
+
+/// The lyrics source a request goes to (from its host, never from the page), or why it may not go.
+pub fn lyrics_target(raw: &str, method: &str) -> Result<(Url, &'static str), NetError> {
+    let url = Url::parse(raw).map_err(|_| NetError::new("Not a web address.", 400))?;
+    if url.scheme() != "https"
+        || !url.username().is_empty()
+        || url.password().is_some()
+        || url.port().is_some()
+    {
+        return Err(NetError::new("Only https lookups are allowed.", 400));
+    }
+    let host = url.host_str().unwrap_or_default();
+    let Some(&(_, provider, path)) = LYRICS_HOSTS.iter().find(|(h, _, _)| *h == host) else {
+        return Err(NetError::new("The app does not contact that site.", 403));
+    };
+    if method != "GET" || url.path() != path {
+        return Err(NetError::new("Only a lyrics search is allowed.", 405));
+    }
+    Ok((url, provider))
+}
+
+/// The Keychain entry of a lyrics source's key (apps/web/src/lib/lyricsSources.ts → saveLyricsKey).
+pub fn lyrics_key_name(provider: &str) -> String {
+    format!("lyrics.{provider}")
+}
+
+/// The request as it leaves the app: the page's `apikey` (a mark, or anything else) dropped and the DJ's key put
+/// where its source reads it, and the headers reduced to `accept`.
+pub fn lyrics_request(url: &Url, provider: &str, key: &str) -> (Url, Vec<(String, String)>) {
+    let mut out = url.clone();
+    let kept: Vec<(String, String)> = url
+        .query_pairs()
+        .filter(|(k, _)| k != "apikey" && k != "access_token")
+        .map(|(k, v)| (k.into_owned(), v.into_owned()))
+        .collect();
+    {
+        let mut q = out.query_pairs_mut();
+        q.clear();
+        for (k, v) in &kept {
+            q.append_pair(k, v);
+        }
+        if provider == "musixmatch" {
+            q.append_pair("apikey", key);
+        }
+    }
+    let mut headers = vec![("accept".to_string(), "application/json".to_string())];
+    if provider == "genius" {
+        headers.push(("authorization".into(), format!("Bearer {key}")));
+    }
+    (out, headers)
+}
+
+pub fn lyrics_label(provider: &str) -> &'static str {
+    if provider == "genius" {
+        "Genius"
+    } else {
+        "Musixmatch"
+    }
+}
+
+pub async fn lyrics_fetch(
+    client: &reqwest::Client,
+    req: WireRequest,
+    provider: &str,
+    key: &str,
+) -> Result<WireResponse, NetError> {
+    let method = req.method.as_deref().unwrap_or("GET").to_ascii_uppercase();
+    let (url, _) = lyrics_target(&req.url, &method)?;
+    let (url, headers) = lyrics_request(&url, provider, key);
+    let mut b = client
+        .get(url)
+        .timeout(LYRICS_TIMEOUT)
+        .header("user-agent", UA);
+    for (k, v) in headers {
+        b = b.header(k, v);
+    }
+    let who = lyrics_label(provider);
+    let r = b.send().await.map_err(|e| {
+        if e.is_timeout() {
+            NetError::new(format!("{who} took too long to answer."), 504)
+        } else {
+            NetError::new(format!("Can't reach {who}. Check your connection."), 503)
+        }
+    })?;
+    let status = r.status().as_u16();
+    let mut headers = BTreeMap::new();
+    for k in KEEP_RESPONSE {
         if let Some(v) = r.headers().get(k).and_then(|v| v.to_str().ok()) {
             headers.insert(k.to_string(), v.to_string());
         }
@@ -539,6 +666,49 @@ mod tests {
     }
 
     #[test]
+    fn model_lists_are_read_with_get_on_the_exact_path_only() {
+        let g = |u: &str| model_target(u, "GET").map(|(_, p)| p);
+        assert_eq!(
+            g("https://api.anthropic.com/v1/models?limit=1000"),
+            Ok("anthropic")
+        );
+        assert_eq!(g("https://api.openai.com/v1/models"), Ok("openai"));
+        assert_eq!(g("https://openrouter.ai/api/v1/models"), Ok("openrouter"));
+        assert_eq!(
+            g("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000"),
+            Ok("gemini")
+        );
+        assert_eq!(
+            g("https://api.openai.com/v1/models/gpt-6")
+                .unwrap_err()
+                .status,
+            405
+        );
+        assert_eq!(
+            g("https://api.openai.com/v1/files").unwrap_err().status,
+            405
+        );
+        assert_eq!(
+            g("https://api.openai.com/v1/chat/completions")
+                .unwrap_err()
+                .status,
+            405
+        );
+        assert_eq!(
+            model_target("https://api.openai.com/v1/models", "POST")
+                .unwrap_err()
+                .status,
+            405
+        );
+        assert_eq!(
+            model_target("https://api.openai.com/v1/models", "DELETE")
+                .unwrap_err()
+                .status,
+            405
+        );
+    }
+
+    #[test]
     fn the_key_replaces_the_pages_mark_where_its_provider_reads_it() {
         let page: BTreeMap<String, String> = [
             ("X-Api-Key", "keychain:"),
@@ -570,6 +740,94 @@ mod tests {
         assert_eq!(get(&g, "x-goog-api-key"), vec!["g-key"]);
         assert!(!g.iter().any(|(_, v)| v.contains("keychain:")));
         assert_eq!(key_name("openrouter"), "ai.openrouter");
+    }
+
+    #[test]
+    fn lyrics_reach_the_two_exact_searches_with_get_only() {
+        let t = |u: &str, m: &str| lyrics_target(u, m).map(|(_, p)| p);
+        assert_eq!(
+            t("https://api.musixmatch.com/ws/1.1/matcher.lyrics.get?q_track=A&q_artist=B&apikey=keychain%3A&format=json", "GET"),
+            Ok("musixmatch")
+        );
+        assert_eq!(
+            t("https://api.genius.com/search?q=A%20B", "GET"),
+            Ok("genius")
+        );
+        // other paths of the same APIs
+        for u in [
+            "https://api.musixmatch.com/ws/1.1/track.search?q=x",
+            "https://api.musixmatch.com/ws/1.1/track.lyrics.get?track_id=1",
+            "https://api.musixmatch.com/",
+            "https://api.genius.com/songs/1",
+            "https://api.genius.com/account",
+            "https://api.genius.com/search/extra",
+        ] {
+            assert_eq!(t(u, "GET").unwrap_err().status, 405, "{u}");
+        }
+        // only GET
+        for m in ["POST", "PUT", "DELETE", "HEAD"] {
+            assert_eq!(
+                t("https://api.genius.com/search?q=x", m)
+                    .unwrap_err()
+                    .status,
+                405
+            );
+        }
+        // hosts, schemes, ports and credentials
+        assert_eq!(
+            t("https://genius.com/search?q=x", "GET")
+                .unwrap_err()
+                .status,
+            403
+        );
+        assert_eq!(
+            t("https://api.genius.com.evil.org/search", "GET")
+                .unwrap_err()
+                .status,
+            403
+        );
+        assert_eq!(
+            t("https://api.deezer.com/search", "GET")
+                .unwrap_err()
+                .status,
+            403
+        );
+        assert!(t("http://api.genius.com/search?q=x", "GET").is_err());
+        assert!(t("https://api.genius.com:444/search?q=x", "GET").is_err());
+        assert!(t(
+            "https://u:p@api.musixmatch.com/ws/1.1/matcher.lyrics.get",
+            "GET"
+        )
+        .is_err());
+        // and the general lookup client still refuses them: a key never goes out without its own rules
+        assert!(allowed_fetch(
+            "https://api.musixmatch.com/ws/1.1/matcher.lyrics.get",
+            "GET"
+        )
+        .is_err());
+        assert!(allowed_fetch("https://api.genius.com/search?q=x", "GET").is_err());
+    }
+
+    #[test]
+    fn the_lyrics_key_comes_from_the_keychain_in_place_of_the_pages() {
+        let (u, _) = lyrics_target(
+            "https://api.musixmatch.com/ws/1.1/matcher.lyrics.get?q_track=A&apikey=keychain%3A&apikey=leak&format=json",
+            "GET",
+        )
+        .unwrap();
+        let (out, h) = lyrics_request(&u, "musixmatch", "mx-key");
+        let q: Vec<(String, String)> = out.query_pairs().into_owned().collect();
+        assert_eq!(q.iter().filter(|(k, _)| k == "apikey").count(), 1);
+        assert!(q.contains(&("apikey".into(), "mx-key".into())));
+        assert!(q.contains(&("q_track".into(), "A".into())));
+        assert!(!out.as_str().contains("keychain") && !out.as_str().contains("leak"));
+        assert!(!h.iter().any(|(k, _)| k == "authorization"));
+        let (g, _) =
+            lyrics_target("https://api.genius.com/search?q=A&access_token=leak", "GET").unwrap();
+        let (out, h) = lyrics_request(&g, "genius", "gn-key");
+        assert!(!out.as_str().contains("leak") && !out.as_str().contains("gn-key"));
+        assert!(h.contains(&("authorization".into(), "Bearer gn-key".into())));
+        assert_eq!(lyrics_key_name("genius"), "lyrics.genius");
     }
 
     #[test]

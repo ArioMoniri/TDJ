@@ -96,22 +96,33 @@ function surnameWords(name: string): string[] {
   return ["di", "de", "del", "d"].includes(prev) ? w.slice(-2) : w.slice(-1);
 }
 
-/** how well a record fits the side: the title, then the orchestra or singer in its artist line, then the length */
+/** a length further than this from the side's is another recording (or another cut): never this side */
+export const SIDE_DURATION_TOLERANCE_SEC = 25;
+
+/**
+ * How well a record fits the side, −1 when it is not this recording (2026-12, the owner: "lyrics are wrong"): the
+ * title must be the side's (accents, case, punctuation and a remaster gloss folded), the orchestra or the singer must
+ * stand in its artist line as whole words, and its length must be within the tolerance; then orchestra + singer
+ * outrank either alone, a close length and synced words count.
+ */
 export function scoreRecord(
   r: LrclibRecord,
-  s: Pick<Song, "title" | "orchestra" | "singer" | "durationSec">,
+  s: Pick<Song, "title" | "orchestra" | "singer" | "durationSec"> & { altTitles?: string[] },
 ) {
-  const t = fold(r.trackName.replace(/\s+-\s+.*$/, ""));
-  if (t !== fold(s.title)) return -1;
+  const keys = new Set(titlesOf(s).map(titleKey));
+  if (!keys.has(titleKey(r.trackName))) return -1;
   const artist = ` ${fold(r.artistName)} `;
-  const named = (n: string | null | undefined) =>
-    !!n && surnameWords(n).every((w) => artist.includes(` ${w} `) || artist.includes(w));
+  const named = (n: string | null | undefined) => {
+    const w = n ? surnameWords(n) : [];
+    return w.length > 0 && artist.includes(` ${w.join(" ")} `);
+  };
   let score = 0;
   if (named(s.orchestra)) score += 3;
   if (named(s.singer)) score += 2;
   if (score === 0) return -1;
   const d = r.duration && s.durationSec ? Math.abs(r.duration - s.durationSec) : null;
-  if (d !== null) score += d <= 3 ? 3 : d <= 10 ? 1 : d > 40 ? -2 : 0;
+  if (d !== null && d > SIDE_DURATION_TOLERANCE_SEC) return -1;
+  if (d !== null) score += d <= 3 ? 3 : d <= 10 ? 1 : 0;
   if (r.syncedLyrics) score += 2;
   else if (r.plainLyrics) score += 1;
   return score;
@@ -125,6 +136,7 @@ export function titleKey(title: string): string {
   return fold(
     title
       .replace(/\s+-\s+.*$/, "")
+      .replace(/\[[^\]]*\].*$/, "")
       .replace(/\s*[([][^)\]]*(remaster|versi[oó]n|version|live|en vivo|mono|stereo)[^)\]]*[)\]]/gi, ""),
   );
 }
@@ -178,7 +190,7 @@ export function workLyricsOf(w: { record: LrclibRecord; synced: boolean } | null
 /** the best record for the side among LRCLIB's answers, or null */
 export function pickRecord(
   rs: readonly LrclibRecord[],
-  s: Pick<Song, "title" | "orchestra" | "singer" | "durationSec">,
+  s: Pick<Song, "title" | "orchestra" | "singer" | "durationSec"> & { altTitles?: string[] },
 ): LrclibRecord | null {
   let best: LrclibRecord | null = null;
   let bs = 0;

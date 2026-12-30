@@ -216,13 +216,18 @@
     width: 24px;
     height: 24px;
   }
+  /* gate 2026-12-30: a 44 px hit area round the 32 px glyph well (Apple's sidebar: compact paint, full-size target);
+     the hover fill is painted 32 × 32 in the middle, no extra element */
   .side-hide {
-    width: 32px;
-    height: 32px;
+    width: 44px;
+    height: 44px;
+    margin: -6px -6px -6px 0;
     border-radius: 8px;
+    background: no-repeat center / 32px 32px linear-gradient(transparent, transparent);
   }
   .side-hide:hover {
-    background: rgb(var(--text) / 0.06);
+    background-image: linear-gradient(rgb(var(--text) / 0.06), rgb(var(--text) / 0.06));
+    background-color: transparent;
     color: var(--label);
   }
   .side-search-field {
@@ -251,6 +256,23 @@
     height: 16px;
   }
   .side-row:not([aria-current="page"]):hover {
+    background: rgb(var(--text) / 0.055);
+  }
+  /* gate 2026-12-30: the destinations are 44 px targets (never overlapping); the
+     selection pill and the hover fill keep the source list's 30 px look, painted inset 7 px top and bottom */
+  .side-aside .side-row:not(.side-tanda) {
+    min-height: 44px;
+  }
+  .side-aside .side-row:not(.side-tanda) > .side-pill {
+    top: 7px;
+    bottom: 7px;
+  }
+  .side-aside .side-row:not(.side-tanda):not([aria-current="page"]):hover {
+    background:
+      no-repeat center / 100% calc(100% - 14px)
+      linear-gradient(rgb(var(--text) / 0.055), rgb(var(--text) / 0.055));
+  }
+  .side-recent .side-row:not([aria-current="page"]):hover {
     background: rgb(var(--text) / 0.055);
   }
   .side-row.side-tanda,
@@ -378,6 +400,70 @@
   }
 }
 
+/* 2026-12 (the owner: "Regenerate on hover shows a raised box"): a Mac .btn is a 44 px box whose fill is clipped to
+   a 32 px padding box (redesign-glass.css), but the capsule's shadow and backdrop were drawn on the 44 px border box —
+   a second, larger outline that hover made obvious. The toolbar's glass secondary now paints its material on a
+   ::before inset to the drawn 32 px, as the round buttons do, so the shadow, blur and hover fill share one shape. */
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  :root:not([data-booth]) .toolbar-row .btn-ghost {
+    position: relative;
+    isolation: isolate;
+  }
+  :root:not([data-booth]) .toolbar-row .btn-ghost,
+  :root:not([data-booth]) .toolbar-row .btn-ghost:not(:disabled):hover {
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+  :root:not([data-booth]) .toolbar-row .btn-ghost::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: 8px;
+    background: var(--mac-capsule);
+    -webkit-backdrop-filter: blur(14px) saturate(180%);
+    backdrop-filter: blur(14px) saturate(180%);
+    box-shadow: var(--mac-capsule-shadow);
+    transition: background var(--dur-xs) var(--ease-settle);
+    pointer-events: none;
+  }
+  @supports (corner-shape: superellipse(1.5)) {
+    :root:not([data-booth]) .toolbar-row .btn-ghost::before {
+      corner-shape: superellipse(1.5);
+      border-radius: 10px;
+    }
+  }
+  :root:not([data-booth]) .toolbar-row .btn-ghost:not(:disabled):hover::before {
+    background: var(--mac-capsule-hover);
+  }
+  :root.reduce-glass:not([data-booth]) .toolbar-row .btn-ghost::before,
+  :root.power-saver:not([data-booth]) .toolbar-row .btn-ghost::before,
+  html:is([data-sidebar-animating], [data-sidebar-resizing]):not([data-booth])
+    .toolbar-row
+    .btn-ghost::before {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgb(var(--surface));
+  }
+}
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-transparency: reduce) {
+  :root:not([data-booth]) .toolbar-row .btn-ghost::before {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgb(var(--surface));
+  }
+}
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-contrast: more) {
+  :root:not([data-booth]) .toolbar-row .btn-ghost::before {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgb(var(--surface));
+    box-shadow: inset 0 0 0 1px var(--separator);
+  }
+}
+
 /* ───────────────────────── 3. Settings ───────────────────────── */
 
 /* the categories keep the selection's rounded fill at every size */
@@ -419,8 +505,10 @@
       outline: var(--focus-ring);
       outline-offset: -1px;
     }
+    /* gate 2026-12-30: the capsule stays 30 px, the field you click is 44 px (the input runs 7 px past it, unpainted) */
     .settings-search .search-field input {
-      min-height: 30px;
+      min-height: 44px;
+      margin-block: -7px;
       font-size: 13px;
     }
     .settings-search .search-field input:focus-visible {
@@ -444,7 +532,7 @@
     }
     .settings-nav-row {
       --tile: 22px;
-      min-height: 32px;
+      min-height: 44px;
       padding: 0 8px;
       gap: 8px;
       border-radius: 8px;

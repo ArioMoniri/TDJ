@@ -233,8 +233,9 @@ export function NowCard({
             data-hint={t("booth.nowCard.the_level_correction_that_keeps_every")}
           >
             {t("booth.nowCard.db", {
-              p1: current.gainDb > 0 ? "+" : "",
-              gainDb: current.gainDb.toFixed(1),
+              // a real minus sign (U+2212), never a hyphen
+              p1: current.gainDb > 0 ? "+" : current.gainDb < 0 ? "−" : "",
+              gainDb: Math.abs(current.gainDb).toFixed(1),
               p2: current.peakCapped ? t("booth.nowCard.peak_capped") : "",
               p3:
                 current.gainFrom === "prior"

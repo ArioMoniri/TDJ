@@ -161,8 +161,9 @@
   justify-items: center;
 }
 .welcome-title {
-  font: 600 clamp(28px, 4.6vw, 44px) / 1.1 var(--font-display, Georgia, serif);
-  letter-spacing: -0.01em;
+  /* the app's display face (the large titles' Inter), not a serif */
+  font: 700 clamp(28px, 4.6vw, 44px) / 1.1 var(--font-sans, system-ui);
+  letter-spacing: -0.022em;
   margin: 0;
 }
 .welcome-sub {
@@ -261,8 +262,10 @@
   }
 }
 
-/* the stage is always dark, whatever the app's theme: the Skip glass stays dark so its label reads */
-.welcome .welcome-skip.glass {
-  background-color: rgb(40 36 50 / 0.55);
+/* the stage is always dark, whatever the app's theme (deliberate: a darkened room before the night). Skip is a
+   solid dark capsule like "Sound off" (opaque, so it reads the same over the light app behind: ≥ 12:1) */
+.welcome .welcome-skip {
+  background-color: #24212c;
   color: #f6f1e8;
+  border: 1px solid rgb(246 241 232 / 0.12);
 }
