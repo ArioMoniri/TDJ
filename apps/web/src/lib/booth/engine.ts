@@ -694,7 +694,8 @@ export class BoothEngine {
     // the clock reads the target from here on: while the item is rebuilt and until its new clock gets there
     this.seekHold = { planIndex: c.planIndex, at: to };
     // 2026-11: Connect plays the new position with one play (no pause first: it would be a gap)
-    const instant = !!c.external && !this.externalFor(c.planIndex)?.capabilities.fade;
+    const caps = this.externalFor(c.planIndex)?.capabilities;
+    const instant = !!c.external && !!caps && (caps.instant ?? !caps.fade);
     this.cancelQueued();
     c.cancelled = true;
     c.interrupted = true;
@@ -763,7 +764,11 @@ export class BoothEngine {
     const c = this.current;
     if (!c?.external || c.kind === "break") return false;
     const a = this.externalFor(c.planIndex);
-    return !!a && !a.capabilities.fade && this.sources[target] === this.sources[c.planIndex];
+    return (
+      !!a &&
+      (a.capabilities.instant ?? !a.capabilities.fade) &&
+      this.sources[target] === this.sources[c.planIndex]
+    );
   }
   setStarting(on: boolean) {
     if (this.starting === on) return;
