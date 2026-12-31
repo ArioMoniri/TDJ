@@ -896,6 +896,15 @@ for (const [name, opts, o] of DEVICES) {
       const pb = (await pop.boundingBox())!;
       expect(pb.x).toBeGreaterThanOrEqual(0);
       expect(pb.x + pb.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+      // (the menu grows from its button: its rows are measured at rest, once that scale has settled)
+      await pop.evaluate((el) =>
+        Promise.all(
+          el
+            .getAnimations({ subtree: true })
+            .filter((a) => Number.isFinite(a.effect?.getComputedTiming().endTime))
+            .map((a) => a.finished.catch(() => {})),
+        ),
+      );
       for (const r of ["full", "ok", "emptied"]) {
         const bb = (await pop.getByTestId(`set-1-menu-floor-${r}`).boundingBox())!;
         expect(bb.height).toBeGreaterThanOrEqual(43.5);
