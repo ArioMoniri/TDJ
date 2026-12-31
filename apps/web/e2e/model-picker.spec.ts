@@ -56,6 +56,24 @@ async function mock(page: Page) {
 
 /** every visible control of the picker at least 44 px tall */
 async function targets(page: Page) {
+  // the sheet grows from its trigger (a scale): its controls are measured at rest, not mid-grow
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const sheet = document.querySelector('[data-testid="model-picker"]');
+        if (!sheet) return 0;
+        return document.getAnimations().filter((a) => {
+          const t = (a.effect as KeyframeEffect | null)?.target;
+          return (
+            a.playState === "running" &&
+            a.effect?.getTiming().iterations !== Infinity &&
+            !!t &&
+            (t.contains(sheet) || sheet.contains(t))
+          );
+        }).length;
+      }),
+    )
+    .toBe(0);
   const small = await page.evaluate(() => {
     const out: string[] = [];
     for (const el of document.querySelectorAll<HTMLElement>('[data-testid="model-picker"] button')) {

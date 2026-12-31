@@ -155,12 +155,17 @@ test("iPad landscape: the transport keeps one height, labels every control, and 
       .map((b) => ({
         name: (b.getAttribute("aria-label") ?? b.textContent ?? "").trim(),
         word: (b.innerText ?? "").trim(),
+        // 1.1.7 (8ff4ba3): below 1400 px Fade and Crossfade are glyphs ("Crossfad" was cut beside Volume): their
+        // words live in the accessible name and the hover hint
+        glyph: b.classList.contains("booth-roomy-only"),
+        hint: !!(b.closest("[data-hint]") || b.getAttribute("aria-description") || b.title),
       })),
   );
   expect(controls.length).toBeGreaterThan(5);
   for (const c of controls) {
     expect(c.name, JSON.stringify(c)).not.toBe("");
-    expect(c.word, JSON.stringify(c)).not.toBe("");
+    if (c.glyph) expect(c.hint, JSON.stringify(c)).toBe(true);
+    else expect(c.word, JSON.stringify(c)).not.toBe("");
   }
   // the set list scrolls fully above the transport
   await page.evaluate(() => {
