@@ -75,6 +75,9 @@ body:has(.dna-overlay) .z-50:has(> [data-testid="sides-sheet"]) {
 /* 2026-11: sheets (z-50), menus and toasts open over Now playing — Song info stacks above it, the view stays */
 .now-view {
   z-index: 49;
+  /* rg12: the backdrop bleeds 12% past each edge (.now-bg inset -12%): clipped, so the view never scrolls sideways
+     (1613 px of content in a 1440 px window); clip, not hidden, makes no scroll box of the view */
+  overflow-x: clip;
 }
 .dna-overlay-bar,
 .now-view-bar {
@@ -1053,6 +1056,8 @@ html:has(.dna-overlay) #tdj-youtube-dock {
    step dimmer. The dancers' card reads as a grouped list: the place in the tanda with a segmented stage track, the
    facts as quiet rows, the night as a thin scrubber with tanda ticks, and Up Next as a row with its small artwork. */
 .now-view-v3 .now-bg {
+  /* rg12: no sideways bleed (the -12% inset made the view 1613 px wide in a 1440 px window); the gradient needs none */
+  inset: -12% 0;
   background:
     radial-gradient(120% 70% at 50% 0%, rgb(var(--now-art, var(--bg-grouped)) / 0.55), transparent 70%),
     linear-gradient(180deg, rgb(var(--now-art, var(--bg-grouped)) / 0.28), transparent 60%);

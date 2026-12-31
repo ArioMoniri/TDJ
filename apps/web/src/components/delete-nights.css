@@ -241,3 +241,14 @@ li.side-recent > span:not(.side-recent-more) {
   min-width: 0;
   width: min(250px, calc(var(--sidebar-w) - 24px));
 }
+/* rg12 (design gate: "Reopen in Comp…" cut at 216 px): the sidebar's night menus keep the row's width but give the
+   words the room — a 12 px inset and an 8 px gap before the trailing glyph, and as wide as the sidebar panel allows (its inset edge) */
+.menu[data-testid="sidebar-row-menu"],
+.menu[data-testid="sidebar-tonight-menu"] {
+  width: min(260px, calc(var(--sidebar-w) - 20px));
+}
+.menu[data-testid="sidebar-row-menu"] .menu-item,
+.menu[data-testid="sidebar-tonight-menu"] .menu-item {
+  gap: 8px;
+  padding-inline: 12px 10px;
+}

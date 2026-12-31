@@ -421,7 +421,10 @@
   font-weight: 600;
 }
 .trx-presets > button:disabled {
-  opacity: 0.35;
+  /* rg12: opacity 0.35 read 2.85:1 in dark; the disabled token is ≥ 3:1 on the tile in both themes */
+  opacity: 1;
+  color: var(--trx-disabled);
+  border-color: var(--trx-disabled);
 }
 .trx-warn {
   display: flex;
@@ -1194,4 +1197,9 @@ html.dark .trx.trx {
 }
 .trx .trx-top .trx-save:not(:disabled):hover {
   background: var(--fill-4);
+}
+
+/* rg12: Audition takes the 10 px radius of the editor's other buttons (it was the one pill) */
+.trx .trx-toolbar .trx-play {
+  border-radius: 10px;
 }
