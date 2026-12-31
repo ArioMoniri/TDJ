@@ -86,7 +86,8 @@ export function FeedbackBar({
         <Tip text={t("feedbackBar.say_in_your_own_words_what")} className="min-w-0 flex-1">
           <input
             id="tell-dj"
-            className="field w-full min-w-0"
+            // (DJ round 2: the text and the placeholder sit inside the field, never against its edge)
+            className="field field-standalone min-h-11 w-full min-w-0 px-3"
             placeholder={t("feedbackBar.tell_the_dj_warmer_start_more")}
             value={text}
             onChange={(e) => setText(e.target.value)}

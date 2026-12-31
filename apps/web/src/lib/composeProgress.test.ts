@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { COMPOSE_STEPS, composeStep, DEFAULT_COMPOSE_MS, expectedComposeMs } from "./composeProgress";
+import {
+  COMPOSE_STEPS,
+  composeStep,
+  DEFAULT_COMPOSE_MS,
+  expectedComposeMs,
+  startsFrom,
+} from "./composeProgress";
 
 describe("compose progress (wave 2, item 5)", () => {
   it("names the engine's four stages in the DJ's words", () => {
@@ -20,7 +26,15 @@ describe("compose progress (wave 2, item 5)", () => {
     expect(composeStep(30_000, 10_000).share).toBeLessThan(0.96);
     expect(composeStep(30_000, 10_000).share).toBeGreaterThan(0.9);
   });
-  it("without a measurement (no storage in node) it expects the default", () => {
-    expect(expectedComposeMs()).toBe(DEFAULT_COMPOSE_MS);
+  it("without a measurement (no storage in node) it claims no estimate (DJ round 2)", () => {
+    expect(expectedComposeMs()).toBeNull();
+    expect(DEFAULT_COMPOSE_MS).toBeGreaterThan(0);
+  });
+  it("steps follow the engine's measured stages", () => {
+    const starts = startsFrom({ choosing: 0, ordering: 2000, cortinas: 2200, checking: 2400 }, 4000);
+    expect(starts).toEqual([0, 0.5, 0.55, 0.6]);
+    expect(composeStep(1900, 4000, starts).step).toBe(0);
+    expect(composeStep(2100, 4000, starts).step).toBe(1);
+    expect(composeStep(2500, 4000, starts).step).toBe(3);
   });
 });
