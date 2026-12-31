@@ -6521,6 +6521,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
     "Prova süreleri: her şarkı 30 sn'lik klibiyle sayılır. Asıl gecede değişiklik şarkıların tam uzunluklarıyla yapılır.",
   "booth.qa.end_at_preview": "Önizle",
   "booth.qa.opening_rehearsal": "Açılış — gecede çalar (provada atlanır: 30 sn'lik klip yok)",
+  "booth.qa.opening_rehearsal_short": "Açılış gecede çalar (provada klip yok)",
   "booth.fade.cancel_short": "İptal · {sec} sn",
   "adapt.none": "Sıradaki yerler için daha iyi bir tanda yok — plan aynen kalıyor",
   // QA 2026-11: the Booth's fix pass
@@ -7026,6 +7027,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "nights.replaced": "Artık Kabinde: {name}",
   "nights.renamed": "Yeni adı: “{title}”",
   "nights.rename_footer": "Yeni ad Geçmiş'te, Gece oluştur'da ve Kabin'de görünür.",
+  "nights.rename_open_in_compose": "Bu, Gece oluştur'da açık olan gece: oradaki başlığı da değişir.",
   "nights.actions": "Gece işlemleri",
   "nights.actions_of": "{title}: işlemler",
   "nights.play_ask_title": "Başka bir gece çalıyor",

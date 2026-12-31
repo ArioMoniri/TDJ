@@ -3700,3 +3700,13 @@ html[data-booth]:has([data-testid="booth-empty"]) {
     min-width: 44px;
   }
 }
+
+/* DJ round 3 (N10): a side the night will pass over ("No clip" in a rehearsal, "No source" on the night) says so in its
+   own tag at the end of the orchestra line — never the tail of a line that is cut */
+.booth-row-flag {
+  border-radius: 999px;
+  padding: 0 6px;
+  background: color-mix(in oklab, var(--label-2) 16%, transparent);
+  color: var(--label-1, inherit);
+  white-space: nowrap;
+}

@@ -219,6 +219,22 @@ describe("floorOf in a rehearsal (DJ round 2, F2/F20): the clip's clock, never t
     expect(f.closingAtSec).toBe(8 * 30);
     expect(f.tandaEndSec).toBe(30 + 30 + 30 + 0 + 30);
   });
+  it("DJ round 3 (N10): the tanda's last song without a clip is not promised — song 3 of 3 is the last, the cortina follows", () => {
+    // tanda 1 is items 1..4; item 4 (the fourth song) has no clip in the rehearsal
+    const sources = plan.items.map((_, i) => (i === 4 ? "missing" : "preview"));
+    const f = floorOf(booth(3, { position: 0, rehearsal: true, sources }), 1000);
+    expect(f.k).toBe(2);
+    expect(f.n).toBe(3);
+    expect(f.stage).toBe("last");
+    expect(floorPlace(f).follows).toBe("cortina");
+    expect(f.follows).toBe("cortina");
+  });
+  it("a song with no clip in the middle of the tanda is passed over in the count", () => {
+    const sources = plan.items.map((_, i) => (i === 2 ? "missing" : "preview"));
+    const f = floorOf(booth(3, { position: 0, rehearsal: true, sources }), 1000);
+    expect([f.k, f.n]).toEqual([1, 3]);
+    expect(f.follows).toBe("song");
+  });
   it("one preview in a full-track night is capped alone; the real night keeps its planned lengths", () => {
     const sources = plan.items.map((_, i) => (i === 2 ? "preview" : "file"));
     expect(floorOf(booth(2, { sources }), 1000).lengthSec).toBe(30);

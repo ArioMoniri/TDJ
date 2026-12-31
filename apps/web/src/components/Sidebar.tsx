@@ -649,7 +649,12 @@ export function Sidebar() {
                         <span className="min-w-0 flex-1">
                           <span className="block min-w-0" lang="es">
                             <span className="sr-only">{tx("sidebar.tanda", { p1: i + 1 })} </span>
-                            <FitText text={orchestraName({ orchestra: t.orchestra, singer: t.singer })} />
+                            {/* DJ round 3 (N11, iPad: "ango · Vocal & instrum" caught mid-slide): a dense list rests on its ellipsis on a
+                                touch screen; a tap or focus still reveals the rest */}
+                            <FitText
+                              text={orchestraName({ orchestra: t.orchestra, singer: t.singer })}
+                              touchCycle={false}
+                            />
                           </span>
                           {/* 2026-11: the tanda's type in words (rhythm, vocal or instrumental) */}
                           <span className="side-tanda-type block min-w-0" data-rhythm={t.rhythm}>
@@ -660,6 +665,7 @@ export function Sidebar() {
                                 singer: t.singer,
                                 songs: t.songs,
                               })}
+                              touchCycle={false}
                             />
                           </span>
                         </span>

@@ -190,6 +190,27 @@ export function canRename(id: string): boolean {
   return !!e && !isFeaturedEntry(e);
 }
 
+/**
+ * DJ round 3 (N7): whether this History entry IS the night open in Compose — then a rename renames that night too,
+ * and the rename sheet says so before it happens. The open night is this entry's when it is Tonight's entry, or when
+ * no other entry holds that night id.
+ */
+export function opensInCompose(entryId: string): boolean {
+  const e = useStore.getState().history.find((h) => h.id === entryId);
+  return !!e && useStore.getState().playlist?.id === e.playlist.id && holdsOpenNight(entryId);
+}
+function holdsOpenNight(entryId: string): boolean {
+  const st = useStore.getState();
+  const e = st.history.find((h) => h.id === entryId);
+  if (!e) return false;
+  const nightId = e.playlist.id;
+  const current = (st as { currentEntry?: string | null }).currentEntry ?? null;
+  const shared = st.history.some((h) => h.id !== entryId && h.playlist.id === nightId);
+  return (
+    current === entryId || (!shared && !st.history.some((h) => h.id === current && h.playlist.id === nightId))
+  );
+}
+
 function applyName(entryId: string, title: string, name: string) {
   const st = useStore.getState();
   const e = st.history.find((h) => h.id === entryId);
@@ -199,12 +220,7 @@ function applyName(entryId: string, title: string, name: string) {
   // the night open in Compose and in the Booth carries the new name too — only when it IS this entry's night: DJ
   // round 2 (F11), a Recent night saved from the same night (the same night id) renamed Tonight silently. The open
   // night is this entry's when it is Tonight's entry, or when no other entry holds that night id.
-  const current = (st as { currentEntry?: string | null }).currentEntry ?? null;
-  const shared = st.history.some((h) => h.id !== entryId && h.playlist.id === nightId);
-  const ours =
-    current === entryId ||
-    (!shared && !st.history.some((h) => h.id === current && h.playlist.id === nightId));
-  if (!ours) return;
+  if (!holdsOpenNight(entryId)) return;
   const open = useStore.getState().playlist;
   if (open?.id === nightId && open.name !== name) useStore.getState().setPlaylist({ ...open, name });
   const b = booth();

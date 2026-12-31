@@ -6305,6 +6305,7 @@ export const en = {
     "Rehearsal times: every song counts as its 30 s clip. On the real night the change uses the songs' full lengths.",
   "booth.qa.end_at_preview": "Preview",
   "booth.qa.opening_rehearsal": "Opening — plays on the night (skipped in the rehearsal: no 30 s clip)",
+  "booth.qa.opening_rehearsal_short": "Opening plays on the night (no clip to rehearse)",
   "booth.fade.cancel_short": "Cancel · {sec} s",
   "adapt.none": "No better tanda for the next slots — keeping the plan",
   // QA 2026-11: the Booth's fix pass
@@ -6808,6 +6809,7 @@ export const en = {
   "nights.replaced": "Now in the Booth: {name}",
   "nights.renamed": "Renamed “{title}”",
   "nights.rename_footer": "The new name shows in History, Compose and the Booth.",
+  "nights.rename_open_in_compose": "This is the night open in Compose: its title there changes too.",
   "nights.actions": "Night actions",
   "nights.actions_of": "{title}: actions",
   "nights.play_ask_title": "Another night is playing",

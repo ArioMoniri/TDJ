@@ -2,7 +2,14 @@
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { t } from "@/lib/i18n";
-import { cancelPlayAsk, confirmPlayAsk, renameNight, usePlayAsk, useRenameAsk } from "@/lib/nightActions";
+import {
+  cancelPlayAsk,
+  confirmPlayAsk,
+  opensInCompose,
+  renameNight,
+  usePlayAsk,
+  useRenameAsk,
+} from "@/lib/nightActions";
 import { useStore } from "@/lib/store";
 import { clearTonight, closeClearTonight, useTonightClear, useTonightExport } from "@/lib/tonight";
 import { ConfirmActions } from "./ConfirmActions";
@@ -61,6 +68,8 @@ function RenameSheet() {
   const id = useRenameAsk((s) => s.id);
   const entry = useStore((s) => (id ? s.history.find((h) => h.id === id) : undefined));
   const [draft, setDraft] = useState("");
+  // DJ round 3 (N7): renaming the entry that IS the night open in Compose renames that night too — said here, first
+  const openNight = useStore((s) => (id && s.playlist ? opensInCompose(id) : false));
   useEffect(() => {
     if (entry) setDraft(entry.title);
   }, [entry]);
@@ -79,7 +88,15 @@ function RenameSheet() {
       detents={["medium"]}
       testId="rename-night"
     >
-      <Group footer={t("nights.rename_footer")}>
+      <Group
+        footer={
+          openNight ? (
+            <span data-testid="rename-night-open">{t("nights.rename_open_in_compose")}</span>
+          ) : (
+            t("nights.rename_footer")
+          )
+        }
+      >
         <label htmlFor="rename-night-field" className="cell">
           <span className="sr-only">{t("history.name")}</span>
           <input

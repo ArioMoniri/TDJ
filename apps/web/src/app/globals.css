@@ -4389,9 +4389,14 @@ html:has([data-testid="now-view"]) .app-toast {
   gap: 4px;
 }
 .err-log-body {
+  padding-bottom: 12px;
+
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+[data-testid="conn-log-copy"] {
+  scroll-margin-bottom: 24px;
 }
 .err-log pre {
   max-height: 220px;

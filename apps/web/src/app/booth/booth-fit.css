@@ -274,3 +274,32 @@ html[data-booth] .booth .booth-strip .booth-fadebtn[aria-disabled="true"] {
     }
   }
 }
+
+/* DJ round 3 (N9): the opening note right after Start (lib/toast.ts toastTitleRow) is one short line on the page's
+   title row — between the large title and the Night button, never over the header pills (iPad) nor Up next (phone) */
+html[data-booth] .app-toast[data-place="title-row"] {
+  top: calc(var(--chrome-top, 0px) + 0.5rem);
+  bottom: auto;
+  left: 1rem;
+  right: 8.5rem;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+}
+@media (min-width: 600px) {
+  html[data-booth] .app-toast[data-place="title-row"] {
+    top: calc(var(--chrome-top, 0px) + 0.4rem);
+    left: 11rem;
+    right: 10rem;
+    width: max-content;
+    max-width: calc(100vw - 21rem);
+    margin: 0 auto;
+  }
+}
+@media (min-width: 900px) {
+  html[data-booth] .app-toast[data-place="title-row"] {
+    left: calc(var(--sidebar-w, 0px) + 11rem);
+    max-width: calc(100vw - var(--sidebar-w, 0px) - 21rem);
+  }
+}

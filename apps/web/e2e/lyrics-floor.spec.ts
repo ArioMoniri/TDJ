@@ -376,7 +376,16 @@ test("the Floor screen: opened from the Booth, it follows the night (Song k of n
   ]);
   await screen.waitForLoadState();
   await expect(screen.getByTestId("floor-screen")).toBeVisible();
-  await expect(screen.getByTestId("floor-song-of")).toHaveText("Song 1 of 4", { timeout: 15000 });
+  // DJ round 3 (N10): the tanda's count is the songs that will play (a side with no clip tonight is not promised)
+  const n = await booth(page, (b) => {
+    const s = b.getState();
+    const t = s.plan.items.find((x: { kind: string }) => x.kind === "track").tanda;
+    return s.plan.items.filter(
+      (x: { kind: string; tanda: number }, i: number) =>
+        x.kind === "track" && x.tanda === t && s.sources[i] !== "missing",
+    ).length;
+  });
+  await expect(screen.getByTestId("floor-song-of")).toHaveText(`Song 1 of ${n}`, { timeout: 15000 });
   await expect(screen.getByTestId("floor-strip")).toHaveAttribute("data-stage", "invite");
   // (final QA) every stage pill's word meets WCAG AA on its own pill; the song playing now stands out (solid fill)
   await screen.waitForTimeout(800);
@@ -413,11 +422,11 @@ test("the Floor screen: opened from the Booth, it follows the night (Song k of n
   for (const p of pills.filter((x) => !x.on)) expect(on.bgL).toBeGreaterThan(p.bgL * 4);
   // Next in the Booth: the screen follows within a second
   await booth(page, (b) => b.getState().nextNow());
-  await expect(screen.getByTestId("floor-song-of")).toHaveText("Song 2 of 4", { timeout: 5000 });
+  await expect(screen.getByTestId("floor-song-of")).toHaveText(`Song 2 of ${n}`, { timeout: 5000 });
   await expect(screen.getByTestId("floor-advice")).toHaveText("A good time to start dancing");
   // (2026-11 redesign) the title, what comes next and the time left in the tanda
   await expect(screen.getByTestId("floor-title")).not.toBeEmpty();
-  await expect(screen.getByTestId("floor-then")).toHaveText("Next: song 3 of 4");
+  await expect(screen.getByTestId("floor-then")).toHaveText(`Next: song 3 of ${n}`);
   await expect(screen.getByTestId("floor-tanda-left")).toContainText("left in this tanda");
   // the cortina: change partners, the next tanda and its countdown
   await booth(page, (b) => {
@@ -458,9 +467,18 @@ test("the Floor screen on another device follows the room's booth", async ({ bro
   const tv = await browser.newContext({ viewport: { width: 1280, height: 720 } });
   const screen = await tv.newPage();
   await screen.goto(`${baseURL}/screen?room=${code}`);
-  await expect(screen.getByTestId("floor-song-of")).toHaveText("Song 1 of 4", { timeout: 20000 });
+  // DJ round 3 (N10): the tanda's count is the songs that will play (a side with no clip tonight is not promised)
+  const n = await booth(page, (b) => {
+    const s = b.getState();
+    const t = s.plan.items.find((x: { kind: string }) => x.kind === "track").tanda;
+    return s.plan.items.filter(
+      (x: { kind: string; tanda: number }, i: number) =>
+        x.kind === "track" && x.tanda === t && s.sources[i] !== "missing",
+    ).length;
+  });
+  await expect(screen.getByTestId("floor-song-of")).toHaveText(`Song 1 of ${n}`, { timeout: 20000 });
   await booth(page, (b) => b.getState().nextNow());
-  await expect(screen.getByTestId("floor-song-of")).toHaveText("Song 2 of 4", { timeout: 8000 });
+  await expect(screen.getByTestId("floor-song-of")).toHaveText(`Song 2 of ${n}`, { timeout: 8000 });
   await dj.close();
   await tv.close();
 });

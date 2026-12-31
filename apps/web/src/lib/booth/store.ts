@@ -1858,6 +1858,14 @@ function onEngineEvent(e: EngineEvent) {
     void persistNight();
   } else if (e.type === "item") {
     syncNowPlaying(e.planIndex);
+    // (N10: a side marked "No clip" ahead that played after all gets its source back on the screens)
+    const was = useBooth.getState().sources;
+    const real = engine?.sources?.[e.planIndex];
+    if (was[e.planIndex] === "missing" && real && real !== "missing") {
+      const back = was.slice();
+      back[e.planIndex] = real;
+      useBooth.setState({ sources: back });
+    }
     useBooth.setState({
       current: engine?.current ? { ...engine.current } : null,
       planIndex: e.planIndex,
@@ -1893,6 +1901,15 @@ function onEngineEvent(e: EngineEvent) {
           ? tx("booth.store.birthday_vals_the_next_vals_tanda")
           : tx("booth.store.the_next_tanda_is_not_a"),
     });
+  } else if (e.type === "unprepared") {
+    // DJ round 3 (N10): a rehearsal side whose clip could not be fetched ahead is marked "No clip" before it is
+    // reached, so the set list, Up next and the Floor name what will actually play (display only)
+    const s = useBooth.getState();
+    if (s.rehearsal && s.sources[e.planIndex] !== undefined && s.sources[e.planIndex] !== "missing") {
+      const next = s.sources.slice();
+      next[e.planIndex] = "missing";
+      useBooth.setState({ sources: next });
+    }
   } else if (e.type === "decoding") {
     useBooth.setState({ decoding: e.busy ? e.planIndex : null });
   } else if (e.type === "starting") {

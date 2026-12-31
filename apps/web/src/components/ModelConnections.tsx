@@ -92,14 +92,25 @@ function ModelRow({
             <span className="min-w-0 break-words">{probe && probe.state !== "busy" ? probe.text : sub}</span>
           </span>
         </span>
-        <span className="grid h-5 w-5 shrink-0 place-items-center">
-          {active && (
-            <Check
-              size={18}
-              strokeWidth={2.5}
-              className="text-[var(--tint)]"
-              aria-label={t("modelConnections.in_use")}
-            />
+        <span className="grid h-5 min-w-5 shrink-0 place-items-center">
+          {/* DJ round 3 (N4): beside a key whose last test failed the "in use" mark is no green-looking check — it
+              says "In use" in plain grey, the row's own line says why it fails */}
+          {active && probe?.state === "fail" ? (
+            <span
+              className="text-caption1 whitespace-nowrap text-[var(--label-2)]"
+              data-testid={`${id}-in-use`}
+            >
+              {t("modelConnections.in_use")}
+            </span>
+          ) : (
+            active && (
+              <Check
+                size={18}
+                strokeWidth={2.5}
+                className="text-[var(--tint)]"
+                aria-label={t("modelConnections.in_use")}
+              />
+            )
           )}
         </span>
       </button>

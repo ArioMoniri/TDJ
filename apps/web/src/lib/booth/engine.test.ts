@@ -1272,6 +1272,36 @@ describe("wave 2: a skipped tanda leaves the plan; a missing item is explained",
     );
     expect(b?.text).not.toMatch(/\(skipped\)|No source/);
   });
+  it("DJ round 3 (N10): a side whose prefetch fails is said at once (an `unprepared` event), its fate unchanged until reached", async () => {
+    const plan = build(set());
+    const events: EngineEvent[] = [];
+    const base = fakeAdapter();
+    const badId = plan.items[2]!.id;
+    const adapter: SourceAdapter = {
+      ...base,
+      async prepare(item, ent) {
+        if (item.id === badId) throw new Error("No source");
+        return base.prepare(item, ent);
+      },
+    };
+    const e = new BoothEngine(ctx, {
+      adapters: [adapter],
+      onEvent: (ev) => events.push(ev),
+      now: () => 1_000_000,
+    });
+    e.load(
+      plan,
+      plan.items.map(() => null),
+      plan.items.map(() => "file"),
+    );
+    await e.start();
+    await e.play();
+    await flush();
+    await flush();
+    expect(events.some((x) => x.type === "unprepared" && x.planIndex === 2)).toBe(true);
+    // display only: the engine's own skip list is not touched by the early word
+    expect(e.skipped.has(2)).toBe(false);
+  });
   it("2026-11: two sides in a row that cannot play (one undecodable file matched to both): the night moves on, never stays armed", async () => {
     const plan = build(set());
     const base = fakeAdapter();

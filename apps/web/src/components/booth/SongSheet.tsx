@@ -2,6 +2,7 @@
 import { type Cortina, cortinaDurationSec, type Song } from "@tdj/core";
 import { Headphones, ListEnd, Play, Square, Volume2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { lengthText } from "@/components/song/SongFacts";
 import { spotifyLengthSec } from "@/lib/booth/clips";
 import { cortinaHookOf, cortinaStartOf } from "@/lib/booth/cortinaStart";
 import { durationLabel } from "@/lib/booth/plan";
@@ -95,7 +96,9 @@ export function SongSheet({
               <p className="text-subhead text-[var(--label-2)]">
                 {it.artist}
                 {it.year ? ` · ${it.year}` : ""}
-                {` · ${durationLabel(it.lengthSec)}`}
+                {/* DJ round 3 (F16: 2:21 here, 2:22 on the About tab): the recording's length, printed by the one rule
+                    the About tab and the song rows use (SongFacts lengthText) */}
+                {` · ${song?.durationSec ? lengthText(song) : durationLabel(it.lengthSec)}`}
               </p>
               <div className="booth-meta">
                 {song && <EraBadge entity={song} />}

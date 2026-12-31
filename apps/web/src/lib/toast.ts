@@ -63,3 +63,11 @@ export const toast = (
   actionLabel?: string,
   secondary?: ToastItem["secondary"],
 ) => useGlobalToast.getState().show(text, undo, actionLabel, secondary);
+
+/** DJ round 3 (N9): an informational note on the page's title row (Toast.tsx `place`), never over a header button,
+ * Up next or the set list */
+export const toastTitleRow = (text: string) => {
+  useGlobalToast.getState().show(text);
+  const cur = useGlobalToast.getState().toast;
+  if (cur) useGlobalToast.setState({ toast: { ...cur, place: "title-row" } });
+};

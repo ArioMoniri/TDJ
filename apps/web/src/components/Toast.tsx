@@ -23,6 +23,9 @@ export interface ToastItem {
   secondary?: { label: string; run: () => void };
   /** how many sheets were open when it appeared: a sheet opened over it since makes it stale (lib/toast.ts) */
   sheets?: number;
+  /** DJ round 3 (N9): "title-row" — a short note that comes in on the page's title row, clear of its buttons and of
+   * the content (the Booth's opening note right after Start) */
+  place?: "title-row";
 }
 
 /** One toast at a time; the newest replaces the older with a cross-fade. Hover/focus pauses dismissal. */
@@ -222,6 +225,7 @@ export function Toast({ toast: item, onDismiss }: { toast: ToastItem | null; onD
           // Compose / Export bar on iPhone, and covered the Rooms row buttons and the Compose dock on iPad
           className="app-toast glass glass-pill text-subhead fixed inset-x-4 top-[calc(var(--chrome-top)+0.75rem)] z-50 mx-auto flex min-h-11 max-w-md items-center gap-2.5 py-1 pl-3 pr-1 sm:top-[calc(var(--chrome-top)+5.25rem)] sm:w-max sm:min-w-[16rem]"
           data-testid="toast"
+          data-place={toast.place}
         >
           {/* 2026-12 (Apple's capsule toast): a glyph, one line, an optional action */}
           {toast.undo ? (

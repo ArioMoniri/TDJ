@@ -1,6 +1,6 @@
 "use client";
 import { Check, Copy } from "lucide-react";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { CONN_LOG_EVENT, formatConnLog, readConnLog } from "@/lib/connections/connLog";
 import { t } from "@/lib/i18n";
 import { toast } from "@/lib/toast";
@@ -69,6 +69,14 @@ export function ConnLogPanel({ service, id }: { service: string | readonly strin
     window.addEventListener(CONN_LOG_EVENT, read);
     return () => window.removeEventListener(CONN_LOG_EVENT, read);
   }, [String(service)]);
+  // DJ round 3 (N5): opened at a sheet's foot, the log and its Copy log come fully into view (Copy log was cut by the
+  // sheet's bottom edge)
+  const copyRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const r = requestAnimationFrame(() => copyRef.current?.scrollIntoView?.({ block: "nearest" }));
+    return () => cancelAnimationFrame(r);
+  }, [open]);
   return (
     <div className="err-log" id={id}>
       <button
@@ -92,6 +100,7 @@ export function ConnLogPanel({ service, id }: { service: string | readonly strin
             disabled={!text}
             onClick={() => void copyText(text, t("errors.log_copied"))}
             data-testid="conn-log-copy"
+            ref={copyRef}
           >
             {t("errors.copy_log")}
           </button>

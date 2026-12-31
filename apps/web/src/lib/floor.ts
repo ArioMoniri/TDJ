@@ -225,7 +225,12 @@ export function floorOf(b: BoothLite, now = Date.now()): FloorState {
     acc = s0 + x.lengthSec;
   }
   const endOf = (i: number) => (starts[i] ?? 0) + (items[i]?.lengthSec ?? 0);
-  const after = items[b.planIndex + 1];
+  // DJ round 3 (N10): a side with no source is passed over (the engine's skip list starts from "missing"), so the
+  // screens name what will actually play next and count only the songs that sound
+  const sounds = (i: number) => items[i]?.kind === "break" || b.sources?.[i] !== "missing";
+  let afterIdx = b.planIndex + 1;
+  while (afterIdx < items.length && !sounds(afterIdx)) afterIdx++;
+  const after = items[afterIdx];
   const then: FloorFollows = !after
     ? "end"
     : after.kind === "track"
@@ -238,7 +243,7 @@ export function floorOf(b: BoothLite, now = Date.now()): FloorState {
   let lastOfTanda = -1;
   if (it.kind === "track")
     items.forEach((x, i) => {
-      if (x.kind === "track" && x.tanda === it.tanda) lastOfTanda = i;
+      if (x.kind === "track" && x.tanda === it.tanda && (sounds(i) || i === b.planIndex)) lastOfTanda = i;
     });
   const closingIdx = items.findIndex((x, i) => i > b.planIndex && x.kind === "closing" && x.tanda !== 0);
   const clock = {
@@ -271,7 +276,9 @@ export function floorOf(b: BoothLite, now = Date.now()): FloorState {
   };
   if (!b.started && b.state === "idle") return { ...common, kind: "idle", next: null };
   if (it.kind === "track") {
-    const tracks = items.filter((x) => x.kind === "track" && x.tanda === it.tanda);
+    const tracks = items.filter(
+      (x, i) => x.kind === "track" && x.tanda === it.tanda && (sounds(i) || i === b.planIndex),
+    );
     const k = tracks.findIndex((x) => x.n === it.n);
     const t = tandaOf(it.tanda);
     return {

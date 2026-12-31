@@ -35,7 +35,7 @@ import { useBooth, useRoomCaps } from "@/lib/booth/store";
 import { haptic } from "@/lib/haptics";
 import { useMediaQuery } from "@/lib/hooks";
 import { fmtNumber, t as tx } from "@/lib/i18n";
-import { toast } from "@/lib/toast";
+import { toastTitleRow } from "@/lib/toast";
 import { Artwork } from "../ui/Artwork";
 import { FitText } from "../ui/FitText";
 import { Marquee } from "../ui/Marquee";
@@ -200,7 +200,7 @@ export function ControlStrip({
         // QA 2026-11: Rehearsal passes over an opening La Cumparsita with no clip — said once, never silently
         const b = useBooth.getState();
         if (b.plan && sayOpeningSkipped(b.plan.items, b.sources, b.rehearsal, b.planIndex))
-          toast(tx("booth.qa.opening_rehearsal"));
+          toastTitleRow(tx("booth.qa.opening_rehearsal_short"));
         void act.start();
       }}
       disabled={!ready}
