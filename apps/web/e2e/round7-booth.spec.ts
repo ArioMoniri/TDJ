@@ -397,8 +397,11 @@ test("1440 × 900: the set column keeps whole titles (≥ 360 px), the transport
     ).length;
     const strip = document.querySelector<HTMLElement>('[data-testid="booth-strip"]')!;
     const sr = strip.getBoundingClientRect();
+    // a control the width hides (display: none, e.g. the Volume button from 1400 px, where the fader shows) has no
+    // box at (0, 0): it is not outside the capsule
     const out = [...strip.querySelectorAll<HTMLElement>("button, label")].filter((el) => {
       const r = el.getBoundingClientRect();
+      if (el.getClientRects().length === 0) return false;
       return r.right > sr.right + 1 || r.left < sr.left - 1 || r.bottom > sr.bottom + 1;
     }).length;
     // round 22: the modes and the room keep their place on the transport (nothing hides on an iPad)

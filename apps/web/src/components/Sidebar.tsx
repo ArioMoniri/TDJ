@@ -153,8 +153,14 @@ function animateSidebar(prev: Saved, next: Saved, begin: () => void) {
     return begin();
   }
   const fol = [...document.querySelectorAll<HTMLElement>(FOLLOWERS)];
+  // 2026-12 (sidebar-perf, 1440 px Compose at p90 33 ms): a margin moved per frame re-placed every one of the
+  // night's ~6 500 boxes in each frame's pre-paint (~7–10 ms) and repainted it. Off the Booth, `main` takes its
+  // final margin at once and glides by a compositor `translate` instead (its sticky bars stay sticky; the Booth
+  // keeps the margin: a transform would become the containing block of its fixed bars)
+  const glide = !main.querySelector(".booth");
   main.style.width = `${vw - Math.min(from, to)}px`;
-  main.style.marginLeft = `${from}px`;
+  main.style.marginLeft = `${glide ? to : from}px`;
+  if (glide) main.style.translate = `${from - to}px 0`;
   r.dataset.sidebarAnimating = "1";
   const anims: Animation[] = [];
   const run = {
@@ -167,6 +173,7 @@ function animateSidebar(prev: Saved, next: Saved, begin: () => void) {
       for (const a of anims) a.cancel();
       main.style.width = "";
       main.style.marginLeft = "";
+      main.style.translate = "";
       delete r.dataset.sidebarAnimating;
     },
   };
@@ -175,7 +182,11 @@ function animateSidebar(prev: Saved, next: Saved, begin: () => void) {
     if (running !== run) return;
     begin();
     const opts: KeyframeAnimationOptions = { duration: 260, easing: EASE, fill: "forwards" };
-    anims.push(main.animate([{ marginLeft: `${from}px` }, { marginLeft: `${to}px` }], opts));
+    anims.push(
+      glide
+        ? main.animate([{ translate: `${from - to}px 0` }, { translate: "0 0" }], opts)
+        : main.animate([{ marginLeft: `${from}px` }, { marginLeft: `${to}px` }], opts),
+    );
     // (the docked bars are placed from `--sidebar-w` + a constant: they move by the same amount, at their width)
     for (const el of fol)
       anims.push(el.animate([{ translate: "0 0" }, { translate: `${to - from}px 0` }], opts));
@@ -771,7 +782,9 @@ export function Sidebar() {
           rail the collapsed sidebar leaves (`--sidebar-w`), so the title keeps the content's edge; clear of the
           traffic lights on the Mac app. Its wrapper is the fixed box: an in-flow wrapper pushed the page down 24 px */}
       {/* always mounted, shown by a class: adding or removing a box in <body> laid the whole night out again
-          (~90 ms) in the slide's first frame; a visibility change only repaints it */}
+          (~90 ms) in the slide's first frame; a visibility change only repaints it. 2026-12: no tabindex toggle
+          either — `visibility: hidden` already takes it out of the tab order, and a tabindex change re-matched the
+          press rule's `:has([tabindex]:active)` (redesign-motion.css) on the whole night (~50 ms mid-slide) */}
       <Tip
         text={tx("sidebar.show_sidebar_s")}
         className={state.collapsed ? "side-show" : "side-show side-show-off"}
@@ -781,7 +794,6 @@ export function Sidebar() {
           className="icon-btn icon-btn-glass"
           aria-label={tx("sidebar.show_sidebar")}
           aria-hidden={state.collapsed ? undefined : true}
-          tabIndex={state.collapsed ? undefined : -1}
           onClick={() => setCollapsed(false)}
           data-testid="sidebar-show"
         >
