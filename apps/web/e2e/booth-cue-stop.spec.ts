@@ -283,7 +283,9 @@ test.describe("Stop", () => {
     await controls(page);
     await stopButton(page).click();
     await expect(page.getByTestId("booth-stop-sheet")).toBeVisible();
-    await expect(page.getByTestId("booth-stop-fade")).toHaveCount(0);
+    // 2026-12 (7c32144): this device allows its volume, so the sheet also offers a stepped-volume fade; Stop now
+    // still stops at once with one pause request (a device without volume: booth-connect.spec.ts)
+    await expect(page.getByTestId("booth-stop-fade")).toHaveCount(1);
     await page.getByTestId("booth-stop-now").click();
     await expect.poll(() => state(page), { timeout: 5000 }).toBe("stopped");
     await expect.poll(() => sp.pauses().length, { timeout: 5000 }).toBeGreaterThan(0);

@@ -335,7 +335,8 @@ test.describe("iPhone 15 Pro", () => {
       expect(floating.length).toBeLessThanOrEqual(1);
       for (const f of floating) {
         expect(f.bottom, "the floating action stays above the tab capsule").toBeLessThanOrEqual(tab.top);
-        expect(f.h).toBeLessThanOrEqual(50);
+        // 2026-12 (5331bd4): the main action is a 56 pt hero, still one compact capsule
+        expect(f.h).toBeLessThanOrEqual(56);
         // 2026-12 (the owner: "better placed"): the one prominent action spans the width, in thumb reach
         expect(f.right - f.left).toBeGreaterThan(page.viewportSize()!.width * 0.85);
       }

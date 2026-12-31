@@ -82,7 +82,8 @@ test("phone: one full-width Compose above the tab bar, then the set's actions in
   await expect(bar).toBeVisible();
   const composeBtn = page.getByTestId("bar-compose");
   const c = (await composeBtn.boundingBox())!;
-  expect(c.height).toBe(50);
+  // 2026-12 (5331bd4, the owner: "make Compose larger, it is the main button"): a 56 pt hero capsule
+  expect(c.height).toBe(56);
   // 2026-12 (the redesign, approved by the owner): the phone's Compose is now one full-width capsule over the
   // content column (it was a compact trailing capsule under 75 % of the width); it stays inside the screen's margins
   const vw = page.viewportSize()!.width;
