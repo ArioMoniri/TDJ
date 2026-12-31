@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
+import { create } from "zustand";
 import { KEY_PROVIDERS, type KeyProvider } from "@/lib/ai/models";
 import { chooseKeyProvider, keyOf, withKey } from "@/lib/ai/settings";
 import { saveAiKey } from "@/lib/app/boot";
@@ -1030,6 +1031,9 @@ const LOG_OF: Partial<Record<ServiceId, readonly string[]>> = {
   youtube: ["youtube", "google"],
 };
 
+/** rg12: what the sync sheet's code field says right now (its Test connection waits for a valid code) */
+const useSyncCodeField = create<{ verdict: "empty" | "ok" | "bad" }>(() => ({ verdict: "empty" }));
+
 function TestConnection({
   test,
   service,
@@ -1044,8 +1048,12 @@ function TestConnection({
   aiProvider: KeyProvider;
 }) {
   const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<TestOutcome | null>(null);
+  const [resultRaw, setResult] = useState<TestOutcome | null>(null);
+  // rg12: the sync sheet never tests nor reports success while its field says "That is not a sync code"
+  const codeBad = useSyncCodeField((f) => test === "sync" && f.verdict === "bad");
+  const result = codeBad ? null : resultRaw;
   const run = async () => {
+    if (codeBad) return;
     setBusy(true);
     setResult(null);
     try {
@@ -1081,34 +1089,39 @@ function TestConnection({
   const name =
     test === "ai" ? (KEY_PROVIDERS.find(([p]) => p === aiProvider)?.[1] ?? label(service)) : label(service);
   const m = result ? outcomeMessage(test, result, name) : null;
-  return (
-    <Group
-      footer={
-        <span
-          role="status"
-          aria-live="polite"
-          data-testid="guide-test-result"
-          data-code={result?.code}
-          className={
-            result ? (result.ok ? "text-[var(--system-green)]" : "text-[var(--destructive-text)]") : undefined
-          }
-        >
-          {result &&
-            (result.ok ? (
-              <Check size={14} strokeWidth={2.5} className="mr-1 inline align-[-2px]" aria-hidden />
-            ) : (
-              <CircleAlert size={14} strokeWidth={2.5} className="mr-1 inline align-[-2px]" aria-hidden />
-            ))}
-          {m ? t(m.key, m.vars) : ""}
-        </span>
+  // rg12: the result reads on the same white surface as Test connection and Show details (a grey footer band sat
+  // between them); the live region is always there, empty until a test ran
+  const status = (
+    <span
+      role="status"
+      aria-live="polite"
+      data-testid="guide-test-result"
+      data-code={result?.code}
+      className={
+        result ? (result.ok ? "text-[var(--green-text)]" : "text-[var(--destructive-text)]") : undefined
       }
     >
+      {result &&
+        (result.ok ? (
+          <Check size={14} strokeWidth={2.5} className="mr-1 inline align-[-2px]" aria-hidden />
+        ) : (
+          <CircleAlert size={14} strokeWidth={2.5} className="mr-1 inline align-[-2px]" aria-hidden />
+        ))}
+      {m ? t(m.key, m.vars) : ""}
+    </span>
+  );
+  return (
+    <Group>
       <ActionRow
         label={t("guide.test")}
         onClick={() => void run()}
         busy={busy}
+        disabled={codeBad}
         id={`guide-test-${service}`}
       />
+      <div className="guide-test-status" data-empty={result ? undefined : ""}>
+        {status}
+      </div>
       {/* design gate: a failed test offers its Connection log at once (Show details / Copy log), not only under
           More options */}
       {result && !result.ok && (
@@ -1252,6 +1265,12 @@ export function PasteField({
   const cleaned = kind === "spotify_client_id" ? cleanSpotifyClientId(draft) : draft.trim();
   // live check by shape: a glyph and one line, as the DJ types or pastes
   const verdict: "empty" | "ok" | "bad" = !cleaned ? "empty" : invalid(cleaned) ? "bad" : "ok";
+  const shownBad = verdict === "bad" || (kind === "sync_code" && !!error);
+  useEffect(() => {
+    if (kind !== "sync_code") return;
+    useSyncCodeField.setState({ verdict: shownBad ? "bad" : verdict });
+    return () => useSyncCodeField.setState({ verdict: "empty" });
+  }, [kind, verdict, shownBad]);
   const canSave = !busy && verdict === "ok" && (secret || cleaned !== saved);
   const paste = async () => {
     try {

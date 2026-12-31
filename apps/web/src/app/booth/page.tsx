@@ -1,5 +1,5 @@
 "use client";
-import { Eye, Keyboard, ListMusic, LogOut, MonitorUp, SlidersVertical } from "lucide-react";
+import { Coffee, Eye, Keyboard, ListMusic, LogOut, MonitorUp, SlidersVertical, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { type RefObject, Suspense, useEffect, useRef, useState } from "react";
@@ -400,7 +400,22 @@ function Booth() {
       __tdjBoothCtx?: unknown;
     };
     w.__tdjBoothPlan = plan;
-    w.__tdjBooth = useBooth;
+    /* 2026-12 (rg12): gate helpers on the same hook (nothing secret, nothing a DJ could not tap):
+       __tdjBooth.jumpToFirstCortina() and __tdjBooth.jumpToTanda(n) (n as plan items' `tanda`, 1 = the first)
+       move the playhead there — select before the night, Play now during it. Each returns the plan index, or -1.
+       (this comment is the documentation: e2e specs call them through page.evaluate) */
+    const go = (i: number) => {
+      const s = useBooth.getState();
+      if (i < 0) return -1;
+      if (s.started) void s.playNow(i);
+      else s.select(i);
+      return i;
+    };
+    const items = () => useBooth.getState().plan?.items ?? [];
+    w.__tdjBooth = Object.assign(useBooth, {
+      jumpToFirstCortina: () => go(items().findIndex((x) => x.kind === "cortina")),
+      jumpToTanda: (n: number) => go(items().findIndex((x) => x.kind === "track" && x.tanda === n)),
+    });
     // round 20: the e2e measures the master output (the analyser right before the speakers) and the context state
     w.__tdjBoothEngine = boothEngine;
     w.__tdjBoothCtx = boothContextState;
@@ -657,6 +672,25 @@ function Booth() {
     // (a phone's transport has Previous / Next now; Next at gap and Mix live here)
     started && phone && { label: t("booth.connect.skip_next_menu"), onClick: () => b.next() },
     phone && { label: t("booth.controlStrip.mix_menu"), onClick: () => setLevels(true) },
+    // 2026-12 (rg12): the night bar's Break and Moments are reachable by name from More on a phone too (the bar sits
+    // below Up next there, often out of view): Break opens the break sheet, Moments brings the group into view
+    phone && {
+      label: t("booth.nightBar.break"),
+      icon: Coffee,
+      testId: "booth-menu-break",
+      disabled: !started,
+      onClick: () => setBreakOpen(true),
+    },
+    phone && {
+      label: t("booth.nightBar.group_moments"),
+      icon: Sparkles,
+      testId: "booth-menu-moments",
+      onClick: () => {
+        const g = document.querySelector<HTMLElement>('[data-testid="booth-night-moments"]');
+        g?.scrollIntoView({ block: "center" });
+        g?.querySelector<HTMLElement>("button:not([disabled])")?.focus({ preventScroll: true });
+      },
+    },
     // 2026-11 (the owner: "the Rehearsal button is always deactivated" — it was disabled for the whole night, with
     // no reason shown): before the night it switches at once; mid-night it asks first (from the next song); when
     // only clips can play here it says so instead of a silent grey row

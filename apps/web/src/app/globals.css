@@ -168,6 +168,8 @@
   --destructive-fill: #c9302c;
   /* QA fix 2026-11: destructive words at text size (≥ 4.5:1 on cells; --destructive is 3.9:1 on white) */
   --destructive-text: #b42329;
+  /* rg12: green words on a light surface (13 px "The sync server answers." was 2.49:1 in system green): ≥ 4.5:1 */
+  --green-text: #1a7f37;
   /* one step darker than Apple's green: 3.1:1 on white was below the 3:1 line for the booth meter in light */
   --system-green: #28b24c;
   --system-gold: #e8b85a;
@@ -255,6 +257,7 @@
   --accent: #f47896;
   --destructive: #ff6b6b;
   --destructive-text: #ff8f8f;
+  --green-text: #30d158;
   --system-green: #30d158;
   color-scheme: dark;
 }
@@ -287,6 +290,7 @@
     --accent: #f47896;
     --destructive: #ff6b6b;
     --destructive-text: #ff8f8f;
+    --green-text: #30d158;
     --system-green: #30d158;
   }
 }
@@ -2904,6 +2908,39 @@ html.no-notify [data-setting="booth-alerts"] {
   background: color-mix(in srgb, var(--system-gold) 22%, rgb(var(--bg-cell)));
   font-size: 15px;
 }
+.booth-banner-group {
+  align-items: flex-start;
+}
+.booth-banner-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: -8px 0;
+  cursor: pointer;
+  list-style: none;
+}
+.booth-banner-summary::-webkit-details-marker {
+  display: none;
+}
+.booth-banner-which {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.booth-banner-which::after {
+  content: " \25BE";
+}
+details[open] .booth-banner-which::after {
+  content: " \25B4";
+}
+.booth-banner-list {
+  margin: 10px 0 2px;
+  padding-left: 18px;
+  list-style: disc;
+  font-size: 13px;
+  display: grid;
+  gap: 4px;
+}
 .booth-set {
   container: booth-set / inline-size;
   background: rgb(var(--bg-cell));
@@ -4610,4 +4647,16 @@ html:has([data-testid="now-view"]) .app-toast {
 /* the Booth's More as a popover (desktop): its rows keep their reason lines, so it is a little wider */
 .menu[data-testid="booth-menu"] {
   width: 320px;
+}
+
+/* rg12: a connection test's result on the test group's own surface (no grey footer band between Test connection and
+   Show details) */
+.guide-test-status {
+  padding: 0 16px 12px;
+  font-size: var(--text-footnote);
+  line-height: var(--text-footnote--line-height);
+  text-align: center;
+}
+.guide-test-status[data-empty] {
+  padding: 0;
 }

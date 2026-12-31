@@ -287,6 +287,14 @@ html[data-booth] .app-toast[data-place="title-row"] {
   max-width: none;
   margin: 0;
 }
+/* rg12 (DJ gate: on a phone the wrapped note covered the Rehearsal chip): under 600 px it comes in below the title
+   and the chip row (the header 71 px, the row 44 px), across the width */
+@media (max-width: 599.98px) {
+  html[data-booth] .app-toast[data-place="title-row"] {
+    top: calc(var(--chrome-top, 0px) + 7.5rem);
+    right: 1rem;
+  }
+}
 @media (min-width: 600px) {
   html[data-booth] .app-toast[data-place="title-row"] {
     top: calc(var(--chrome-top, 0px) + 0.4rem);

@@ -3710,3 +3710,56 @@ html[data-booth]:has([data-testid="booth-empty"]) {
   color: var(--label-1, inherit);
   white-space: nowrap;
 }
+
+/* 2026-12 (rg12, design gate: 28 Mix-sheet controls measured under 44 px — 47×32 stepper halves, 55×31 switches):
+   in the Mix sheet each stepper half and each switch is itself a 44 px tall box; what shows stays compact — the
+   32 px stepper capsule and the 31 px track are drawn inside it, and the negative block margin keeps the row 44 pt.
+   (The switch rows already toggle from anywhere on the row: Form.tsx SwitchRow.) */
+[data-testid="booth-levels-sheet"] .stepper {
+  position: relative;
+  height: 44px;
+  margin-block: -11px;
+  background: transparent;
+}
+[data-testid="booth-levels-sheet"] .stepper::before {
+  content: "";
+  position: absolute;
+  inset: 6px 0;
+  border-radius: inherit;
+  background: var(--fill-3);
+  pointer-events: none;
+}
+[data-testid="booth-levels-sheet"] .stepper button {
+  height: 44px;
+  border-radius: 0;
+  background: transparent;
+}
+[data-testid="booth-levels-sheet"] .stepper button::after {
+  inset: 0;
+}
+[data-testid="booth-levels-sheet"] .stepper button + button {
+  border-left: 0;
+}
+[data-testid="booth-levels-sheet"] .stepper button + button::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 14px;
+  bottom: 14px;
+  border-left: var(--separator-w) solid var(--separator);
+}
+[data-testid="booth-levels-sheet"] .stepper button:active {
+  background: transparent;
+}
+[data-testid="booth-levels-sheet"] .stepper button:active::after {
+  inset: 6px 0;
+  border-radius: 8px;
+  background: var(--fill-2);
+}
+[data-testid="booth-levels-sheet"] .switch {
+  min-height: 44px;
+  margin-block: -11px;
+}
+[data-testid="booth-levels-sheet"] .switch::after {
+  inset: 0 -4px;
+}
