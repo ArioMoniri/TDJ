@@ -425,6 +425,7 @@ export function ControlStrip({
           song plays to its end and the next one is skipped — it changes what the room hears, so it asks too */}
       <TBtn
         label={tx("booth.controls.short_next_gap")}
+        short={tx("booth.controls.short_skip")}
         ariaLabel={tx("booth.connect.skip_next_song")}
         hint={tx("booth.connect.skip_next_hint")}
         onClick={() => act.next()}
@@ -790,7 +791,7 @@ function TBtn({
         {children}
         {/* 2026-11: a label that does not fit slides to show the rest on hover / focus (ui/FitText.tsx) */}
         <span className="booth-tbtn-l" aria-hidden>
-          <FitText text={label} short={short} />
+          <FitText text={label} short={short} preferShort />
         </span>
         {((h && hold.holding) || armedShown) && <ConfirmRing />}
         {armedShown && !hold.holding && <ConfirmHint testId={`${testId}-nudge`} />}

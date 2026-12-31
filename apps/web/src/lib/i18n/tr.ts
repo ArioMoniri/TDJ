@@ -5087,6 +5087,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "search.other_orchestras": "Diğer orkestralar",
   "search.duo": "Düet",
   "booth.controls.short_next_gap": "Atla",
+  "booth.controls.short_skip": "Atla",
   "booth.controls.short_fade": "Kıs",
   "booth.controls.short_crossfade": "Geçişli",
   "booth.controls.short_stop": "Durdur",

@@ -50,6 +50,7 @@ export function FitText({
   className = "",
   testId,
   touchCycle = true,
+  preferShort = false,
 }: {
   /** the text as drawn (defaults to `text`) */
   children?: ReactNode;
@@ -63,6 +64,8 @@ export function FitText({
   /** 2026-12 (DJ test, iPad: queue rows caught mid-slide read "arlos Di Sarli · 1940"): false keeps a dense list's
    * cut labels on their ellipsis on a touch screen (a tap or focus still reveals them) */
   touchCycle?: boolean;
+  /** DJ round 2 (F17, the iPad transport: "Skip n…"): draw `short` whenever the whole text is cut, not only still */
+  preferShort?: boolean;
 }) {
   const box = useRef<HTMLSpanElement>(null);
   const inner = useRef<HTMLSpanElement>(null);
@@ -99,7 +102,7 @@ export function FitText({
   const saving = useSaving();
   const still = reduced || saving;
   const cut = over > 2;
-  const canMove = cut && !still;
+  const canMove = cut && !still && !(preferShort && !!short && short !== text);
   const moving = mode === "loop" && canMove;
 
   // the loop: for as long as the text is cut
@@ -180,7 +183,7 @@ export function FitText({
   }, [mode, canMove, touch, touchCycle]);
 
   // still and cut: the short label, when there is one (the whole text stays the accessible name)
-  const useShort = !!short && cut && still && short !== text;
+  const useShort = !!short && cut && (still || preferShort) && short !== text;
   return (
     <span
       ref={box}

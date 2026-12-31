@@ -4876,6 +4876,7 @@ export const en = {
   "search.other_orchestras": "Other orchestras",
   "search.duo": "Duo",
   "booth.controls.short_next_gap": "Skip next",
+  "booth.controls.short_skip": "Skip",
   "booth.controls.short_fade": "Fade",
   "booth.controls.short_crossfade": "Crossfade",
   "booth.controls.short_stop": "Stop",

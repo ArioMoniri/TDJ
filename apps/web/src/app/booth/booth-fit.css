@@ -162,49 +162,6 @@
   text-overflow: clip;
 }
 
-/* DJ round 2 (F17, iPad 1180): every cell of the row keeps its word — "Skip next" was cut to "Skip n…" while Fade
-   and Crossfade had lost theirs. From 600 px to 1399 px the words wrap to two lines inside the cell (never an
-   ellipsis), Fade and Crossfade show theirs again; the cells stay ≥ 44 px wide (Fade, Crossfade 54 px) and 52 px tall. */
-@media (min-width: 600px) and (max-width: 1399px) {
-  .booth.booth .booth-strip .booth-tbtn > .booth-tbtn-l,
-  .booth.booth .booth-strip .booth-tbtn.booth-roomy-only > .booth-tbtn-l {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    white-space: normal;
-    text-overflow: clip;
-    line-height: 11px;
-    font-size: 10px;
-    overflow-wrap: normal;
-    word-break: keep-all;
-  }
-  /* the word itself wraps (FitText's line would cut "Skip next" to "Skip n…"): two short lines, never an ellipsis */
-  .booth.booth .booth-strip .booth-tbtn > .booth-tbtn-l > .marquee,
-  .booth.booth .booth-strip .booth-tbtn > .booth-tbtn-l .marquee-inner {
-    white-space: normal;
-    text-overflow: clip;
-  }
-  /* "Crossfade" is the longest single word of the row: its cells keep room for it whole */
-  .booth.booth .booth-strip .booth-tbtn.booth-roomy-only {
-    min-width: 54px;
-  }
-  /* their words now show while they cannot run (before the night): dim, still read at ≥ 4.5:1 (0.4 gave 3.5:1) */
-  html[data-booth] .booth.booth .booth-strip .booth-fadebtn[aria-disabled="true"] {
-    opacity: 0.75;
-  }
-}
-
-/* a row too narrow for them (iPad portrait, a split view): Fade and Crossfade fall back to their glyphs (their words in
-   the hint and the name), the rest keep theirs — the row never overflows its capsule */
-@container strip (max-width: 759.98px) {
-  .booth.booth .booth-strip .booth-tbtn.booth-roomy-only {
-    min-width: 44px;
-  }
-  .booth.booth .booth-strip .booth-tbtn.booth-roomy-only > .booth-tbtn-l {
-    display: none;
-  }
-}
-
 /* DJ round 2 (F17, iPad): the Booth's toast ("Opening — plays on the night…") rose above the transport, over Up next
    and the set list. On an iPad-wide Booth it comes in on the page's title row (the control layer, the empty room
    between "Booth" and Night) and covers no content; the phone rule is its own (max-width 599.98px). */
