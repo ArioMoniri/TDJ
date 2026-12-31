@@ -52,6 +52,27 @@ async function overflow(page: Page): Promise<string[]> {
   });
 }
 
+/**
+ * The light on a revealed setting lasts 2.4 s by design: it is recorded as it is lit, so a loaded runner's waits for
+ * the scroll can't outlast it. `lit(page, sel)`: was an element matching `sel`, or one inside it, lit up?
+ */
+async function recordFlashes(page: Page) {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __flashed: Element[] };
+    w.__flashed = [];
+    new MutationObserver((ms) => {
+      for (const m of ms)
+        if ((m.target as Element).hasAttribute("data-flash")) w.__flashed.push(m.target as Element);
+    }).observe(document, { subtree: true, attributes: true, attributeFilter: ["data-flash"] });
+  });
+}
+const lit = (page: Page, sel: string) =>
+  page.evaluate(
+    (s) =>
+      (window as unknown as { __flashed: Element[] }).__flashed.some((e) => e.matches(s) || !!e.closest(s)),
+    sel,
+  );
+
 test("the categories render: a list with icons beside one pane, or the phone's grouped list", async ({
   page,
 }) => {
@@ -196,13 +217,14 @@ test("deep links: a category, an old anchor and a sign-in coming back", async ({
   await page.goto("/settings?connected=dropbox");
   await expect(page.getByTestId("settings-pane-connections")).toBeVisible();
   // 2026-12: a category that became part of another pane still opens: that pane, scrolled to the part, lit up
+  await recordFlashes(page);
   for (const [old, pane, part] of LEGACY) {
     await page.goto(`/settings?section=${old}`);
     await expect(page.getByTestId(`settings-pane-${pane}`)).toBeVisible();
     await expect(page.getByTestId(`settings-pane-${old}`)).toBeVisible();
     await expect(page.locator(part)).toBeVisible();
     await expect.poll(() => inView(page, part)).toBe(true);
-    await expect(page.getByTestId(`settings-pane-${old}`).locator("[data-flash]")).toHaveCount(1);
+    await expect.poll(() => lit(page, `[data-testid="settings-pane-${old}"]`)).toBe(true);
     await page.goto(`/settings#${old}`);
     await expect(page.getByTestId(`settings-pane-${pane}`)).toBeVisible();
     await expect.poll(() => inView(page, part)).toBe(true);
@@ -300,6 +322,7 @@ test("a pane shows its essentials; a fold opens, stays open on this device, and 
 test("a search result and a deep link open the fold that holds the setting, scroll to it and light it up", async ({
   page,
 }) => {
+  await recordFlashes(page);
   await page.goto("/settings");
   const search = page.locator("#settings-search");
   for (const [q, id, row, pane] of [
@@ -316,7 +339,7 @@ test("a search result and a deep link open the fold that holds the setting, scro
     await expect(page.getByTestId(`settings-pane-${pane}`)).toBeVisible();
     await expect(page.locator(row).first()).toBeVisible({ timeout: 20_000 });
     await expect.poll(() => inView(page, row)).toBe(true);
-    await expect(page.locator(`${row}[data-flash], ${row} [data-flash]`).first()).toBeAttached();
+    await expect.poll(() => lit(page, row)).toBe(true);
     await shot(page, `fold-${id}`);
   }
   // an address with the setting's own anchor: the Booth's keys are folded under "Booth shortcuts"

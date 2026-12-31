@@ -3670,6 +3670,23 @@ html[data-booth]:has([data-testid="booth-empty"]) {
   padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
   scroll-padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
 }
+/* 2026-12: a row under 800 px (a Mac window's column beside its sidebar, a split view) has no room for the Volume
+   button, Mute and Talk beside the glyphs: they live in the Controls panel there (its Mixer; ControlsPanel's DUPS), and
+   every cell left keeps its 44 px in the bar */
+@container strip (max-width: 800px) {
+  .booth .booth-strip .booth-vol,
+  .booth .booth-strip .booth-strip-sep,
+  .booth .booth-strip .booth-prio-low {
+    display: none;
+  }
+}
+/* (a column under 640 px, a wide sidebar beside a 1000 px window: the primary gives the two glyphs their room) */
+@container strip (max-width: 600px) {
+  .booth .booth-strip > .btn.booth-primary {
+    flex: 0 0 min(var(--primary-w, 168px), 124px);
+    width: min(var(--primary-w, 168px), 124px);
+  }
+}
 /* (below 1400 px Fade and Crossfade are glyphs: their words were cut to "Crossfad" beside the Volume button) */
 @media (min-width: 600px) and (max-width: 1399px) {
   .booth .booth-strip .booth-tbtn.booth-roomy-only > .booth-tbtn-l {
