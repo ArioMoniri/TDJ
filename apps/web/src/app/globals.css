@@ -760,6 +760,13 @@ li + li > .cell[data-leading="num"]:first-child::before,
     background: rgb(var(--text) / 0.04);
   }
 }
+/* gate split 2: a disabled row never takes the hover / press fill (a disabled "Move up" read as pressed) */
+.cell-tap:disabled,
+.cell-tap:disabled:hover,
+.cell-tap:disabled:active {
+  background: transparent;
+  cursor: default;
+}
 /* Trailing value + chevron */
 .cell-value {
   margin-left: auto;
@@ -2096,7 +2103,8 @@ html[data-sidebar="collapsed"]:not([data-sidebar-animating]) [data-testid="sideb
   position: fixed;
   z-index: 41;
   top: calc(var(--chrome-top) + 10px);
-  left: calc(var(--traffic-left) + 4px);
+  /* gate split 2: 16 px from the window's edge (4 px hugged it), after the traffic lights on the Mac */
+  left: calc(var(--traffic-left) + 16px);
   display: none;
 }
 @media (min-width: 900px) {
@@ -4006,6 +4014,14 @@ html[data-capture] [role="tooltip"] {
   }
   html[data-primary-bar]:not([data-booth]):not(:has([data-testid="now-view"])) .app-toast {
     bottom: calc(var(--chrome-stack) + var(--fab-h) + 20px);
+  }
+}
+/* gate split 2: in a phone's Booth a toast at the top covered the Rehearsal / Room chip row: it rises from just above
+   the transport instead (8 px clear). Now playing keeps its own place under its bar (the rule after this one). */
+@media (max-width: 599.98px) {
+  html[data-booth] .app-toast {
+    top: auto;
+    bottom: calc(var(--booth-strip-space, 88px) + var(--booth-ctl-space, 0px) + 8px);
   }
 }
 html:has([data-testid="now-view"]) .app-toast {

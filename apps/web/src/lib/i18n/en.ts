@@ -4895,6 +4895,7 @@ export const en = {
   "booth.controls.short_skip": "Skip",
   "booth.controls.short_fade": "Fade",
   "booth.controls.short_crossfade": "Crossfade",
+  "booth.controls.short_xfade": "X-fade",
   "booth.controls.short_stop": "Stop",
   "booth.controls.short_more": "More",
   "booth.controls.short_previous": "Prev",

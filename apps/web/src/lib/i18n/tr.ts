@@ -5106,6 +5106,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "booth.controls.short_skip": "Atla",
   "booth.controls.short_fade": "Kıs",
   "booth.controls.short_crossfade": "Geçişli",
+  "booth.controls.short_xfade": "Geçişli",
   "booth.controls.short_stop": "Durdur",
   "booth.controls.short_more": "Diğer",
   "booth.controls.short_previous": "Geri",

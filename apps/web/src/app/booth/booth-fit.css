@@ -171,3 +171,55 @@
     bottom: auto;
   }
 }
+
+/* Design gate split 2 (the transport, Mac and iPad): words of 11 px or more (10 px sat under the 11 pt floor), 6 px
+   between the cells (4 px let a slip land on the neighbour), and one rule for the words — every cell that shows
+   words shows its own, Fade and Crossfade included (they were glyphs beside labelled siblings on the iPad). The
+   iPad's primary gives back the room the two words take; a word that still does not fit draws its short form
+   (Skip, X-fade, Panel). */
+@media (min-width: 820px) {
+  .booth .booth-strip.booth-strip {
+    gap: 6px;
+  }
+  html .booth .booth-strip .booth-tbtn > .booth-tbtn-l,
+  html .booth .booth-strip .booth-tbtn.booth-roomy-only > .booth-tbtn-l {
+    display: block;
+    font-size: 11px;
+    line-height: 13px;
+    letter-spacing: -0.01em;
+  }
+  .booth .booth-strip .booth-strip-sep {
+    margin: 0;
+  }
+}
+@media (min-width: 820px) and (max-width: 1399px) {
+  .booth .booth-strip .booth-primary.booth-primary {
+    flex: 0 0 min(var(--primary-w, 168px), 128px);
+    width: min(var(--primary-w, 168px), 128px);
+  }
+  html .booth .booth-strip .booth-stop {
+    margin-inline-start: 6px;
+  }
+}
+/* gate split 2: the head row's chips in one size — Night rules drew the 17 px of a ghost button beside the 13 px of
+   Find songs and the status chips */
+.booth-head-row .booth-rules-btn {
+  gap: 6px;
+  padding: 0 14px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+}
+.booth-head-row .booth-rules-btn > svg {
+  width: 16px;
+  height: 16px;
+}
+/* gate split 2: the queue's transition chips (44 px tall) reached 6 px into the song rows on each side of a 24 px
+   gap: the gap is as tall as the chip's reach now, so the chip and the rows' controls never overlap */
+.booth .booth-set .booth-gap {
+  height: 36px;
+}
+/* (Up next's Swap sat flush under its row: 8 px apart) */
+.booth [data-testid="booth-next-swap"] {
+  margin-top: 8px;
+}

@@ -160,3 +160,76 @@ li.side-recent > span:not(.side-recent-more) {
 .confirm-card .section-foot {
   text-align: center;
 }
+
+/* Design gate split 2: the ••• and ✕ were 28 × 28 boxes 4 px apart (the ::after's 44 px reach overlapped its
+   neighbour). Each is now a 44 × 44 box with the 28 px glyph drawn by ::before on its trailing side: the ✕'s box takes
+   the scroll column's 12 px inset, the •••'s box ends where the ✕'s begins, so the two glyphs sit side by side and
+   the title gives up only the glyphs' width (60 px + 4 px clear: "Thursday milonga" stays whole), not the hit areas'. Opacity-only reveal, as before. */
+.side-recent-x {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  right: -12px;
+  padding: 0 16px 0 0;
+  border-radius: 0;
+  background: none;
+  isolation: isolate;
+}
+.side-recent-x::after {
+  content: none;
+}
+.side-recent-x::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  right: 16px;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  z-index: -1;
+}
+.side-recent-x:hover {
+  background: none;
+}
+.side-recent-x:hover::before,
+.side-recent-more .side-recent-x[aria-expanded="true"]::before {
+  background: var(--fill-3);
+}
+.side-recent-more {
+  right: 32px;
+}
+.side-recent-more .side-recent-x {
+  padding: 0 0 0 16px;
+}
+.side-recent-more .side-recent-x::before {
+  right: 0;
+}
+.side-recent:hover .side-row,
+.side-recent:focus-within .side-row,
+.side-tonight-head:hover .side-head-btn,
+.side-tonight-head:focus-within .side-head-btn {
+  padding-right: 64px;
+}
+@media (hover: none) {
+  .side-recent-x {
+    display: none;
+  }
+}
+
+/* gate split 2: the delete sheet's title sat 7 px under the top edge with ~50 px under the note — balanced to about
+   20 px over the title and 24 px under the note (the desktop sheet has no grab handle to pad its top) */
+@media (min-width: 640px) {
+  [data-testid="delete-nights"] .sheet-handle {
+    padding-top: 12px;
+  }
+  [data-testid="delete-nights"] .sheet-body {
+    padding-bottom: 12px;
+  }
+  [data-testid="delete-nights"] .confirm-actions {
+    margin-bottom: 0;
+  }
+}

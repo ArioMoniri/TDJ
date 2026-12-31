@@ -362,6 +362,7 @@ export function ControlStrip({
             kind="crossfade"
             label={tx("booth.controlStrip.crossfade")}
             short={tx("booth.controls.short_crossfade")}
+            tiny={tx("booth.controls.short_xfade")}
             hint={tx("booth.controlStrip.the_next_item_starts_now_while", {
               crossfadeSec: settings.crossfadeSec,
             })}
@@ -677,7 +678,8 @@ function VolumePop({ disabled, children }: { disabled?: boolean; children: React
       <button
         type="button"
         className="booth-tbtn"
-        aria-label={label}
+        // gate split 2: the button is named by its word, "Volume" (the popover and its slider say "Master volume")
+        aria-label={tx("booth.controlStrip.volume_short")}
         aria-expanded={!!open}
         disabled={disabled}
         onClick={(e) => {

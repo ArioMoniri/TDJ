@@ -22,6 +22,7 @@ export function FadeButton({
   kind,
   label,
   short,
+  tiny,
   why,
   hint,
   onRun,
@@ -36,6 +37,8 @@ export function FadeButton({
   label: string;
   /** the visible word */
   short: string;
+  /** gate split 2: an even shorter word, drawn only when `short` does not fit its cell (the iPad's row) */
+  tiny?: string;
   /** why it cannot run (shown on a tap) */
   why?: string;
   hint?: string;
@@ -148,7 +151,7 @@ export function FadeButton({
     >
       {children}
       <span className={wordClass} aria-hidden>
-        <FitText text={word} />
+        <FitText text={word} short={word === short ? tiny : undefined} preferShort={word === short && !!tiny} />
       </span>
       {(holding || armed) && !run && <ConfirmRing />}
       {armed && !holding && !run && <ConfirmHint testId={`${testId}-nudge`} />}

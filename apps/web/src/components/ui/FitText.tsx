@@ -83,9 +83,18 @@ export function FitText({
     // when a reveal starts; the state only says whether the text is cut (the loop alone needs the pixels), so a
     // label re-renders when it starts or stops fitting — never on every change of its width
     const measure = () => {
-      const o = Math.max(0, Math.ceil(i.scrollWidth - b.clientWidth));
+      let o = Math.max(0, Math.ceil(i.scrollWidth - b.clientWidth));
+      // (preferShort: the scroll widths round — a word 0.4 px wider than its cell read as fitting while the browser
+      // drew its ellipsis, "Skip n…": the text's own width, unrounded, decides)
+      if (preferShort && o === 0) {
+        const r = document.createRange();
+        r.selectNodeContents(i);
+        if (r.getBoundingClientRect().width > b.getBoundingClientRect().width + 0.01) o = 1;
+      }
       overPx.current = o;
-      setOver(mode === "loop" ? o : o > 2 ? 3 : 0);
+      // (preferShort: any overrun at all draws the short word — a 1 px overrun ellipsized "Skip next" to "Skip n…"
+      // while it still counted as fitting, gate split 2)
+      setOver(mode === "loop" ? o : o > (preferShort ? 0 : 2) ? 3 : 0);
     };
     // the first measure comes with the observer's first report, after the browser has laid the page out: measured
     // here, in the effect, every label on a page that just mounted (a tanda's type on each card of the night) made
@@ -97,7 +106,7 @@ export function FitText({
     // (fonts still on their way change the words' width without changing either box: measured again when they land)
     if (document.fonts && document.fonts.status !== "loaded") void document.fonts.ready.then(measure);
     return () => ro?.disconnect();
-  }, [text, short, mode]);
+  }, [text, short, mode, preferShort]);
   // Battery saver: still, like Reduce Motion (lib/power.ts)
   const saving = useSaving();
   const still = reduced || saving;

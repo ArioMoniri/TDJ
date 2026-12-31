@@ -1166,3 +1166,32 @@ html:not(.dark) .trx {
     box-shadow: 0 0 0 var(--trx-gut) var(--trx-bg);
   }
 }
+
+/* Design gate split 2: the editor on the app's tokens (its own rgb(24 22 30) / #b3264f sat beside the app's text and
+   tint) and the shared sheet header — Cancel and Done as plain text buttons with the 10 px radius of every other
+   sheet's header, Done in the tint (dimmed, not grey, while there is nothing to save), the ••• a 10 px square too */
+html:not(.dark) .trx.trx,
+html.dark .trx.trx {
+  --trx-label: rgb(var(--text));
+  --trx-accent: var(--tint);
+  --trx-playhead: rgb(var(--text));
+}
+.trx .trx-top .trx-cancel,
+.trx .trx-top .trx-round,
+.trx .trx-top .trx-save {
+  border-radius: 10px;
+}
+.trx .trx-top .trx-save {
+  min-width: 44px;
+  padding: 0 8px;
+  background: none;
+  color: var(--tint);
+  font-size: 17px;
+  font-weight: 600;
+}
+.trx .trx-top .trx-save:disabled {
+  color: color-mix(in srgb, var(--tint) 70%, var(--trx-bg));
+}
+.trx .trx-top .trx-save:not(:disabled):hover {
+  background: var(--fill-4);
+}

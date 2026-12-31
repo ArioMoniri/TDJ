@@ -261,6 +261,26 @@ export function SongSheet({
               />
             </Group>
           )}
+          {/* gate split 2: Cue and stop come before the order and the transition, so its handles are in the first
+              view of the sheet (they were cut at its bottom edge) */}
+          {it.kind === "cortina" && it.id && (
+            <CortinaStart
+              id={it.id}
+              trimInSec={it.trimInSec ?? 0}
+              lengthSec={it.lengthSec}
+              entity={entity as Cortina}
+              readOnly={started && i <= planIndex}
+            />
+          )}
+          {it.kind !== "cortina" && song && (
+            <CueEditor
+              i={i}
+              song={song}
+              cue={cues?.[song.id]}
+              readOnly={started && i <= planIndex}
+              onListen={(at) => void prelisten({ startSec: at })}
+            />
+          )}
           {/* 2026-11: the order inside the tanda (only songs not played nor playing; no confirmation, Undo) */}
           {canMove && (
             <Group header={t("booth.reorder.header")} footer={t("booth.reorder.footer")}>
@@ -298,24 +318,6 @@ export function SongSheet({
                 data-testid="booth-song-transition"
               />
             </Group>
-          )}
-          {it.kind === "cortina" && it.id && (
-            <CortinaStart
-              id={it.id}
-              trimInSec={it.trimInSec ?? 0}
-              lengthSec={it.lengthSec}
-              entity={entity as Cortina}
-              readOnly={started && i <= planIndex}
-            />
-          )}
-          {it.kind !== "cortina" && song && (
-            <CueEditor
-              i={i}
-              song={song}
-              cue={cues?.[song.id]}
-              readOnly={started && i <= planIndex}
-              onListen={(at) => void prelisten({ startSec: at })}
-            />
           )}
           {/* "This file": what the DJ's own file is (format, level, peaks), when this side plays from it */}
           <ThisFile i={i} />
