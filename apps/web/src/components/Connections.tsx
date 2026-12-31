@@ -80,6 +80,7 @@ import {
   ownDisconnect,
 } from "@/lib/connections/ownOAuth";
 import { outcomeMessage, runTest, type TestOutcome } from "@/lib/connections/testConnection";
+import { useMediaQuery } from "@/lib/hooks";
 import { type MsgKey, t } from "@/lib/i18n";
 import { saveLyricsKey, useLyricsSources } from "@/lib/lyricsSources";
 import { openExternal } from "@/lib/openLink";
@@ -103,7 +104,7 @@ import { useSync } from "@/lib/sync/client";
 import { parseCode } from "@/lib/sync/code";
 import { toast } from "@/lib/toast";
 import { ConnLogPanel } from "./ErrorSheet";
-import { ActionRow, FoldGroup, Group, Row, Tile } from "./Form";
+import { ActionRow, FoldGroup, Group, PickerRow, Row, Tile } from "./Form";
 import { ModelRow } from "./ModelPicker";
 import { Sheet } from "./Sheet";
 import { Segmented } from "./ui";
@@ -547,7 +548,7 @@ export function Connections() {
         </span>
         <button
           type="button"
-          className="btn btn-ghost min-h-11 shrink-0 px-3"
+          className="btn btn-ghost min-h-11 w-24 shrink-0 px-2"
           onClick={press}
           aria-label={t("guide.btn_label", { action: t(action), label: label(s) })}
           data-testid={`guide-open-${s}`}
@@ -683,10 +684,21 @@ function GuideSheet({
         : "guide.signin.google",
   );
 
+  const narrow = useMediaQuery("(max-width: 599.98px)");
   const under = (s: GuideStep) => {
     switch (s.action) {
       case "pick_ai":
-        return (
+        // design gate: four providers do not fit a phone's step as segments ("OpenRouter" was cut): a menu row there
+        return narrow ? (
+          <div className="guide-pick mt-2" data-testid="guide-ai-provider">
+            <PickerRow
+              label={t("settings.provider")}
+              value={aiProvider}
+              items={KEY_PROVIDERS}
+              onChange={(p) => p && setAiProvider(p)}
+            />
+          </div>
+        ) : (
           <div className="mt-2">
             <Segmented
               value={aiProvider}
@@ -752,7 +764,7 @@ function GuideSheet({
   };
 
   return (
-    <div data-testid={`guide-body-${service}`} data-guide={shown ?? "none"}>
+    <div className="guide-body" data-testid={`guide-body-${service}`} data-guide={shown ?? "none"}>
       <Group footer={g ? t(g.gives as MsgKey) : undefined}>
         <Row
           label={g ? t(g.title as MsgKey) : label(service)}
@@ -1012,6 +1024,12 @@ function Seats({ facts, canOwn, onOwn }: { facts: Facts; canOwn: boolean; onOwn:
 }
 
 /** "Test connection": one real request, its answer in plain words. */
+/** the Connection log's service names of a sheet's test (lib/connections/testConnection.ts → LOG_SERVICE) */
+const LOG_OF: Partial<Record<ServiceId, readonly string[]>> = {
+  google_drive: ["google", "google_drive"],
+  youtube: ["youtube", "google"],
+};
+
 function TestConnection({
   test,
   service,
@@ -1072,7 +1090,7 @@ function TestConnection({
           data-testid="guide-test-result"
           data-code={result?.code}
           className={
-            result ? (result.ok ? "text-[var(--system-green)]" : "text-[var(--destructive)]") : undefined
+            result ? (result.ok ? "text-[var(--system-green)]" : "text-[var(--destructive-text)]") : undefined
           }
         >
           {result &&
@@ -1091,6 +1109,11 @@ function TestConnection({
         busy={busy}
         id={`guide-test-${service}`}
       />
+      {/* design gate: a failed test offers its Connection log at once (Show details / Copy log), not only under
+          More options */}
+      {result && !result.ok && (
+        <ConnLogPanel service={LOG_OF[service] ?? service} id={`guide-test-log-${service}`} />
+      )}
     </Group>
   );
 }
@@ -1316,7 +1339,7 @@ export function PasteField({
       {saved && kind !== "sync_code" && (
         <button
           type="button"
-          className="btn-plain mt-1 w-full text-[var(--destructive)]"
+          className="btn-plain mt-1 w-full text-[var(--destructive-text)]"
           onClick={() => {
             setDraft("");
             void save("");

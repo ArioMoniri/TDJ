@@ -162,9 +162,12 @@
      no single rose is both light enough as text on the near-black page and dark enough under white text */
   --tint-fill: var(--tint);
   --on-tint: #fff;
-  --destructive: #e5484d;
+  /* design gate 2026-12: #e5484d was 3.91:1 as text on white and as a fill under white words; #c9302c is 5.3:1 both
+     ways (a sheet's grey material: 4.8:1). A fill under white words is --destructive-fill in every theme */
+  --destructive: #c9302c;
+  --destructive-fill: #c9302c;
   /* QA fix 2026-11: destructive words at text size (≥ 4.5:1 on cells; --destructive is 3.9:1 on white) */
-  --destructive-text: #c22f35;
+  --destructive-text: #b42329;
   /* one step darker than Apple's green: 3.1:1 on white was below the 3:1 line for the booth meter in light */
   --system-green: #28b24c;
   --system-gold: #e8b85a;
@@ -1951,7 +1954,7 @@ input[type="range"]::-moz-range-thumb {
 /* design gate 2 (2026-12): white 13 px words on --destructive were 3.9:1 (light) and 2.78:1 (dark #ff6b6b): the
    action's fill is the deep destructive red in both themes, 5.6:1 under white */
 .swipe-action[data-kind="destructive"] {
-  background: #c22f35;
+  background: var(--destructive-fill);
 }
 .swipe-action:disabled {
   opacity: 0.5;
@@ -3737,7 +3740,7 @@ html.i18n-pending body {
   align-items: center;
   gap: 8px;
   min-height: 44px;
-  margin: 0 16px 8px;
+  margin: 8px 16px;
   padding: 4px 4px 4px 14px;
   border-radius: 12px;
   background: var(--fill-4);
@@ -4481,7 +4484,7 @@ html:has([data-testid="now-view"]) .app-toast {
   font-size: var(--text-footnote, 13px);
 }
 .kfield-msg-bad {
-  color: var(--destructive, #d70015);
+  color: var(--destructive-text, #b42329);
 }
 .kfield-msg-ok {
   color: var(--label-2);
@@ -4564,4 +4567,26 @@ html:has([data-testid="now-view"]) .app-toast {
    fades out over the last 20 px while there is more to scroll (the body's bottom padding clears it at the end) */
 .sheet-body {
   mask-image: linear-gradient(to bottom, #000 calc(100% - 20px), transparent);
+}
+
+/* design gate (Connections): a long value (the Model row's model id) wraps, right-aligned, before the chevron; never
+   under it, never cut */
+.cell-value:has(> [data-testid$="-model-value"]) {
+  padding-right: 4px;
+}
+/* a phone's segmented choices (the AI sheet's four providers) keep every label whole: the control scrolls instead */
+@media (max-width: 599.98px) {
+  .seg {
+    min-width: max-content;
+  }
+}
+/* the AI sheet's provider menu row on a phone: a filled cell inside the step, as the key field below it */
+.guide-pick > .cell {
+  border-radius: 12px;
+  background: var(--fill-4);
+  padding-inline: 14px;
+}
+/* the Booth's More as a popover (desktop): its rows keep their reason lines, so it is a little wider */
+.menu[data-testid="booth-menu"] {
+  width: 320px;
 }

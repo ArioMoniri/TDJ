@@ -115,3 +115,22 @@ describe("design-token contrast (WCAG AA, 4.5:1 for text)", () => {
     expect(contrast([0, 0, 0], [255, 255, 255])).toBeCloseTo(21, 5);
   });
 });
+
+describe("destructive red (design gate 2026-12: #e5484d was 3.91:1 as text on white and under white words)", () => {
+  const white: Rgb = [255, 255, 255];
+  for (const [name, t] of [
+    ["light", light],
+    ["dark (class)", darkClass],
+    ["dark (media)", darkMedia],
+  ] as const) {
+    it(`${name}: Delete / Clear words reach 4.5:1 on a cell and the page`, () => {
+      for (const tok of ["--destructive", "--destructive-text"]) {
+        expect(contrast(rgb(t, tok), rgb(t, "--bg-cell"))).toBeGreaterThanOrEqual(AA_TEXT);
+        expect(contrast(rgb(t, tok), rgb(t, "--bg-grouped"))).toBeGreaterThanOrEqual(AA_TEXT);
+      }
+    });
+    it(`${name}: white words on the destructive fill reach 4.5:1`, () => {
+      expect(contrast(white, rgb(t, "--destructive-fill"))).toBeGreaterThanOrEqual(AA_TEXT);
+    });
+  }
+});

@@ -121,7 +121,7 @@ for (const [size, use] of SIZES) {
       await expect(page.getByTestId("ai-model-value")).toHaveText("Claude Opus 5.5");
       await page.getByTestId("ai-model").click();
       await expect(page.getByTestId("model-option-claude-opus-5-5")).toHaveAttribute("aria-checked", "true");
-      await page.getByTestId("model-picker").getByRole("button", { name: "Done" }).click();
+      await page.getByTestId("model-picker").getByRole("button", { name: "Close" }).click();
       await expect(page.getByTestId("model-picker")).toBeHidden();
 
       // OpenRouter: the newest eight, then All models, and search
@@ -141,7 +141,7 @@ for (const [size, use] of SIZES) {
       await expect(
         page.locator('[data-testid="model-picker"] [data-testid^="model-option-lab"]'),
       ).toHaveCount(1);
-      await page.getByTestId("model-picker").getByRole("button", { name: "Done" }).click();
+      await page.getByTestId("model-picker").getByRole("button", { name: "Close" }).click();
       await expect(page.getByTestId("model-picker")).toBeHidden();
 
       // the AI guide shows the Model row after the key step

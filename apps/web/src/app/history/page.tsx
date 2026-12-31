@@ -491,7 +491,7 @@ export default function HistoryPage() {
           </button>
           <button
             type="button"
-            className="btn btn-primary min-h-11 bg-[var(--destructive)]"
+            className="btn btn-primary min-h-11 bg-[var(--destructive-fill)]"
             disabled={!picked.size}
             onClick={() => askDeleteNights([...picked])}
             data-testid="history-delete-picked"

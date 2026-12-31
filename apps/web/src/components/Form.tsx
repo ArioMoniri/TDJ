@@ -471,7 +471,7 @@ export function ActionRow({
       data-setting={setting}
       onClick={onClick}
       disabled={disabled || busy}
-      className={`cell cell-tap w-full justify-center ${destructive ? "text-[var(--destructive)]" : "text-[var(--tint)]"} disabled:text-[var(--label-3)]`}
+      className={`cell cell-tap w-full justify-center ${destructive ? "text-[var(--destructive-text)]" : "text-[var(--tint)]"} disabled:text-[var(--label-3)]`}
     >
       {t.tag}
       {busy ? (
