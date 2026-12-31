@@ -317,7 +317,9 @@ export class SpotifyAdapter implements SourceAdapter, ExternalPlayer {
   private lastVolumeAt = 0;
   private volumeBackoffUntil = 0;
   /** the shortest gap between two volume requests: ≤ 4 a second, well inside Spotify's rate limit */
-  volumeGapMs = 250;
+  // 2026-12 (CI: 5 requests reached the device in one second at 250 ms — the network bunches them): 300 ms
+  // apart leaves room for that and keeps ≤ 4 a second as the device sees them
+  volumeGapMs = 300;
   private premium: boolean | null = null;
   private onBanner: Options["onBanner"];
   private onLog: Options["onLog"];
