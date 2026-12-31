@@ -205,13 +205,16 @@ export function ControlStrip({
       }}
       disabled={!ready}
       style={primaryStyle}
+      aria-label={`${startLabel}${extra && (!wide || fit?.extra) ? extra : ""}`}
       data-testid="booth-start"
       data-hint={tx("booth.controlStrip.start_the_night_in_the_room")}
     >
       <Play size={18} fill="currentColor" strokeWidth={0} aria-hidden />
       {/* the label names the source (round8-ux.md §3) and fits a 390 px phone (round 18) */}
-      <span className="booth-start-label">
-        <FitText text={`${startLabel}${extra && (!wide || fit?.extra) ? extra : ""}`}>
+      {/* 2026-12 (iPad 1180: "Start · 3…"): a cut label draws the short one ("Start"), like X-fade and Prev — drawn
+          by CSS (booth-fit.css, data-short) so the button's text and its name stay the whole label */}
+      <span className="booth-start-label" data-short={tx("booth.controls.short_start")}>
+        <FitText text={`${startLabel}${extra && (!wide || fit?.extra) ? extra : ""}`} touchCycle={false}>
           {startLabel}
           {extra && (!wide || fit?.extra) && <span className="booth-start-extra">{extra}</span>}
         </FitText>

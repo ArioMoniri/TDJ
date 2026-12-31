@@ -915,3 +915,22 @@ html[data-floor] body > :not(#tdj-floor) {
     font-size: 1em;
   }
 }
+/* 2026-12 (phone: 16 px left, 20–21 px right — the drift's −0.6vw start shifted the box sideways): on a phone the
+   drift moves only up and down, so the insets stay 16 px a side; the time left keeps its width as it ticks */
+@media (max-width: 599px) {
+  .floor-drift {
+    width: min(calc(100vw - 32px), 1680px);
+    animation-name: floor-drift-v;
+  }
+}
+@keyframes floor-drift-v {
+  0% {
+    transform: translate3d(0, -0.4vh, 0);
+  }
+  100% {
+    transform: translate3d(0, 0.5vh, 0);
+  }
+}
+.floor-left {
+  font-variant-numeric: tabular-nums;
+}

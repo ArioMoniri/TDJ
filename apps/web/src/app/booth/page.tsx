@@ -247,6 +247,7 @@ function Booth() {
   const powerItem = usePowerMenuItem();
   const [keys, setKeys] = useState(false);
   const [breakOpen, setBreakOpen] = useState(false);
+  const [momentsOpen, setMomentsOpen] = useState(false);
   const [find, setFind] = useState<{ id: string; title: string } | null>(null);
   const [jump, setJump] = useState<number | null>(null);
   const [levels, setLevels] = useState(false);
@@ -783,11 +784,9 @@ function Booth() {
       label: t("booth.nightBar.group_moments"),
       icon: Sparkles,
       testId: "booth-menu-moments",
-      onClick: () => {
-        const g = document.querySelector<HTMLElement>('[data-testid="booth-night-moments"]');
-        g?.scrollIntoView({ block: "center" });
-        g?.querySelector<HTMLElement>("button:not([disabled])")?.focus({ preventScroll: true });
-      },
+      // 2026-12 (iPad: Moments and Break opened the same Break sheet): Moments opens its own sheet, Break and
+      // Birthday vals in it
+      onClick: () => setMomentsOpen(true),
     },
     // 2026-11 (the owner: "the Rehearsal button is always deactivated" — it was disabled for the whole night, with
     // no reason shown): before the night it switches at once; mid-night it asks first (from the next song); when
@@ -1001,6 +1000,35 @@ function Booth() {
       <ControllerHost />
       <ShortcutsSheet open={keys} onClose={() => setKeys(false)} />
       <BreakSheet open={breakOpen} onClose={() => setBreakOpen(false)} />
+      <Sheet
+        open={momentsOpen}
+        onClose={() => setMomentsOpen(false)}
+        title={t("booth.nightBar.group_moments")}
+        detents={["medium"]}
+        testId="booth-moments-sheet"
+      >
+        <Group footer={t("booth.nightBar.marks_the_next_vals_tanda_for")}>
+          <ActionRow
+            label={t("booth.nightBar.break")}
+            tip={t("booth.nightBar.a_timed_break_after_the_song")}
+            disabled={!started}
+            id="booth-moments-break"
+            onClick={() => {
+              setMomentsOpen(false);
+              setBreakOpen(true);
+            }}
+          />
+          <ActionRow
+            label={t("booth.nightBar.birthday_vals")}
+            disabled={!started}
+            id="booth-moments-birthday"
+            onClick={() => {
+              useBooth.getState().birthdayVals();
+              setMomentsOpen(false);
+            }}
+          />
+        </Group>
+      </Sheet>
       <FindFileSheet item={find} onClose={() => setFind(null)} />
       <ResumeSheet />
       <LoadNightSheet />

@@ -910,7 +910,8 @@ export default function Settings({ searchParams }: { searchParams: Promise<Searc
                       : undefined
                 }
               >
-                <TestIcon state={test.state} />
+                {/* 2026-12 (Settings → AI: the red error sat further in than the rows around it): the result text starts
+                    at the footer's own edge, the icon trails it */}
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.span
                     key={
@@ -930,7 +931,7 @@ export default function Settings({ searchParams }: { searchParams: Promise<Searc
                     transition={
                       test.state === "ok" || test.state === "fail" ? { ...tw.fade, delay: 0.3 } : tw.fade
                     }
-                    className={test.state === "idle" ? "block" : "ml-1.5 inline"}
+                    className={test.state === "idle" ? "block" : "inline"}
                   >
                     {test.state === "busy"
                       ? checking
@@ -944,6 +945,11 @@ export default function Settings({ searchParams }: { searchParams: Promise<Searc
                             : tx("settings.a_model_key_lets_you_ask")))}
                   </motion.span>
                 </AnimatePresence>
+                {test.state !== "idle" && (
+                  <span className="ml-1.5 inline-block align-middle">
+                    <TestIcon state={test.state} />
+                  </span>
+                )}
               </span>
             }
           >

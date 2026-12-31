@@ -3757,10 +3757,12 @@ html[data-booth]:has([data-testid="booth-empty"]) {
   border-radius: 8px;
   background: var(--fill-2);
 }
-[data-testid="booth-levels-sheet"] .switch {
+[data-testid="booth-levels-sheet"] .switch,
+[data-testid="now-beat-glow-row"] .switch {
   min-height: 44px;
   margin-block: -11px;
 }
-[data-testid="booth-levels-sheet"] .switch::after {
+[data-testid="booth-levels-sheet"] .switch::after,
+[data-testid="now-beat-glow-row"] .switch::after {
   inset: 0 -4px;
 }

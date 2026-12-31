@@ -7,6 +7,7 @@ import { haptic } from "@/lib/haptics";
 import { useMediaQuery } from "@/lib/hooks";
 import { type Insets, type Placement, placeMenu } from "@/lib/menuPlace";
 import { crossFade, menuOrigin, menuPop } from "@/lib/motion";
+import { useSaving } from "@/lib/power";
 import { Sheet } from "./Sheet";
 import { useTip } from "./ui/Tip";
 
@@ -53,6 +54,13 @@ function safeInsets(): Insets {
 }
 
 /** The phone menu rows (one inset group of `menuitem` buttons); also used by sheets that are menus of their own. */
+/** Battery saver: the menu is there at once and gone at once */
+const still = {
+  initial: false,
+  animate: { opacity: 1, scale: 1 },
+  exit: { opacity: 0, transition: { duration: 0 } },
+} as const;
+
 export function MenuList({
   items,
   onPick,
@@ -167,6 +175,8 @@ export function Menu({
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const reduced = useReducedMotion();
+  // 2026-12 (r4b: the Booth's More still scaled in for 100 ms under Battery saver): nothing moves, it is there at once
+  const saving = useSaving();
   const isPhone = useMediaQuery("(max-width: 599.98px)");
   const id = useId();
 
@@ -377,7 +387,7 @@ export function Menu({
           id={id}
           role="menu"
           aria-label={label}
-          {...(reduced ? crossFade : menuPop)}
+          {...(saving ? still : reduced ? crossFade : menuPop)}
           style={{
             transformOrigin: origin ?? `${at.up ? "bottom" : "top"} ${align === "right" ? "right" : "left"}`,
             top: at.top,

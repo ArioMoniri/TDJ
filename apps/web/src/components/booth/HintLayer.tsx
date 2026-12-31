@@ -128,13 +128,19 @@ export function HintLayer() {
       const el = target(ev);
       clear();
       setHint(null);
-      if (!el) return;
+      // 2026-12 (iPad: "Drag or tap to move inside the song" stayed over the title): a hold on a slider is a drag,
+      // never a request for its hint — touch never shows a slider's hint, so nothing sticks once the finger lifts
+      if (!el || el.matches('[role="slider"], input[type="range"]') || el.querySelector('[role="slider"]'))
+        return;
       timer.current = setTimeout(() => {
         swallow.current = true;
         show(el, true);
       }, 500);
     };
-    const up = () => {
+    const up = (ev: PointerEvent) => {
+      // a touch that ends (a drag of the seek bar can last seconds) counts from its end: the mouse events a touch
+      // screen makes of it afterwards never show a hover hint that then stays over the title
+      if (ev.pointerType !== "mouse") lastTouch = ev.timeStamp;
       clear();
       if (swallow.current) setTimeout(() => setHint(null), 1800);
     };

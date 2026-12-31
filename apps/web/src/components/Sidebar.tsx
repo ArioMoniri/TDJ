@@ -652,7 +652,14 @@ export function Sidebar() {
                   </span>
                 </button>
               </TonightHead>
-              <ol className="flex flex-col gap-0.5" id="side-tonight-list" hidden={!tonightOpen}>
+              {/* 2026-12 (r4b: folding the list left its rows on screen — Tailwind's `flex` outranked `hidden`): the fold
+                  takes the rows away (side-fold, globals.css); unfolding fades them in, opacity only */}
+              <ol
+                className="side-fold flex flex-col gap-0.5"
+                id="side-tonight-list"
+                hidden={!tonightOpen}
+                data-testid="sidebar-tonight-list"
+              >
                 {playlist.tandas.map((t, i) => {
                   const now = i === nowTanda;
                   const here = hash === `#tanda-${i + 1}`;

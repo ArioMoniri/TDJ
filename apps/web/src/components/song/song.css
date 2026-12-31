@@ -1249,3 +1249,25 @@ html:has(.dna-overlay) #tdj-youtube-dock {
 :root.power-saver .now-stage {
   transition: none;
 }
+/* 2026-12 (phone at 200 % text: "Now playing" sat off-centre and cut): the title is centred on the bar between two
+   equal side columns, and wraps (balanced) rather than truncating */
+.now-view-bar {
+  display: grid;
+  grid-template-columns: minmax(44px, 1fr) minmax(0, auto) minmax(44px, 1fr);
+}
+.now-view-bar > :first-child {
+  justify-self: start;
+}
+.now-bar-title {
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.now-bar-end {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+}

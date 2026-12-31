@@ -332,30 +332,34 @@ function Body({
           >
             <ChevronDown size={22} strokeWidth={2.25} aria-hidden />
           </button>
-          <span className="now-bar-title text-headline min-w-0 flex-1 truncate">{t("song.now_playing")}</span>
-          <button
-            type="button"
-            className="btn-plain now-bar-btn"
-            onClick={onFloor}
-            aria-label={t("now.floor_mode")}
-            data-testid="now-floor"
-          >
-            <MonitorUp size={17} strokeWidth={2} aria-hidden />
-            <span className="now-hide-narrow">{t("now.floor_mode")}</span>
-          </button>
-          {onInfo && item && item.kind !== "break" && (
+          <span className="now-bar-title text-headline min-w-0" data-testid="now-bar-title">
+            {t("song.now_playing")}
+          </span>
+          <div className="now-bar-end">
             <button
               type="button"
               className="btn-plain now-bar-btn"
-              // 2026-11 (the owner): Song info opens over this view, which stays open and where it was
-              onClick={() => onInfo(planIndex)}
-              aria-label={t("now.song_info")}
-              data-testid="now-song-info"
+              onClick={onFloor}
+              aria-label={t("now.floor_mode")}
+              data-testid="now-floor"
             >
-              <Info size={17} strokeWidth={2} aria-hidden />
-              <span className="now-hide-narrow">{t("now.song_info")}</span>
+              <MonitorUp size={17} strokeWidth={2} aria-hidden />
+              <span className="now-hide-narrow">{t("now.floor_mode")}</span>
             </button>
-          )}
+            {onInfo && item && item.kind !== "break" && (
+              <button
+                type="button"
+                className="btn-plain now-bar-btn"
+                // 2026-11 (the owner): Song info opens over this view, which stays open and where it was
+                onClick={() => onInfo(planIndex)}
+                aria-label={t("now.song_info")}
+                data-testid="now-song-info"
+              >
+                <Info size={17} strokeWidth={2} aria-hidden />
+                <span className="now-hide-narrow">{t("now.song_info")}</span>
+              </button>
+            )}
+          </div>
         </div>
         <div className="now-view-body" inert={closing}>
           {!item || !entity ? (

@@ -363,6 +363,7 @@ export const en = {
   "booth.controlStrip.start_30_s_clips": "Start · 30 s clips",
   "booth.controlStrip.start_spotify": "Start · Spotify",
   "booth.controlStrip.start_the_night_in_the_room": "Start the night in the room (space)",
+  "booth.controls.short_start": "Start",
   "booth.controlStrip.start_your_files": "Start · your files",
   "booth.controlStrip.stop": "Stop",
   "booth.controlStrip.stop_2": "Stop…",
@@ -386,7 +387,7 @@ export const en = {
   "booth.cue.headphones_and_room_are_the_same": "Headphones and room are the same output: pick another one.",
   "booth.cue.output": "Output {p1}",
   "booth.cue.pick_your_headphones_first_headphones_at":
-    "Pick your headphones first (Headphones ▾ at the top).",
+    "Pick your headphones first: use the Headphones menu at the top.",
   "booth.cue.this_browser_cannot_send_sound_to":
     "This browser cannot send sound to a second output (Safari cannot). Use Chrome or Edge, or the T-DJ app, to pre-listen in headphones.",
   "booth.cue.this_device": "This device",
@@ -1056,6 +1057,8 @@ export const en = {
   "booth.songSheet.play_this_version_tonight_instead_the":
     "Play this version tonight instead (the tanda keeps its place)",
   "booth.songSheet.plays": "Plays {p1}",
+  "booth.songSheet.plays_trimmed": "Trimmed: plays {p1} of {p2}",
+  "booth.songSheet.plays_whole": "Plays the whole song, {p1}",
   "booth.songSheet.plays_of": "Plays {p1} of {p2}",
   "booth.songSheet.trim_helper": "Trim the start or end for tonight.",
   "booth.songSheet.ends_at": "Ends at {p1}",

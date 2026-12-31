@@ -2943,6 +2943,11 @@ details[open] .booth-banner-which::after {
   font-size: 13px;
   display: grid;
   gap: 4px;
+  /* 2026-12 (75 passed-over songs made a 7373 px banner): the list scrolls in its own box, at most 40 % of the view */
+  max-height: 40dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  align-content: start;
 }
 .booth-set {
   container: booth-set / inline-size;
@@ -4691,4 +4696,25 @@ html:has([data-testid="now-view"]) .app-toast {
     display: inline;
     overflow: visible;
   }
+}
+/* 2026-12 (r4b): the sidebar's folded Tonight list is gone, not only marked hidden (`flex` outranked [hidden]); it
+   comes back with a short fade (opacity only — no layout per frame), none under Reduce Motion or Battery saver */
+.side-fold[hidden] {
+  display: none !important;
+}
+.side-fold:not([hidden]) {
+  animation: side-fold-in var(--dur-s, 250ms) var(--ease-settle, ease-out) both;
+}
+@keyframes side-fold-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .side-fold:not([hidden]) {
+    animation: none;
+  }
+}
+:root.power-saver .side-fold:not([hidden]) {
+  animation: none;
 }
