@@ -3670,12 +3670,12 @@ html[data-booth]:has([data-testid="booth-empty"]) {
   padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
   scroll-padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
 }
-/* 2026-12: a row under 800 px (a Mac window's column beside its sidebar, a split view) has no room for the Volume
+/* 2026-12: a row under 760 px (a Mac window's column beside its sidebar, a split view) has no room for the Volume
    button, Mute and Talk beside the glyphs: they live in the Controls panel there (its Mixer; ControlsPanel's DUPS), and
    every cell left keeps its 44 px in the bar */
 /* (from 600 px only: a phone's bar has its own layout, the primary flexing beside the song) */
 @media (min-width: 600px) {
-  @container strip (max-width: 800px) {
+  @container strip (max-width: 760px) {
     .booth .booth-strip .booth-vol,
     .booth .booth-strip .booth-strip-sep,
     .booth .booth-strip .booth-prio-low {
