@@ -963,6 +963,14 @@ const clipWords = (s: string, n: number) => (s.length <= n ? s : `${s.slice(0, n
 /** wave 2: the reveal key of a fresh set, carried by the playlist object (see `setKey` in Composer) */
 const REVEAL = new WeakMap<Playlist, string>();
 
+/** DJ round 3 (N3/N4): /api/compose's verdict on a "Tell the DJ" night */
+interface RefinedVerdict {
+  note: string;
+  applied: string[];
+  notApplied: string[];
+  fellBack?: boolean;
+}
+
 export function Composer() {
   const router = useRouter();
   const featuredSub = useFeaturedLabel();
@@ -1377,6 +1385,12 @@ export function Composer() {
     source: HistorySnapshot["source"] = "compose",
     /** an edit's label in History ("Calmer", the DJ's words); a compose is a new entry */
     editLabel?: string,
+    /** DJ round 3 (N3/N4): "Tell the DJ" — the guard runs on this compose; `onRefined` gets its verdict */
+    refineCheck?: {
+      body: Record<string, unknown>;
+      fallback?: Partial<ComposeOptions>;
+      onRefined: (x: RefinedVerdict) => void;
+    },
   ) => {
     setBusy(true);
     setAi(null);
@@ -1414,9 +1428,20 @@ export function Composer() {
           autoImprove: useStore.getState().settings.autoImprove !== false,
           // 2026-11: Settings → Cortinas → "Start cortinas at the chorus"
           cortinaHookStart: useStore.getState().settings.cortinaHookStart !== false,
+          ...(refineCheck
+            ? {
+                refine: {
+                  ...refineCheck.body,
+                  ...(refineCheck.fallback
+                    ? { fallback: requestOptions(refineCheck.fallback as AppOptions) }
+                    : {}),
+                },
+              }
+            : {}),
         }),
       });
-      const { autoImproved, composeTiming, ...p } = (await r.json()) as Playlist & {
+      const { autoImproved, composeTiming, refined, ...p } = (await r.json()) as Playlist & {
+        refined?: RefinedVerdict;
         error?: string;
         autoImproved?: AutoImproved;
         composeTiming?: { phases?: Record<string, number>; totalMs?: number };
@@ -1432,6 +1457,7 @@ export function Composer() {
         haptic([20, 30, 20]);
         return;
       }
+      if (refined) refineCheck?.onRefined(refined);
       remember(live);
       if (fresh) {
         // the edits of the example are not this night's
@@ -1752,7 +1778,8 @@ export function Composer() {
     setNote(null);
     setBusy(true);
     try {
-      const prev = fullOptions({ ...DEFAULT_OPTS, ...eraDefaults, ...useStore.getState().options });
+      const before = useStore.getState().options;
+      const prev = fullOptions({ ...DEFAULT_OPTS, ...eraDefaults, ...before });
       const r = await fetch("/api/ai/refine", {
         method: "POST",
         headers: aiHeaders(),
@@ -1762,6 +1789,8 @@ export function Composer() {
           instruction,
           memory,
           houseRules: overrides.guide?.houseRules ?? "",
+          // DJ round 3 (N3/N4): the night is composed once, below, and judged there
+          deferCompose: true,
         }),
       });
       const j = (await r.json()) as {
@@ -1772,6 +1801,7 @@ export function Composer() {
         source?: string;
         applied?: string[];
         notApplied?: string[];
+        refine?: { refinement?: unknown; missed?: string[]; modelNote?: string };
       };
       if (!r.ok || !j.options) {
         setNote(j.error ?? tx("composer.could_not_read_that_request"));
@@ -1779,22 +1809,22 @@ export function Composer() {
       }
       const next = settleOptions(prev, j.options);
       const changes = describeOptionChanges(prev, next);
-      // what the refine understood (applied) and what it did not, from the route's guard; the lists are shown
-      // only when the note does not already carry them
-      const noteSaysIt = /Applied:|Not applied:|Nothing to apply/.test(j.note ?? "");
-      setNote(
-        [
+      // what the refine understood (applied) and what it did not, from the guard; the lists are shown only when
+      // the note does not already carry them
+      const noteLine = (v: { note?: string; applied?: string[]; notApplied?: string[] }, shown: string[]) => {
+        const noteSaysIt = /Applied:|Not applied:|Nothing to apply/.test(v.note ?? "");
+        return [
           j.source === "model" ? null : tx("composer.parsed_by_rules"),
-          j.note,
-          !noteSaysIt && j.applied?.length ? tx("composer.applied", { list: j.applied.join(", ") }) : null,
-          !noteSaysIt && j.notApplied?.length
-            ? tx("composer.not_applied", { list: j.notApplied.join("; ") })
+          v.note,
+          !noteSaysIt && v.applied?.length ? tx("composer.applied", { list: v.applied.join(", ") }) : null,
+          !noteSaysIt && v.notApplied?.length
+            ? tx("composer.not_applied", { list: v.notApplied.join("; ") })
             : null,
-          changes.length ? tx("composer.changed_list", { list: changes.join(" · ") }) : null,
+          shown.length ? tx("composer.changed_list", { list: shown.join(" · ") }) : null,
         ]
           .filter(Boolean)
-          .join(" "),
-      );
+          .join(" ");
+      };
       if (settings.learn && playlist)
         updateMemory((m) => {
           let nm = rememberFeedback(m, playlist.id, j.feedback ?? [], instruction);
@@ -1807,7 +1837,30 @@ export function Composer() {
       replaceOptions(next, changed);
       // (DJ round 2: the night the route judged — its seed — so "Applied" / "Not applied" are true of what plays)
       const seed = typeof j.options.seed === "number" ? j.options.seed : undefined;
-      await run(seed, next, changed, "refine", `“${clipWords(instruction, 48)}”`);
+      const check = j.refine?.refinement
+        ? {
+            body: {
+              refinement: j.refine.refinement,
+              source: j.source === "model" ? "model" : "keywords",
+              missed: j.refine.missed ?? [],
+              ...(j.refine.modelNote ? { modelNote: j.refine.modelNote } : {}),
+              previous: playlist
+                ? {
+                    tandas: playlist.tandas.map((t) => ({ orchestraId: t.orchestraId, rhythm: t.rhythm })),
+                    options: { orchestraRepeatGap: playlist.options?.orchestraRepeatGap },
+                  }
+                : undefined,
+            },
+            fallback: { ...before, seed } as Partial<ComposeOptions>,
+            onRefined: (v: RefinedVerdict) => {
+              // nothing filled the hours: the night is the one before the note, and so are the controls
+              if (v.fellBack) useStore.setState({ options: before });
+              setNote(noteLine(v, v.fellBack ? [] : changes));
+            },
+          }
+        : undefined;
+      if (!check) setNote(noteLine(j, changes));
+      await run(seed, next, changed, "refine", `“${clipWords(instruction, 48)}”`, check);
     } finally {
       setBusy(false);
     }

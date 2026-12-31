@@ -98,9 +98,20 @@ describe("item 10: chips, numbers and choices", () => {
     );
   });
   it("energy steps in plain words (item 12: “energy 0 (plan +2)”)", () => {
-    expect(energyWords(0, 2)).toBe("energy level (the plan lifts 2)");
     expect(energyWords(4, 0)).toBe("energy up 4");
-    expect(energyWords(-3, -1)).toBe("energy down 3 (the plan eases 1)");
+    // DJ round 3 (N6): never "energy down 2 (the plan lifts 2)" — the step against the plan in one plain clause
+    expect(energyWords(0, 2)).toBe("energy level, 2 below the plan");
+    expect(energyWords(-2, 2)).toBe("energy down 2, 4 below the plan");
+    expect(energyWords(1, 2)).toBe("energy up 1, as planned");
+    expect(energyWords(-3, -1)).toBe("energy down 3, 2 below the plan");
+    expect(energyWords(4, 2)).toBe("energy up 4, 2 above the plan");
+    for (const [a, b] of [
+      [-2, 2],
+      [1, 2],
+      [0, 2],
+      [3, -2],
+    ] as const)
+      expect(energyWords(a, b)).not.toMatch(/\(the plan|plan lifts|plan eases/);
   });
   it("the swap / insert choices are seeded by the night and the slot, never the clock", () => {
     const p = { options: { seed: 42 } } as unknown as Playlist;

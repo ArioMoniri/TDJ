@@ -1,4 +1,4 @@
-import { staticProfile } from "@tdj/core";
+import { patternString, staticProfile } from "@tdj/core";
 import { fmtSec, lazy, plural, t as tx } from "@/lib/i18n";
 import type { ComposeContext, ComposeOptions, Playlist } from "./types";
 
@@ -162,10 +162,14 @@ export function describeOptionChanges(
     const b = (after as Record<string, unknown>)[k];
     if (JSON.stringify(a) === JSON.stringify(b)) continue;
     if (k === "pattern" && b === "custom" && after.customPattern) {
-      out.push(tx("changes.cycle_custom", { customPattern: after.customPattern }));
+      out.push(cycleWords(before, after));
       continue;
     }
-    if (k === "customPattern" && after.pattern === "custom" && before.pattern !== "custom") continue;
+    if (k === "customPattern" && after.pattern === "custom") {
+      if (before.pattern !== "custom") continue;
+      out.push(cycleWords(before, after));
+      continue;
+    }
     const label = LABEL[k] ?? k;
     out.push(a === undefined ? `${label} → ${fmt(k, b)}` : `${label} ${fmt(k, a)} → ${fmt(k, b)}`);
   }
@@ -274,3 +278,28 @@ const KIND_LABEL: Record<string, string> = {
     return tx("changes.dj_review_rules");
   },
 };
+
+/**
+ * DJ round 3 (N3): a cycle change as the DJ hears it — "Rhythm cycle: fewer valses, more milongas" — from each
+ * rhythm's share of the cycle before and after, never the letter code ("Cycle → custom TTMTTVTTM").
+ */
+function cycleWords(before: Partial<ComposeOptions>, after: Partial<ComposeOptions>): string {
+  const share = (o: Partial<ComposeOptions>) => {
+    const s = patternString(o as ComposeOptions);
+    return (c: string) => [...s].filter((x) => x === c).length / s.length;
+  };
+  const a = share(before);
+  const b = share(after);
+  const parts: string[] = [];
+  for (const [c, more, fewer] of [
+    ["T", "changes.cycle_more_tangos", "changes.cycle_fewer_tangos"],
+    ["V", "changes.cycle_more_vals", "changes.cycle_fewer_vals"],
+    ["M", "changes.cycle_more_milongas", "changes.cycle_fewer_milongas"],
+  ] as const) {
+    const d = b(c) - a(c);
+    if (Math.abs(d) > 1e-6) parts.push(tx(d > 0 ? more : fewer));
+  }
+  return parts.length
+    ? tx("changes.cycle_words", { list: parts.join(tx("succession.sep")) })
+    : tx("changes.cycle_changed");
+}

@@ -43,6 +43,16 @@ describe("the succession line (inspector, swap sheet)", () => {
     expect(v.tone).toBe("warn");
     expect(v.text).toMatch(/^Two rhythmic tandas in a row/);
   });
+  it("DJ round 3 (N6): the first tanda's warning names the tanda it leads into, in plain words", () => {
+    const s = succession(
+      DA,
+      side({ orchestraId: "rodolfo-biagi", energy: 80, targetEnergy: 76, meanYear: 1939 }),
+    );
+    const v = successionText(s, "Rodolfo Biagi", "leads");
+    expect(v.tone).toBe("warn");
+    expect(v.text).toMatch(/^Two rhythmic tandas in a row, with Rodolfo Biagi next/);
+    expect(v.text).not.toMatch(/\(the plan|plan lifts|plan eases/);
+  });
   it("in Turkish", () => {
     setLocale("tr");
     const s: Succession = succession(

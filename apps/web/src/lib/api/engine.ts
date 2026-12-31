@@ -21,6 +21,8 @@ import {
   nightExceptionKeys,
   normalizeFavourites,
   type Playlist,
+  type Refinement,
+  refineOnRequest,
   replaceSide,
   requestPlaces,
   type SwapOption,
@@ -33,6 +35,7 @@ import {
 } from "@tdj/core";
 import { applyPaths, fixGenres, withoutCortinas } from "@/lib/exportPaths";
 import { FEEDBACK_VALUES } from "@/lib/feedback";
+import { type RefineNoteInput, refineNote } from "@/lib/refineNote";
 import { forWire, swapWire } from "@/lib/server/wire";
 import type { AppOverrides } from "@/lib/types";
 import type { ApiDeps } from "./deps";
@@ -68,7 +71,23 @@ export async function compose(req: Request, d: ApiDeps): Promise<Response> {
     if (v !== undefined && !(ok as readonly number[]).includes(Number(v)))
       return bad(`${k} must be one of ${ok.join(", ")}`);
   }
-  const { locked: lockedRaw, overrides: ovRaw, autoImprove, favourites: favRaw, ...rest } = body;
+  const {
+    locked: lockedRaw,
+    overrides: ovRaw,
+    autoImprove,
+    favourites: favRaw,
+    refine: refineRaw,
+    ...rest
+  } = body;
+  // DJ round 3 (N3/N4): "Tell the DJ" composes its night here, once — the refine route only reads the note
+  const refine = objectOrUndefined<{
+    refinement: Refinement;
+    source: RefineNoteInput["source"];
+    modelNote?: string;
+    missed?: string[];
+    previous?: Playlist;
+    fallback?: Record<string, unknown>;
+  }>(refineRaw);
   // 2026-11: the DJ's dancer favourites — the decayed table the web sends (numbers only), or the tracker itself
   // (the apps and scripts), decayed here
   const favourites = favouritesOf(favRaw) ?? undefined;
@@ -86,16 +105,56 @@ export async function compose(req: Request, d: ApiDeps): Promise<Response> {
     const onPhase = (ph: string) => {
       if (!(ph in phases)) phases[ph] = Date.now() - t0;
     };
-    const p = composeNight(
-      {
-        ...rest,
-        hours,
-        overrides: overrides ? coreOverrides : undefined,
-        ...(favourites ? { favourites } : {}),
-      },
-      { catalog, cortinas, contextModel },
-      { locked, onPhase },
-    );
+    const request = {
+      ...rest,
+      hours,
+      overrides: overrides ? coreOverrides : undefined,
+      ...(favourites ? { favourites } : {}),
+    };
+    if (refine?.refinement && typeof refine.refinement === "object") {
+      const names = new Map([...catalog.byOrchestra.entries()].map(([id, s]) => [id, s[0]?.orchestra ?? id]));
+      let improved: ReturnType<typeof improveNight> | null = null;
+      const fb = objectOrUndefined<Record<string, unknown>>(refine.fallback);
+      const g = refineOnRequest(
+        request,
+        refine.refinement,
+        { catalog, cortinas, contextModel },
+        { locked, onPhase },
+        (id) => names.get(id) ?? id,
+        objectOrUndefined<Playlist>(refine.previous),
+        {
+          ...(fb ? { fallback: { ...fb, overrides: overrides ? coreOverrides : undefined } } : {}),
+          ...(autoImprove === true
+            ? {
+                finish: (p: Playlist) => {
+                  onPhase("checking");
+                  improved = improveNight(p, { catalog, cortinas, contextModel });
+                  return improved.playlist;
+                },
+              }
+            : {}),
+        },
+      );
+      const imp = improved as ReturnType<typeof improveNight> | null;
+      return json({
+        ...forWire(g.playlist),
+        ...(imp ? { autoImproved: { changes: imp.changes, before: imp.before, after: imp.after } } : {}),
+        composeTiming: { phases, totalMs: Date.now() - t0 },
+        refined: {
+          applied: g.applied,
+          notApplied: g.notApplied,
+          fellBack: !!g.fellBack,
+          note: refineNote({
+            source: refine.source === "model" ? "model" : "keywords",
+            modelNote: typeof refine.modelNote === "string" ? refine.modelNote : undefined,
+            missed: Array.isArray(refine.missed) ? refine.missed.map(String) : [],
+            applied: g.applied,
+            notApplied: g.notApplied,
+          }),
+        },
+      });
+    }
+    const p = composeNight(request, { catalog, cortinas, contextModel }, { locked, onPhase });
     // round 13: "Auto-improve against published sets" (Settings, on by default) runs improveNight on the new set;
     // the client reads `autoImproved` for the change summary line and keeps the improved night
     if (autoImprove === true) {

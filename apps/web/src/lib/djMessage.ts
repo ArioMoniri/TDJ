@@ -191,6 +191,12 @@ export function djMessage(raw: string): string {
         : t("djMessage.cortinas_other", { why: clean(body) });
     }
   }
+  // DJ round 3 (N3): the core's D'Arienzo split note (vmRepeat.ts) said "plays twice" while the night counted his
+  // tandas otherwise; it names the two tandas instead (counts are the night's own: refine's orchestraTandaCount)
+  const da = raw.match(
+    /D'Arienzo plays twice: his early tanda \(tanda (\d+)\) keeps to (.+?) and his peak tanda \(tanda (\d+)\) to (.+?), so the two do not sound alike/,
+  );
+  if (da) return t("djMessage.darienzo_split", { early: da[1], a: da[2], peak: da[3], b: da[4] });
   // the cortina plan's own note: "<request> cortinas: only 3 in the pool, fewer than the 21 … needs; era-matched …"
   const pool = raw.match(/cortinas: only (\d+) in the pool, fewer than the (\d+)/);
   if (pool) return t("djMessage.cortina_pool", { have: pool[1], need: pool[2] });
