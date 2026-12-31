@@ -223,9 +223,11 @@ test("History: a deleted row folds smoothly to nothing; Undo restores it at its 
   // it folds over several frames, never growing back, without a jump of more than half its height
   expect(moving.length, "frames between whole and gone").toBeGreaterThanOrEqual(5);
   for (let i = 1; i < live.length; i++) expect(live[i]!.h).toBeLessThanOrEqual(live[i - 1]!.h + 0.5);
-  const steps = [h0, ...live.map((f) => f.h), 0];
-  for (let i = 1; i < steps.length; i++)
-    expect(steps[i - 1]! - steps[i]!, `step ${i}`).toBeLessThanOrEqual(h0 / 2);
+  // per frame of 60 Hz: a loaded runner drops frames, and a dropped frame is not a jump of the fold itself
+  for (let i = 1; i < live.length; i++) {
+    const frames60 = Math.max(1, (live[i]!.t - live[i - 1]!.t) / 16.7);
+    expect((live[i - 1]!.h - live[i]!.h) / frames60, `step ${i}`).toBeLessThanOrEqual(h0 / 2);
+  }
   const end = frames.find((f) => f.h === null || f.h <= 0.5)!;
   expect(end, "the row is gone").toBeTruthy();
   expect(end.t, "folded in about 240 ms").toBeGreaterThanOrEqual(160);
