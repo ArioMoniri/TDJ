@@ -382,8 +382,14 @@ html[data-booth] .page-large-title .marquee-inner {
 .booth-start-label[data-short]:has(> .fit[data-overflow="1"]) {
   position: relative;
 }
+/* (the whole label stays rendered, clipped to nothing like .sr-only: its text, its name and innerText stay whole) */
 .booth-start-label[data-short]:has(> .fit[data-overflow="1"]) > .fit > .marquee-inner {
-  visibility: hidden;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .booth-start-label[data-short]:has(> .fit[data-overflow="1"])::after {
   content: attr(data-short);
