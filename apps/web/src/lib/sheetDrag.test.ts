@@ -7,7 +7,9 @@ import {
   insetScale,
   LOWER_OFFSET,
   LOWER_VELOCITY,
+  morphFrom,
   morphStyle,
+  PANEL_RESPONSE,
   popStyle,
   RAISE_OFFSET,
   RAISE_VELOCITY,
@@ -142,11 +144,35 @@ describe("popStyle", () => {
 });
 
 describe("morphStyle", () => {
-  it("in place it is whole; away it is clear and half its size, with no travel of its own", () => {
-    expect(morphStyle(0)).toEqual({ opacity: 1, transform: "scale(1)" });
-    expect(morphStyle(1)).toEqual({ opacity: 0, transform: "scale(0.5)" });
-    expect(morphStyle(3).opacity).toBe(0);
-    expect(morphStyle(-1).transform).toBe("scale(1)");
+  it("in place it is whole; away it sits on its trigger's rect (centre on the trigger, scaled to it), clear", () => {
+    const from = { dx: 300, dy: 120, s: 0.1 };
+    expect(morphStyle(0, from)).toEqual({ opacity: 1, transform: "translate3d(0px, 0px, 0) scale(1)" });
+    expect(morphStyle(1, from)).toEqual({ opacity: 0, transform: "translate3d(300px, 120px, 0) scale(0.1)" });
+    expect(morphStyle(3, from).opacity).toBe(0);
+    expect(morphStyle(-1, from).transform).toBe("translate3d(0px, 0px, 0) scale(1)");
+  });
+});
+
+describe("morphFrom", () => {
+  it("maps the panel's box onto the trigger's: the centre offset, and the smaller of the two ratios", () => {
+    const panel = { left: 440, top: 250, width: 560, height: 400 };
+    const row = { left: 900, top: 655, width: 460, height: 44 };
+    const f = morphFrom(row, panel);
+    expect(f.dx).toBeCloseTo(1130 - 720);
+    expect(f.dy).toBeCloseTo(677 - 450);
+    expect(f.s).toBeCloseTo(44 / 400);
+    // a tiny trigger never shrinks the panel to nothing; a huge one never grows it
+    expect(morphFrom({ left: 0, top: 0, width: 2, height: 2 }, panel).s).toBe(0.08);
+    expect(morphFrom({ left: 0, top: 0, width: 2000, height: 2000 }, panel).s).toBe(0.9);
+  });
+  it("a sheet open within its duration budget: the panel spring settles in under 300 ms", () => {
+    let st = { x: 100, v: 0 };
+    let t = 0;
+    while (!springAtRest(st, 0) && t < 2) {
+      st = springStep(st, 0, 1 / 60, PANEL_RESPONSE);
+      t += 1 / 60;
+    }
+    expect(t).toBeLessThanOrEqual(0.3);
   });
 });
 

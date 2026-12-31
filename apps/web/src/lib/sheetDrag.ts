@@ -30,8 +30,9 @@ export const SLOP = 6;
 
 /** the settle of a sheet on a phone: critically damped, at rest in ~0.45 s, most of the way in 0.2 s */
 export const SHEET_RESPONSE = 0.3;
-/** a centred panel popping in (wider windows): shorter, it travels 12 px */
-export const PANEL_RESPONSE = 0.22;
+/** a centred panel popping in or growing from its trigger (wider windows): critically damped (no bounce), at rest
+ * in ~190 ms (rg3: ≤ 300 ms from the first frame, sheetDrag.test.ts) */
+export const PANEL_RESPONSE = 0.15;
 /** the way out aims a little past the edge, so the sheet leaves at speed instead of creeping the last pixels */
 export const AWAY_OVERSHOOT = 1.08;
 
@@ -93,14 +94,36 @@ export function popStyle(p: number): { opacity: number; transform: string } {
   return { opacity: 1 - k, transform: `translate3d(0, ${12 * k}px, 0) scale(${1 - 0.04 * k})` };
 }
 
+/** the map from a centred panel's laid-out box to the trigger's: centre offset (px) and a uniform scale */
+export type MorphFrom = { dx: number; dy: number; s: number };
+type Rect = { left: number; top: number; width: number; height: number };
+
 /**
- * 2026-12: the centred panel growing out of the control that opened it (`transform-origin` at that control,
- * lib/sheetOrigin.ts): away it is clear and half its size, so it reads as coming from, and going back into, the
- * control; no translate (the origin does the travel). Transform and opacity only.
+ * rg3 2026-12: where a centred panel is when it is away: centred on the control that opened it and scaled down to
+ * it (the smaller of the two ratios, kept within 0.08…0.9 so a 44 px row still reads as a panel and a huge trigger
+ * never grows it), so it opens from, and closes back into, the trigger's rect — from anywhere on the screen.
  */
-export function morphStyle(p: number): { opacity: number; transform: string } {
+export function morphFrom(trigger: Rect, panel: Rect): MorphFrom {
+  const s = Math.min(trigger.width / Math.max(1, panel.width), trigger.height / Math.max(1, panel.height));
+  return {
+    dx: trigger.left + trigger.width / 2 - (panel.left + panel.width / 2),
+    dy: trigger.top + trigger.height / 2 - (panel.top + panel.height / 2),
+    s: Math.min(0.9, Math.max(0.08, s)),
+  };
+}
+
+/**
+ * The centred panel at progress `p` (0 in place … 1 away) on its way from / back to its trigger (`morphFrom`,
+ * transform-origin at the panel's centre): it travels to the trigger and shrinks to it, clearing as it goes.
+ * Transform and opacity only.
+ */
+export function morphStyle(p: number, f: MorphFrom): { opacity: number; transform: string } {
   const k = Math.min(1, Math.max(0, p));
-  return { opacity: 1 - k, transform: `scale(${1 - 0.5 * k})` };
+  const r = (v: number) => Math.round(v * 10) / 10 + 0;
+  return {
+    opacity: 1 - k,
+    transform: `translate3d(${r(f.dx * k)}px, ${r(f.dy * k)}px, 0) scale(${Math.round((1 - (1 - f.s) * k) * 1000) / 1000})`,
+  };
 }
 
 /* ---- a toast flicked away ---- */

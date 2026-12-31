@@ -249,11 +249,15 @@ export function collapseOut(ids: readonly string[], done: () => void): void {
     if (called) return;
     called = true;
     done();
-    // (the row is gone from the list; one kept by the delete — never here — gets its height back)
-    for (const el of rows) {
-      el.classList.remove("row-collapsing");
-      for (const a of el.getAnimations()) a.cancel();
-    }
+    // (the row is gone from the list; one kept by the delete — never here — gets its height back). rg3: not in this
+    // task — the list re-renders after it, and a History row leaves through its own exit (AnimatePresence, ~200 ms):
+    // a fold let go at once sprang the row back to its full height, transparent, and folded it a second time
+    setTimeout(() => {
+      for (const el of rows) {
+        el.classList.remove("row-collapsing");
+        for (const a of el.getAnimations()) a.cancel();
+      }
+    }, 600);
   };
   Promise.all(runs).then(finish, finish);
   setTimeout(finish, 400);

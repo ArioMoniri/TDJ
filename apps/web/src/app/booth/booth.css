@@ -859,9 +859,10 @@ html[data-booth] {
   }
 }
 @media (min-width: 900px) {
+  /* (rg3: `--bx-cap-*`, written by the Booth page, is what the column's cap leaves beyond the 32 px; 0 below it) */
   html[data-booth] {
-    --bx-l: calc(var(--sidebar-w) + 32px);
-    --bx-r: 32px;
+    --bx-l: calc(var(--sidebar-w) + 32px + var(--bx-cap-l, 0px));
+    --bx-r: calc(32px + var(--bx-cap-r, 0px));
   }
 }
 

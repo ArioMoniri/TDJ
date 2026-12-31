@@ -216,6 +216,21 @@ test("393 px: the top line is ≥ 15 px; the cortina's countdown has tabular dig
   );
   console.log("phone sizes", JSON.stringify(sizes));
   for (const [id, px] of Object.entries(sizes)) expect(px, id).toBeGreaterThanOrEqual(15);
+  // rg3: the phone inset — the content's box (at the drift's furthest, ±0.6vw) keeps 16 px from both edges
+  const inset = await page.evaluate(() => {
+    const d = document.querySelector<HTMLElement>(".floor-drift")!;
+    const drift = 0.006 * window.innerWidth;
+    const r = d.getBoundingClientRect();
+    const t = new DOMMatrix(getComputedStyle(d).transform).m41;
+    const left = r.left - t - drift;
+    return {
+      left: Math.round(left * 10) / 10,
+      right: Math.round((window.innerWidth - (r.right - t + drift)) * 10) / 10,
+    };
+  });
+  console.log("phone inset", JSON.stringify(inset));
+  expect(inset.left, "left inset").toBeGreaterThanOrEqual(15.9);
+  expect(inset.right, "right inset").toBeGreaterThanOrEqual(15.9);
   await say(
     state({
       kind: "cortina",

@@ -27,6 +27,8 @@ import {
   clearOf,
   type Detent,
   insetScale,
+  type MorphFrom,
+  morphFrom,
   morphStyle,
   PANEL_RESPONSE,
   popStyle,
@@ -35,7 +37,7 @@ import {
   SLOP,
   type Zone,
 } from "@/lib/sheetDrag";
-import { originIn, recentTrigger, watchTriggers } from "@/lib/sheetOrigin";
+import { recentTriggerBox, watchTriggers } from "@/lib/sheetOrigin";
 
 /** Reduce Motion without Battery saver: the sheet fades in and out in place (Battery saver: there, then not) */
 const fadeOnly = () =>
@@ -122,7 +124,9 @@ export function useSheetDrag({
   watchTriggers();
   const api = useMemo(() => {
     /** the centred panel grows from the control that opened it (lib/sheetOrigin.ts) */
-    let morph = false;
+    let morph: MorphFrom | null = null;
+    /** reads the trigger's rect again (at the close) */
+    let again: (() => { left: number; top: number; width: number; height: number } | null) | null = null;
     let s: Spring = { x: 0, v: 0 };
     let aim: Aim | null = null;
     let raf = 0;
@@ -161,7 +165,7 @@ export function useSheetDrag({
       if (!el) return;
       if (!live.current.phone) {
         const p = y / POP;
-        const st = morph ? morphStyle(p) : popStyle(p);
+        const st = morph ? morphStyle(p, morph) : popStyle(p);
         el.style.transform = st.transform;
         el.style.opacity = String(st.opacity);
         if (scrim.current) scrim.current.style.opacity = String(st.opacity);
@@ -256,11 +260,15 @@ export function useSheetDrag({
       }
       measure();
       if (!live.current.phone) {
-        const p = recentTrigger();
-        if (p) {
-          // (read before the first frame writes a transform: the panel's own place)
-          panel.current.style.transformOrigin = originIn(p, panel.current.getBoundingClientRect());
-          morph = true;
+        const t = recentTriggerBox();
+        if (t) {
+          // (read before the first frame writes a transform: the panel's own place) it opens from the trigger's
+          // rect, wherever on the screen that is (rg3: a Settings row far right of the centred panel)
+          panel.current.style.transformOrigin = "50% 50%";
+          morph = morphFrom(t.box, panel.current.getBoundingClientRect());
+          again = t.again;
+          // (where it came from, for the e2e: the trigger's centre, a page point)
+          panel.current.dataset.origin = `${Math.round(t.box.left + t.box.width / 2)},${Math.round(t.box.top + t.box.height / 2)}`;
         }
       }
       entering = true;
@@ -287,7 +295,12 @@ export function useSheetDrag({
       }
       if (live.current.phone) panel.current.classList.add("glass-settling");
       if (aim === "away") return;
-      if (!moving) measure();
+      if (!moving) {
+        measure();
+        // at rest the panel's rect is its layout: it goes back into where its trigger is now
+        const b = morph && again?.();
+        if (b && panel.current) morph = morphFrom(b, panel.current.getBoundingClientRect());
+      }
       settle("away");
     };
     /**

@@ -178,3 +178,61 @@ test("delete nights from the sidebar and from History, each with an Undo; the ni
   await expect(page.getByTestId("history-row")).toContainText("Night B");
   await expect.poll(() => stored(page)).toHaveLength(1);
 });
+
+/**
+ * rg3: the row a Delete takes out of History folds its height away while it clears (≈ 44 → 0 over ~240 ms), so the
+ * rows below close the gap with it, not in a jump after a fade; Undo brings it back at its height. Each row carries
+ * its night (`data-night`), so one row's height can be followed frame by frame.
+ */
+test("History: a deleted row folds smoothly to nothing; Undo restores it at its height", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await seed(page);
+  const row = page.locator('[data-testid="history-row"][data-night="seed-3"]');
+  await expect(row).toBeVisible();
+  const h0 = (await row.boundingBox())!.height;
+  await row.click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Delete" }).click();
+  const sheet = page.getByTestId("delete-nights");
+  await expect(sheet).toBeVisible();
+  await page.waitForTimeout(400);
+  // follow the row's height per frame from the confirming click (in the page: no round trip between frames)
+  const frames = await page.evaluate(
+    () =>
+      new Promise<Array<{ t: number; h: number | null }>>((resolve) => {
+        const out: Array<{ t: number; h: number | null }> = [];
+        const btn = document.querySelector<HTMLElement>("#delete-nights-confirm")!;
+        const t0 = performance.now();
+        const tick = () => {
+          const el = document.querySelector('[data-testid="history-row"][data-night="seed-3"]');
+          out.push({
+            t: Math.round(performance.now() - t0),
+            h: el ? Math.round(el.getBoundingClientRect().height * 10) / 10 : null,
+          });
+          if (performance.now() - t0 < 900) requestAnimationFrame(tick);
+          else resolve(out);
+        };
+        btn.click();
+        requestAnimationFrame(tick);
+      }),
+  );
+  console.log("row collapse", JSON.stringify({ h0, frames }));
+  const live = frames.filter((f) => f.h !== null) as Array<{ t: number; h: number }>;
+  const moving = live.filter((f) => f.h < h0 - 0.5 && f.h > 0.5);
+  expect(h0, "a row's height").toBeGreaterThanOrEqual(40);
+  // it folds over several frames, never growing back, without a jump of more than half its height
+  expect(moving.length, "frames between whole and gone").toBeGreaterThanOrEqual(5);
+  for (let i = 1; i < live.length; i++) expect(live[i]!.h).toBeLessThanOrEqual(live[i - 1]!.h + 0.5);
+  const steps = [h0, ...live.map((f) => f.h), 0];
+  for (let i = 1; i < steps.length; i++)
+    expect(steps[i - 1]! - steps[i]!, `step ${i}`).toBeLessThanOrEqual(h0 / 2);
+  const end = frames.find((f) => f.h === null || f.h <= 0.5)!;
+  expect(end, "the row is gone").toBeTruthy();
+  expect(end.t, "folded in about 240 ms").toBeGreaterThanOrEqual(160);
+  expect(end.t, "folded in about 240 ms").toBeLessThanOrEqual(420);
+  await expect(page.getByTestId("history-row")).toHaveCount(3);
+  await page.getByTestId("toast").getByRole("button", { name: "Undo" }).click();
+  await expect(row).toBeVisible();
+  await page.waitForTimeout(600);
+  expect(Math.abs((await row.boundingBox())!.height - h0), "Undo: back at its height").toBeLessThanOrEqual(1);
+});

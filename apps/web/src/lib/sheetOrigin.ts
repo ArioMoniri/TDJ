@@ -4,7 +4,8 @@
  * opened; its rect is read at the press, so a menu item that closes as the sheet opens still counts. One passive
  * capture listener per kind, installed once; nothing per frame.
  */
-type Press = { el: Element; at: number; rect?: { x: number; y: number } };
+type Box = { left: number; top: number; width: number; height: number };
+type Press = { el: Element; at: number; rect?: { x: number; y: number }; box?: Box };
 let last: Press | null = null;
 let installed = false;
 
@@ -22,7 +23,10 @@ function note(el: Element | null) {
   requestAnimationFrame(() => {
     if (last !== press || !c.isConnected) return;
     const r = c.getBoundingClientRect();
-    if (r.width || r.height) press.rect = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    if (r.width || r.height) {
+      press.rect = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      press.box = { left: r.left, top: r.top, width: r.width, height: r.height };
+    }
   });
 }
 
@@ -45,6 +49,23 @@ export function recentTrigger(maxAge = 1200): { x: number; y: number } | null {
   const r = last.el.isConnected ? last.el.getBoundingClientRect() : null;
   if (r && (r.width || r.height)) return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
   return last.rect ?? null;
+}
+
+/**
+ * rg3: the rect of the control pressed within `maxAge` ms, and a way to read it again later (the close goes back
+ * into where the control is then: the page may have scrolled under the sheet); null when nothing was pressed.
+ */
+export function recentTriggerBox(maxAge = 1200): { box: Box; again: () => Box | null } | null {
+  if (!last || performance.now() - last.at > maxAge) return null;
+  const press = last;
+  const read = (): Box | null => {
+    if (!press.el.isConnected) return null;
+    const r = press.el.getBoundingClientRect();
+    return r.width || r.height ? { left: r.left, top: r.top, width: r.width, height: r.height } : null;
+  };
+  const box = read() ?? press.box;
+  if (!box) return null;
+  return { box, again: () => read() ?? box };
 }
 
 /**

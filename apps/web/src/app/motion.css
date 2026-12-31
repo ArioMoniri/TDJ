@@ -76,7 +76,7 @@
 }
 /* the few motions that keep their own clock (they are matched to a script: the sidebar's slide to Sidebar.tsx, the
    floating player's glide to its drag) are off while saving, as they already are under Reduce Motion */
-:root.power-saver [data-testid="sidebar"],
+:root.power-saver .side-aside,
 :root.power-saver .dock,
 :root.power-saver .dock-ring-fill {
   transition: none !important;

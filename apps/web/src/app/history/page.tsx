@@ -378,6 +378,9 @@ export default function HistoryPage() {
                     exit="exit"
                     className={editing ? "flex items-center" : undefined}
                     data-testid="history-row"
+                    // rg3: the night it holds — a Delete folds this row away (lib/motion.ts collapseOut), and the
+                    // e2e follows its height frame by frame
+                    data-night={s.id}
                     data-protected={why ? "" : undefined}
                     onKeyDown={(e) => {
                       if (e.key !== "Delete" && e.key !== "Backspace") return;

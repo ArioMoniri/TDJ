@@ -57,7 +57,9 @@ html[data-floor] body > :not(#tdj-floor) {
 }
 .floor-drift {
   position: relative;
-  width: min(92vw, 1680px);
+  /* rg3: at 393 px 92vw left 15.7 px a side and the drift (±0.6vw) took 2.4 px of it: 13 px. The phone inset is 16 px
+     at the drift's furthest */
+  width: min(92vw, calc(100vw - 32px - 1.2vw), 1680px);
   height: 100%;
   max-height: 100%;
   min-width: 0;

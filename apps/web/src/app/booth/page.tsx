@@ -170,6 +170,48 @@ export default function BoothPage() {
   );
 }
 
+/** the Booth's More: a sheet on a phone, a popover from its button wider; its open state is its own (rg3) */
+function BoothMore({
+  phone,
+  items,
+  anchorRef,
+  control,
+}: {
+  phone: boolean;
+  items: Array<MenuItem | false | null | undefined>;
+  anchorRef: RefObject<HTMLElement | null>;
+  control: RefObject<(v: boolean | ((v: boolean) => boolean)) => void>;
+}) {
+  const [more, setMore] = useState(false);
+  control.current = setMore;
+  return phone ? (
+    <Sheet
+      open={more}
+      onClose={() => setMore(false)}
+      title={t("booth.booth")}
+      detents={["medium", "large"]}
+      testId="booth-menu"
+    >
+      <MenuList
+        items={items}
+        onPick={(it) => {
+          setMore(false);
+          it.onClick?.();
+        }}
+      />
+    </Sheet>
+  ) : (
+    <Menu
+      label={t("booth.booth")}
+      items={items}
+      open={more}
+      onOpenChange={setMore}
+      anchorRef={anchorRef}
+      testId="booth-menu"
+    />
+  );
+}
+
 function Booth() {
   const composed = useStore((s) => s.playlist);
   // 2026-11: the Booth can be cleared (Compose keeps its night) and loads another night (LoadNightSheet)
@@ -194,7 +236,11 @@ function Booth() {
   // 2026-11: mid-night, Rehearsal asks first (the switch takes the room from the next song)
   const [rehearsalAsk, setRehearsalAsk] = useState<"preview" | "file" | null>(null);
   const [onboarding, setOnboarding] = useState(false);
-  const [more, setMore] = useState(false);
+  /**
+   * rg3 (Booth More: one 111 ms long task): More's open state lives in its own component (BoothMore below), so the
+   * press re-renders the menu, not the whole Booth; the Booth holds only the way to toggle it
+   */
+  const setMore = useRef<(v: boolean | ((v: boolean) => boolean)) => void>(() => {});
   /** design gate 2026-12: on a wider screen More is a popover from its button, not a centred sheet */
   const moreAnchor = useRef<HTMLElement | null>(null);
   // 2026-11: Battery saver's quick toggle in the More sheet (components/PowerSaver.tsx)
@@ -298,8 +344,27 @@ function Booth() {
     // page's ResizeObserver fires in the slide's first frames, when main takes its wider width), and only a change
     const moving = () =>
       root.dataset.sidebarAnimating !== undefined || root.dataset.sidebarResizing !== undefined;
+    let gone = false;
+    // rg3: a write to the root restyles the whole night (~40 ms whatever the variable): the reads happen where the
+    // layout is clean, the writes in a task of their own after it, never inside the frame that read (a read and a
+    // write in one requestAnimationFrame laid the night out twice in one task at the end of a sidebar slide)
+    let pending: Record<string, string> | null = null;
+    let flush = 0;
+    /** the first measure (the Booth mounting): written at once, before its first paint */
+    let now = true;
     const put = (k: string, v: string) => {
-      if (root.style.getPropertyValue(k) !== v) root.style.setProperty(k, v);
+      if ((pending?.[k] ?? root.style.getPropertyValue(k)) === v) return;
+      if (now) return root.style.setProperty(k, v);
+      if (!pending) pending = {};
+      pending[k] = v;
+      if (!flush)
+        flush = window.setTimeout(() => {
+          flush = 0;
+          const w = pending;
+          pending = null;
+          if (!w || gone) return;
+          for (const [key, val] of Object.entries(w)) root.style.setProperty(key, val);
+        }, 0);
     };
     const measure = () => {
       frame = 0;
@@ -315,14 +380,29 @@ function Booth() {
       const page = document.querySelector<HTMLElement>(".booth");
       if (page) {
         const r = page.getBoundingClientRect();
-        put("--bx-l", `${Math.round(r.left)}px`);
-        put("--bx-r", `${Math.max(0, Math.round(window.innerWidth - r.right))}px`);
+        const right = Math.max(0, Math.round(window.innerWidth - r.right));
+        if (matchMedia("(min-width: 900px)").matches) {
+          // rg3: beside the sidebar the stack's insets are its width + 32 px (booth.css) plus what the column's cap
+          // leaves (0 below the cap): only that part is written, so a collapse or an expand changes nothing here
+          // (the sidebar's own state moves the stack) and the root is not restyled a second time as a slide ends
+          const side = Number.parseFloat(getComputedStyle(root).getPropertyValue("--sidebar-w")) || 0;
+          if (root.style.getPropertyValue("--bx-l")) {
+            root.style.removeProperty("--bx-l");
+            root.style.removeProperty("--bx-r");
+          }
+          put("--bx-cap-l", `${Math.max(0, Math.round(r.left - side - 32))}px`);
+          put("--bx-cap-r", `${Math.max(0, right - 32)}px`);
+        } else {
+          put("--bx-l", `${Math.round(r.left)}px`);
+          put("--bx-r", `${right}px`);
+        }
       }
     };
     const soon = () => {
       if (!frame) frame = requestAnimationFrame(measure);
     };
     measure();
+    now = false;
     window.addEventListener("scroll", soon, { passive: true });
     window.addEventListener("resize", soon);
     const ro = typeof ResizeObserver === "function" ? new ResizeObserver(soon) : null;
@@ -332,8 +412,21 @@ function Booth() {
     // keeps the page's width (Sidebar.tsx lays it out at the wider width before the slide) and only moves it, which a
     // ResizeObserver never reports; the sidebar's state on the root, set when its motion ends, re-measures (never
     // mid-motion: a measure in a moving frame would lay the night out again, the cost the slide avoids)
+    // rg3: …and after the frame that lays the new state out, in a task of its own: a read in a requestAnimationFrame
+    // forced that layout early and the root's new insets restyled the night again in the same frame (one long task)
+    let later = 0;
     const settled = () => {
-      if (!moving()) soon();
+      if (moving() || later) return;
+      later = window.setTimeout(() => {
+        later = 0;
+        requestAnimationFrame(() => {
+          if (gone) return;
+          later = window.setTimeout(() => {
+            later = 0;
+            measure();
+          }, 0);
+        });
+      }, 0);
     };
     const mo = typeof MutationObserver === "function" ? new MutationObserver(settled) : null;
     mo?.observe(root, {
@@ -343,12 +436,17 @@ function Booth() {
     return () => {
       mo?.disconnect();
       if (frame) cancelAnimationFrame(frame);
+      gone = true;
+      clearTimeout(later);
+      clearTimeout(flush);
       window.removeEventListener("scroll", soon);
       window.removeEventListener("resize", soon);
       ro?.disconnect();
       root.style.removeProperty("--booth-grid-top");
       root.style.removeProperty("--bx-l");
       root.style.removeProperty("--bx-r");
+      root.style.removeProperty("--bx-cap-l");
+      root.style.removeProperty("--bx-cap-r");
     };
   }, [phone, ready]);
 
@@ -787,7 +885,7 @@ function Booth() {
       <ControlStrip
         onMore={() => {
           moreAnchor.current = document.querySelector<HTMLElement>('[data-testid="booth-more"]');
-          setMore((v) => !v);
+          setMore.current((v) => !v);
         }}
         onLevels={() => setLevels(true)}
         onStop={() => setStopOpen(true)}
@@ -844,32 +942,7 @@ function Booth() {
           void b.start();
         }}
       />
-      {phone ? (
-        <Sheet
-          open={more}
-          onClose={() => setMore(false)}
-          title={t("booth.booth")}
-          detents={["medium", "large"]}
-          testId="booth-menu"
-        >
-          <MenuList
-            items={menu}
-            onPick={(it) => {
-              setMore(false);
-              it.onClick?.();
-            }}
-          />
-        </Sheet>
-      ) : (
-        <Menu
-          label={t("booth.booth")}
-          items={menu}
-          open={more}
-          onOpenChange={setMore}
-          anchorRef={moreAnchor}
-          testId="booth-menu"
-        />
-      )}
+      <BoothMore phone={phone} items={menu} anchorRef={moreAnchor} control={setMore} />
       <Sheet
         open={rehearsalAsk !== null}
         onClose={() => setRehearsalAsk(null)}

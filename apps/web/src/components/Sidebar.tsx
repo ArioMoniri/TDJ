@@ -97,6 +97,8 @@ function save(s: Saved) {
 }
 /** The root carries the state, so `main`, the toolbar and the mini player lay out from CSS without a re-render. */
 function apply(s: Saved) {
+  // (a slide's end still waiting for its task lands first: this state is the newer one)
+  landNow();
   const r = document.documentElement;
   r.style.setProperty("--sidebar-open-w", `${s.w}px`);
   if (s.collapsed) r.dataset.sidebar = "collapsed";
@@ -131,6 +133,17 @@ const offsetOf = (s: Saved) => {
 // (not when calm: Reduce Motion, Battery saver — lib/motion.ts)
 const moving = () => matchMedia("(min-width: 900px)").matches && !calm();
 let running: { anims: Animation[]; finish: () => void } | null = null;
+/** the slide's own end (not a new move interrupting it, which needs the state at once) */
+let settling = false;
+/** a slide's end waiting for its own task (below); a new move lands it first */
+let landing: { land: () => void; timer: number } | null = null;
+const landNow = () => {
+  const l = landing;
+  landing = null;
+  if (!l) return;
+  clearTimeout(l.timer);
+  l.land();
+};
 
 /**
  * one collapse or expand: the motion first, the root's state when it ends (see above). `begin` sets the sidebar's
@@ -139,6 +152,7 @@ let running: { anims: Animation[]; finish: () => void } | null = null;
  */
 function animateSidebar(prev: Saved, next: Saved, begin: () => void) {
   running?.finish();
+  landNow();
   const main = document.querySelector("main");
   if (!main || !moving()) {
     apply(next);
@@ -169,12 +183,21 @@ function animateSidebar(prev: Saved, next: Saved, begin: () => void) {
       if (running !== run) return;
       running = null;
       // the root takes the new state, and in the same task every element hands its motion back to it
-      apply(next);
-      for (const a of anims) a.cancel();
-      main.style.width = "";
-      main.style.marginLeft = "";
-      main.style.translate = "";
-      delete r.dataset.sidebarAnimating;
+      const land = () => {
+        apply(next);
+        for (const a of anims) a.cancel();
+        main.style.width = "";
+        main.style.marginLeft = "";
+        main.style.translate = "";
+        delete r.dataset.sidebarAnimating;
+      };
+      if (!settling) return land();
+      // rg3 (Booth collapse / expand: a 93–119 ms long task as each slide ended): the motion ends inside a frame,
+      // and the root's new state restyled the whole night (~40 ms: every Booth `data-testid` element, see
+      // globals.css `.side-aside`) and laid it out again in that same frame. Now the restyle is ~8 ms, and the state
+      // lands in a task of its own after that frame (the fill holds every element where the slide left it
+      // meanwhile): the next frame lays it out once
+      landing = { land, timer: window.setTimeout(() => landNow(), 0) };
     },
   };
   running = run;
@@ -192,7 +215,11 @@ function animateSidebar(prev: Saved, next: Saved, begin: () => void) {
       anims.push(el.animate([{ translate: "0 0" }, { translate: `${to - from}px 0` }], opts));
     void Promise.all(anims.map((a) => a.finished))
       .catch(() => {})
-      .then(run.finish);
+      .then(() => {
+        settling = true;
+        run.finish();
+        settling = false;
+      });
   };
   // a collapse: the wider layout in the next frame, the slide from the one after (a requestAnimationFrame callback
   // runs before its own frame's layout); an expand: at once

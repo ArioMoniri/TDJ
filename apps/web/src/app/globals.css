@@ -520,9 +520,9 @@ html:has(.settings-page) .ambient {
   [data-testid="mini-player"].mini-docked {
     left: calc(var(--sidebar-w, 240px) + 2rem);
   }
-  html:has([data-testid="mini-player"]) [data-testid="sidebar-now"] {
-    display: none;
-  }
+  /* (rg3: `html:has([data-testid="mini-player"]) [data-testid="sidebar-now"]` is gone: nothing renders a sidebar-now
+     any more, and its attribute subject under a root `:has()` restyled each of the Booth's ~1 500 `data-testid`
+     elements whenever any element with a `data-testid` came or went — a menu, a toast — ~12 ms each time) */
 }
 /* (2026-12: the phone's mini player is no longer fused onto the tab bar: it is its own glass capsule above it,
    app/redesign-phone.css) */
@@ -2072,32 +2072,35 @@ input[type="range"]::-moz-range-thumb {
   color: var(--tint-text);
 }
 /* round 23: the sidebar's sections, Tonight's rhythm tiles, the now-playing card and the resize edge */
+/* (rg3: the sidebar by its class, not `[data-testid="sidebar"]`: a rule under a root attribute whose subject is an
+   attribute selector made every toggle of `data-sidebar(-animating)` invalidate each of the Booth's ~1 500
+   `data-testid` elements, a 35–70 ms restyle at each end of a slide) */
 /* collapsed: the sidebar slides out (its width stays; `main` glides in step, the same 260 ms), then leaves the
    accessibility tree and the tab order (aria-hidden / inert on the element, visibility once the slide ends). 2026-11:
    the slide follows the sidebar's own `data-collapsed` (React sets it in the click), the root's `data-sidebar` (the
    first paint, before hydration) only when nothing moves: the root changes once the motion ends (Sidebar.tsx) */
-[data-testid="sidebar"] {
+.side-aside {
   transform: translateX(0);
   visibility: visible;
 }
-[data-testid="sidebar"][data-collapsed],
-html[data-sidebar="collapsed"]:not([data-sidebar-animating]) [data-testid="sidebar"] {
+.side-aside[data-collapsed],
+html[data-sidebar="collapsed"]:not([data-sidebar-animating]) .side-aside {
   transform: translateX(calc(-100% - 1px));
   visibility: hidden;
 }
 @media (prefers-reduced-motion: no-preference) {
-  [data-testid="sidebar"] {
+  .side-aside {
     transition:
       transform 260ms var(--ease-settle),
       visibility 0s linear 0s;
   }
-  [data-testid="sidebar"][data-collapsed],
-  html[data-sidebar="collapsed"]:not([data-sidebar-animating]) [data-testid="sidebar"] {
+  .side-aside[data-collapsed],
+  html[data-sidebar="collapsed"]:not([data-sidebar-animating]) .side-aside {
     transition:
       transform 260ms var(--ease-settle),
       visibility 0s linear 260ms;
   }
-  html[data-sidebar-resizing] [data-testid="sidebar"] {
+  html[data-sidebar-resizing] .side-aside {
     transition: none;
   }
 }

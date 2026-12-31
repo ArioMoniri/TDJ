@@ -20,7 +20,37 @@
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 
-const Glass = dynamic(() => import("glisse").then((m) => m.Glass), { ssr: false });
+const Glass = dynamic(
+  () =>
+    import("glisse").then((m) => {
+      pruneHas();
+      return m.Glass;
+    }),
+  { ssr: false },
+);
+
+/**
+ * rg3 (Booth More: one 111 ms long task): Glisse's stylesheet holds a `:has()` rule for its own sidebar component
+ * (`.lg-sidebar-wrapper:has(> .lg-sidebar[…]:not([data-mobile]))`), which this app never renders. Its `:not()`
+ * argument made Chromium re-check the whole document on every element added to or removed from the page (any popover,
+ * menu or toast: ~33 ms of style per insertion on a long night, twice for a menu that measures itself). Its `:has()`
+ * rules go once the sheet is in; nothing of ours uses them.
+ */
+function pruneHas() {
+  const sheet = (document.getElementById("glisse-styles") as HTMLStyleElement | null)?.sheet;
+  if (!sheet) return;
+  const prune = (list: CSSRuleList, del: (i: number) => void) => {
+    for (let i = list.length - 1; i >= 0; i--) {
+      const r = list[i]!;
+      if (r instanceof CSSStyleRule && r.selectorText.includes(":has(")) del(i);
+      else if ("cssRules" in r && (r as CSSGroupingRule).cssRules)
+        prune((r as CSSGroupingRule).cssRules, (k) => (r as CSSGroupingRule).deleteRule(k));
+    }
+  };
+  try {
+    prune(sheet.cssRules, (i) => sheet.deleteRule(i));
+  } catch {}
+}
 
 type Engine = "bend" | "rim";
 
