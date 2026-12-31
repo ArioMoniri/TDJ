@@ -4556,3 +4556,8 @@ html:has([data-testid="now-view"]) .app-toast {
   width: 20px;
   height: 20px;
 }
+/* 2026-12 (DJ round 2, F14): a sheet's last row never ends flush on the bottom edge as if cut off: the content
+   fades out over the last 20 px while there is more to scroll (the body's bottom padding clears it at the end) */
+.sheet-body {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 20px), transparent);
+}

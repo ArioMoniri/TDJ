@@ -121,9 +121,10 @@ const LAYER: Record<ConnLayer, string> = {
   app: "app",
 };
 /** the log as plain text for "Copy log" */
-export function formatConnLog(entries: ConnEntry[], service?: string): string {
+export function formatConnLog(entries: ConnEntry[], service?: string | readonly string[]): string {
+  const want = typeof service === "string" ? [service] : service;
   return entries
-    .filter((e) => !service || e.service === service)
+    .filter((e) => !want || want.includes(e.service))
     .map((e) =>
       [
         new Date(e.at).toISOString(),

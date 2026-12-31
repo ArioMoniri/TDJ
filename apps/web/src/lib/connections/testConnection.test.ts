@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { en } from "@/lib/i18n/en";
 import { tr } from "@/lib/i18n/tr";
+import { CONN_LOG_KEY } from "./connLog";
 import {
+  mapLyrics,
   mapResponse,
   mapSession,
   outcomeMessage,
@@ -9,6 +11,7 @@ import {
   TEST_URL,
   type TestCode,
   type TestDeps,
+  testLyricsKey,
 } from "./testConnection";
 
 /** fakes put together at run time: nothing here has the shape of a real key */
@@ -237,5 +240,48 @@ describe("the request itself: real, minimal, straight to the provider", () => {
     expect(String(f.mock.calls[0]?.[0])).toBe("https://sync.example.org/api/sync");
     expect((await runTest("musicbrainz", deps(ok({ musicbrainz: true })))).ok).toBe(true);
     expect((await runTest("musicbrainz", deps(ok({ musicbrainz: false })))).code).toBe("down");
+  });
+});
+
+describe("2026-12 (DJ round 2): every test is a step in the Connection log, redacted", () => {
+  const mem = new Map<string, string>();
+  const ls = {
+    getItem: (k: string) => mem.get(k) ?? null,
+    setItem: (k: string, v: string) => mem.set(k, v),
+    removeItem: (k: string) => mem.delete(k),
+  };
+  it("logs a failed YouTube test without the key", async () => {
+    (globalThis as { localStorage?: unknown }).localStorage = ls;
+    mem.clear();
+    const f = vi.fn(
+      async () => new Response(googleError("API_KEY_INVALID", "API key not valid"), { status: 400 }),
+    );
+    const o = await runTest("youtube", {
+      app: false,
+      fetch: f as unknown as typeof fetch,
+      youtubeKey: () => FAKE_KEY,
+    });
+    expect(o.code).toBe("invalid_key");
+    const log = mem.get(CONN_LOG_KEY) ?? "";
+    expect(log).toContain('"service":"youtube"');
+    expect(log).toContain("invalid_key");
+    expect(log).toContain('"ok":false');
+    expect(log).not.toContain(FAKE_KEY);
+  });
+  it("lyrics keys: the test search's answer in plain words, logged as lyrics", async () => {
+    expect(mapLyrics(200, body({ state: "ok" })).ok).toBe(true);
+    expect(mapLyrics(200, body({ state: "none" })).ok).toBe(true);
+    expect(mapLyrics(200, body({ state: "key" })).code).toBe("invalid_key");
+    expect(mapLyrics(200, body({ state: "error" })).code).toBe("offline");
+    expect(mapLyrics(0, "").code).toBe("offline");
+    (globalThis as { localStorage?: unknown }).localStorage = ls;
+    mem.clear();
+    const f = vi.fn(async () => new Response(body({ state: "key" }), { status: 200 }));
+    const o = await testLyricsKey("musixmatch", "fake-lyrics-key-0000", f as unknown as typeof fetch);
+    expect(o.code).toBe("invalid_key");
+    expect(mem.get(CONN_LOG_KEY) ?? "").toContain('"service":"lyrics"');
+    expect(mem.get(CONN_LOG_KEY) ?? "").not.toContain("fake-lyrics-key-0000");
+    expect((await testLyricsKey("genius", "", f as unknown as typeof fetch)).code).toBe("no_key");
+    expect(f).toHaveBeenCalledTimes(1);
   });
 });
