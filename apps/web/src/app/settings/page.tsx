@@ -75,7 +75,20 @@ import { indicatorDefaults } from "@/lib/booth/indicatorList";
 import { useIndicatorPrefs } from "@/lib/booth/indicatorPrefs";
 import { logConn } from "@/lib/connections/connLog";
 import { LINKS } from "@/lib/connections/guides";
-import { fingerprint, forgetTest, recordTest } from "@/lib/connections/lastTest";
+import { fingerprint, forgetTest, recordTest, useLastTests, verdictFor } from "@/lib/connections/lastTest";
+
+/** the AI Status row's word: the last test of this key (Connected, Key rejected, Couldn't reach), else Key saved */
+function aiVerdictWord(provider: string, key: string): string {
+  const v = verdictFor(`ai:${provider}`, fingerprint(key));
+  return v === "connected"
+    ? tx("guide.state.connected")
+    : v === "rejected"
+      ? tx("guide.state.rejected")
+      : v === "unreachable"
+        ? tx("guide.state.unreachable")
+        : tx("settings.key_saved");
+}
+
 import { mapResponse } from "@/lib/connections/testConnection";
 import { whenIdle } from "@/lib/hooks";
 import { LOCALE_NAME, lazy, t as tx } from "@/lib/i18n";
@@ -290,6 +303,7 @@ export default function Settings({ searchParams }: { searchParams: Promise<Searc
   const editProvider: KeyProvider =
     settings.ai.provider === "acp" ? (editP ?? "anthropic") : settings.ai.provider;
   const ai = { provider: editProvider, ...keyOf(settings, editProvider) };
+  useLastTests();
   const setAi = (patch: Partial<{ key: string; model: string; workspace: string }>) =>
     setSettings(withKey(useStore.getState().settings, editProvider, patch));
   const usingShared = !ai.key && !!shared?.shared;
@@ -944,7 +958,8 @@ export default function Settings({ searchParams }: { searchParams: Promise<Searc
                 agentInUse
                   ? tx("settings.using", { name: agentInUse.name })
                   : ai.key
-                    ? tx("settings.key_saved")
+                    ? // DJ round 3 (N4): one truth on the page — the key's last test (lib/connections/lastTest.ts)
+                      aiVerdictWord(ai.provider, ai.key)
                     : shared === null
                       ? tx("settings.checking")
                       : shared.shared

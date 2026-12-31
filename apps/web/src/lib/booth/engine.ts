@@ -167,6 +167,9 @@ export type EngineEvent =
   | { type: "ended" }
   | { type: "birthday"; result: "marked" | "needs-swap" }
   | { type: "decoding"; planIndex: number; busy: boolean }
+  /** DJ round 3 (N10): the side after the queued one could not be prepared ahead — display only (the screens name
+   * what will actually play); the engine decides its fate when it is reached, as before */
+  | { type: "unprepared"; planIndex: number }
   /** 2026-11: an external item was asked to start and its device has not confirmed it yet ("Starting…") */
   | { type: "starting"; on: boolean };
 
@@ -2027,7 +2030,8 @@ export class BoothEngine {
     if (w) this.applyTail(c, w);
     if (this.forcedNext === n) this.forcedNext = null;
     const after = this.nextPlayable(n);
-    if (after !== null) void this.prepare(after).catch(() => {});
+    if (after !== null)
+      void this.prepare(after).catch(() => this.onEvent({ type: "unprepared", planIndex: after }));
   }
 
   /** Build the nodes for item `i` and start them at `when`; null when the item has no playable source. */

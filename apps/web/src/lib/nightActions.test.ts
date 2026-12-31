@@ -193,6 +193,22 @@ describe("Rename", () => {
     app.setState({ currentEntry: null });
   });
 
+  it("DJ round 3 (N7): the rename sheet knows when the entry IS the night open in Compose (and the rename reaches it)", () => {
+    const tonight = night("n1", "Thursday");
+    app.setState({
+      history: [entry("old", "Last week", night("n9", "Last week")), entry("now", "Thursday", tonight)],
+      currentEntry: "now",
+      playlist: tonight,
+    });
+    expect(A.opensInCompose("now")).toBe(true);
+    expect(A.opensInCompose("old")).toBe(false);
+    expect(A.renameNight("old", "Friday")).toBe(true);
+    expect((app.getState().playlist as Night).name).toBe("Thursday");
+    expect(A.renameNight("now", "Saturday milonga")).toBe(true);
+    expect((app.getState().playlist as Night).name).toBe("Saturday milonga");
+    app.setState({ currentEntry: null });
+  });
+
   it("an empty or unchanged name changes nothing", () => {
     app.setState({ history: [entry("e1", "Same", night("n1", "Same"))] });
     expect(A.renameNight("e1", "   ")).toBe(false);

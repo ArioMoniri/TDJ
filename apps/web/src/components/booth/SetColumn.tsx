@@ -687,14 +687,14 @@ const Row = memo(function Row({
       : metaLine(it.artist, yearText(it.year));
   const subCortina = it.kind === "cortina" ? ` · ${cortinaStartOf(it, cortinaEdits).label}` : "";
   const subTail = `${entity && "tempo" in entity && tempoLevel(entity) ? ` · ${tempoLevel(entity)}` : ""}${
-    source === "spotify"
-      ? tx("booth.setColumn.spotify")
-      : missing
-        ? rehearsal
-          ? tx("booth.setColumn.no_clip")
-          : tx("booth.setColumn.no_source")
-        : ""
+    source === "spotify" ? tx("booth.setColumn.spotify") : ""
   }`;
+  // DJ round 3 (N10): "No clip" / "No source" is its own tag beside the line, never the tail a cut line hides
+  const flag = missing
+    ? (rehearsal ? tx("booth.setColumn.no_clip") : tx("booth.setColumn.no_source"))
+        .replace(/^\s*·\s*/, "")
+        .replace(/^./, (c) => c.toLocaleUpperCase())
+    : "";
   const subText = `${subHead}${subCortina}${subTail}`;
   return (
     // biome-ignore lint/a11y/useKeyWithClickEvents: the row's own button is the keyboard control; the row widens its target
@@ -762,10 +762,10 @@ const Row = memo(function Row({
             touchCycle={false}
           />
         </span>
-        <span className="booth-row-sub text-footnote block text-[var(--label-2)]">
+        <span className="booth-row-sub text-footnote flex min-w-0 items-baseline gap-1.5 text-[var(--label-2)]">
           {/* 2026-12: one line where the column has the room for it (booth.css), and like the title above it a cut
               line slides to its end on hover / focus (ui/FitText.tsx) — never a silent cut */}
-          <FitText text={subText} touchCycle={false}>
+          <FitText text={subText} touchCycle={false} className="min-w-0 flex-1">
             {subHead}
             {/* 2026-11: where the cortina starts (its chorus, so the floor knows it at once) */}
             {it.kind === "cortina" && (
@@ -775,6 +775,11 @@ const Row = memo(function Row({
             )}
             {subTail}
           </FitText>
+          {flag && (
+            <span className="booth-row-flag shrink-0" data-testid="booth-row-noclip">
+              {flag}
+            </span>
+          )}
         </span>
       </button>
       {picked && (
