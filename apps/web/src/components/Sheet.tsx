@@ -378,9 +378,6 @@ function SheetShell({
             </div>
           </div>
         </div>
-        {/* wave 4: a toast raised while this sheet is open shows here, as an inline status row under the title
-            (Toast.tsx portals into the topmost slot), so it never floats over the grabber or the title */}
-        <div className="sheet-status-slot shrink-0" data-sheet-status data-testid="sheet-status-slot" />
         <div
           ref={body}
           className="sheet-body hide-scrollbar min-h-0 flex-1 overflow-y-auto scroll-pb-6 px-4 pb-6 [&>section:first-child>.section-head]:mt-2 [&>section:first-child>.group-inset]:mt-2"
@@ -405,6 +402,9 @@ function SheetShell({
             data-more={more ? "1" : "0"}
           />
         </div>
+        {/* a toast raised while this sheet is open is its status line under the content, outside the scroll, so it
+            never covers what the DJ scrolled to (Toast.tsx portals into the topmost slot) */}
+        <div className="sheet-status-slot shrink-0" data-sheet-status data-testid="sheet-status-slot" />
         {footer && (
           <div className="sheet-footer shrink-0" data-testid="sheet-footer">
             {footer}

@@ -115,7 +115,7 @@ export function ModelRow({
       <Row
         label={t("settings.model")}
         value={
-          <span className="truncate" data-testid={`${id}-value`}>
+          <span className="block min-w-0 [overflow-wrap:anywhere]" data-testid={`${id}-value`}>
             {chosen ? nameOf(list, chosen) : t("modelPicker.default_is", { name: nameOf(list, def) })}
           </span>
         }
@@ -129,7 +129,7 @@ export function ModelRow({
         open={open}
         onClose={() => setOpen(false)}
         title={t("settings.model")}
-        trailing={t("modelPicker.done")}
+        closeX
         testId="model-picker"
       >
         <div className="flex items-center justify-between gap-2 px-4 pb-2" data-testid="model-picker-meta">

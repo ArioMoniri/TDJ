@@ -1579,7 +1579,7 @@ export function ManualBuilder() {
             label={tx("build.reset_empty")}
             sub={tx("build.reset_empty_sub")}
             tile={
-              <span className="tile bg-[var(--destructive)]" aria-hidden>
+              <span className="tile bg-[var(--destructive-fill)]" aria-hidden>
                 <Trash2 size={16} className="text-white" />
               </span>
             }

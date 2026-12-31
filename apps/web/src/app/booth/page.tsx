@@ -43,7 +43,7 @@ import {
   openBoothNightRules,
   ReviewBanner,
 } from "@/components/importNight/ReviewPanel";
-import { type MenuItem, MenuList } from "@/components/Menu";
+import { Menu, type MenuItem, MenuList } from "@/components/Menu";
 import { PageHeader } from "@/components/PageHeader";
 import { usePowerMenuItem } from "@/components/PowerSaver";
 import { Sheet } from "@/components/Sheet";
@@ -195,6 +195,8 @@ function Booth() {
   const [rehearsalAsk, setRehearsalAsk] = useState<"preview" | "file" | null>(null);
   const [onboarding, setOnboarding] = useState(false);
   const [more, setMore] = useState(false);
+  /** design gate 2026-12: on a wider screen More is a popover from its button, not a centred sheet */
+  const moreAnchor = useRef<HTMLElement | null>(null);
   // 2026-11: Battery saver's quick toggle in the More sheet (components/PowerSaver.tsx)
   const powerItem = usePowerMenuItem();
   const [keys, setKeys] = useState(false);
@@ -783,7 +785,10 @@ function Booth() {
       )}
       <BoothFlash />
       <ControlStrip
-        onMore={() => setMore(true)}
+        onMore={() => {
+          moreAnchor.current = document.querySelector<HTMLElement>('[data-testid="booth-more"]');
+          setMore((v) => !v);
+        }}
         onLevels={() => setLevels(true)}
         onStop={() => setStopOpen(true)}
         onSet={phone ? () => setSetOpen(true) : undefined}
@@ -839,21 +844,32 @@ function Booth() {
           void b.start();
         }}
       />
-      <Sheet
-        open={more}
-        onClose={() => setMore(false)}
-        title={t("booth.booth")}
-        detents={["medium", "large"]}
-        testId="booth-menu"
-      >
-        <MenuList
+      {phone ? (
+        <Sheet
+          open={more}
+          onClose={() => setMore(false)}
+          title={t("booth.booth")}
+          detents={["medium", "large"]}
+          testId="booth-menu"
+        >
+          <MenuList
+            items={menu}
+            onPick={(it) => {
+              setMore(false);
+              it.onClick?.();
+            }}
+          />
+        </Sheet>
+      ) : (
+        <Menu
+          label={t("booth.booth")}
           items={menu}
-          onPick={(it) => {
-            setMore(false);
-            it.onClick?.();
-          }}
+          open={more}
+          onOpenChange={setMore}
+          anchorRef={moreAnchor}
+          testId="booth-menu"
         />
-      </Sheet>
+      )}
       <Sheet
         open={rehearsalAsk !== null}
         onClose={() => setRehearsalAsk(null)}

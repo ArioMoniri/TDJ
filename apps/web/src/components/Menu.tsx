@@ -106,6 +106,10 @@ export function Menu({
   align = "right",
   children,
   tip,
+  open: openProp,
+  onOpenChange,
+  anchorRef,
+  testId,
 }: {
   label: string;
   items: Array<MenuItem | false | null | undefined>;
@@ -118,9 +122,26 @@ export function Menu({
   children?: ReactNode;
   /** the trigger's help tag; defaults to what the menu holds */
   tip?: string;
+  /** design gate 2026-12: a popover opened by a control the caller owns (the Booth's More): no trigger of its own,
+      placed at and growing from `anchorRef`, open while `open` */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  anchorRef?: React.RefObject<HTMLElement | null>;
+  testId?: string;
 }) {
   const list = items.filter(Boolean) as MenuItem[];
-  const [open, setOpen] = useState(false);
+  const [openState, setOpenState] = useState(false);
+  const open = openProp ?? openState;
+  const openRef = useRef(open);
+  openRef.current = open;
+  const setOpen = useCallback(
+    (v: boolean | ((was: boolean) => boolean)) => {
+      const next = typeof v === "function" ? v(openRef.current) : v;
+      if (openProp === undefined) setOpenState(next);
+      if (next !== openRef.current) onOpenChange?.(next);
+    },
+    [openProp, onOpenChange],
+  );
   const t = useTip<HTMLButtonElement>(open ? undefined : (tip ?? list.map((i) => i.label).join(" · ")));
   const [focus, setFocus] = useState(-1);
   const root = useRef<HTMLDivElement>(null);
@@ -142,7 +163,8 @@ export function Menu({
     if (!open || isPhone) return;
     const onDown = (e: PointerEvent) => {
       const t = e.target as Node;
-      if (!root.current?.contains(t) && !pop.current?.contains(t)) setOpen(false);
+      if (!root.current?.contains(t) && !pop.current?.contains(t) && !anchorRef?.current?.contains(t))
+        setOpen(false);
     };
     // a deliberate scroll closes the menu; the page settling (a smooth scroll finishing, scroll anchoring when the
     // popover mounts) and scrolling inside an unrelated panel do not (the menu used to vanish as it opened)
@@ -197,7 +219,7 @@ export function Menu({
   }, [open, isPhone, list, focus]);
 
   const place = useCallback(() => {
-    const r = root.current?.getBoundingClientRect();
+    const r = (anchorRef?.current ?? root.current)?.getBoundingClientRect();
     if (!r) return;
     const el = pop.current;
     // offsetWidth/Height ignore the scale animation's transform; before the popover mounts, estimate from the rows
@@ -221,7 +243,7 @@ export function Menu({
         ? prev
         : next,
     );
-  }, [align, list.length]);
+  }, [align, list.length, anchorRef]);
 
   useLayoutEffect(() => {
     if (!open || isPhone) {
@@ -349,6 +371,7 @@ export function Menu({
             left: at.left,
           }}
           data-placement={at.up ? "above" : "below"}
+          data-testid={testId}
           className="menu fixed z-[60]"
         >
           <div
@@ -370,9 +393,25 @@ export function Menu({
                 data-testid={it.testId}
                 title={it.subtitle}
               >
-                <span className="min-w-0 flex-1 truncate">{it.label}</span>
+                {it.subtitle && testId ? (
+                  // (a popover standing in for a sheet of rows, the Booth's More: each row keeps its reason line)
+                  <span className="min-w-0 flex-1 py-1.5">
+                    <span className="block truncate">{it.label}</span>
+                    <span className="text-footnote block text-[var(--label-2)]" data-testid="menu-subtitle">
+                      {it.subtitle}
+                    </span>
+                  </span>
+                ) : (
+                  <span className="min-w-0 flex-1 truncate">{it.label}</span>
+                )}
                 {it.checked && (
-                  <Check size={16} strokeWidth={2.25} className="text-[var(--tint)]" aria-label="✓" />
+                  <Check
+                    size={16}
+                    strokeWidth={2.25}
+                    className="text-[var(--tint)]"
+                    aria-label="✓"
+                    data-testid="menu-check"
+                  />
                 )}
                 {it.shortcut && (
                   <span className="text-footnote text-[var(--label-3)]" aria-hidden>
@@ -388,6 +427,7 @@ export function Menu({
     </AnimatePresence>
   );
 
+  if (anchorRef) return mounted ? createPortal(popover, document.body) : null;
   return (
     <div ref={root} className="relative inline-flex">
       {trigger}

@@ -4,7 +4,7 @@
  * opened; its rect is read at the press, so a menu item that closes as the sheet opens still counts. One passive
  * capture listener per kind, installed once; nothing per frame.
  */
-type Press = { el: Element; at: number };
+type Press = { el: Element; at: number; rect?: { x: number; y: number } };
 let last: Press | null = null;
 let installed = false;
 
@@ -13,8 +13,17 @@ const CONTROL = 'button, a[href], [role="button"], [role="menuitem"], [role="tab
 function note(el: Element | null) {
   const c = el?.closest?.(CONTROL);
   if (!c) return;
-  // no layout read at the press: a press that starts an animation (the sidebar) must not force a reflow
-  last = { el: c, at: performance.now() };
+  // no layout read in the press handler (a press that starts an animation, the sidebar, must not force a reflow);
+  // the next frame reads where the control is. A menu item closes its menu on the click that opens its sheet (the
+  // Delete confirm, a Booth More item): by the time the sheet asks, the item is gone (a 0×0 rect), so the rect read
+  // at the press is the one used then (design gate 2026-12: every such sheet grew from its own centre)
+  const press: Press = { el: c, at: performance.now() };
+  last = press;
+  requestAnimationFrame(() => {
+    if (last !== press || !c.isConnected) return;
+    const r = c.getBoundingClientRect();
+    if (r.width || r.height) press.rect = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  });
 }
 
 export function watchTriggers(): void {
@@ -33,9 +42,9 @@ export function watchTriggers(): void {
 /** the centre of the control pressed within `maxAge` ms, or null (a sheet opened by a script, a deep link) */
 export function recentTrigger(maxAge = 1200): { x: number; y: number } | null {
   if (!last || performance.now() - last.at > maxAge) return null;
-  const r = last.el.getBoundingClientRect();
-  if (r.width === 0 && r.height === 0) return null;
-  return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  const r = last.el.isConnected ? last.el.getBoundingClientRect() : null;
+  if (r && (r.width || r.height)) return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  return last.rect ?? null;
 }
 
 /**

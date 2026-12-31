@@ -39,7 +39,16 @@ describe("placeMenu", () => {
   });
 
   it("never crosses the left or right edge", () => {
-    expect(placeMenu(at(100, 60), menu, ipadPortrait).left).toBe(MENU_MARGIN);
-    expect(placeMenu(at(100, 820), menu, ipadPortrait, undefined, "left").left).toBe(834 - MENU_MARGIN - 256);
+    const wide = { width: 820, height: 264 };
+    expect(placeMenu(at(100, 60), wide, ipadPortrait).left).toBe(MENU_MARGIN);
+    expect(placeMenu(at(100, 820), wide, ipadPortrait, undefined, "left").left).toBe(MENU_MARGIN);
+  });
+
+  it("hangs from its trigger when the aligned side has no room (design gate: a sidebar row's ••• at x 165 opened at x 8)", () => {
+    const sidebar = { top: 300, bottom: 344, left: 165, right: 209 };
+    const p = placeMenu(sidebar, { width: 250, height: 220 }, { width: 1440, height: 900 });
+    expect(p.left).toBe(165);
+    const q = placeMenu(at(100, 820), menu, ipadPortrait, undefined, "left");
+    expect(q.left).toBe(820 - 256);
   });
 });

@@ -46,7 +46,12 @@ export function placeMenu(
   const up = below < height && above > below;
   let top = up ? trigger.top - MENU_GAP - height : trigger.bottom + MENU_GAP;
   top = Math.min(Math.max(top, minY), maxY - height);
+  // a right-aligned menu with no room to its left (a sidebar row's •••) hangs from the trigger's left edge instead of
+  // being pushed to the window's edge, and a left-aligned one with no room to its right ends at the trigger's right
   let left = align === "right" ? trigger.right - menu.width : trigger.left;
+  if (align === "right" && left < minX && trigger.left + menu.width <= maxX) left = trigger.left;
+  else if (align === "left" && left + menu.width > maxX && trigger.right - menu.width >= minX)
+    left = trigger.right - menu.width;
   left = Math.min(Math.max(left, minX), Math.max(minX, maxX - menu.width));
   return { top, left, up, ...(menu.height > room ? { maxHeight: room } : {}) };
 }

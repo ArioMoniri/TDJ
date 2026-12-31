@@ -6,6 +6,7 @@ import { outcomeMessage, type TestOutcome, testLyricsKey } from "@/lib/connectio
 import { t } from "@/lib/i18n";
 import { useLyricsSources } from "@/lib/lyricsSources";
 import { PasteField } from "../Connections";
+import { ConnLogPanel } from "../ErrorSheet";
 import { ActionRow, Group, SwitchRow, Tile } from "../Form";
 import { KeyLink } from "../ui/KeyLink";
 
@@ -69,12 +70,19 @@ function KeyField({ provider, source }: { provider: "musixmatch" | "genius"; sou
         <p
           role="status"
           aria-live="polite"
-          className={`cell text-footnote ${shown?.ok ? "text-[var(--system-green)]" : "text-[var(--destructive)]"}`}
+          className={`cell text-footnote ${shown?.ok ? "text-[var(--system-green)]" : "text-[var(--destructive-text)]"}`}
           data-testid={`lyrics-test-result-${provider}`}
           data-code={shown?.code}
         >
           {shown?.ok ? t("guide.state.connected") : t(m.key, m.vars)}
         </p>
+      )}
+      {result && !result.ok && (
+        <div className="cell">
+          <div className="min-w-0 flex-1">
+            <ConnLogPanel service="lyrics" id={`lyrics-test-log-${provider}`} />
+          </div>
+        </div>
       )}
     </>
   );
