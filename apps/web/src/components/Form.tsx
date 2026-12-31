@@ -289,7 +289,25 @@ export function SwitchRow({
 }) {
   const t = useTip(tipOf(tip, sub));
   return (
-    <div className="cell" data-leading={tile ? "tile" : undefined} data-setting={setting} {...on(t.props)}>
+    // 2026-12 (design gate: the 51×31 switch was the only target): the whole row toggles, as in iOS Settings — a
+    // press anywhere on it but on another control inside it (the switch keeps its own click and the keyboard)
+    // biome-ignore lint/a11y/noStaticElementInteractions: a pointer convenience; the switch is the accessible control
+    // biome-ignore lint/a11y/useKeyWithClickEvents: the switch inside takes the keyboard
+    <div
+      className="cell"
+      data-leading={tile ? "tile" : undefined}
+      data-setting={setting}
+      data-row-toggle={disabled ? undefined : ""}
+      {...on(t.props)}
+      onClick={(e) => {
+        if (disabled) return;
+        const hit = (e.target as Element).closest("button, a, input, select, textarea, label, [role]");
+        if (hit && hit !== e.currentTarget) return;
+        haptic(6);
+        onChange(!checked);
+      }}
+      style={disabled ? undefined : { cursor: "pointer" }}
+    >
       {t.tag}
       {tile}
       <span className="min-w-0 flex-1">

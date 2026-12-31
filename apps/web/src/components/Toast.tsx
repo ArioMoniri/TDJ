@@ -74,7 +74,15 @@ export function Toast({ toast: item, onDismiss }: { toast: ToastItem | null; onD
   const slot = useSheetSlot(toast?.id);
   // 2026-12: it drops in from the chrome it hangs under (from below where it sits at the foot of a wide window,
   // globals.css .app-toast) and leaves the way it was flicked. Nothing follows the finger in the calm modes.
-  const low = useMediaQuery("(min-width: 900px)");
+  // (a phone's toast also sits low, above the tab capsule: globals.css; the Booth and Now playing keep it on top)
+  const wide = useMediaQuery("(min-width: 900px)");
+  const phone = useMediaQuery("(max-width: 639.98px)");
+  const low =
+    wide ||
+    (phone &&
+      typeof document !== "undefined" &&
+      !document.documentElement.hasAttribute("data-booth") &&
+      !document.querySelector('[data-testid="now-view"]'));
   const reduced = useReducedMotion();
   const still = useSaving() || !!reduced;
   const [flung, setFlung] = useState<-1 | 0 | 1>(0);
