@@ -1139,7 +1139,7 @@ export function Composer() {
   useEffect(() => {
     let alive = true;
     const cancel = whenIdle(() => {
-      fetch("/api/ai/review", { cache: "no-store" })
+      fetch("/api/ai/quota", { cache: "no-store" })
         .then((r) => (r.ok ? r.json() : null))
         .then((j) => alive && setAiShared(!!j?.shared))
         .catch(() => alive && setAiShared(false));

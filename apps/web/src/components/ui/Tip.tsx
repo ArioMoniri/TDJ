@@ -126,8 +126,10 @@ export function useTip<T extends HTMLElement = HTMLElement>(text: ReactNode | un
     const off = () => hide();
     window.addEventListener("scroll", off, true);
     window.addEventListener("keydown", off);
+    window.addEventListener("blur", off);
     window.addEventListener(HIDE_HINTS_EVENT, off);
     return () => {
+      window.removeEventListener("blur", off);
       window.removeEventListener("scroll", off, true);
       window.removeEventListener("keydown", off);
       window.removeEventListener(HIDE_HINTS_EVENT, off);
