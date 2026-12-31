@@ -1895,8 +1895,9 @@ html[data-booth] {
     padding: 0 12px;
   }
 }
-/* Show: its glyph only, a 44 px chip (its name stays "Show") */
-@container booth-toolbar (max-width: 579.98px) {
+/* Show: its glyph only, a 44 px chip (its name stays "Show"); 2026-12 (CI: an iPad landscape's 585 px toolbar, a wider
+   rehearsal status, wrapped Show to a second row): from 620 px down */
+@container booth-toolbar (max-width: 619.98px) {
   .booth-toolbar > [data-testid="booth-show"] {
     position: relative;
     width: 44px;
