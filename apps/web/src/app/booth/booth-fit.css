@@ -236,12 +236,31 @@ html[data-booth] .booth .booth-strip .booth-fadebtn[aria-disabled="true"] {
    from the content, not equal thirds of nothing), so "Crossfade" and "Skip next" stay whole at 11 px; the primary
    gives up what Pause does not need */
 @media (min-width: 1400px) {
+  /* (design gate split 3: one rule — equal cells, each as wide as the longest word, "Crossfade" at 11 px) */
   html .booth .booth-strip .booth-tbtn {
-    flex: 1 1 auto;
+    flex: 1 1 0;
     padding: 0 3px;
   }
   html .booth .booth-strip .booth-primary.booth-primary {
     flex: 0 0 min(var(--primary-w, 168px), 148px);
     width: min(var(--primary-w, 168px), 148px);
+  }
+}
+/* design gate split 3: a narrow row (a 1000 px window with a 360 px sidebar: a 576 px strip) — the iPad's 128 px
+   primary and the 6 px gaps overran the row by a few px and pushed Fade and More out of the bar; the primary gives
+   up what the row lacks (never under 96 px, its words fit or slide) */
+@container strip (max-width: 679.98px) {
+  html .booth .booth-strip .booth-primary.booth-primary {
+    flex: 0 1 min(var(--primary-w, 168px), 128px);
+    min-width: 96px;
+  }
+}
+/* (the Mac's row with room for it: every cell as wide as "Crossfade" at 11 px; a narrower row keeps equal 44 px+ cells
+   and the short words, X-fade / Skip) */
+@media (min-width: 1400px) {
+  @container strip (min-width: 1200px) {
+    html .booth .booth-strip .booth-tbtn {
+      min-width: 60px;
+    }
   }
 }

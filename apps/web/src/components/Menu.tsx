@@ -244,7 +244,9 @@ export function Menu({
       safeInsets(),
       align,
     );
-    setOrigin(menuOrigin(r, { left: next.left, width: size.width }, next.up));
+    // (design gate split 3: placed from a row, the popover still grows from its own trigger, the •••)
+    const tr = placeRef?.current && !anchorRef?.current ? (root.current?.getBoundingClientRect() ?? r) : r;
+    setOrigin(menuOrigin(tr, { left: next.left, width: size.width }, next.up));
     setAt((prev) =>
       prev &&
       prev.top === next.top &&

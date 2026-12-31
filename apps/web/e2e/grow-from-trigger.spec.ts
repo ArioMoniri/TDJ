@@ -77,9 +77,17 @@ test("sidebar: the row menu hangs from its •••, Delete reads 4.5:1, the co
   await expect(menu).toBeVisible();
   await page.waitForTimeout(400);
   const m = (await menu.boundingBox())!;
-  // from the trigger, not pushed to the window's edge
-  expect(Math.abs(m.x - d.x), `menu x ${m.x} vs trigger ${d.x}`).toBeLessThan(2);
-  expect(m.y).toBeGreaterThanOrEqual(d.y + d.height);
+  // (c712e81: a sidebar row's menu is placed from its row — row-wide, inside the sidebar, under the row) it still
+  // belongs to its •••: right under it, spanning it, and it grows from it
+  const side = (await page.getByTestId("sidebar").boundingBox())!;
+  expect(m.x, "inside the sidebar").toBeGreaterThanOrEqual(side.x - 0.5);
+  expect(m.x + m.width, "inside the sidebar").toBeLessThanOrEqual(side.x + side.width + 0.5);
+  expect(m.x, `menu x ${m.x} spans the trigger ${d.x}`).toBeLessThanOrEqual(d.x);
+  expect(m.x + m.width).toBeGreaterThanOrEqual(d.x + d.width);
+  expect(m.y).toBeGreaterThanOrEqual(d.y + d.height - 1);
+  expect(m.y - (d.y + d.height), "right under its row").toBeLessThan(16);
+  const mo = await originOf(menu);
+  expect(Math.abs(mo.x - (d.x + d.width / 2)), "the menu grows from its •••").toBeLessThan(3);
   const c = await contrastFailures(page, '.menu[role="menu"]');
   expect(c.out).toEqual([]);
   const del = page.getByTestId("night-menu-delete");
