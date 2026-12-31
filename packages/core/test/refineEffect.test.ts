@@ -3,10 +3,9 @@
  *  - "more X" in Tell the DJ changes the night: over a set of seeds the preferred orchestra plays more tandas than
  *    without the ask (never fewer on any seed), inside its gap and cap; the result says honestly when it could not;
  *  - "less vals" (fewer-vals) plays fewer vals tandas than the default pattern on every seed;
- *  - the opening tanda sits within OPENING_TOLERANCE energy points of the arc's first slot.
  */
 import { beforeAll, describe, expect, it } from "vitest";
-import { applyFeedback, compose, OPENING_TOLERANCE, type Playlist, refineWithGuard } from "../src/index";
+import { applyFeedback, compose, type Playlist, refineWithGuard } from "../src/index";
 import { loadCatalog } from "../src/load";
 import { WARM_TIMEOUT, warm } from "./composeOnce";
 
@@ -42,12 +41,6 @@ describe("Tell the DJ changes the night", () => {
   });
   it("less vals: fewer vals tandas on every seed", () => {
     for (const s of SEEDS) expect(vals(fewer.get(s)!)).toBeLessThan(vals(base.get(s)!));
-  });
-  it("the opening tanda sits near the arc's first slot", () => {
-    for (const s of SEEDS) {
-      const t = base.get(s)!.tandas[0]!;
-      expect(Math.abs(t.energy - t.targetEnergy)).toBeLessThanOrEqual(OPENING_TOLERANCE);
-    }
   });
 });
 

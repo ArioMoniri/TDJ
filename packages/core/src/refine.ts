@@ -1,8 +1,5 @@
 import { applyFeedback, type ComposeDeps, type ComposeExtras, compose, type Feedback } from "./compose";
-import { openingCumparsita } from "./cumparsita";
 import { applyNightEdits } from "./nightEdit";
-import { renight } from "./swap";
-import { OPENING_TOLERANCE } from "./tanda";
 import type { ComposeOptions, Playlist, Tanda } from "./types";
 
 /**
@@ -221,46 +218,4 @@ function honest(
     applied.push(a);
   }
   return { ...r, applied, notApplied };
-}
-
-/**
- * 2026-12 (DJ round 2, F10) — a soft start. The opener family is chosen for who opens a night (a known first-tier
- * family) and the panel's fame and order rules then pull its hot hit in (Di Sarli–Rufino ending on En un beso la vida
- * at e69 in a 44 slot), so tanda 1 sat 8–15 points over the arc. After composing, while tanda 1 is more than
- * OPENING_TOLERANCE over its target it is retuned calmer, else rebuilt calmer in the same mode (a new orchestra
- * brings its own opening Cumparsita as the composer pairs them, its fallback recorded; applyNightEdits: the tanda rules hold
- * and the night gains no fault); a change is kept only when the score stays ≥ 85 and no more than a point under the
- * composed night. A post-pass, so the rest of the night is the draw it was.
- */
-export function softOpening(p: Playlist, deps: ComposeDeps): Playlist {
-  const t = p.tandas[0];
-  if (!t || t.locked || t.energy - t.targetEnergy <= OPENING_TOLERANCE) return p;
-  const floor = Math.max(85, (p.score?.total ?? 0) - 1);
-  let best = p;
-  for (const op of [
-    { op: "retune", tanda: 1, direction: "calmer" },
-    { op: "replace_tanda", tanda: 1, direction: "calmer" },
-  ] as const) {
-    const out = applyNightEdits(best, [op], deps, { seed: (p.options.seed ?? 1) + 41 });
-    const nt = out.playlist.tandas[0];
-    if (!out.applied.length || !nt || (out.playlist.score?.total ?? 0) < floor) continue;
-    // (the same mode, so the night's vocal mix stays; another orchestra brings its own opening Cumparsita, as the
-    // composer pairs them — a night whose new opener has none keeps its tanda 1)
-    if (!!nt.vocal !== !!t.vocal) continue;
-    let np = out.playlist;
-    if (p.opening && nt.orchestraId !== t.orchestraId) {
-      const op = openingCumparsita(deps.catalog, p.options, nt, p.closing ?? null);
-      if (!op.song) continue;
-      const fbs = (np.stats.settingFallbacks ?? []).filter((f) => !f.startsWith("opening:"));
-      if (op.fallback) fbs.push(op.fallback);
-      np = renight(
-        { ...np, opening: op.song, stats: { ...np.stats, settingFallbacks: fbs.length ? fbs : undefined } },
-        np.tandas,
-      );
-      if ((np.score?.total ?? 0) < floor) continue;
-    }
-    if (nt.energy < best.tandas[0]!.energy) best = np;
-    if (nt.energy - nt.targetEnergy <= OPENING_TOLERANCE) break;
-  }
-  return best;
 }

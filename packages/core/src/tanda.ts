@@ -629,8 +629,6 @@ const PHASE_STYLE: Record<string, Record<string, number>> = {
     contemporary: 0.5,
   },
 };
-/** 2026-12 (DJ round 2, F10): the opening tanda sits within this many energy points of the arc's first slot */
-export const OPENING_TOLERANCE = 8;
 /**
  * 2026-12 (DJ round 2, F6): the "Why this tanda" line — at most two of the tanda's own signals that pulled its family
  * in (factor > 1), strongest first, one per kind. A signal that held it back (rested, skipped, replaced) is no reason

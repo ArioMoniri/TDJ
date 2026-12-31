@@ -27,7 +27,7 @@ import {
 } from "./nightShape";
 import { isPeakSlot, meanFameOf } from "./order";
 import { ERA_PRESETS, ERA_SETTINGS } from "./profiles";
-import { leanTowards, softOpening } from "./refine";
+import { leanTowards } from "./refine";
 import { cueFamilies, pickStrictCloser, recue, recueBetter, strictRepair } from "./repair";
 import { makeRng } from "./rng";
 import {
@@ -325,12 +325,10 @@ export function compose(
   const p0 = gentleFinalVals(composeDraws(partial, deps, extras), deps);
   // 2026-12 (DJ round 2, F1): "more X" (preferOrchestras on a golden night) turns up to two more chairs into X where
   // the rules allow it (refine.ts leanTowards); the presets' own preferences (nuevo, contemporary) stay weights
-  const p1 =
+  const p =
     isGoldenNight(p0.options) && p0.options.preferOrchestras?.length
       ? leanTowards(p0, p0.options.preferOrchestras, deps, extras.locked)
       : p0;
-  // 2026-12 (DJ round 2, F10): tanda 1 starts near the arc's first slot (refine.ts softOpening)
-  const p = extras.locked?.some((t) => t.locked) ? p1 : softOpening(p1, deps);
   const q = withCortinaStarts(p, p.options.cortinaHookStart !== false, p.options.cortinaLengthSec);
   return q === p || !q.booth ? q : attachBooth(q);
 }
