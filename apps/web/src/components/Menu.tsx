@@ -227,7 +227,7 @@ export function Menu({
       window.removeEventListener("scroll", onScroll, { capture: true });
       window.removeEventListener("resize", onMove);
     };
-  }, [open, isPhone, list, focus]);
+  }, [open, isPhone, list, focus, setOpen, anchorRef]);
 
   const place = useCallback(() => {
     const r = (anchorRef?.current ?? placeRef?.current ?? root.current)?.getBoundingClientRect();
@@ -328,7 +328,7 @@ export function Menu({
       el.removeEventListener("click", click, true);
       el.removeEventListener("contextmenu", ctx);
     };
-  }, [contextRef]);
+  }, [contextRef, setOpen]);
 
   const run = (it: MenuItem) => {
     if (it.disabled) return;
