@@ -354,6 +354,8 @@ export function Sidebar() {
   const aside = useRef<HTMLElement>(null);
   // the Tonight list's disclosure, remembered on this device
   const [tonightOpen, setTonightOpenState] = useState(true);
+  // the Tonight list fades in when a press unfolds it (globals.css .side-fold), never when it mounts
+  const [unfolding, setUnfolding] = useState(false);
   useEffect(() => {
     try {
       if (localStorage.getItem("tdj-side-tonight") === "0") setTonightOpenState(false);
@@ -629,7 +631,10 @@ export function Sidebar() {
                   aria-expanded={tonightOpen}
                   aria-controls="side-tonight-list"
                   data-testid="sidebar-tonight-toggle"
-                  onClick={() => setTonightOpen(!tonightOpen)}
+                  onClick={() => {
+                    setUnfolding(!tonightOpen);
+                    setTonightOpen(!tonightOpen);
+                  }}
                 >
                   <ChevronRight
                     size={14}
@@ -658,6 +663,8 @@ export function Sidebar() {
                 className="side-fold flex flex-col gap-0.5"
                 id="side-tonight-list"
                 hidden={!tonightOpen}
+                data-unfolding={unfolding || undefined}
+                onAnimationEnd={(e) => e.target === e.currentTarget && setUnfolding(false)}
                 data-testid="sidebar-tonight-list"
               >
                 {playlist.tandas.map((t, i) => {

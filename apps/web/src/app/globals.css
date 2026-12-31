@@ -4669,12 +4669,13 @@ html:has([data-testid="now-view"]) .app-toast {
   padding: 0;
 }
 /* 2026-12 (r4b): the sidebar's folded Tonight list is gone, not only marked hidden (`flex` outranked [hidden]); it
-   comes back with a short fade (opacity only — no layout per frame), none under Reduce Motion or Battery saver */
+   comes back with a short fade when unfolded by a press (opacity only — no layout per frame; never on a mount, so a
+   page that loads is idle), none under Reduce Motion or Battery saver */
 .side-fold[hidden] {
   display: none !important;
 }
-.side-fold:not([hidden]) {
-  animation: side-fold-in var(--dur-s, 250ms) var(--ease-settle, ease-out) both;
+.side-fold[data-unfolding]:not([hidden]) {
+  animation: side-fold-in var(--dur-s, 250ms) var(--ease-settle, ease-out);
 }
 @keyframes side-fold-in {
   from {
@@ -4682,10 +4683,10 @@ html:has([data-testid="now-view"]) .app-toast {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .side-fold:not([hidden]) {
+  .side-fold[data-unfolding] {
     animation: none;
   }
 }
-:root.power-saver .side-fold:not([hidden]) {
+:root.power-saver .side-fold[data-unfolding] {
   animation: none;
 }
