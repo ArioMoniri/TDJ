@@ -2,8 +2,12 @@
 import { Bot, Check, CircleAlert, CircleCheck, KeyRound, LoaderCircle, Pencil } from "lucide-react";
 import { useState } from "react";
 import { type AcpConnection, acpProbe, canSpawnAgents, transportFor } from "@/lib/ai/acp";
-import { KEY_PROVIDERS, type KeyProvider, modelFor, PROVIDER_LABEL } from "@/lib/ai/models";
+import { chosenModel, defaultFrom, readCache } from "@/lib/ai/modelList";
+import { KEY_PROVIDERS, type KeyProvider, PROVIDER_LABEL, RETIRED_DEFAULTS } from "@/lib/ai/models";
 import { chooseAgent, chooseKeyProvider, keyOf, newAgentId, removeAgent, saveAgent } from "@/lib/ai/settings";
+import { logConn } from "@/lib/connections/connLog";
+import { fingerprint, lastTest, recordTest, useLastTests, verdictOf } from "@/lib/connections/lastTest";
+import { mapResponse } from "@/lib/connections/testConnection";
 import { haptic } from "@/lib/haptics";
 import { t } from "@/lib/i18n";
 import { useStore } from "@/lib/store";
@@ -12,6 +16,19 @@ import { Sheet } from "./Sheet";
 import { Tip, useTip } from "./ui/Tip";
 
 type Probe = { state: "busy" } | { state: "ok"; text: string } | { state: "fail"; text: string };
+
+/**
+ * 2026-12 (DJ round 2, F8): the model a key runs, said as the model picker says it (components/ModelPicker.tsx,
+ * lib/ai/modelList.ts): the DJ's choice by its name, else "Default (<the newest general model of the list>)".
+ */
+export function modelLabel(p: KeyProvider, model: string | undefined): string {
+  const cache = readCache(p);
+  const list = cache?.models ?? [];
+  const m = (model ?? "").trim();
+  const name = (id: string) => list.find((x) => x.id === id)?.name ?? id;
+  if (m && !RETIRED_DEFAULTS.includes(m)) return name(chosenModel(p, m, cache));
+  return t("modelPicker.default_is", { name: name(defaultFrom(p, list)) });
+}
 
 function StatusMark({ p }: { p?: Probe }) {
   if (!p) return null;
@@ -125,6 +142,15 @@ export function ModelConnections() {
   const ms = { ai: settings.ai, aiKeys: settings.aiKeys, acp: settings.acp };
   const agents = settings.acp ?? [];
   const local = canSpawnAgents();
+  useLastTests();
+  /** a key's last test (this page or any other), when no test runs here now */
+  const saved = (p: KeyProvider, key: string, model: string): Probe | undefined => {
+    const r = key ? lastTest(`ai:${p}`, fingerprint(key)) : null;
+    if (!r) return undefined;
+    const v = verdictOf(r.code);
+    const text = `${t(v === "connected" ? "guide.state.connected" : v === "unreachable" ? "guide.state.unreachable" : "guide.state.rejected")} · ${modelLabel(p, model)}`;
+    return v === "connected" ? { state: "ok", text } : { state: "fail", text };
+  };
 
   const testKey = async (p: KeyProvider) => {
     const k = keyOf(ms, p);
@@ -141,11 +167,27 @@ export function ModelConnections() {
         },
         body: JSON.stringify({ test: true }),
       });
-      const j = await r.json().catch(() => ({}));
+      const raw = await r.text().catch(() => "");
+      let j: { error?: unknown } = {};
+      try {
+        j = JSON.parse(raw);
+      } catch {}
+      // the answer is this provider's status everywhere, and a step in the Connection log (never the key)
+      const o = mapResponse("ai", r.status, raw);
+      recordTest(`ai:${p}`, fingerprint(k.key), o);
+      logConn({
+        service: "ai",
+        step: `test connection (${p})`,
+        target: "/api/ai/review",
+        status: r.status,
+        ok: o.ok,
+        layer: "provider",
+        detail: o.ok ? "ok" : o.code,
+      });
       setProbe((x) => ({
         ...x,
         [p]: r.ok
-          ? { state: "ok", text: t("modelConnections.connected_answered", { p1: modelFor(p, k.model) }) }
+          ? { state: "ok", text: t("modelConnections.connected_answered", { p1: modelLabel(p, k.model) }) }
           : {
               state: "fail",
               text:
@@ -155,6 +197,14 @@ export function ModelConnections() {
             },
       }));
     } catch {
+      recordTest(`ai:${p}`, fingerprint(k.key), { ok: false, code: "offline" });
+      logConn({
+        service: "ai",
+        step: `test connection (${p})`,
+        target: "/api/ai/review",
+        ok: false,
+        layer: "network",
+      });
       setProbe((x) => ({
         ...x,
         [p]: { state: "fail", text: t("modelConnections.could_not_reach_the_server") },
@@ -208,7 +258,7 @@ export function ModelConnections() {
               label={label}
               sub={
                 k.key
-                  ? t("modelConnections.key_saved", { p1: modelFor(p, k.model) })
+                  ? t("modelConnections.key_saved", { p1: modelLabel(p, k.model) })
                   : t("modelConnections.no_key")
               }
               // the check mark means "this runs every generation": never beside a provider with no key
@@ -221,7 +271,7 @@ export function ModelConnections() {
                   ? t("modelConnections.ask_for_one_word", { label })
                   : t("modelConnections.test_is_off_add_a_key", { label })
               }
-              probe={probe[p]}
+              probe={probe[p] ?? saved(p, k.key, k.model)}
               tile={
                 <Tile color="#5856d6">
                   <KeyRound size={16} strokeWidth={2} />

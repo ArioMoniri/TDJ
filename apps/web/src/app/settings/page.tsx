@@ -73,7 +73,10 @@ import { saveAiKey } from "@/lib/app/boot";
 import { APP, KEYCHAIN_KEY } from "@/lib/app/target";
 import { indicatorDefaults } from "@/lib/booth/indicatorList";
 import { useIndicatorPrefs } from "@/lib/booth/indicatorPrefs";
+import { logConn } from "@/lib/connections/connLog";
 import { LINKS } from "@/lib/connections/guides";
+import { fingerprint, forgetTest, recordTest } from "@/lib/connections/lastTest";
+import { mapResponse } from "@/lib/connections/testConnection";
 import { whenIdle } from "@/lib/hooks";
 import { LOCALE_NAME, lazy, t as tx } from "@/lib/i18n";
 import { fade, t as tw } from "@/lib/motion";
@@ -261,11 +264,11 @@ export default function Settings({ searchParams }: { searchParams: Promise<Searc
   useEffect(() => setCanNotify(notifySupported()), []);
   const [folderFor, setFolderFor] = useState<DjApp | null>(null);
   const [test, setTest] = useState<{ state: TestState; text?: string }>({ state: "idle" });
-  /** the organiser's shared key (GET /api/ai/review): exists, and this DJ's use of today's allowance */
+  /** the organiser's shared key (GET /api/ai/quota): exists, and this DJ's use of today's allowance */
   const [shared, setShared] = useState<{ shared: boolean; limit: number; used: number } | null>(null);
   const [ownKey, setOwnKey] = useState(false);
   useEffect(() => {
-    void fetch("/api/ai/review", { cache: "no-store" })
+    void fetch("/api/ai/quota", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((j) => setShared(j ?? { shared: false, limit: 0, used: 0 }))
       .catch(() => setShared({ shared: false, limit: 0, used: 0 }));
@@ -307,13 +310,31 @@ export default function Settings({ searchParams }: { searchParams: Promise<Searc
     if (!APP || draft === null) return;
     const id = setTimeout(() => {
       void saveAiKey(editProvider, draft)
-        .then(() => setAi({ key: draft ? KEYCHAIN_KEY : "" }))
+        .then(() => {
+          setAi({ key: draft ? KEYCHAIN_KEY : "" });
+          forgetTest(`ai:${editProvider}`);
+        })
         .catch(() => setTest({ state: "fail", text: tx("settings.the_key_could_not_be_saved") }));
     }, 450);
     return () => clearTimeout(id);
   }, [draft]);
   const testConnection = async () => {
     setTest({ state: "busy" });
+    // 2026-12 (DJ round 2): the answer is this provider's status everywhere (Connections, Keys and agents) and a
+    // step in the Connection log; neither keeps the key (a fingerprint and the outcome only)
+    const done = (status: number, body: string) => {
+      const o = mapResponse("ai", status, body);
+      recordTest(`ai:${ai.provider}`, ai.key ? fingerprint(ai.key) : "shared", o);
+      logConn({
+        service: "ai",
+        step: `test connection (${ai.provider})`,
+        target: "/api/ai/review",
+        status: status || undefined,
+        ok: o.ok,
+        layer: status === 0 ? "network" : "provider",
+        detail: o.ok ? "ok" : o.code,
+      });
+    };
     try {
       const r = await fetch("/api/ai/review", {
         method: "POST",
@@ -326,20 +347,26 @@ export default function Settings({ searchParams }: { searchParams: Promise<Searc
         },
         body: JSON.stringify({ test: true }),
       });
-      const j = await r.json();
+      const raw = await r.text();
+      let j: { shared?: boolean; text?: string; error?: string } = {};
+      try {
+        j = JSON.parse(raw);
+      } catch {}
+      done(r.status, raw);
       if (r.ok) {
         setTest({
           state: "ok",
           text: j.shared
-            ? tx("settings.connected_through_the_organiser_s_key", { text: j.text })
+            ? tx("settings.connected_through_the_organiser_s_key", { text: j.text ?? "" })
             : tx("settings.connected_answered", {
                 p1: ai.model || tx("settings.the_default_model"),
-                text: j.text,
+                text: j.text ?? "",
               }),
         });
         if (j.shared && shared) setShared({ ...shared, used: Math.min(shared.limit, shared.used + 1) });
       } else setTest({ state: "fail", text: humanError(ai.provider, r.status, j.error) });
     } catch {
+      done(0, "");
       setTest({ state: "fail", text: tx("settings.could_not_reach_the_server") });
     }
   };

@@ -383,7 +383,7 @@ function SheetShell({
         <div className="sheet-status-slot shrink-0" data-sheet-status data-testid="sheet-status-slot" />
         <div
           ref={body}
-          className="sheet-body hide-scrollbar min-h-0 flex-1 overflow-y-auto px-4 pb-4 [&>section:first-child>.section-head]:mt-2 [&>section:first-child>.group-inset]:mt-2"
+          className="sheet-body hide-scrollbar min-h-0 flex-1 overflow-y-auto scroll-pb-6 px-4 pb-6 [&>section:first-child>.section-head]:mt-2 [&>section:first-child>.group-inset]:mt-2"
           onPointerDownCapture={pressed}
           onFocusCapture={() => {
             if (!isPhone || !canMedium) return;

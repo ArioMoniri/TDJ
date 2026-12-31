@@ -1,6 +1,7 @@
 import { challengeS256, createState, createVerifier } from "@/lib/app/pkce";
 import { type BuiltInIds, builtInClientId } from "./builtIn";
 import { type Invoke, type OwnProvider, ownClientId, readByo, signedOut, writeByo } from "./byo";
+import { logConn, providerWords } from "./connLog";
 
 /**
  * 2026-11 — signing in with the DJ's own app at Dropbox (web and apps) and Google Drive (apps): Authorization Code
@@ -183,6 +184,8 @@ export async function beginOwnLogin(
   try {
     session(d)?.setItem(PENDING, JSON.stringify(p));
   } catch {}
+  // 2026-12 (DJ round 2): every sign-in step goes in the Connection log (redacted, this device only)
+  logConn({ service: provider, step: "authorize opened", target: url, ok: true, layer: "app" });
   if (!d.app) {
     (d.assign ?? ((u) => location.assign(u)))(url);
     return "left";
@@ -207,20 +210,39 @@ export async function finishOwnLogin(
   try {
     p = JSON.parse(session(d)?.getItem(PENDING) ?? "null");
   } catch {}
-  if (!p) return { ok: false, error: "not_started" };
+  if (!p) {
+    logConn({ service: "oauth", step: "callback received", ok: false, layer: "app", detail: "not started" });
+    return { ok: false, error: "not_started" };
+  }
+  const provider = p.provider;
+  const step = (ok: boolean, detail: string, layer: "app" | "provider" = "app") =>
+    logConn({ service: provider, step: "callback received", ok, layer, detail });
   let code: string;
   if ("query" in input) {
     const q = new URLSearchParams(input.query.replace(/^\?/, ""));
-    if (q.get("state") !== p.state) return { ok: false, error: "state" };
-    if (q.get("error"))
+    if (q.get("state") !== p.state) {
+      step(false, "state check failed");
+      return { ok: false, error: "state" };
+    }
+    if (q.get("error")) {
+      step(
+        false,
+        `provider: ${q.get("error")}${q.get("error_description") ? `: ${q.get("error_description")}` : ""}`,
+        "provider",
+      );
       return {
         ok: false,
         provider: p.provider,
         error: q.get("error") === "access_denied" ? "denied" : "failed",
       };
+    }
     code = q.get("code") ?? "";
   } else code = input.code.trim();
-  if (!code || !/^[A-Za-z0-9._~/+=-]{8,2048}$/.test(code)) return { ok: false, error: "no_code" };
+  if (!code || !/^[A-Za-z0-9._~/+=-]{8,2048}$/.test(code)) {
+    step(false, "no code");
+    return { ok: false, error: "no_code" };
+  }
+  step(true, "state ok");
   try {
     session(d)?.removeItem(PENDING);
   } catch {}
@@ -233,6 +255,13 @@ export async function finishOwnLogin(
         clientId: p.clientId,
         form: form.toString(),
       })) as { access: string; expires: number } | undefined;
+      logConn({
+        service: provider,
+        step: "token exchange",
+        target: OWN_OAUTH[provider].token,
+        ok: !!t?.access,
+        layer: "provider",
+      });
       if (!t?.access) return { ok: false, error: "failed" };
       writeByo({
         [p.provider]: {
@@ -244,11 +273,20 @@ export async function finishOwnLogin(
           ...(p.youtube ? { youtube: true } : {}),
         },
       });
-    } catch {
+    } catch (e) {
+      logConn({
+        service: provider,
+        step: "token exchange",
+        target: OWN_OAUTH[provider].token,
+        ok: false,
+        status: (e as { status?: number })?.status,
+        layer: "app",
+        detail: (e as { message?: string })?.message,
+      });
       return { ok: false, error: "failed" };
     }
   } else {
-    const t = await tokenRequest(p.provider, form, d.fetch, now);
+    const t = await tokenRequest(p.provider, form, d.fetch, now, "token exchange");
     if (!t) return { ok: false, error: "failed" };
     writeByo({
       [p.provider]: { clientId: p.clientId, connected: true, ...t, ...(p.builtIn ? { builtIn: true } : {}) },
@@ -263,18 +301,35 @@ async function tokenRequest(
   form: URLSearchParams,
   f: typeof fetch,
   now: number,
+  step = "refresh",
 ): Promise<OwnTokens | null> {
+  const target = OWN_OAUTH[provider].token;
   try {
-    const r = await f(OWN_OAUTH[provider].token, {
+    const r = await f(target, {
       method: "POST",
       headers: { "content-type": "application/x-www-form-urlencoded" },
       body: form.toString(),
       credentials: "omit",
       referrerPolicy: "no-referrer",
     });
-    if (!r.ok) return null;
-    return parseOwnTokens(await r.json(), now);
+    if (!r.ok) {
+      const body = await r.text().catch(() => "");
+      logConn({
+        service: provider,
+        step,
+        target,
+        status: r.status,
+        ok: false,
+        layer: "provider",
+        detail: providerWords(body),
+      });
+      return null;
+    }
+    const t = parseOwnTokens(await r.json(), now);
+    logConn({ service: provider, step, target, status: r.status, ok: !!t, layer: t ? "provider" : "parse" });
+    return t;
   } catch {
+    logConn({ service: provider, step, target, ok: false, layer: "network" });
     return null;
   }
 }
