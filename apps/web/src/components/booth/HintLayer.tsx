@@ -156,7 +156,24 @@ export function HintLayer() {
       watch = null;
       setHint(null);
     }
+    // 2026-12 (design gate: the seek bar's hint stayed over the artist line once the pointer had left): leaving the
+    // explained element, or the window, takes its hint (and a pending one) away, whatever the moves in between
+    const out = (ev: PointerEvent) => {
+      if (ev.pointerType !== "mouse") return;
+      const from = target(ev);
+      const to =
+        ev.relatedTarget instanceof Element ? ev.relatedTarget.closest<HTMLElement>("[data-hint]") : null;
+      if (from && from === to) return;
+      if (anchor && (!(ev.relatedTarget instanceof Node) || !anchor.contains(ev.relatedTarget))) hide();
+      else if (!to) clear();
+    };
+    const focusOut = (ev: FocusEvent) => {
+      if (anchor && ev.target instanceof Node && anchor.contains(ev.target) && !shownAt) hide();
+    };
     document.addEventListener("pointerover", over);
+    document.addEventListener("pointerout", out);
+    document.addEventListener("focusout", focusOut);
+    window.addEventListener("blur", hide);
     document.addEventListener("pointerdown", down);
     document.addEventListener("pointerup", up);
     document.addEventListener("pointercancel", hide);
@@ -169,6 +186,9 @@ export function HintLayer() {
       clear();
       if (watch) clearInterval(watch);
       window.removeEventListener(HIDE_HINTS_EVENT, hide);
+      document.removeEventListener("pointerout", out);
+      document.removeEventListener("focusout", focusOut);
+      window.removeEventListener("blur", hide);
       document.removeEventListener("pointerover", over);
       document.removeEventListener("pointermove", move);
       document.removeEventListener("pointerdown", down);

@@ -309,8 +309,29 @@ describe("the list: one status per row", () => {
       expect(en[`guide.sub.${s}` as keyof typeof en], s).toBeTruthy();
       expect(tr[`guide.sub.${s}` as keyof typeof en], s).toBeTruthy();
     }
-    for (const s of ["connected", "needs_setup", "optional", "checking", "soon"])
+    for (const s of [
+      "connected",
+      "rejected",
+      "unreachable",
+      "untested",
+      "needs_setup",
+      "optional",
+      "checking",
+      "soon",
+    ]) {
       expect(en[`guide.state.${s}` as keyof typeof en]).toBeTruthy();
+      expect(tr[`guide.state.${s}` as keyof typeof en]).toBeTruthy();
+    }
+  });
+  it("2026-12 (DJ round 2): the status is the last test's answer, never Connected over a rejected key", () => {
+    expect(rowState("youtube", { connected: true, keyed: true, test: "rejected" })).toBe("rejected");
+    expect(rowState("ai", { connected: true, keyed: true, test: "unreachable" })).toBe("unreachable");
+    expect(rowState("ai", { connected: true, keyed: true })).toBe("untested");
+    expect(rowState("ai", { connected: true, keyed: true, test: "connected" })).toBe("connected");
+    expect(rowState("dropbox", { connected: true, test: "rejected" })).toBe("rejected");
+    // a sign-in never tested is connected; nothing saved is never "rejected"
+    expect(rowState("dropbox", { connected: true })).toBe("connected");
+    expect(rowState("youtube", { connected: false, keyed: true, test: "rejected" })).toBe("optional");
   });
 });
 

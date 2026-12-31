@@ -189,12 +189,13 @@
     scale 220ms var(--ease-chrome),
     background-color 160ms ease;
 }
+/* design gate 2 (2026-12): the app's one primary button look (btn-primary: white on --tint-fill), not dark-on-pink */
 .welcome-begin {
-  background: #e0557a;
-  color: #0b0a10;
+  background: var(--tint-fill);
+  color: var(--on-tint);
 }
 .welcome-begin:hover {
-  background: #ea6c8d;
+  background: color-mix(in srgb, var(--tint-fill) 88%, #fff);
 }
 .welcome-sound {
   background: rgb(246 241 232 / 0.08);

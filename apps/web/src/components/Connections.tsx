@@ -32,6 +32,7 @@ import {
   keyHint,
   type OwnProvider,
   ownClientId,
+  readByo,
   saveOwnClientId,
   saveYoutubeKey,
   useByo,
@@ -42,6 +43,7 @@ import {
   validGoogleClientId,
   validYoutubeKey,
 } from "@/lib/connections/catalog";
+import { logConn } from "@/lib/connections/connLog";
 import {
   type FieldKind,
   type FillContext,
@@ -61,6 +63,7 @@ import {
   stepsFor,
   type TestId,
 } from "@/lib/connections/guides";
+import { fingerprint, forgetTest, recordTest, useLastTests, verdictFor } from "@/lib/connections/lastTest";
 import {
   fetchManaged,
   MANAGED_APP,
@@ -78,6 +81,7 @@ import {
 } from "@/lib/connections/ownOAuth";
 import { outcomeMessage, runTest, type TestOutcome } from "@/lib/connections/testConnection";
 import { type MsgKey, t } from "@/lib/i18n";
+import { saveLyricsKey, useLyricsSources } from "@/lib/lyricsSources";
 import { openExternal } from "@/lib/openLink";
 import {
   beginAuth,
@@ -182,6 +186,9 @@ const TONE: Record<RowState, string> = {
   optional: "var(--label-3)",
   checking: "var(--label-3)",
   soon: "var(--label-3)",
+  rejected: "var(--destructive)",
+  unreachable: "#ff9500",
+  untested: "var(--label-3)",
 };
 
 function State({ state }: { state: RowState }) {
@@ -233,6 +240,48 @@ const Para = ({ children, id }: { children: ReactNode; id?: string }) => (
   </div>
 );
 
+/**
+ * 2026-12 (DJ round 2, F3): which saved test result a service's status reads (lib/connections/lastTest.ts) — the
+ * provider and a fingerprint of what is in use now (the pasted key, the sign-in) — and whether it rests on a key the
+ * DJ pasted (never tested: "Not tested"). A new key or a new sign-in has no result yet.
+ */
+function testRef(
+  service: ServiceId,
+  aiProvider: KeyProvider,
+): { id: string; fp: string; keyed: boolean } | null {
+  const byo = readByo();
+  const st = useStore.getState();
+  switch (service) {
+    case "youtube":
+      return byo.youtubeKey
+        ? { id: "youtube", fp: fingerprint(byo.youtubeKey), keyed: true }
+        : { id: "youtube", fp: "server", keyed: false };
+    case "ai": {
+      const k = keyOf(st.settings, aiProvider).key;
+      return { id: `ai:${aiProvider}`, fp: k ? fingerprint(k) : "shared", keyed: !!k };
+    }
+    case "spotify":
+      return { id: "spotify", fp: fingerprint(st.spotifyToken?.access ?? "session"), keyed: false };
+    case "dropbox":
+    case "google_drive": {
+      const p = service === "dropbox" ? "dropbox" : "google";
+      return { id: service, fp: fingerprint(byo[p]?.access ?? "session"), keyed: false };
+    }
+    default:
+      return null;
+  }
+}
+/** the row's facts with the last test's answer */
+function rowFacts(service: ServiceId, connected: boolean, aiProvider: KeyProvider, checking?: boolean) {
+  const ref = testRef(service, aiProvider);
+  return {
+    connected,
+    checking,
+    keyed: ref?.keyed,
+    test: ref ? verdictFor(ref.id, ref.fp) : undefined,
+  };
+}
+
 /** everything the rows and the sheets need to know about this device and this deployment */
 interface Facts {
   plan: PlanContext;
@@ -253,6 +302,8 @@ export function Connections() {
   const byo = useByo();
   const settings = useStore((s) => s.settings);
   const spotifyToken = useStore((s) => s.spotifyToken);
+  // a test anywhere (this page, Settings → AI, Keys and agents) re-reads every row's status
+  useLastTests();
   const { spotify, google, dropbox, reload } = useConnectors();
   const syncOn = useSync((s) => !!s.config?.on);
   const [open, setOpen] = useState<ServiceId | null>(null);
@@ -312,7 +363,7 @@ export function Connections() {
         },
       )
       .catch(() => {});
-    void fetch("/api/ai/review", { cache: "no-store" })
+    void fetch("/api/ai/quota", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((j: { shared?: boolean } | null) => setAiShared(!!j?.shared))
       .catch(() => {});
@@ -404,6 +455,14 @@ export function Connections() {
 
   /** The sign-in of a service, by whoever runs it (lib/connections/guides.ts planFor). */
   const signIn = async (service: ServiceId, plan: Plan): Promise<"left" | "paste" | "wait" | "none"> => {
+    // 2026-12 (DJ round 2): the sign-in's first step in the Connection log, whoever runs it (the steps after it are
+    // logged where they happen: lib/connections/ownOAuth.ts, lib/app/login.ts, lib/spotify.ts)
+    logConn({
+      service: service === "google_drive" ? "google" : service,
+      step: `sign-in started (${plan.via})`,
+      ok: true,
+      layer: "app",
+    });
     if (service === "spotify") {
       if (APP) {
         await appLogin("spotify", back);
@@ -442,10 +501,15 @@ export function Connections() {
 
   const row = (s: ServiceId) => {
     const plan = planFor(s, facts.plan);
-    const state = rowState(s, {
-      connected: facts.connected[s],
-      checking: facts.checking && (s === "spotify" || s === "dropbox" || s === "google_drive"),
-    });
+    const state = rowState(
+      s,
+      rowFacts(
+        s,
+        facts.connected[s],
+        aiProvider,
+        facts.checking && (s === "spotify" || s === "dropbox" || s === "google_drive"),
+      ),
+    );
     const action: MsgKey =
       !plan.primary || state === "soon"
         ? "guide.btn.view"
@@ -573,7 +637,12 @@ function GuideSheet({
   const [busy, setBusy] = useState(false);
   const [code, setCode] = useState<string | null>(null);
   const [error, setError] = useState("");
-  const state = rowState(service, { connected: facts.connected[service], checking: facts.checking });
+  useLastTests();
+  const inUse: KeyProvider = settings.ai.provider === "acp" ? "anthropic" : settings.ai.provider;
+  const state = rowState(
+    service,
+    rowFacts(service, facts.connected[service], service === "ai" ? aiProvider : inUse, facts.checking),
+  );
   const platform = APP ? "app" : "web";
   const steps = g ? stepsFor(g, platform) : [];
   const test: TestId | undefined = g?.test ?? KEYLESS_TEST[service];
@@ -854,9 +923,16 @@ function GuideSheet({
           {(service === "spotify" ||
             service === "dropbox" ||
             service === "google_drive" ||
-            service === "youtube") && (
+            service === "youtube" ||
+            service === "ai") && (
             <ConnLogPanel
-              service={service === "google_drive" || service === "youtube" ? "google" : service}
+              service={
+                service === "google_drive"
+                  ? ["google", "google_drive"]
+                  : service === "youtube"
+                    ? ["youtube", "google"]
+                    : service
+              }
               id={`guide-log-${service}`}
             />
           )}
@@ -958,26 +1034,28 @@ function TestConnection({
       const byo = (await import("@/lib/connections/byo")).readByo();
       const s = useStore.getState();
       const k = keyOf(s.settings, aiProvider);
-      setResult(
-        await runTest(test, {
-          app: APP,
-          fetch: (...a) => fetch(...a),
-          invoke: deps.invoke,
-          spotifyToken: () => s.spotifyToken?.access ?? null,
-          youtubeKey: () =>
-            byo.youtubeKey === KEYCHAIN_KEY ? "keychain" : byo.youtubeKey ? byo.youtubeKey : null,
-          ownAccess: async (p) => (byo[p]?.connected ? ownAccess(p, deps) : null),
-          serverSession: facts.serverSession,
-          ai: () => ({
-            provider: aiProvider,
-            key: k.key,
-            model: k.model,
-            workspace: k.workspace ?? "",
-            shared: facts.connected.ai && !k.key,
-          }),
-          syncServer: () => useSync.getState().server,
+      const o = await runTest(test, {
+        app: APP,
+        fetch: (...a) => fetch(...a),
+        invoke: deps.invoke,
+        spotifyToken: () => s.spotifyToken?.access ?? null,
+        youtubeKey: () =>
+          byo.youtubeKey === KEYCHAIN_KEY ? "keychain" : byo.youtubeKey ? byo.youtubeKey : null,
+        ownAccess: async (p) => (byo[p]?.connected ? ownAccess(p, deps) : null),
+        serverSession: facts.serverSession,
+        ai: () => ({
+          provider: aiProvider,
+          key: k.key,
+          model: k.model,
+          workspace: k.workspace ?? "",
+          shared: facts.connected.ai && !k.key,
         }),
-      );
+        syncServer: () => useSync.getState().server,
+      });
+      setResult(o);
+      // every status that shows this provider says what this test said (lib/connections/lastTest.ts)
+      const ref = testRef(service, aiProvider);
+      if (ref) recordTest(ref.id, ref.fp, o);
     } finally {
       setBusy(false);
     }
@@ -1017,26 +1095,34 @@ function TestConnection({
   );
 }
 
-/** The one field of a guide: what the DJ pastes, checked by shape, kept on this device. */
-function PasteField({
+/**
+ * The one field of a guide: what the DJ pasted, checked by shape, kept on this device. 2026-12 (DJ round 2): also
+ * the lyrics keys' field (components/song/LyricsConnections.tsx, `lyrics`), so every key field has the dots, the eye,
+ * the "ends in" line, Save and the Keychain in the apps.
+ */
+export function PasteField({
   guideId,
   kind,
   name,
   secret,
-  aiProvider,
-  ownSpotify,
-  onOwnSpotify,
+  aiProvider = "anthropic",
+  ownSpotify = "",
+  onOwnSpotify = () => {},
+  lyrics,
 }: {
-  guideId: GuideId;
+  guideId: GuideId | `lyrics-${"musixmatch" | "genius"}`;
   kind: FieldKind;
   name: string;
   secret: boolean;
-  aiProvider: KeyProvider;
-  ownSpotify: string;
-  onOwnSpotify: (v: string) => void;
+  aiProvider?: KeyProvider;
+  ownSpotify?: string;
+  onOwnSpotify?: (v: string) => void;
+  /** kind "lyrics_key": whose key */
+  lyrics?: "musixmatch" | "genius";
 }) {
   const byo = useByo();
   const settings = useStore((s) => s.settings);
+  const lyricsKey = useLyricsSources((s) => (lyrics ? s[lyrics].key : ""));
   const saved: string =
     kind === "spotify_client_id"
       ? ownSpotify
@@ -1048,7 +1134,9 @@ function PasteField({
             ? (byo.youtubeKey ?? "")
             : kind === "ai_key"
               ? keyOf(settings, aiProvider).key
-              : "";
+              : kind === "lyrics_key"
+                ? lyricsKey
+                : "";
   // a public ID is shown as saved; a key never comes back into the field
   const [draft, setDraft] = useState(secret ? "" : saved);
   // a pasted secret stays hidden; the eye shows it, and the line under the field names its end and length
@@ -1092,6 +1180,8 @@ function PasteField({
           break;
         case "youtube_key":
           await saveYoutubeKey(v, { app: APP, invoke: (c, a) => invoke(c, a) });
+          // the apps keep only the Keychain's mark: a new key there is a new, untested key
+          forgetTest("youtube");
           break;
         case "dropbox_app_key":
           saveOwnClientId("dropbox", v);
@@ -1106,6 +1196,18 @@ function PasteField({
             ? { ...s.settings, ...chooseKeyProvider(s.settings, aiProvider) }
             : s.settings;
           s.setSettings(withKey(withProvider, aiProvider, { key: v && APP ? KEYCHAIN_KEY : v }));
+          forgetTest(`ai:${aiProvider}`);
+          break;
+        }
+        case "lyrics_key": {
+          if (!lyrics) break;
+          // the apps: the Keychain holds it and the page only the mark (lib/lyricsSources.ts → saveLyricsKey)
+          if (APP) await saveLyricsKey(lyrics, v);
+          else {
+            const st = useLyricsSources.getState();
+            st.set({ [lyrics]: { ...st[lyrics], key: v } });
+          }
+          forgetTest(`lyrics:${lyrics}`);
           break;
         }
         case "sync_code":

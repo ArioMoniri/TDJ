@@ -63,6 +63,7 @@ export function TitleTips() {
     document.addEventListener("pointerdown", off, true);
     window.addEventListener("scroll", off, true);
     window.addEventListener("keydown", off);
+    window.addEventListener("blur", off);
     window.addEventListener(HIDE_HINTS_EVENT, off);
     return () => {
       hide();
@@ -72,6 +73,7 @@ export function TitleTips() {
       document.removeEventListener("pointerdown", off, true);
       window.removeEventListener("scroll", off, true);
       window.removeEventListener("keydown", off);
+      window.removeEventListener("blur", off);
       window.removeEventListener(HIDE_HINTS_EVENT, off);
     };
   }, []);
