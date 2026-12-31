@@ -4,6 +4,7 @@ import { useEffect, useId, useRef } from "react";
 import { arcShapeWord } from "@/lib/engineText";
 import { lazy, lower, t as tx } from "@/lib/i18n";
 import { DUR, EASE, SPRING, STAGGER } from "@/lib/motion";
+import { shownTargetArc } from "@/lib/opening";
 import { useSaving } from "@/lib/power";
 import { RHYTHM_TOKENS } from "@/lib/rhythmColors";
 import type { Playlist } from "@/lib/types";
@@ -108,7 +109,8 @@ export function EnergyCurve({
 
   const energyD = smooth(p.stats.energyArc);
   const areaD = `${energyD} L${x(last)},${y(0)} L${x(0)},${y(0)} Z`;
-  const targetD = smooth(p.stats.targetArc);
+  // 2026-12: the classic first tanda at its honest ≈ 52 (lib/opening.ts)
+  const targetD = smooth(shownTargetArc(p));
   const morphT = { duration: DUR.slow, ease: EASE.inOut };
   /** the sweep: one linear reveal, so a dot at x pops exactly when the line reaches it */
   const SWEEP_DELAY = 0.3;

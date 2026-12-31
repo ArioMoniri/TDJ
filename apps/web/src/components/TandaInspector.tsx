@@ -15,6 +15,7 @@ import { useCallback, useContext, useEffect, useMemo } from "react";
 import { haptic } from "@/lib/haptics";
 import { lazy, t as tx } from "@/lib/i18n";
 import { fmtLen, lengthOf, tandaTotal, totalText } from "@/lib/lengths";
+import { arcAsks } from "@/lib/opening";
 import { nightItems, PlayListContext, playTanda } from "@/lib/playback";
 import { useStore } from "@/lib/store";
 import { tandaSuccessionView } from "@/lib/succession";
@@ -128,7 +129,7 @@ export function TandaInspector({
           <dd>
             {Math.round(t.energy)}{" "}
             <span className="text-[var(--label-2)]">
-              {tx("tandaInspector.target", { p1: Math.round(t.targetEnergy) })}
+              {tx("tandaInspector.target", { p1: arcAsks(t, i, playlist.options) })}
             </span>
           </dd>
           <dt>{tx("tandaInspector.length")}</dt>

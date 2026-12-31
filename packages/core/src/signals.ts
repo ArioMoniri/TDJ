@@ -1,6 +1,7 @@
 import type { Feedback } from "./compose";
 import { normTitle } from "./energy";
 import { staticProfiles } from "./knowledge";
+import { openingAskFromText } from "./openingAsk";
 import type { AgentMemory, LearnedPreferences, NoteAsk, Song } from "./types";
 
 /**
@@ -243,6 +244,10 @@ export function parseNoteAsks(text: string, at: string, lex: Lexicon = noteLexic
     .filter(Boolean);
   for (const raw of clauses) {
     let c = ` ${raw} `.replace(/\s+/g, " ").trim();
+    // 2026-12 (opening.ts): "start softer" asks for the soft opening, never a calmer night
+    const ask = openingAskFromText(c);
+    if (ask) c = c.replace(ask.phrase, " ").replace(/\s+/g, " ").trim();
+    if (!c) continue;
     const { polarity: p0, strength } = cue(c);
     const when: NoteAsk["when"] = has(c, EARLY) ? "early" : has(c, LATE) ? "late" : undefined;
     const opt = when ? { when } : {};

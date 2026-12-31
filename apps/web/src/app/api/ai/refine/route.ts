@@ -4,6 +4,8 @@ import {
   DJ_RULES,
   explainNight,
   type Feedback,
+  normTitle,
+  openingAskFromText,
   type Playlist,
   parseNoteAsks,
   type Refinement,
@@ -52,6 +54,7 @@ const OPTION_KEYS = [
   "floorMood",
   "context",
   "arcShape",
+  "openingStyle",
 ] as const;
 const ENUMS: Record<string, string[]> = {
   pattern: ["classic", "TTVTTM", "TTVTTM-strict", "TVTM", "TMTV", "tango-only", "custom"],
@@ -61,6 +64,7 @@ const ENUMS: Record<string, string[]> = {
   cortinaTrend: ["trend", "classic", "mixed"],
   floorMood: ["traditional", "balanced", "energetic", "romantic"],
   arcShape: ["single", "double"],
+  openingStyle: ["classic", "soft"],
   eras: ["golden", "golden-extended", "guardia-vieja", "post-golden", "nuevo", "contemporary", "all"],
 };
 const CONTEXT_KEYS = [
@@ -191,9 +195,18 @@ export async function POST(req: Request) {
     const included: typeof orchestras = [];
     const applied: string[] = [];
     const notApplied: string[] = [];
-    for (const frag of fragments) {
+    let openingStyle: ComposeOptions["openingStyle"];
+    for (const frag0 of fragments) {
       let done = false;
-      const fb = feedbackFromText(frag);
+      let frag = frag0;
+      // 2026-12 (core opening.ts): "start softer" / "daha yumuşak başla" is the soft opening, never a calmer night
+      const ask = openingAskFromText(frag0);
+      if (ask) {
+        openingStyle = ask.style;
+        done = true;
+        frag = normTitle(frag0).replace(ask.phrase, " ").trim();
+      }
+      const fb = frag ? feedbackFromText(frag) : [];
       for (const f of fb)
         if (!feedback.includes(f)) {
           feedback.push(f);
@@ -235,13 +248,14 @@ export async function POST(req: Request) {
                 done = true;
               }
         }
-      if (!done) notApplied.push(frag);
+      if (!done) notApplied.push(frag0);
     }
     // "more X" prefers (never the only pool), "no X" excludes; the guard refuses a night that would shrink > 10 %
     const g = guarded({
       feedback,
       more: included.map((o) => o.id),
       no: excluded.map((o) => o.id),
+      ...(openingStyle ? { patch: { openingStyle } } : {}),
     });
     const parts: string[] = [];
     if (g.applied.length) parts.push(`Applied: ${g.applied.join(", ")}.`);
@@ -275,7 +289,7 @@ Allowed option keys: ${OPTION_KEYS.join(", ")}. Enums: ${Object.entries(ENUMS)
       "; ",
     )}. context keys: ${CONTEXT_KEYS.join(", ")} (mood: romantic|energetic|nostalgic|playful|dramatic|elegant). Numeric ranges: hours 0.5-12, cortinaLengthSec 20-90, orchestraRepeatGap 1-12, maxYearSpread 1-12.
 Allowed feedback values: ${FEEDBACK_VALUES.join(", ")}.
-Orchestra ids: ${orchestras.map((o) => `${o.id} (${o.name})`).join(", ")}. "more X" or "open with X" → preferOrchestras (X is favoured, the rest of the pool stays); "no X" → excludeOrchestras; includeOrchestras only when the DJ says "only X". arcShape "double" = two peaks.
+Orchestra ids: ${orchestras.map((o) => `${o.id} (${o.name})`).join(", ")}. "more X" or "open with X" → preferOrchestras (X is favoured, the rest of the pool stays); "no X" → excludeOrchestras; includeOrchestras only when the DJ says "only X". arcShape "double" = two peaks. openingStyle "soft" = a gentle first tanda near energy 44 ("start softer", "daha yumuşak başla"), "classic" = the famous canon openers (about 52); it is not "calmer" (that calms the whole night).
 Only set what the request implies; leave everything else out. Prefer feedback values for mood/energy, options for structure and orchestras. No em-dashes.
 The "note" may also record something worth remembering about this DJ or room, in one short sentence.
 
@@ -307,6 +321,9 @@ Before you answer, plan silently: check the DJ's rules above, what you remember 
       (id) => !(base.excludeOrchestras ?? []).includes(id),
     );
     const { includeOrchestras: _i, excludeOrchestras: _e, preferOrchestras: pref, ...rest } = patch;
+    // (the DJ's own words decide the opening: "start softer" is Soft whatever the model read)
+    const askedOpening = openingAskFromText(instruction);
+    if (askedOpening) rest.openingStyle = askedOpening.style;
     const g = guarded({
       feedback,
       more: [...(pref ?? []), ...(only ? [] : newIn)],

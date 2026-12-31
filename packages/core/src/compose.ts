@@ -25,6 +25,7 @@ import {
   ULTIMA_INSTRUMENTAL_OK,
   ULTIMA_POOL,
 } from "./nightShape";
+import { applySoftOpening } from "./opening";
 import { isPeakSlot, meanFameOf } from "./order";
 import { ERA_PRESETS, ERA_SETTINGS } from "./profiles";
 import { leanTowards } from "./refine";
@@ -329,8 +330,10 @@ export function compose(
     isGoldenNight(p0.options) && p0.options.preferOrchestras?.length
       ? leanTowards(p0, p0.options.preferOrchestras, deps, extras.locked)
       : p0;
-  const q = withCortinaStarts(p, p.options.cortinaHookStart !== false, p.options.cortinaLengthSec);
-  return q === p || !q.booth ? q : attachBooth(q);
+  // 2026-12: the soft opening (opening.ts) rebuilds the first tanda only when the DJ chose it
+  const p1 = p.options.openingStyle === "soft" ? applySoftOpening(p, deps.catalog) : p;
+  const q = withCortinaStarts(p1, p1.options.cortinaHookStart !== false, p1.options.cortinaLengthSec);
+  return q === p1 || !q.booth ? q : attachBooth(q);
 }
 
 /** 2026-11: the big four back to back (coherence.ts bigFourProblems "adjacent") in a composed night */

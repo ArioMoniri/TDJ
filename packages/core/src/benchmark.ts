@@ -656,6 +656,8 @@ export function improveNight(p0: Playlist, deps: ComposeDeps, opts: ImproveOptio
   const baseStats = computeStats(original.tandas, original.closing, original.options);
   const durOffset = original.stats.durationSec - baseStats.durationSec;
   const startFailures = new Set(hardFailures(original));
+  const sidesOf = (t: Tanda | undefined) => (t ? t.songs.map((x) => x.id).join(",") : "");
+  const soft0 = original.tandas[0]?.softOpening ? sidesOf(original.tandas[0]) : null;
   const byId = new Map(cat.songs.map((s) => [s.id, s]));
   const fresh = (s: Song) => byId.get(s.id) ?? s;
 
@@ -1404,7 +1406,12 @@ export function improveNight(p0: Playlist, deps: ComposeDeps, opts: ImproveOptio
     for (const key of fixers) {
       const rejected = new Set<string>();
       for (let step = 0; step < 40; step++) {
-        const cands = FIX[key](cur).filter((c) => !rejected.has(`${c.tanda}|${c.text(c.playlist)}`));
+        const cands = FIX[key](cur).filter(
+          (c) =>
+            !rejected.has(`${c.tanda}|${c.text(c.playlist)}`) &&
+            // 2026-12 (opening.ts): the soft first tanda the DJ chose keeps its sides (only its cortina may move)
+            (soft0 === null || sidesOf(c.playlist.tandas[0]) === soft0),
+        );
         const ok = cands.find((c) => {
           const good = accept(c.playlist);
           if (!good) rejected.add(`${c.tanda}|${c.text(c.playlist)}`);

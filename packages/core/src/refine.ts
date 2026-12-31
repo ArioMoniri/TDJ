@@ -50,7 +50,10 @@ export function refineOptions(
     out.context = { ...(applyFeedback(base, r.feedback ?? []).context ?? {}), ...r.patch.context };
   if (r.patch?.rules) out.rules = { ...(base.rules ?? {}), ...r.patch.rules };
   for (const f of r.feedback ?? []) applied.push(f.replace(/-/g, " "));
-  for (const k of Object.keys(r.patch ?? {})) if (k !== "context" && k !== "rules") applied.push(k);
+  for (const k of Object.keys(r.patch ?? {}))
+    if (k === "openingStyle")
+      applied.push(r.patch?.openingStyle === "soft" ? "soft opening" : "classic opening");
+    else if (k !== "context" && k !== "rules") applied.push(k);
   for (const k of Object.keys(r.patch?.rules ?? {})) applied.push(`rules.${k}`);
   const more = uniq(r.more ?? []);
   const no = uniq(r.no ?? []).filter((id) => !more.includes(id));
@@ -185,10 +188,27 @@ function honest(
   previous: Playlist | undefined,
   nameOf: (id: string) => string,
 ): GuardedRefine {
-  if (!previous?.tandas?.length) return r;
+  if (!previous?.tandas?.length) {
+    const miss = (r.playlist.stats.settingFallbacks ?? []).find((x) =>
+      x.startsWith("opening: soft opening not applied — "),
+    );
+    if (!miss || !r.applied.includes("soft opening")) return r;
+    return {
+      ...r,
+      applied: r.applied.filter((a) => a !== "soft opening"),
+      notApplied: [
+        ...r.notApplied,
+        `soft opening: ${miss.replace("opening: soft opening not applied — ", "")}; the classic opener plays`,
+      ],
+    };
+  }
   const by = (p: Playlist, f: (t: Tanda) => boolean) => p.tandas.filter(f).length;
   const applied: string[] = [];
   const notApplied = [...r.notApplied];
+  // 2026-12: a soft opening the night could not give says why (opening.ts), never "Applied"
+  const softMiss = (r.playlist.stats.settingFallbacks ?? []).find((x) =>
+    x.startsWith("opening: soft opening not applied — "),
+  );
   const gap = r.options.orchestraRepeatGap ?? previous.options?.orchestraRepeatGap ?? 6;
   for (const a of r.applied) {
     const more = /^more (.+)$/.exec(a);
@@ -214,6 +234,12 @@ function honest(
         );
         continue;
       }
+    }
+    if (a === "soft opening" && softMiss) {
+      notApplied.push(
+        `soft opening: ${softMiss.replace("opening: soft opening not applied — ", "")}; the classic opener plays`,
+      );
+      continue;
     }
     applied.push(a);
   }

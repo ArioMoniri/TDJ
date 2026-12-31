@@ -1,6 +1,7 @@
 import { normTitle } from "./energy";
 import { praiseList, sideSetKey } from "./learn";
 import { forgetLike, learnFromLike, likedShapeDefaults } from "./likes";
+import { openingFromNotes } from "./openingAsk";
 import { askOptionFeedback, asksFromNotes, chipLevels, chipOptions } from "./signals";
 import type { AgentMemory, ComposeOptions, LearnedPreferences, Playlist } from "./types";
 
@@ -27,8 +28,12 @@ export function applyMemory(
   opts: { now?: number } = {},
 ): Partial<ComposeOptions> {
   const recent = recentFromMemory(memory);
-  const withRecent = (o: Partial<ComposeOptions>): Partial<ComposeOptions> =>
-    o.recent || !recent ? o : { ...o, recent };
+  // 2026-12 (opening.ts): a note that asks for the soft opening ("start softer") sets it unless tonight chose one
+  const noteOpening = openingFromNotes(memory?.notes);
+  const withRecent = (o0: Partial<ComposeOptions>): Partial<ComposeOptions> => {
+    const o = noteOpening === "soft" && !o0.openingStyle ? { ...o0, openingStyle: "soft" as const } : o0;
+    return o.recent || !recent ? o : { ...o, recent };
+  };
   // round 21: what the DJ's edits taught (learn.ts) rides with every compose; tonight's own `learned` wins
   // (2026-12, signals.ts: with the asks of the DJ's own notes, parsed offline, and the AI's, if the DJ asked for them)
   const learned = withNoteAsks(learnedForRequest(memory, true), memory);

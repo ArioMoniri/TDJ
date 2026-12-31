@@ -198,6 +198,10 @@ const CULTURES: Array<[string, string]> = lazy(() => [
   ["kpop", "K-pop"],
   ["afrobeats", "Afrobeats"],
 ]);
+const OPENINGS: Array<["classic" | "soft", string]> = lazy(() => [
+  ["classic", tx("composer.opening_classic")],
+  ["soft", tx("composer.opening_soft")],
+]);
 const ARCS: Array<[ComposeOptions["arc"], string]> = lazy(() => [
   ["classic-two-peaks", tx("composer.two_peaks")],
   ["single-peak", tx("composer.single_peak")],
@@ -430,6 +434,20 @@ const SetupForm = memo(function SetupForm({
               arcShape: k === "classic-two-peaks" ? "double" : k === "single-peak" ? "single" : undefined,
             })
           }
+        />
+        {/* 2026-12 (owner: "allow both"): how the night opens — Classic (the canon openers, ≈ 52, the default) or
+            Soft (a gentle first tanda near 44); remembered on this device with the other controls (core opening.ts) */}
+        <SegmentedRow
+          label={tx("composer.opening_style")}
+          tip={tx("composer.opening_tip")}
+          sub={
+            options.openingStyle === "soft"
+              ? tx("composer.opening_sub_soft")
+              : tx("composer.opening_sub_classic")
+          }
+          value={options.openingStyle === "soft" ? "soft" : "classic"}
+          items={OPENINGS}
+          onChange={(k) => setOptions({ openingStyle: k })}
         />
         <PickerRow
           label={tx("composer.la_cumparsita")}

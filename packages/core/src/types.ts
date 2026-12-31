@@ -277,6 +277,8 @@ export interface Tanda {
   taste?: TasteFactor[];
   /** reserved for the birthday vals (rules.birthdayValsAt) */
   birthday?: boolean;
+  /** 2026-12: the gentle first tanda the DJ chose (options.openingStyle "soft", opening.ts) */
+  softOpening?: boolean;
   /** built for a planned peak slot (round 9) */
   peak?: boolean;
   /** round 13: the user's heatmap over the sides: the lowest and the mean grade (sides with a grade) */
@@ -385,6 +387,11 @@ export interface ScoreCard {
 
 export interface ComposeOptions {
   hours: number;
+  /**
+   * 2026-12: how the night opens — "classic" (unset, the default: the canon openers, about energy 52) or "soft" (a
+   * gentle first tanda near 44; opening.ts)
+   */
+  openingStyle?: "classic" | "soft";
   name?: string;
   eras: EraPreset[];
   /** "classic" = TTVTTM, "vals-heavy" = TVTM, "milonga-heavy" = TMTV, "tango-only" */

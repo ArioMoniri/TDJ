@@ -142,8 +142,22 @@ export function djMessage(raw: string): string {
   switch (key) {
     case "bigFour":
       return bigFour(body);
-    case "opening":
+    case "opening": {
+      // 2026-12 (core opening.ts): the soft opening the night could not give, and why
+      const soft = body.match(/^soft opening not applied — (.*)$/s);
+      if (soft) {
+        const w = soft[1]!;
+        const why = /locked/.test(w)
+          ? "djMessage.soft_why_locked"
+          : /named the opening/.test(w)
+            ? "djMessage.soft_why_named"
+            : /does not open on a tango/.test(w)
+              ? "djMessage.soft_why_rhythm"
+              : "djMessage.soft_why_none";
+        return t("djMessage.soft_opening", { why: t(why) });
+      }
       return cumparsita("opening", body);
+    }
     case "closer":
       return cumparsita("closer", body);
     case "opener": {

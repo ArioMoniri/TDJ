@@ -1845,9 +1845,13 @@ function round16(
     const p = staticProfile(first.orchestraId);
     const why: string[] = [];
     if (isColour(p)) why.push("a colour orchestra");
-    if (first.golden !== undefined && first.golden !== "core") why.push(`golden ${first.golden}`);
+    // (2026-12: the soft opening the DJ chose relaxes the opener chair's fame / canon-family bar to a well-known
+    // first-tier tanda, mean fame ≥ 3 — opening.ts; the classic opener keeps the canon bar)
+    const soft = !!first.softOpening && n.options.openingStyle === "soft";
+    if (!soft && first.golden !== undefined && first.golden !== "core") why.push(`golden ${first.golden}`);
     const mf = meanFame(first);
-    if (mf < 4 - 1e-9) why.push(`mean fame ${mf.toFixed(2)} < 4`);
+    const bar = soft ? 3 : 4;
+    if (mf < bar - 1e-9) why.push(`mean fame ${mf.toFixed(2)} < ${bar}`);
     // (settings-aware: the default golden arc plans the opener at 44, under every canon opener of the corpus — the
     // ceiling is max(target + 8, 62), as the DJ's e54 + 8 for the featured arc)
     if (first.energy > Math.max(first.targetEnergy + 8, 62))

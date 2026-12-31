@@ -30,6 +30,7 @@ import { useMediaQuery } from "@/lib/hooks";
 import { lazy, lower, t as tx } from "@/lib/i18n";
 import { type Cue, fmtLen, lengthOf, tandaTotal, totalText } from "@/lib/lengths";
 import { CARD_STAGGER_CAP, DUR, EASE, STAGGER } from "@/lib/motion";
+import { arcAsks } from "@/lib/opening";
 import { orchestraName } from "@/lib/orchestraName";
 import { cortinaWindow, PlayListContext, playTanda, useTapPlay } from "@/lib/playback";
 import type { PlayItem } from "@/lib/player";
@@ -156,6 +157,14 @@ function TandaCardImpl({
       keys.some(Boolean) ? keys : undefined,
     );
   }, [t, patches]);
+  // 2026-12: what the arc asks of tanda 1 depends on the opening the night was composed with (lib/opening.ts)
+  const openingOpts = useStore(
+    useShallow((s) =>
+      i === 0
+        ? { openingStyle: s.playlist?.options?.openingStyle, rules: s.playlist?.options?.rules }
+        : { openingStyle: undefined, rules: undefined },
+    ),
+  );
   const ref = useRef<HTMLElement>(null);
   // 2026-11: a tap plays from the night's list (Compose provides it), else from this tanda and its cortina
   const parentList = useContext(PlayListContext);
@@ -391,6 +400,15 @@ function TandaCardImpl({
                 )}
                 {/* 2026-12: which of the DJ's own signals moved this tanda (Tanda.taste, the factors the draw used) */}
                 {/* (DJ round 2: the one or two signals that pulled this family in, with names; none → no line) */}
+                {/* 2026-12: the soft opening the DJ chose (core opening.ts) says so on tanda 1 */}
+                {t.softOpening ? (
+                  <span
+                    className="text-caption1 basis-full text-[var(--label-2)]"
+                    data-testid="tanda-why-opening"
+                  >
+                    {tx("tandaCard.why_soft_opening")}
+                  </span>
+                ) : null}
                 {tasteReasons(t).length ? (
                   <span className="text-caption1 basis-full text-[var(--label-2)]" data-testid="tanda-why">
                     {tx("tandaCard.why_taste", {
@@ -457,7 +475,7 @@ function TandaCardImpl({
               {!isPhone && (
                 <Tip text={tx("tandaCard.the_arc_s_target_energy_for")}>
                   <span className="text-caption1 block text-[var(--label-2)]">
-                    {tx("tandaCard.target", { targetEnergy: t.targetEnergy })}
+                    {tx("tandaCard.target", { targetEnergy: arcAsks(t, i, openingOpts) })}
                   </span>
                 </Tip>
               )}
