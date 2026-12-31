@@ -386,10 +386,11 @@ test.describe("sidebar and wide layouts", () => {
   test("choice rows: label left, control right, the row's width used", async ({ page }) => {
     test.skip(kind(page) === "phone", "phones put the control on its own full-width line");
     await page.goto("/");
-    const row = page.locator("#night .seg-row").filter({ hasText: W("Cortinas") });
+    // 2026-12 (be8e6f4): Cortinas became one fold (style inside), so the night's open choice row is the Arc
+    const row = page.locator("#night .seg-row").filter({ hasText: W("Arc") }).first();
     const r = (await row.boundingBox())!;
     const seg = (await row.getByRole("radiogroup").boundingBox())!;
-    const label = (await row.getByText(W("Cortinas"), { exact: true }).boundingBox())!;
+    const label = (await row.getByText(W("Arc"), { exact: true }).boundingBox())!;
     expect(r.x + r.width - (seg.x + seg.width), "control is trailing").toBeLessThanOrEqual(24);
     // on the label's line, or (a narrow column) on its own line at the row's full width: never half a row empty
     const sameLine = Math.abs(seg.y + seg.height / 2 - (label.y + label.height / 2)) <= 8;

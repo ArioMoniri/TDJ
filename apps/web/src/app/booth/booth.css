@@ -3670,6 +3670,13 @@ html[data-booth]:has([data-testid="booth-empty"]) {
   padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
   scroll-padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
 }
+/* 2026-12: a row under 800 px (a Mac window's column beside its sidebar, a split view) has no room for the Volume
+   button beside the glyphs: the master volume lives in the Controls panel's Mixer there, and every cell stays in the bar */
+@container strip (max-width: 800px) {
+  .booth .booth-strip .booth-vol {
+    display: none;
+  }
+}
 /* (below 1400 px Fade and Crossfade are glyphs: their words were cut to "Crossfad" beside the Volume button) */
 @media (min-width: 600px) and (max-width: 1399px) {
   .booth .booth-strip .booth-tbtn.booth-roomy-only > .booth-tbtn-l {

@@ -407,8 +407,14 @@ test.describe("iPad + Spotify Connect (the DJ-user review)", () => {
     await openBooth(page);
     await start(page);
     await expect(page.getByTestId("booth-banners")).toContainText("Fades use its volume");
-    await page.getByTestId("booth-controls-toggle").click();
-    const fade = page.getByTestId("booth-controls").getByTestId("ctl-fade");
+    // 1.1.7 (8ff4ba3): the iPad's transport keeps Fade (a glyph), and the Controls panel hides its copy of a button
+    // the transport shows: Fade is the transport's when it is there, else the panel's
+    const strip = page.getByTestId("booth-strip-fade");
+    let fade = strip;
+    if (!(await strip.isVisible())) {
+      await page.getByTestId("booth-controls-toggle").click();
+      fade = page.getByTestId("booth-controls").getByTestId("ctl-fade");
+    }
     await expect(fade).toBeEnabled();
     const from = sp.log.length;
     await hold(page, fade);
