@@ -301,7 +301,9 @@ test("guide: a section edit and the house rules persist after reload and travel 
 test("feedback chips say what they changed and never leave a custom cycle empty", async ({ page }) => {
   await compose(page);
   await page.getByRole("button", { name: "More vals" }).click();
-  await expect(page.getByTestId("toast")).toContainText(/More vals: Rhythm cycle: more valses, fewer milongas/);
+  await expect(page.getByTestId("toast")).toContainText(
+    /More vals: Rhythm cycle: more valses, fewer milongas/,
+  );
   await expect(page.locator("#result")).toHaveAttribute("aria-busy", "false", { timeout: 60000 });
   await expect(page.getByLabel("Cycle", { exact: true })).toHaveValue("custom");
   await expect(page.locator("#custom-pattern")).toHaveValue("TTVTTMTTV");
