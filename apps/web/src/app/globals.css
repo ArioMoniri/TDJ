@@ -1944,8 +1944,10 @@ input[type="range"]::-moz-range-thumb {
 .swipe-action[data-kind="swap"] {
   background: var(--tint-fill);
 }
+/* design gate 2 (2026-12): white 13 px words on --destructive were 3.9:1 (light) and 2.78:1 (dark #ff6b6b): the
+   action's fill is the deep destructive red in both themes, 5.6:1 under white */
 .swipe-action[data-kind="destructive"] {
-  background: var(--destructive);
+  background: #c22f35;
 }
 .swipe-action:disabled {
   opacity: 0.5;
@@ -3990,6 +3992,16 @@ html[data-capture] [role="tooltip"] {
 @media (max-width: 639.98px) {
   html:has([data-testid="page-toolbar"]) .app-toast {
     top: calc(var(--chrome-top) + 4.25rem);
+  }
+  /* 2026-12 (design gate: "Featured night loaded" covered Compose's subtitle and the night card's top on a phone):
+     outside the Booth and Now playing a phone's toast rises from just above the bottom chrome (the tab capsule, a
+     docked mini player and, when it floats, the Compose / Export bar), never over a page's large title or header */
+  html:not([data-booth]):not(:has([data-testid="now-view"])) .app-toast {
+    top: auto;
+    bottom: calc(var(--chrome-stack) + 10px);
+  }
+  html[data-primary-bar]:not([data-booth]):not(:has([data-testid="now-view"])) .app-toast {
+    bottom: calc(var(--chrome-stack) + var(--fab-h) + 20px);
   }
 }
 html:has([data-testid="now-view"]) .app-toast {

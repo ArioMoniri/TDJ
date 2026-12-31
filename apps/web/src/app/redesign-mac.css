@@ -207,8 +207,10 @@
   .side-foot {
     padding-inline: var(--side-pad);
   }
+  /* design gate 2 (2026-12): a 44 px target in the 36 px row's room (the 4 px each side overhang the row's padding) */
   .side-brand-link {
-    min-height: 36px;
+    min-height: 44px;
+    margin-block: -4px;
     gap: 8px;
   }
   .side-brand-link > svg,
@@ -230,12 +232,42 @@
     background-color: transparent;
     color: var(--label);
   }
+  /* design gate 2 (2026-12): the field takes the pointer on 44 px (7 px above and below overhang its row's
+     padding: nothing moves); the 30 px capsule is painted by ::before, the field itself stays transparent */
   .side-search-field {
-    height: 30px;
+    position: relative;
+    isolation: isolate;
+    height: 44px;
+    margin-block: -7px;
     padding: 0 9px;
+    background: transparent;
+    box-shadow: none;
+  }
+  .side-search-field::before {
+    content: "";
+    position: absolute;
+    inset: 7px 0;
+    z-index: -1;
+    border-radius: 999px;
+    background: var(--fill-4);
+    box-shadow: inset 0 0 0 0.5px rgb(var(--text) / 0.06);
+    transition: background var(--dur-xs) var(--ease-settle);
+    pointer-events: none;
   }
   .side-search-field:hover {
+    background: transparent;
+  }
+  .side-search-field:hover::before {
     background: var(--fill-3);
+  }
+  .side-search-field:has(input:focus-visible) {
+    background: transparent;
+    outline: 0;
+  }
+  .side-search-field:has(input:focus-visible)::before {
+    background: rgb(var(--bg-cell) / 0.72);
+    outline: var(--focus-ring);
+    outline-offset: -1px;
   }
   .side-search-field input {
     font-size: 13px;
@@ -292,12 +324,17 @@
   .side-head:has(.side-head-btn) {
     margin-inline: 0;
   }
+  /* design gate 2 (2026-12): 44 px to the pointer, the 36 px look (the hover fill painted 4 px in, the overhang
+     taken back by the margins) */
   .side-head-btn {
-    min-height: 36px;
+    min-height: 44px;
+    margin-block: -4px;
     padding-inline: 4px;
   }
   .side-head-btn:hover {
-    background: rgb(var(--text) / 0.04);
+    background:
+      no-repeat center / 100% calc(100% - 8px)
+      linear-gradient(rgb(var(--text) / 0.04), rgb(var(--text) / 0.04));
   }
   .side-foot {
     padding-top: 4px;
