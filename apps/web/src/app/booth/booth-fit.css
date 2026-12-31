@@ -181,6 +181,10 @@
   .booth.booth .booth-strip .booth-tbtn {
     min-width: 48px;
   }
+  /* their words now show while they cannot run (before the night): dim, still read at ≥ 4.5:1 (0.4 gave 3.5:1) */
+  html[data-booth] .booth.booth .booth-strip .booth-fadebtn[aria-disabled="true"] {
+    opacity: 0.75;
+  }
 }
 
 /* DJ round 2 (F17, iPad): the Booth's toast ("Opening — plays on the night…") rose above the transport, over Up next
