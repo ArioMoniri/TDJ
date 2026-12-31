@@ -8,6 +8,7 @@ import {
   type Playlist,
   planBooth,
   type Song,
+  singerDisplay,
 } from "@tdj/core";
 import { fmtClock, t as tx } from "@/lib/i18n";
 import { wholeSec } from "@/lib/lengths";
@@ -65,7 +66,7 @@ export function decorate(p: Playlist, plan: BoothPlan): BoothRows {
       return {
         ...it,
         title: e.title,
-        artist: e.singer ? `${e.orchestra} / ${e.singer}` : e.orchestra,
+        artist: e.singer ? `${e.orchestra} / ${singerDisplay(e.singer)}` : e.orchestra,
         singer: e.singer,
         year: e.year,
         rhythm: e.rhythm,
