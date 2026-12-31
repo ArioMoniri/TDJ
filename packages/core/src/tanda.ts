@@ -1912,8 +1912,7 @@ export function buildTanda(
   const chosenKey = familyKey({ ...chosen, rhythm: slot.rhythm as Song["rhythm"] });
   const taste: TasteFactor[] = [];
   const lf = o.learned ? editFamilyFactor(o.learned, chosenKey, candidateYears(chosen)) : 1;
-  const famName = `${chosen.orchestra}${chosen.singer ? ` with ${chosen.singer}` : ""}`;
-  if (lf !== 1) taste.push({ kind: "learned", factor: Math.round(lf * 100) / 100, label: famName });
+  if (lf !== 1) taste.push({ kind: "learned", factor: Math.round(lf * 100) / 100 });
   // 2026-12 (signals.test.ts): what the DJ's notes asked for, and the sides of this family the DJ skips
   const af = o.learned?.asks
     ? askFamilyFactor(o.learned, chosenKey, candidateYears(chosen), slot.position)
@@ -1925,7 +1924,7 @@ export function buildTanda(
   const kf = o.learned?.skips ? skipFamilyFactor(o.learned, chosenKey) : 1;
   if (kf !== 1) taste.push({ kind: "skipped", factor: kf });
   const ff = o.favourites || o.learned?.praise?.length ? favOf(chosen) : 1;
-  if (ff !== 1) taste.push({ kind: "floor", factor: Math.round(ff * 100) / 100, label: famName });
+  if (ff !== 1) taste.push({ kind: "floor", factor: Math.round(ff * 100) / 100 });
   if (o.recent?.tandaKeys?.includes(`${chosen.orchestraId}|${chosen.singer ?? ""}|${slot.rhythm}`))
     taste.push({ kind: "rested", factor: 0.4 });
   const tasteNote = taste.length
