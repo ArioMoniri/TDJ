@@ -530,6 +530,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "booth.controlStrip.start_30_s_clips": "Başlat · 30 sn'lik klipler",
   "booth.controlStrip.start_spotify": "Başlat · Spotify",
   "booth.controlStrip.start_the_night_in_the_room": "Salonda geceyi başlat (boşluk)",
+  "booth.controls.short_start": "Başlat",
   "booth.controlStrip.start_your_files": "Başlat · kendi dosyalarınız",
   "booth.controlStrip.stop": "Durdur",
   "booth.controlStrip.stop_2": "Durdur…",
@@ -552,7 +553,8 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "booth.controlStrip.without_source": "· {missing} kaynaksız",
   "booth.cue.headphones_and_room_are_the_same": "Kulaklık ve salon aynı çıkış: başka birini seçin.",
   "booth.cue.output": "Çıkış {p1}",
-  "booth.cue.pick_your_headphones_first_headphones_at": "Önce kulaklığınızı seçin (üstte Kulaklık ▾).",
+  "booth.cue.pick_your_headphones_first_headphones_at":
+    "Önce kulaklığınızı seçin: üstteki Kulaklık menüsünü kullanın.",
   "booth.cue.this_browser_cannot_send_sound_to":
     "Bu tarayıcı sesi ikinci bir çıkışa gönderemiyor (Safari gönderemez). Kulaklıkta ön dinleme için Chrome ya da Edge'i veya T-DJ uygulamasını kullanın.",
   "booth.cue.this_device": "Bu cihaz",
@@ -1222,6 +1224,8 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "booth.songSheet.play_this_version_tonight_instead_the":
     "Bu gece yerine bu versiyonu çal (tanda yerini korur)",
   "booth.songSheet.plays": "Çalma süresi {p1}",
+  "booth.songSheet.plays_trimmed": "Kırpıldı: {p2} içinden {p1} çalar",
+  "booth.songSheet.plays_whole": "Şarkının tamamı çalar, {p1}",
   "booth.songSheet.plays_of": "{p2} içinden {p1} çalar",
   "booth.songSheet.trim_helper": "Bu gece için başını ya da sonunu kırpın.",
   "booth.songSheet.ends_at": "Bitiş {p1}",

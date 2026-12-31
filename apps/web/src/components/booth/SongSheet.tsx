@@ -98,7 +98,15 @@ export function SongSheet({
                 {it.year ? ` · ${it.year}` : ""}
                 {/* DJ round 3 (F16: 2:21 here, 2:22 on the About tab): the recording's length, printed by the one rule
                     the About tab and the song rows use (SongFacts lengthText) */}
-                {` · ${song?.durationSec ? lengthText(song) : durationLabel(it.lengthSec)}`}
+                {/* 2026-12 (iPad: 3:04 here, 3:08 in the set list and under Cue and stop): the recording the night plays —
+                    its Spotify match when it has one — is the one length; the catalogue's own length only without it */}
+                {` · ${
+                  song && spotifyLengthSec(song)
+                    ? durationLabel(spotifyLengthSec(song)!)
+                    : song?.durationSec
+                      ? lengthText(song)
+                      : durationLabel(it.lengthSec)
+                }`}
               </p>
               <div className="booth-meta">
                 {song && <EraBadge entity={song} />}
@@ -403,10 +411,13 @@ function CueEditor({
       <div className="cell block">
         <p className="booth-cue-head" data-testid="booth-cue-plays">
           <span className="text-headline tabular-nums">
-            {t("booth.songSheet.plays_of", {
-              p1: durationLabel(local.outSec - local.inSec),
-              p2: durationLabel(dur),
-            })}
+            {/* the trim said in words: the whole song, or how much of it plays */}
+            {edited
+              ? t("booth.songSheet.plays_trimmed", {
+                  p1: durationLabel(local.outSec - local.inSec),
+                  p2: durationLabel(dur),
+                })
+              : t("booth.songSheet.plays_whole", { p1: durationLabel(dur) })}
           </span>
           <span className="text-footnote block text-[var(--label-2)]">
             {t("booth.songSheet.trim_helper")}

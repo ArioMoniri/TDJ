@@ -1203,3 +1203,12 @@ html.dark .trx.trx {
 .trx .trx-toolbar .trx-play {
   border-radius: 10px;
 }
+
+/* 2026-12: one radius for every button of the editor's header and toolbar — 10 px, as Audition (it was 999 px for
+   Close, Save and the arrows next to a 10 px Audition). The panel stays 760 px on an iPad or a desktop: it is the
+   one editor with two waveform lanes across its width (the 540 px of a form sheet leaves 2 px a second at 4 min);
+   every other sheet keeps the shared 540 px. It grows from its trigger like they do (TransitionSheet.tsx). */
+.trx .trx-top :is(.trx-round, .trx-save),
+.trx .trx-toolbar :is(.trx-round, .trx-pill, .trx-play) {
+  border-radius: 10px;
+}

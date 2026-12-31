@@ -311,3 +311,85 @@ html[data-booth] .app-toast[data-place="title-row"] {
     max-width: calc(100vw - var(--sidebar-w, 0px) - 21rem);
   }
 }
+
+/* 2026-12 (r4b, a 393 pt phone at 200 % text): the large title was cut to "Bo…" beside a grown Night button, and the
+   Now card's title and artist stayed at a fixed px size while the pills under them grew. On a phone the large title
+   is never wider than the room beside Night (at most 12vw: 34 px at the default size, unchanged), and the Now card's
+   title and artist follow the text size (rem; the same px at 100 %) and wrap — never an ellipsis. */
+@media (max-width: 599.98px) {
+  html[data-booth] .page-large-title {
+    font-size: min(2.125rem, 12vw);
+  }
+  html .booth [data-testid="booth-now"] .booth-title {
+    font-size: calc(1.625rem * var(--booth-k, 1));
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+  html .booth [data-testid="booth-now"] .booth-now-artist {
+    font-size: calc(0.9375rem * var(--booth-k, 1));
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: break-word;
+  }
+}
+@container booth-now (max-width: 319.98px) {
+  html .booth [data-testid="booth-now"] .booth-title {
+    font-size: calc(1.5rem * var(--booth-k, 1));
+  }
+}
+
+/* 2026-12 (r4b toasts): right after Start a phone's note covered the Now card's title ("Agua Florida") and half its
+   eyebrow, and at 1440 a toast above the transport covered set-list rows and ended on an orphan word ("plan").
+   In the Booth every toast comes in on the page's title row — the control layer: on a phone across it (over the large
+   title and Night for its few seconds, ✕ or a flick to take it away), wider beside the large title between it and the
+   header's buttons — never over the Now card, its eyebrow or a set-list row; its words break in balanced lines. */
+html[data-booth] .app-toast .toast-text {
+  text-wrap: balance;
+}
+@media (max-width: 599.98px) {
+  html[data-booth] body .app-toast,
+  html[data-booth] body .app-toast[data-place="title-row"] {
+    top: calc(var(--chrome-top, 0px) + 0.4rem);
+    bottom: auto;
+    left: 0.75rem;
+    right: 0.75rem;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    margin: 0;
+  }
+}
+@media (min-width: 900px) {
+  html[data-booth] body .app-toast {
+    top: calc(var(--chrome-top, 0px) + 0.4rem);
+    bottom: auto;
+    left: calc(var(--sidebar-w, 0px) + 11rem);
+    right: 10rem;
+    width: max-content;
+    min-width: 0;
+    max-width: calc(100vw - var(--sidebar-w, 0px) - 21rem);
+    margin: 0 auto;
+  }
+}
+/* (the large title's box is as wide as its word, rounded to the layout unit: a word a fraction of a pixel wider than
+   that box drew "Boo…" with room to spare — a pixel of end padding keeps the whole word inside its own box) */
+html[data-booth] .page-large-title .marquee-inner {
+  padding-inline-end: 1px;
+}
+/* 2026-12 (r4b, iPad 1180: the primary read "Start · 3…"): a Start label that does not fit draws its short word,
+   "Start", as Prev / X-fade / Skip do — never a cut. The whole label stays the button's text and name. */
+.booth-start-label[data-short]:has(> .fit[data-overflow="1"]) {
+  position: relative;
+}
+.booth-start-label[data-short]:has(> .fit[data-overflow="1"]) > .fit > .marquee-inner {
+  visibility: hidden;
+}
+.booth-start-label[data-short]:has(> .fit[data-overflow="1"])::after {
+  content: attr(data-short);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}

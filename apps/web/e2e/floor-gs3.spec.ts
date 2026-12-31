@@ -219,7 +219,8 @@ test("393 px: the top line is ≥ 15 px; the cortina's countdown has tabular dig
   // rg3: the phone inset — the content's box (at the drift's furthest, ±0.6vw) keeps 16 px from both edges
   const inset = await page.evaluate(() => {
     const d = document.querySelector<HTMLElement>(".floor-drift")!;
-    const drift = 0.006 * window.innerWidth;
+    // r4b: on a phone the drift moves only up and down (no sideways ±0.6vw): the insets are 16 px a side
+    const drift = window.innerWidth < 600 ? 0 : 0.006 * window.innerWidth;
     const r = d.getBoundingClientRect();
     const t = new DOMMatrix(getComputedStyle(d).transform).m41;
     const left = r.left - t - drift;
@@ -231,6 +232,14 @@ test("393 px: the top line is ≥ 15 px; the cortina's countdown has tabular dig
   console.log("phone inset", JSON.stringify(inset));
   expect(inset.left, "left inset").toBeGreaterThanOrEqual(15.9);
   expect(inset.right, "right inset").toBeGreaterThanOrEqual(15.9);
+  expect(Math.abs(inset.left - inset.right), "symmetric insets").toBeLessThanOrEqual(1);
+  expect(
+    await page.evaluate(() => {
+      const el = document.querySelector(".floor-left");
+      return el ? getComputedStyle(el).fontVariantNumeric : "tabular-nums (not shown)";
+    }),
+    ".floor-left digits",
+  ).toContain("tabular-nums");
   await say(
     state({
       kind: "cortina",

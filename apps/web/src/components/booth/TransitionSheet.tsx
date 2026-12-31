@@ -92,6 +92,8 @@ import { runHistory } from "@/lib/editToast";
 import { fmtSec, t } from "@/lib/i18n";
 import { DUR, EASE } from "@/lib/motion";
 import { lockScroll } from "@/lib/scrollLock";
+import { type MorphFrom, morphFrom, morphStyle } from "@/lib/sheetDrag";
+import { recentTriggerBox, watchTriggers } from "@/lib/sheetOrigin";
 import { useSheets } from "@/lib/sheets";
 import { toast } from "@/lib/toast";
 import { Artwork } from "../ui/Artwork";
@@ -248,24 +250,58 @@ export function TransitionSheet({ at, onClose }: { at: number | null; onClose: (
     };
   }, [open]);
 
+  // 2026-12 (the editor slid 24 px in, already opaque, and closed with no motion): on an iPad or a desktop it grows
+  // from the control that opened it and closes back into it, as every centred sheet does (lib/sheetDrag morphFrom);
+  // a phone's full-screen page fades. Transform and opacity only; Reduce Motion: the fade alone.
+  watchTriggers();
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [from, setFrom] = useState<MorphFrom | null>(null);
+  const openNow = open && i !== null;
+  useLayoutEffect(() => {
+    if (!openNow) return;
+    const el = panelRef.current;
+    const wide = typeof matchMedia === "function" && matchMedia("(min-width: 600px)").matches;
+    const trig = wide && !reduced ? recentTriggerBox() : null;
+    if (!el || !trig) {
+      setFrom(null);
+      return;
+    }
+    const f = morphFrom(trig.box, el.getBoundingClientRect());
+    setFrom(f);
+    el.animate([morphStyle(1, f), morphStyle(0, f)], {
+      duration: DUR.base * 1000,
+      easing: "cubic-bezier(0.32, 0.72, 0, 1)",
+    });
+  }, [openNow, reduced]);
   const tree = (
     <AnimatePresence>
-      {open && i !== null && (
+      {openNow && (
         <motion.div
           key="trx"
           className="trx-root"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1, transition: { duration: DUR.base } }}
-          exit={{ opacity: 0, transition: { duration: DUR.fast } }}
+          exit={{ opacity: 0, transition: { duration: DUR.base } }}
         >
           <motion.div
+            ref={panelRef}
             className="trx"
             role="dialog"
             aria-modal="true"
             aria-labelledby="trx-title"
             data-testid="booth-transition-sheet"
-            initial={reduced ? false : { y: 24 }}
-            animate={{ y: 0, transition: { duration: DUR.base, ease: EASE.out } }}
+            data-origin={from ? "trigger" : undefined}
+            exit={
+              from
+                ? {
+                    x: from.dx,
+                    y: from.dy,
+                    scale: from.s,
+                    opacity: 0,
+                    transition: { duration: DUR.base, ease: EASE.out },
+                  }
+                : { opacity: 0, transition: { duration: DUR.fast } }
+            }
           >
             <Editor
               key={i}

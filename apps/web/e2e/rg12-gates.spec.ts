@@ -217,8 +217,13 @@ for (const [name, use] of PROFILES) {
       await page.getByTestId("booth-more").click();
       const menu = page.getByTestId("booth-menu");
       await expect(menu.getByRole("menuitem", { name: "Break" })).toBeVisible();
+      // r4b: Moments opens its own sheet (Break and Birthday vals), never the Break sheet itself
       await menu.getByRole("menuitem", { name: "Moments" }).click();
-      await expect(page.getByRole("group", { name: "Moments" })).toBeInViewport();
+      const moments = page.getByTestId("booth-moments-sheet");
+      await expect(moments).toBeVisible();
+      await expect(moments.getByRole("button", { name: "Break" })).toBeVisible();
+      await expect(moments.getByRole("button", { name: "Birthday vals" })).toBeVisible();
+      await expect(page.getByTestId("booth-break-sheet")).toHaveCount(0);
     } else {
       await expect(page.getByRole("group", { name: "Moments" })).toBeVisible();
       await expect(
