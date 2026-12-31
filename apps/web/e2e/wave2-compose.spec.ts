@@ -122,8 +122,14 @@ test("History: a compose is one entry; a chip and AI edits are its versions; one
   await page.locator("#ai-edit-input").fill("more vals please");
   await page.locator("#ai-edit-input").press("Enter");
   await expect(page.getByTestId("ai-edit-chip")).toContainText("more vals", { timeout: 60000 });
-  await expect(page.getByTestId("compose-status")).toHaveText(/Composing/, { timeout: 30000 });
-  await expect(page.getByTestId("compose-status")).toHaveText(/Set ready/, { timeout: 120000 });
+  // (DJ round 4, R4a §2: "more vals" is an edit of this night now — a second or less, so no "Composing…" to catch;
+  // the note says how many tandas changed)
+  await expect(
+    page
+      .locator("main")
+      .getByText(/\d+ tandas? changed/)
+      .first(),
+  ).toBeVisible({ timeout: 120000 });
   await page.waitForTimeout(1000);
   await page.goto("/history");
   const rows = page.locator('[id^="history-"]');

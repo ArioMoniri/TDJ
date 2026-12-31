@@ -426,7 +426,7 @@ export const TrackRow = memo(function TrackRow({
                 onClick={swap}
                 disabled={disabled || inFlight}
                 aria-label={swapLabel}
-                className="icon-btn icon-btn-bare hit-44 -my-2 inline-flex h-9 w-9 opacity-0 transition-opacity focus-visible:opacity-100 disabled:opacity-0 group-hover/row:opacity-100"
+                className="icon-btn icon-btn-bare hit-44 -my-3 inline-flex h-11 w-11 opacity-0 transition-opacity focus-visible:opacity-100 disabled:opacity-0 group-hover/row:opacity-100"
               >
                 <I name="swap" size={18} strokeWidth={1.75} className={inFlight ? "animate-spin" : ""} />
               </button>

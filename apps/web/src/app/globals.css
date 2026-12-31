@@ -4663,3 +4663,32 @@ html:has([data-testid="now-view"]) .app-toast {
 .guide-test-status[data-empty] {
   padding: 0;
 }
+
+/* DJ round 4 (R4a §5): at large text sizes (200 % on a 393 px phone the text column was 109 px wide, the title "Os…")
+   the score and the actions move to the header's first row beside the cover and the text takes the card's whole
+   width below them; rem in the query follows the text size, so 100 % text on a phone keeps one row */
+.tanda-card {
+  container: tcard / inline-size;
+}
+@container tcard (width < 17rem) {
+  .tanda-head {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .tanda-head > .tanda-head-text {
+    order: 1;
+    flex-basis: 100%;
+  }
+  .tanda-head > .tanda-head-score {
+    margin-inline-start: auto;
+  }
+  /* the names, the years and the singers wrap instead of sliding ("Os…", "1935–…") */
+  .tanda-head-text .marquee {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .tanda-head-text .marquee-inner {
+    display: inline;
+    overflow: visible;
+  }
+}

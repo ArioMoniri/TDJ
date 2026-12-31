@@ -145,3 +145,64 @@ for (const [size, use] of SIZES)
       }
     });
   });
+
+/**
+ * DJ round 4 (R4a §5–6): Compose on a 393 px phone at 200 % text — the tanda card's text takes the card's width (it
+ * was a 109 px column with "Os…" and a six-line Why), the score and the actions sit above it; and on an iPad the
+ * per-track Swap buttons and the Cohesion chips are 44 px boxes themselves, not only their hit areas.
+ */
+test.describe("Compose at 200 % text and on an iPad (R4a)", () => {
+  test.describe("phone 393 at 200 %", () => {
+    test.use(dev("iPhone 15 Pro"));
+    test("the tanda card stacks its score and actions above a full-width text", async ({ page }) => {
+      await quiet(page);
+      await page.goto("/?featured=golden-double-peak");
+      await expect(page.locator("#result")).toBeVisible({ timeout: 90_000 });
+      await page.addStyleTag({ content: "html{font-size:200%!important}" });
+      await page.waitForTimeout(800);
+      const card = page.locator(".tanda-card").first();
+      await card.scrollIntoViewIfNeeded();
+      const m = await card.evaluate((el) => {
+        const w = (s: string) => el.querySelector(s)?.getBoundingClientRect().width ?? 0;
+        return {
+          card: el.getBoundingClientRect().width,
+          text: w(".tanda-head-text"),
+          why: w('[data-testid="tanda-why"]'),
+        };
+      });
+      expect(m.text, JSON.stringify(m)).toBeGreaterThan(0.75 * m.card);
+      // the title wraps, never cut
+      const cut = await card
+        .locator(".tanda-head-text h3 .marquee")
+        .first()
+        .evaluate((el) => el.scrollWidth - el.clientWidth);
+      expect(cut).toBeLessThanOrEqual(1);
+      if (m.why) expect(m.why, JSON.stringify(m)).toBeGreaterThan(0.7 * m.card);
+      const sideways = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      expect(sideways).toBeLessThanOrEqual(1);
+      await card.locator(".tanda-head").screenshot({ path: test.info().outputPath("compose-phone-200.png") });
+      test.info().annotations.push({ type: "widths", description: JSON.stringify(m) });
+    });
+  });
+  test.describe("iPad", () => {
+    test.use(dev("iPad Pro 11"));
+    test("Swap and Cohesion are 44 px boxes", async ({ page }) => {
+      await quiet(page);
+      await page.goto("/?featured=golden-double-peak");
+      await expect(page.locator("#result")).toBeVisible({ timeout: 90_000 });
+      await page.waitForTimeout(800);
+      const sizes = await page.evaluate(() => {
+        const box = (el: Element) => {
+          const r = el.getBoundingClientRect();
+          return [Math.round(r.width), Math.round(r.height)];
+        };
+        const swaps = [...document.querySelectorAll('button[aria-label^="Swap track"]')].slice(0, 6).map(box);
+        const coh = [...document.querySelectorAll('button[aria-label^="Cohesion"]')].slice(0, 6).map(box);
+        return { swaps, coh };
+      });
+      test.info().annotations.push({ type: "sizes", description: JSON.stringify(sizes) });
+      for (const [w, h] of sizes.swaps) expect([w, h], JSON.stringify(sizes)).toEqual([44, 44]);
+      for (const [, h] of sizes.coh) expect(h, JSON.stringify(sizes)).toBeGreaterThanOrEqual(44);
+    });
+  });
+});

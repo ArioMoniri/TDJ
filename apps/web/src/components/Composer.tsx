@@ -8,6 +8,7 @@ import {
   cortinaBeforeClosing,
   ERA_SETTINGS,
   hardViolations,
+  isTargetedNote,
   learnedForRequest,
   likedShapeDefaults,
   OPENER_CHOICES,
@@ -969,6 +970,9 @@ interface RefinedVerdict {
   applied: string[];
   notApplied: string[];
   fellBack?: boolean;
+  /** DJ round 4 (R4a): the note was an edit of the night on screen (these 1-based tandas changed) */
+  edited?: boolean;
+  changed?: number[];
 }
 
 export function Composer() {
@@ -1458,6 +1462,8 @@ export function Composer() {
         return;
       }
       if (refined) refineCheck?.onRefined(refined);
+      // DJ round 4 (R4a §2): an edit that changed no tanda leaves the night (and History) as it was — no churn
+      if (refined?.edited && !refined.changed?.length) return;
       remember(live);
       if (fresh) {
         // the edits of the example are not this night's
@@ -1716,6 +1722,22 @@ export function Composer() {
     setPendingChip(f);
     setBusy(true);
     try {
+      // DJ round 4 (R4a §2): a chip an edit can do ("Stronger finish", "fewer vals" …) edits the night on screen —
+      // only the chairs it needs, the same repeat-gap limit the notes report — and says so when nothing would gain
+      const live = useStore.getState().playlist;
+      if (live && isTargetedNote({ feedback: [f] })) {
+        const chipLabel = FEEDBACK_CHIPS.find(([k]) => k === f)?.[1] ?? f;
+        if (settings.learn) updateMemory((m) => rememberFeedback(m, live.id, [f]));
+        await run(live.options.seed, useStore.getState().options, [], "refine", chipLabel, {
+          body: { refinement: { feedback: [f] }, source: "keywords", missed: [], current: live },
+          onRefined: (v: RefinedVerdict) => {
+            const line = `${chipLabel}: ${v.note}`;
+            setNote(line);
+            toast(line);
+          },
+        });
+        return;
+      }
       const prev = fullOptions({ ...DEFAULT_OPTS, ...eraDefaults, ...useStore.getState().options });
       const r = await fetch("/api/feedback", {
         method: "POST",
@@ -1850,6 +1872,8 @@ export function Composer() {
               source: j.source === "model" ? "model" : "keywords",
               missed: j.refine.missed ?? [],
               ...(j.refine.modelNote ? { modelNote: j.refine.modelNote } : {}),
+              // DJ round 4 (R4a §1): the night on screen — a note an edit can do edits it, never recomposes
+              ...(playlist ? { current: playlist } : {}),
               previous: playlist
                 ? {
                     tandas: playlist.tandas.map((t) => ({ orchestraId: t.orchestraId, rhythm: t.rhythm })),
@@ -1861,7 +1885,16 @@ export function Composer() {
             onRefined: (v: RefinedVerdict) => {
               // nothing filled the hours: the night is the one before the note, and so are the controls
               if (v.fellBack) useStore.setState({ options: before });
-              setNote(noteLine(v, v.fellBack ? [] : changes));
+              // an edit of the night keeps its setup (no new cycle or mood): only the orchestras asked for travel
+              if (v.edited)
+                useStore.setState({
+                  options: {
+                    ...before,
+                    preferOrchestras: next.preferOrchestras,
+                    excludeOrchestras: next.excludeOrchestras,
+                  },
+                });
+              setNote(noteLine(v, v.fellBack || v.edited ? [] : changes));
             },
           }
         : undefined;
