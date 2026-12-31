@@ -49,9 +49,14 @@ test("Tell the DJ: more D'Arienzo, less vals changes the counts and is learned",
 
   // F2: the note is learned
   await page.goto("/settings?section=night");
+  // (the learned records sit under one folded row, "What T-DJ has learned")
+  const fold = page.getByTestId("settings-fold-learned");
   const asks = page.getByTestId("learning-asks");
+  if (!(await asks.isVisible().catch(() => false))) await fold.getByRole("button").first().click();
   await asks.scrollIntoViewIfNeeded();
   await expect(asks).not.toContainText("Nothing yet");
-  await expect(asks.getByTestId("learning-ask").filter({ hasText: /D'Arienzo/ })).toHaveCount(1);
-  await expect(asks.getByTestId("learning-ask").filter({ hasText: /vals/ })).toHaveCount(1);
+  // one ask per part of the note, each with the note it came from
+  await expect(asks.getByTestId("learning-ask")).toHaveCount(2);
+  await expect(asks.getByText("more D'Arienzo", { exact: true })).toBeVisible();
+  await expect(asks.getByText("less vals", { exact: true })).toBeVisible();
 });
