@@ -1215,6 +1215,12 @@ for (const light of [false, true]) {
     await expect(sheet).toBeVisible();
     await page.waitForTimeout(400);
     const alpha = await sheet.evaluate((el) => {
+      // (f976d15: from 600 px the Booth's More is a popover — its own background is the backdrop)
+      if (el.matches(".menu")) {
+        const b = getComputedStyle(el).backgroundColor;
+        const x = b.match(/\/\s*([\d.]+)\)|rgba\([^)]*,\s*([\d.]+)\)/);
+        return x ? Number(x[1] ?? x[2]) : 1;
+      }
       const m = (el.closest(".sheet-material") ?? el.querySelector(".sheet-material") ?? el) as Element;
       const c = getComputedStyle(m, "::after").backgroundColor;
       const a = c.match(/\/\s*([\d.]+)\)|rgba\([^)]*,\s*([\d.]+)\)/);

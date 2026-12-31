@@ -109,6 +109,7 @@ export function Menu({
   open: openProp,
   onOpenChange,
   anchorRef,
+  placeRef,
   testId,
 }: {
   label: string;
@@ -127,6 +128,8 @@ export function Menu({
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   anchorRef?: React.RefObject<HTMLElement | null>;
+  /** gate split 2: the trigger stays, but the popover is placed from this element (a sidebar row's leading edge) */
+  placeRef?: React.RefObject<HTMLElement | null>;
   testId?: string;
 }) {
   const list = items.filter(Boolean) as MenuItem[];
@@ -219,7 +222,7 @@ export function Menu({
   }, [open, isPhone, list, focus]);
 
   const place = useCallback(() => {
-    const r = (anchorRef?.current ?? root.current)?.getBoundingClientRect();
+    const r = (anchorRef?.current ?? placeRef?.current ?? root.current)?.getBoundingClientRect();
     if (!r) return;
     const el = pop.current;
     // offsetWidth/Height ignore the scale animation's transform; before the popover mounts, estimate from the rows
@@ -243,7 +246,7 @@ export function Menu({
         ? prev
         : next,
     );
-  }, [align, list.length, anchorRef]);
+  }, [align, list.length, anchorRef, placeRef]);
 
   useLayoutEffect(() => {
     if (!open || isPhone) {

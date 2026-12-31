@@ -871,6 +871,10 @@ function TonightHead({ playlist, children }: { playlist: Playlist; children: Rea
           tip={tx("nights.actions")}
           className="side-recent-x icon-btn-bare"
           contextRef={ref}
+          // gate split 2: the menu opens from the row's leading edge and stays inside the sidebar (delete-nights.css)
+          placeRef={ref}
+          align="left"
+          testId="sidebar-tonight-menu"
           items={items}
         />
       </span>
@@ -943,6 +947,10 @@ function RecentRow({ s }: { s: HistorySnapshot }) {
           tip={tx("nights.actions")}
           className="side-recent-x icon-btn-bare"
           contextRef={ref}
+          // gate split 2: the menu opens from the row's leading edge and stays inside the sidebar (delete-nights.css)
+          placeRef={ref}
+          align="left"
+          testId="sidebar-row-menu"
           items={items(s)}
         />
       </span>

@@ -233,3 +233,11 @@ li.side-recent > span:not(.side-recent-more) {
     margin-bottom: 0;
   }
 }
+
+/* gate split 2 (with f976d15's trigger-anchored menus): the Tonight and Recent nights menus hang from the row's leading
+   edge and are as wide as the row, so they stay inside the sidebar at any sidebar width (250 px ran past its edge) */
+.menu[data-testid="sidebar-row-menu"],
+.menu[data-testid="sidebar-tonight-menu"] {
+  min-width: 0;
+  width: min(250px, calc(var(--sidebar-w) - 24px));
+}

@@ -215,11 +215,33 @@
   height: 16px;
 }
 /* gate split 2: the queue's transition chips (44 px tall) reached 6 px into the song rows on each side of a 24 px
-   gap: the gap is as tall as the chip's reach now, so the chip and the rows' controls never overlap */
-.booth .booth-set .booth-gap {
-  height: 36px;
+   gap: on the Mac the gap is as tall as the chip's reach, so the chip and the rows' controls never overlap */
+@media (min-width: 1400px) {
+  .booth .booth-set .booth-gap {
+    height: 36px;
+  }
 }
+/* (below 1400 the iPad's column keeps its 24 px gaps: six whole rows in view while a night plays — booth-ipad) */
 /* (Up next's Swap sat flush under its row: 8 px apart) */
 .booth [data-testid="booth-next-swap"] {
   margin-top: 8px;
+}
+/* gate split 2: Fade and Crossfade carry words on the iPad now; where they cannot run they read in the secondary label
+   colour (≥ 4.5:1) instead of at 0.4 / 0.6 opacity (3.5:1) — they stay tappable, so they say why */
+html[data-booth] .booth .booth-strip .booth-fadebtn[aria-disabled="true"] {
+  opacity: 1;
+  color: var(--label-2);
+}
+/* gate split 2 (the Mac's transport, ≥ 1400 px beside the master fader): the cells take their words' width (flex
+   from the content, not equal thirds of nothing), so "Crossfade" and "Skip next" stay whole at 11 px; the primary
+   gives up what Pause does not need */
+@media (min-width: 1400px) {
+  html .booth .booth-strip .booth-tbtn {
+    flex: 1 1 auto;
+    padding: 0 3px;
+  }
+  html .booth .booth-strip .booth-primary.booth-primary {
+    flex: 0 0 min(var(--primary-w, 168px), 148px);
+    width: min(var(--primary-w, 168px), 148px);
+  }
 }
