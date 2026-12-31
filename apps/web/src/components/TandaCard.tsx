@@ -394,11 +394,15 @@ function TandaCardImpl({
                     {tx("tandaCard.why_taste", {
                       list: t.taste
                         .map((f) =>
-                          tx(
-                            f.kind === "rested"
-                              ? "tandaCard.taste_rested"
-                              : `tandaCard.taste_${f.kind}_${f.factor > 1 ? "up" : "down"}`,
-                          ),
+                          f.kind === "asked"
+                            ? f.label
+                              ? tx(`tandaCard.taste_asked_${f.factor > 1 ? "up" : "down"}`, { name: f.label })
+                              : tx(`tandaCard.taste_asked_${f.factor > 1 ? "up" : "down"}_any`)
+                            : tx(
+                                f.kind === "rested"
+                                  ? "tandaCard.taste_rested"
+                                  : `tandaCard.taste_${f.kind}_${f.factor > 1 ? "up" : "down"}`,
+                              ),
                         )
                         .join(" · "),
                     })}

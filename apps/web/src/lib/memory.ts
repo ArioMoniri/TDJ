@@ -4,6 +4,7 @@ import { del, get, set } from "idb-keyval";
 import { t } from "@/lib/i18n";
 import type { StorageMode } from "./overrides";
 import { clearJournal, newest, pendingWriter, readJournal } from "./pendingWrite";
+import { deviceOnly } from "./skips";
 import type { AgentMemory } from "./types";
 
 const KEY = "tdj-memory";
@@ -38,7 +39,8 @@ async function writeMemory(m: AgentMemory, mode: StorageMode): Promise<void> {
     await set(KEY, m);
   } catch {}
   if (mode === "server") {
-    const body = JSON.stringify({ memory: m });
+    // 2026-12: the skips stay on this device (lib/skips.ts)
+    const body = JSON.stringify({ memory: deviceOnly(m) });
     await fetch("/api/db", {
       method: "PUT",
       headers: { "content-type": "application/json" },

@@ -1,6 +1,7 @@
 import { normTitle } from "./energy";
 import { praiseList, sideSetKey } from "./learn";
 import { forgetLike, learnFromLike, likedShapeDefaults } from "./likes";
+import { askOptionFeedback, asksFromNotes, chipLevels, chipOptions } from "./signals";
 import type { AgentMemory, ComposeOptions, LearnedPreferences, Playlist } from "./types";
 
 export const emptyMemory = (): AgentMemory => ({ notes: [], feedbackHistory: [], sets: [], preferences: {} });
@@ -23,27 +24,46 @@ export function learnedForRequest(
 export function applyMemory(
   partial: Partial<ComposeOptions>,
   memory?: AgentMemory | null,
+  opts: { now?: number } = {},
 ): Partial<ComposeOptions> {
   const recent = recentFromMemory(memory);
   const withRecent = (o: Partial<ComposeOptions>): Partial<ComposeOptions> =>
     o.recent || !recent ? o : { ...o, recent };
   // round 21: what the DJ's edits taught (learn.ts) rides with every compose; tonight's own `learned` wins
-  const learned = learnedForRequest(memory, true);
+  // (2026-12, signals.ts: with the asks of the DJ's own notes, parsed offline, and the AI's, if the DJ asked for them)
+  const learned = withNoteAsks(learnedForRequest(memory, true), memory);
   const withLearned = (o: Partial<ComposeOptions>): Partial<ComposeOptions> =>
     learned && !o.learned ? { ...o, learned } : o;
   // thumbs up on nights of the same shape (likes.ts): the lowest layer, under preferences and tonight's settings
   const shape = likedShapeDefaults(memory?.learned);
-  if (!memory?.preferences) return withLearned(withRecent({ ...shape, ...partial }));
+  // 2026-12 (signals.ts): chips repeated over nights apply gradually from their first repeat, fading; a note's
+  // night-level asks ("less vals", "shorter cortinas") weigh as half a chip; both under preferences and tonight
+  const levels = chipLevels(memory?.feedbackHistory, opts.now);
+  for (const f of askOptionFeedback(learned?.asks)) levels[f] = Math.max(levels[f] ?? 0, 0.5);
+  const { context: chipContext, ...chips } = chipOptions(levels);
+  if (!memory?.preferences) return withLearned(withRecent({ ...shape, ...chips, ...partial }));
   const { rules, context, ...prefs } = memory.preferences;
   return withLearned(
     withRecent({
       ...shape,
+      ...chips,
       ...prefs,
       ...partial,
       rules: { ...(rules ?? {}), ...(partial.rules ?? {}) },
-      context: { ...(context ?? {}), ...(partial.context ?? {}) },
+      context: { ...(chipContext ?? {}), ...(context ?? {}), ...(partial.context ?? {}) },
     }),
   );
+}
+
+/** the learned store with the asks of the DJ's notes (and the AI's), the forgotten ones left out */
+export function withNoteAsks(
+  L: LearnedPreferences | undefined,
+  memory: AgentMemory | null | undefined,
+): LearnedPreferences | undefined {
+  const ai = (memory?.learned?.asks ?? []).filter((a) => a.from === "ai");
+  const asks = asksFromNotes(memory?.notes, ai, memory?.learned?.forgotAsks);
+  if (!asks.length) return L;
+  return { ...(L ?? { sides: {}, families: {}, templates: [], edits: [] }), asks };
 }
 
 /** Record a composed set (keeps the last 50). */
@@ -105,24 +125,11 @@ export function rememberFeedback(
   instruction?: string,
 ): AgentMemory {
   const at = new Date().toISOString();
-  // repeated feedback becomes a learned preference
-  const counts = new Map<string, number>();
-  for (const f of [...memory.feedbackHistory.flatMap((h) => h.feedback), ...feedback])
-    counts.set(f, (counts.get(f) ?? 0) + 1);
-  const prefs = { ...memory.preferences };
-  if ((counts.get("more-energetic") ?? 0) >= 3) prefs.floorMood = "energetic";
-  if ((counts.get("calmer") ?? 0) >= 3) prefs.floorMood = "romantic";
-  if ((counts.get("more-vals") ?? 0) >= 2) {
-    prefs.pattern = "custom";
-    prefs.customPattern = "TTVTTMTTV";
-  }
-  if ((counts.get("shorter-cortinas") ?? 0) >= 2) prefs.cortinaLengthSec = 30;
-  if ((counts.get("fewer-repeats") ?? 0) >= 2)
-    prefs.orchestraRepeatGap = Math.max(prefs.orchestraRepeatGap ?? 6, 9);
+  // 2026-12 (signals.ts): repeated feedback is read at compose time (chipLevels: gradual from the first repeat,
+  // fading), so nothing is written to the preferences here — a one-off chip counts for tonight only
   return {
     ...memory,
     feedbackHistory: [{ at, playlistId, feedback, instruction }, ...memory.feedbackHistory].slice(0, 100),
-    preferences: prefs,
     updatedAt: at,
   };
 }

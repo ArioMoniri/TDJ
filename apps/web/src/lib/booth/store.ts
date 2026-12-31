@@ -27,6 +27,7 @@ import { boothCortinaStop, musicSec } from "@/lib/lengths";
 import { sendAlert } from "@/lib/notify";
 import { boothMeta, type Say } from "@/lib/nowPlayingMeta";
 import { cancelPowerFrame, frameBudget, isSaving, powerFrame } from "@/lib/power";
+import { skipUpdate } from "@/lib/skips";
 import { markSpotifyBurst, setSpotifyNightProbe, spotifyNightLive } from "@/lib/spotifyBurst";
 import { useStore } from "@/lib/store";
 import { toast } from "@/lib/toast";
@@ -1486,7 +1487,30 @@ export const useBooth = create<BoothStore>()((set, get) => ({
     }
     return p;
   },
-  skipNow: async () => engine?.skipNow(),
+  skipNow: async () => {
+    const eng = engine;
+    if (!eng) return;
+    // 2026-12 (lib/skips.ts): what the DJ skipped, read before the skip and learned after it, off the playback path
+    const s = get();
+    const i = eng.current?.planIndex ?? eng.planIndex;
+    const e = s.entities[i];
+    const seen = {
+      kind: s.plan?.items[i]?.kind ?? "",
+      elapsed: eng.position(),
+      length: eng.current
+        ? eng.current.endsAt - eng.current.startedAt
+        : ((e as { durationSec?: number })?.durationSec ?? 0),
+      rehearsal: s.rehearsal,
+      error: s.sources[i] === "missing",
+      song: e && "rhythm" in e ? (e as Song) : null,
+      learn: useStore.getState().settings.learn,
+    };
+    await eng.skipNow();
+    setTimeout(() => {
+      const f = skipUpdate(seen);
+      if (f) useStore.getState().updateMemory(f);
+    }, 0);
+  },
   stop: (fadeSec) => {
     engine?.stop("stop", fadeSec);
     media?.setPlaying(false);

@@ -50,6 +50,7 @@ import {
   Tile,
 } from "@/components/Form";
 import { KeyboardSettings } from "@/components/KeyboardSettings";
+import { LearningSignals } from "@/components/LearningSignals";
 import { ModelConnections } from "@/components/ModelConnections";
 import { ModelRow } from "@/components/ModelPicker";
 import { NightClosingGroup } from "@/components/NightClosing";
@@ -757,6 +758,8 @@ export default function Settings({ searchParams }: { searchParams: Promise<Searc
                 />
               )}
             </Group>
+            {/* 2026-12: notes, repeated chips, skips and hand choices (core signals.ts), each forgettable */}
+            <LearningSignals />
             {/* 2026-11: what the Booth's floor reactions taught (core floor.ts), with its switch */}
             <FloorLearning />
             {/* the featured night's edits: the repo-level store every night composes with (weigh, delete, switch off) */}

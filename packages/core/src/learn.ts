@@ -1,4 +1,11 @@
 import { normTitle } from "./energy";
+import {
+  askFamilyFactor,
+  handFamilyFactor,
+  handSideFactor,
+  skipFamilyFactor,
+  skipSideFactor,
+} from "./signals";
 import { PAIR_LIMITS } from "./succession";
 import type {
   AgentMemory,
@@ -16,11 +23,15 @@ import type {
  * are wanted, the ones they took out a little less. `learnFromEdit` turns the difference between a night before and
  * after an edit into weighted preferences (bounded, so one evening never dominates), and a pinned tanda into a
  * reusable "DJ tanda template". Compose reads them through `ComposeOptions.learned` (the web merges the user's memory)
- * and the repo-level store data/knowledge/dj_preferences.json (the featured night's edits): a chosen side weighs up
- * to ×2.5 in its family, a chosen family up to ×2.2 in its slot, a replaced side or family down to ×0.6. Explicit
- * settings of the night always win; nothing here breaks a rule.
+ * and the repo-level store data/knowledge/dj_preferences.json (the featured night's edits). The weights (see
+ * learnedSideFactor / learnedFamilyFactor): an unstamped side ×0.9–1.45, an unstamped family ×0.9–1.12; since 2026-12 a
+ * family or side the DJ chose by hand (stamped in `hand`, the DJ's own store only) moves on the stronger, fading hand
+ * curve of signals.ts — a family ×0.55–1.6, a side ×0.8–1.8 — and the DJ's notes, repeated skips and chips add their
+ * own bounded factors. Explicit settings of the night always win; nothing here breaks a rule.
  */
 export const LEARN_LIMITS = { sideMax: 3, sideMin: -1, familyMax: 3, familyMin: -1 } as const;
+/** 2026-12: a family the DJ keeps taking out by hand may go further down than a set weight (signals.ts hand curve) */
+export const HAND_FAMILY_FLOOR = -3;
 
 export const familyKey = (s: Pick<Song, "orchestraId" | "singer" | "rhythm">) =>
   `${s.orchestraId}|${normTitle(s.singer ?? "")}|${s.rhythm}`;
@@ -145,10 +156,13 @@ export function learnFromEdit(
   for (const s of removed) bump(L.sides, s.id, -0.5, LEARN_LIMITS.sideMin, LEARN_LIMITS.sideMax);
   const famA = new Set(added.map(familyKey));
   const famR = new Set(removed.map(familyKey));
+  // 2026-12 (signals.ts): a hand choice is stamped, so it weighs on the stronger hand curve, fading from today
+  L.hand = { ...(L.hand ?? {}) };
+  for (const s of [...added, ...removed]) L.hand[`s:${s.id}`] = at;
+  for (const k of [...famA, ...famR]) L.hand[`f:${k}`] = at;
   for (const k of famA) bump(L.families, k, 1, LEARN_LIMITS.familyMin, LEARN_LIMITS.familyMax);
   // (a family the DJ took out steps back a full point: ×0.6 in its slot — one evening is a clear statement)
-  for (const k of famR)
-    if (!famA.has(k)) bump(L.families, k, -1, LEARN_LIMITS.familyMin, LEARN_LIMITS.familyMax);
+  for (const k of famR) if (!famA.has(k)) bump(L.families, k, -1, HAND_FAMILY_FLOOR, LEARN_LIMITS.familyMax);
   // 2026-11 (succession.ts): a tanda the DJ replaced teaches its pairs — the new tanda after its neighbour and before
   // the next +1, the pairs it broke −0.5 (inside PAIR_LIMITS; a nudge of the succession score, never a rule)
   const pairs = pairEdits(before, after);
@@ -196,6 +210,10 @@ export function mergeLearned(
       ...(base?.templates ?? []).filter((t) => !mine?.templates?.some((m) => m.id === t.id)),
     ],
     edits: [...(mine?.edits ?? []), ...(base?.edits ?? [])].slice(0, 100),
+    // 2026-12 (signals.ts): hand stamps, the notes' asks and the skips are the DJ's own, never the repo-level store's
+    ...(mine?.hand ? { hand: mine.hand } : {}),
+    ...(mine?.asks?.length ? { asks: mine.asks } : {}),
+    ...(mine?.skips && Object.keys(mine.skips).length ? { skips: mine.skips } : {}),
     ...(base?.pairs || mine?.pairs ? { pairs: { ...(base?.pairs ?? {}), ...(mine?.pairs ?? {}) } } : {}),
     // (the floor's lessons are the DJ's own: theirs, whole)
     ...(mine?.floor ? { floor: mine.floor } : base?.floor ? { floor: base.floor } : {}),
@@ -257,20 +275,54 @@ export const learnedSideFactor = (
   L: LearnedPreferences | undefined,
   id: string,
   s?: Pick<Song, "spotify" | "streamSuspect">,
+  ctx: { now?: number } = {},
 ) => {
+  const skip = L?.skips ? skipSideFactor(L, id, ctx.now) : 1;
+  return Math.round(editSideFactor(L, id, s, ctx.now) * skip * 100) / 100;
+};
+/** the side's weight from the DJ's edits alone (hand curve when stamped) */
+export function editSideFactor(
+  L: LearnedPreferences | undefined,
+  id: string,
+  s?: Pick<Song, "spotify" | "streamSuspect">,
+  now = Date.now(),
+) {
   const v = L?.sides?.[id];
   if (v === undefined) return 1;
+  if (v >= 0 && s && (!s.spotify?.uri || s.streamSuspect)) return 1;
+  const h = L?.hand ? handSideFactor(L, id, v, now) : undefined;
+  if (h !== undefined) return h;
   if (v < 0) return Math.max(0.9, 1 + 0.1 * v);
-  if (s && (!s.spotify?.uri || s.streamSuspect)) return 1;
   return Math.min(1.45, 1 + 0.15 * v);
-};
+}
+/** the family's weight from the DJ's edits and rated nights alone (hand curve when stamped) */
+export function editFamilyFactor(
+  L: LearnedPreferences | undefined,
+  key: string,
+  years?: readonly [number, number] | null,
+  now = Date.now(),
+) {
+  const v = learnedFamilyWeight(L, key, years);
+  if (v === undefined) return 1;
+  const h = L?.hand ? handFamilyFactor(L, key, v, now) : undefined;
+  if (h !== undefined) return h;
+  return v >= 0 ? Math.min(1.12, 1 + 0.04 * v) : Math.max(0.9, 1 + 0.1 * v);
+}
+/**
+ * A family's whole learned factor in a slot: the edits (and rated nights), the DJ's notes' asks (in the part of the
+ * night `position` is in) and the DJ's skips — each bounded (signals.ts), the product never over ×2 or under ×0.25.
+ */
 export const learnedFamilyFactor = (
   L: LearnedPreferences | undefined,
   key: string,
   years?: readonly [number, number] | null,
+  ctx: { now?: number; position?: number } = {},
 ) => {
-  const v = learnedFamilyWeight(L, key, years);
-  return v === undefined ? 1 : v >= 0 ? Math.min(1.12, 1 + 0.04 * v) : Math.max(0.9, 1 + 0.1 * v);
+  const e = editFamilyFactor(L, key, years, ctx.now);
+  if (!L?.asks && !L?.skips) return e;
+  const a = askFamilyFactor(L, key, years, ctx.position, ctx.now);
+  const k = skipFamilyFactor(L, key, ctx.now);
+  return Math.round(clamp(e * a * k, 0.25, 2) * 100) / 100;
 };
 
 /**
@@ -417,6 +469,8 @@ export function tasteOrchestras(L: LearnedPreferences | null | undefined): Map<s
   for (const [k, w] of Object.entries(L?.families ?? {})) add(k, w);
   // (thumbs on whole nights are left out: a like stays the family nudge likes.ts gives it, never an orchestra's mood)
   for (const p of praiseList(L)) add(p.family, 1);
+  // 2026-12 (signals.ts): an orchestra the DJ's notes ask for (or against) for the whole night
+  for (const a of L?.asks ?? []) if (a.kind === "orchestra" && !a.when) add(`${a.target}|`, a.polarity);
   const out = new Map<string, "liked" | "avoided">();
   for (const [id, w] of net)
     if (w > 0.05) out.set(id, "liked");

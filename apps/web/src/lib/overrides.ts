@@ -4,6 +4,7 @@ import { t } from "@/lib/i18n";
 import { APP } from "./app/target";
 import { loadMemoryLocal, normalizeMemory, recoverMemory } from "./memory";
 import { clearJournal, newest, pendingWriter, readJournal } from "./pendingWrite";
+import { withDeviceSkips } from "./skips";
 import type { AgentMemory, AppOverrides, HistorySnapshot } from "./types";
 
 const KEY = "tdj-overrides-v1";
@@ -91,7 +92,8 @@ async function loadStored(mode: StorageMode): Promise<Loaded> {
         } catch {}
         return {
           overrides: connectors ? { ...j.overrides, connectors } : j.overrides,
-          memory: normalizeMemory(j.memory),
+          // 2026-12: the skips live on this device only (lib/skips.ts): put this device's back
+          memory: withDeviceSkips(normalizeMemory(j.memory), await loadMemoryLocal().catch(() => null)),
           mode,
           history: Array.isArray(j.history) ? j.history : [],
         };

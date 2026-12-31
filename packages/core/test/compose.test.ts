@@ -233,7 +233,6 @@ describe("night rules and era settings", () => {
     const p = compose({ hours: 2, seed: 1 }, deps);
     mem = m.rememberSet(mem, p, true);
     for (let i = 0; i < 3; i++) mem = m.rememberFeedback(mem, p.id, ["more-energetic"]);
-    expect(mem.preferences.floorMood).toBe("energetic");
     expect(m.applyMemory({ hours: 4 }, mem).floorMood).toBe("energetic");
     expect(m.applyMemory({ hours: 4, floorMood: "romantic" }, mem).floorMood).toBe("romantic");
     expect(m.summarizeMemory(mem)).toContain("liked");

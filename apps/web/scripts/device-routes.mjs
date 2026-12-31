@@ -12,6 +12,7 @@ export const DEVICE_ROUTES = {
   "/api/ai/swap": "ai/swap",
   "/api/ai/insert": "ai/insert",
   "/api/ai/edit": "ai/edit",
+  "/api/ai/notes": "ai/notes",
   "/api/song-search": "song-search",
   "/api/add-side": "add-side",
   "/api/build": "build",
