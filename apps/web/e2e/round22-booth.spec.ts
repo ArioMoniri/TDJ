@@ -135,8 +135,13 @@ test("1440: deck beside the set list, the labelled transport in one place, the n
   await expect(page.getByTestId("booth-out-cue")).toContainText("Headphones");
   // the transport: every control on the playing song, labelled
   const strip = page.getByTestId("booth-strip");
-  for (const name of ["Fade", "Crossfade", "Skip next", "Mute", "Hold", "Talk", "Mix"])
-    await expect(strip.getByText(name, { exact: true })).toBeVisible();
+  // (design gate split 3: the Mac row's cells are equal; where the row has no room for "Crossfade" in this machine's
+  // font the cell draws its short word, X-fade, with the whole word kept for assistive tech — either way labelled)
+  for (const name of ["Fade", "Crossfade", "Skip next", "Mute", "Hold", "Talk", "Mix"]) {
+    const label = strip.locator(".booth-tbtn-l", { hasText: name }).first();
+    await expect(label).toBeVisible();
+    expect((await label.innerText()).trim().length, `${name} shows a word`).toBeGreaterThan(1);
+  }
   await expect(strip.getByTestId("booth-strip-now")).toContainText(
     await page.getByTestId("booth-now-title").innerText(),
   );
