@@ -48,6 +48,7 @@ export * from "./roomClient";
 export * from "./rules";
 export * from "./score";
 export * from "./search";
+export * from "./signals";
 export * from "./songData";
 export * from "./songDna";
 export * from "./songSearch";

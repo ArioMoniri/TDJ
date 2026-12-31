@@ -234,8 +234,10 @@ export interface Slot {
 
 /** 2026-12: one of the DJ's signals on a tanda's draw (Tanda.taste) */
 export interface TasteFactor {
-  kind: "learned" | "floor" | "rested";
+  kind: "learned" | "floor" | "rested" | "asked" | "skipped";
   factor: number;
+  /** 2026-12: for "asked", what the DJ's note said ("more D'Arienzo") */
+  label?: string;
 }
 
 export interface Tanda {
@@ -610,7 +612,39 @@ export interface LearnedPreferences {
   pairs?: Record<string, number>;
   /** 2026-11 (floor.ts): what the floor reactions taught — tanda pairs and energy steps, small capped nudges */
   floor?: FloorLearned;
+  /**
+   * 2026-12 (signals.ts): when the DJ last chose (or took out) a family / side by hand: `f:<family>` / `s:<id>` → ISO
+   * date. A stamped weight moves on the stronger, fading hand curve; the DJ's own store only (never the repo's).
+   */
+  hand?: Record<string, string>;
+  /** 2026-12 (signals.ts): what the DJ's notes asked for (parsed offline, or by the AI on the DJ's request) */
+  asks?: NoteAsk[];
+  /** note asks the DJ forgot (`${id}@${at}`): the note stays, the ask is not read again */
+  forgotAsks?: string[];
+  /** 2026-12 (signals.ts): sides the DJ skipped early while playing (on device): song id → count, last time, family */
+  skips?: Record<string, { n: number; at: string; family: string }>;
   updatedAt?: string;
+}
+
+/** 2026-12 (signals.ts): one structured preference read from the DJ's note, with its provenance */
+export interface NoteAsk {
+  /** `${kind}:${target}:${polarity}:${when}` */
+  id: string;
+  kind: "orchestra" | "singer" | "rhythm" | "era" | "energy" | "cortina";
+  /** orchestra id, normalised singer name, "vals" / "milonga", "1940" / "golden", "energy", "length" */
+  target: string;
+  /** what it says, short ("more D'Arienzo") */
+  label: string;
+  polarity: 1 | -1;
+  /** 2 for an outright "no" */
+  strength: 1 | 2;
+  /** the part of the night it names: early = before midnight (first half), late = after */
+  when?: "early" | "late";
+  /** the note's date */
+  at: string;
+  from: "note" | "ai";
+  /** the note's words (first 200 characters) */
+  text: string;
 }
 
 /**

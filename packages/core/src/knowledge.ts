@@ -79,6 +79,8 @@ const STATIC = new Map<string, OrchestraProfile>(
 );
 /** the committed profile (data/knowledge/orchestra_profiles.json), for the catalog-free scorers (score, benchmark) */
 export const staticProfile = (id: string): OrchestraProfile | undefined => STATIC.get(id);
+/** every committed profile (signals.ts reads their names, aliases and singers for the DJ's notes) */
+export const staticProfiles = (): OrchestraProfile[] => [...STATIC.values()];
 
 const inRange = (r: [number, number] | null | undefined, y: number) => !!r && y >= r[0] && y <= r[1];
 
