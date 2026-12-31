@@ -151,7 +151,11 @@ export function FadeButton({
     >
       {children}
       <span className={wordClass} aria-hidden>
-        <FitText text={word} short={word === short ? tiny : undefined} preferShort={word === short && !!tiny} />
+        <FitText
+          text={word}
+          short={word === short ? tiny : undefined}
+          preferShort={word === short && !!tiny}
+        />
       </span>
       {(holding || armed) && !run && <ConfirmRing />}
       {armed && !holding && !run && <ConfirmHint testId={`${testId}-nudge`} />}
