@@ -107,6 +107,31 @@ export function ControlStrip({
   });
   const sourceMode = useBooth((s) => s.sourceMode);
   const stripRef = useRef<HTMLDivElement>(null);
+  // design gate split 3: the Mac row's cells are equal and as wide as the longest word ("Crossfade" at 11 px, in
+  // whatever font this machine draws): the widest word, measured, is the strip's --tbtn-word (booth-fit.css)
+  useEffect(() => {
+    const strip = stripRef.current;
+    if (!strip) return;
+    let last = -1;
+    const measure = () => {
+      let w = 0;
+      const r = document.createRange();
+      for (const i of strip.querySelectorAll<HTMLElement>(".booth-tbtn .marquee-inner")) {
+        r.selectNodeContents(i);
+        w = Math.max(w, r.getBoundingClientRect().width);
+      }
+      const px = Math.ceil(w);
+      if (px !== last) {
+        last = px;
+        strip.style.setProperty("--tbtn-word", `${px}px`);
+      }
+    };
+    measure();
+    void document.fonts?.ready.then(measure);
+    const mo = new MutationObserver(measure);
+    mo.observe(strip, { childList: true, subtree: true });
+    return () => mo.disconnect();
+  }, []);
   // the page's bottom padding follows the strip (round 18): the space it takes from the viewport's foot (its height,
   // its offset over the tab bar, the safe area), so the last row of the set always scrolls clear of it
   // biome-ignore lint/correctness/useExhaustiveDependencies: re-measured when a night starts (the strip moves down)
