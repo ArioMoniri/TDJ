@@ -5088,6 +5088,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "booth.confirm.hold_hint":
     "Gece boyunca: onaylamak için iki kez dokunun ya da basılı tutun. Klavye: iki kez basın ya da Enter; Esc iptal eder.",
   "booth.confirm.tap_again": "Onaylamak için tekrar dokunun ya da basılı tutun",
+  "composer.chip_recomposed_changes": "{line} · gece yeniden oluşturuldu.",
   "composer.chip_recomposed": "{chipLabel}: gece yeniden oluşturuldu.",
   "composer.fresh_from_example":
     "Ayarlarınızdan yeni bir gece. Örnek gecenin elle seçilmiş tandaları alınmadı.",

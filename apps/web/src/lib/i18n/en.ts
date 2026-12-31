@@ -4876,6 +4876,7 @@ export const en = {
   "booth.confirm.hold_hint":
     "During the night: tap twice or press and hold to confirm. Keyboard: press twice, or Enter; Esc cancels.",
   "booth.confirm.tap_again": "Tap again or hold to confirm",
+  "composer.chip_recomposed_changes": "{line} · the night was composed again.",
   "composer.chip_recomposed": "{chipLabel}: the night was composed again.",
   "composer.fresh_from_example":
     "A new night from your setup. The example's hand-picked tandas were not kept.",

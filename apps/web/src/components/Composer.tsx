@@ -1768,7 +1768,13 @@ export function Composer() {
         redo: () => put(after, afterOptions, chipLabel),
         snap: { before, after },
       });
-      toast(tx("composer.chip_recomposed", { chipLabel }), back);
+      // (DJ round 3: the toast after the compose still says what changed, in words)
+      toast(
+        changes.length
+          ? tx("composer.chip_recomposed_changes", { line })
+          : tx("composer.chip_recomposed", { chipLabel }),
+        back,
+      );
     } finally {
       setPendingChip(null);
       setBusy(false);

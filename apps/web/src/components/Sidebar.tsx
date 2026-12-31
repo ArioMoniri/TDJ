@@ -940,10 +940,11 @@ function RecentRow({ s }: { s: HistorySnapshot }) {
           <Clock size={16} strokeWidth={1.75} className="shrink-0 text-[var(--label-2)]" aria-hidden />
           <span className="min-w-0 flex-1">
             <FitText text={s.title} />
-            <FitText
-              text={tx("sidebar.recent_meta", { when: ago(s.createdAt), score: s.score })}
-              className="text-caption1 text-[var(--label-2)]"
-            />
+            {/* (a plain line on its ellipsis: a FitText that starts and stops fitting while the sidebar slides
+                re-renders the row every frame — e2e/sidebar-perf) */}
+            <span className="block truncate text-caption1 text-[var(--label-2)]">
+              {tx("sidebar.recent_meta", { when: ago(s.createdAt), score: s.score })}
+            </span>
           </span>
         </Link>
       </SwipeRow>
