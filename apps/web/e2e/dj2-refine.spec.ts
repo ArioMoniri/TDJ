@@ -35,12 +35,21 @@ test("Tell the DJ: more D'Arienzo, less vals changes the counts and is learned",
   expect(pad).toBeGreaterThanOrEqual(8);
   await field.fill("more D'Arienzo, less vals");
   await field.press("Enter");
-  await expect
-    .poll(async () => count(page, '[data-rhythm="vals"]'), { timeout: 120_000 })
-    .toBeLessThan(vals0);
+  // DJ round 4 (R4a §1): the note is an edit of this night — fewer vals, or the honest reason why not — and it
+  // says how many tandas changed (a few, never the whole night)
+  const changedLine = page
+    .locator("main")
+    .getByText(/\b(\d+ tandas? changed|No tanda changed)/)
+    .first();
+  await expect(changedLine).toBeVisible({ timeout: 120_000 });
   await page.waitForTimeout(1500);
+  const vals1 = await count(page, '[data-rhythm="vals"]');
   const da1 = await count(page, '[data-orchestra="juan-d-arienzo"]');
   const body = await page.locator("main").innerText();
+  const n = Number(/(\d+) tandas? changed/.exec(body)?.[1] ?? 0);
+  expect(n).toBeLessThanOrEqual(6);
+  if (vals1 >= vals0) expect(body).toMatch(/fewer vals: no vals tanda could change rhythm/);
+  else expect(vals1).toBeLessThan(vals0);
   // the note never shows an id, and says why when D'Arienzo could not grow
   expect(body).not.toMatch(/juan-d-arienzo/);
   expect(body).not.toMatch(/Not applied: "less vals"/);

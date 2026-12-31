@@ -32,6 +32,7 @@ export * from "./nightCodec";
 export * from "./nightEdit";
 export * from "./nightEnd";
 export * from "./nightShape";
+export * from "./noteEdit";
 export * from "./opening";
 export { type OpeningAsk, openingFromNotes } from "./openingAsk";
 export * from "./order";

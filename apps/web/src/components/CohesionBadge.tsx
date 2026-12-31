@@ -104,7 +104,7 @@ export function CohesionBadge({ info, tandaLabel }: { info: CohesionInfo; tandaL
     >
       <button
         type="button"
-        className="text-caption1 hit-44 -my-1 inline-flex min-h-[28px] items-center gap-1 rounded-full px-2 font-medium"
+        className="text-caption1 hit-44 -my-1 inline-flex min-h-[28px] items-center pointer-coarse:-my-2 pointer-coarse:min-h-11 gap-1 rounded-full px-2 font-medium"
         style={{ color, background: `color-mix(in srgb, ${color} 14%, transparent)` }}
         aria-label={t("cohesionBadge.cohesion_2", {
           score: info.score,

@@ -70,8 +70,9 @@ export function ComposeProgress({ busy, onCancel }: { busy: boolean; onCancel: (
       {busy && visible && (
         <motion.div
           key="compose-progress"
-          initial={{ opacity: 0, y: reduced ? 0 : 8 }}
-          animate={{ opacity: 1, y: 0 }}
+          // DJ round 4 (R4a §7): a fade only — the card never moves (it slid 8 px in its first 100 ms)
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
           exit={{ opacity: 0, transition: { duration: DUR.fast } }}
           className="glass fixed inset-x-3 bottom-[calc(var(--chrome-stack)+var(--fab-h)+24px)] z-40 mx-auto max-w-[520px] rounded-[22px] px-4 py-3 sm:bottom-6"
           role="group"
@@ -97,11 +98,12 @@ export function ComposeProgress({ busy, onCancel }: { busy: boolean; onCancel: (
                 {STEPS.map((x, k) => (
                   <li
                     key={x}
-                    className={
-                      k === step ? "font-semibold text-[var(--label)]" : k < step ? "" : "opacity-60"
-                    }
+                    className={k === step ? "font-semibold text-[var(--label)]" : ""}
+                    data-state={k === step ? "now" : k < step ? "done" : "next"}
                   >
-                    {k ? "→ " : ""}
+                    {/* (R4a §7: the arrows and the steps to come at full secondary-label contrast, ≥ 4.5:1; the
+                        step under way is the bold one) */}
+                    {k ? <span className="text-[var(--label-2)]">→ </span> : null}
                     {x}
                   </li>
                 ))}

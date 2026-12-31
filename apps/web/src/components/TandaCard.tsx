@@ -336,7 +336,7 @@ function TandaCardImpl({
                 ]
           }
         >
-          <div className="cell" data-leading="art">
+          <div className="cell tanda-head" data-leading="art">
             {/* 2026-11: the tanda's cover (its number on the corner; the number tile alone with artwork off) plays
                 it — this tanda only, or from here to the end */}
             <TandaPlayCover list={playList} tanda={i}>
@@ -344,7 +344,7 @@ function TandaCardImpl({
                 <TandaArt tanda={t} size={56} badge={i + 1} testId="tanda-card-art" />
               </span>
             </TandaPlayCover>
-            <span className="min-w-0 flex-1">
+            <span className="tanda-head-text min-w-0 flex-1">
               {/* 2026-12 (item 19): the names and the singers' line slide when they are cut, never a silent "…" */}
               <h3 className="text-headline min-w-0" lang="es">
                 <FitText text={orchestraName(t)} />
@@ -468,7 +468,7 @@ function TandaCardImpl({
                 )}
               </span>
             </span>
-            <span className="text-right">
+            <span className="tanda-head-score text-right">
               <span className="text-headline block tabular-nums">
                 <CountUp value={t.energy} from={prevEnergy ?? t.energy} duration={DUR.slow} />
               </span>

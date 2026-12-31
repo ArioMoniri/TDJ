@@ -14,6 +14,7 @@ import {
   EXPORT_META,
   EXPORTERS,
   type ExportFormat,
+  editNightForNote,
   type Feedback,
   favouriteTable,
   improveNight,
@@ -87,6 +88,8 @@ export async function compose(req: Request, d: ApiDeps): Promise<Response> {
     missed?: string[];
     previous?: Playlist;
     fallback?: Record<string, unknown>;
+    /** DJ round 4 (R4a): the night on screen — a note an edit can do edits it instead of composing a new one */
+    current?: Playlist;
   }>(refineRaw);
   // 2026-11: the DJ's dancer favourites — the decayed table the web sends (numbers only), or the tracker itself
   // (the apps and scripts), decayed here
@@ -113,6 +116,38 @@ export async function compose(req: Request, d: ApiDeps): Promise<Response> {
     };
     if (refine?.refinement && typeof refine.refinement === "object") {
       const names = new Map([...catalog.byOrchestra.entries()].map(([id, s]) => [id, s[0]?.orchestra ?? id]));
+      const current = objectOrUndefined<Playlist>(refine.current);
+      if (current && Array.isArray(current.tandas) && current.options && current.score) {
+        onPhase("checking");
+        const e = editNightForNote(
+          current,
+          refine.refinement,
+          { catalog, cortinas, contextModel },
+          (id) => names.get(id) ?? id,
+        );
+        if (e) {
+          const changedLine = e.changed.length
+            ? `${e.changed.length} ${e.changed.length === 1 ? "tanda" : "tandas"} changed (${e.changed.join(", ")}).`
+            : "No tanda changed.";
+          return json({
+            ...forWire(e.playlist),
+            composeTiming: { phases, totalMs: Date.now() - t0 },
+            refined: {
+              applied: e.applied,
+              notApplied: e.notApplied,
+              changed: e.changed,
+              edited: true,
+              note: `${refineNote({
+                source: refine.source === "model" ? "model" : "keywords",
+                modelNote: typeof refine.modelNote === "string" ? refine.modelNote : undefined,
+                missed: Array.isArray(refine.missed) ? refine.missed.map(String) : [],
+                applied: e.applied,
+                notApplied: e.notApplied,
+              })} ${changedLine}`,
+            },
+          });
+        }
+      }
       let improved: ReturnType<typeof improveNight> | null = null;
       const fb = objectOrUndefined<Record<string, unknown>>(refine.fallback);
       const g = refineOnRequest(

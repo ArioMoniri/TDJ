@@ -6091,6 +6091,7 @@ export const en = {
   "succession.leads_well": "Leads into {name} well",
   "succession.leads": "Leads into {name}",
   "succession.leads_poorly": "Leads into {name} poorly",
+  "succession.soft_opener_next": "A gentle opener on purpose; {name} comes next",
   "succession.leads_warn": "{warning}, with {name} next",
   "succession.sep": ", ",
   "succession.class.driving": "driving",

@@ -300,14 +300,15 @@ test("guide: a section edit and the house rules persist after reload and travel 
 
 test("feedback chips say what they changed and never leave a custom cycle empty", async ({ page }) => {
   await compose(page);
+  // DJ round 4 (R4a §2): a rhythm chip edits this night — a chair or two, said in numbers — and keeps the setup
   await page.getByRole("button", { name: "More vals" }).click();
   await expect(page.getByTestId("toast")).toContainText(
-    /More vals: Rhythm cycle: more valses, fewer milongas/,
+    /More vals: (Applied: more vals \(\d+ → \d+ vals tandas\)\. [12] tandas? changed|Not applied: more vals: no chair could take a vals)/,
   );
   await expect(page.locator("#result")).toHaveAttribute("aria-busy", "false", { timeout: 60000 });
-  await expect(page.getByLabel("Cycle", { exact: true })).toHaveValue("custom");
-  await expect(page.locator("#custom-pattern")).toHaveValue("TTVTTMTTV");
-  await expect(page.getByTestId("change-summary")).toContainText(/score \d+ → \d+/);
+  await expect(page.getByLabel("Cycle", { exact: true })).not.toHaveValue("");
+  if (/Applied: more vals/.test((await page.getByTestId("toast").innerText()) ?? ""))
+    await expect(page.getByTestId("change-summary")).toContainText(/[12] tandas? replaced .*score \d+ → \d+/);
   await page.getByRole("button", { name: "More playful" }).click();
   await expect(page.getByTestId("toast")).toContainText(/More playful: .*Mood → playful/);
 });

@@ -1,5 +1,6 @@
 import { applyFeedback, type ComposeDeps, type ComposeExtras, compose, type Feedback } from "./compose";
 import { applyNightEdits } from "./nightEdit";
+import { orchestraLimit } from "./noteEdit";
 import type { ComposeOptions, Playlist, Tanda } from "./types";
 
 /**
@@ -311,8 +312,12 @@ function honest(
       const now = orchestraTandaCount(r.playlist, id);
       if (now <= was) {
         // DJ round 3 (N3): the count is the night's own (the one the DJ sees, in tandas, as the sidebar counts)
+        // DJ round 4 (R4a §2): one limit for the notes and the chips (noteEdit.ts orchestraLimit)
+        const limit = orchestraLimit(r.playlist.tandas.length, gap);
         notApplied.push(
-          `${a}: the night already plays ${nameOf(id)} in ${now} tanda${now === 1 ? "" : "s"}, as many as the repeat gap (${gap} tandas) and the night's rules allow`,
+          now >= limit
+            ? `${a}: the night already plays ${nameOf(id)} in ${now} tanda${now === 1 ? "" : "s"}, the most the repeat gap (${gap} tandas) allows in ${r.playlist.tandas.length} tandas`
+            : `${a}: the night already plays ${nameOf(id)} in ${now} tanda${now === 1 ? "" : "s"}; no other ${nameOf(id)} tanda keeps the repeat gap (${gap} tandas), the years and the score`,
         );
         continue;
       }

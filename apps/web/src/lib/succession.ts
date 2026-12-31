@@ -113,7 +113,13 @@ export function tandaSuccessionView(
 ): SuccessionView | null {
   const s = tandaSuccession(p, i, { learned });
   if (s.fromPrev) return successionText(s.fromPrev, p.tandas[i - 1]!.orchestra);
-  if (s.intoNext) return successionText(s.intoNext, p.tandas[i + 1]!.orchestra, "leads");
+  if (s.intoNext) {
+    const v = successionText(s.intoNext, p.tandas[i + 1]!.orchestra, "leads");
+    // DJ round 4 (R4a §3): the soft opener is the DJ's choice — a calm line in plain words, never a red warning
+    if (v.tone === "warn" && p.tandas[i]!.softOpening)
+      return { text: tx("succession.soft_opener_next", { name: p.tandas[i + 1]!.orchestra }), tone: "ok" };
+    return v;
+  }
   return null;
 }
 
