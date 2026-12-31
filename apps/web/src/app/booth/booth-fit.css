@@ -239,7 +239,8 @@ html[data-booth] .booth .booth-strip .booth-fadebtn[aria-disabled="true"] {
   /* (design gate split 3: one rule — equal cells, each at least as wide as the longest word, "Crossfade" at 11 px) */
   html .booth .booth-strip .booth-tbtn {
     flex: 1 1 0;
-    min-width: 56px;
+    /* (2 px over the word's own 54–55 px: a sub-pixel overrun drew "X-fade", CI) */
+    min-width: 58px;
     padding: 0 1px;
   }
   html .booth .booth-strip .booth-primary.booth-primary {
@@ -266,14 +267,10 @@ html[data-booth] .booth .booth-strip .booth-fadebtn[aria-disabled="true"] {
       flex: 0 0 min(var(--primary-w, 168px), 128px);
       width: min(var(--primary-w, 168px), 128px);
     }
-    html .booth .booth-strip .booth-tbtn {
-      min-width: 54px;
-      padding: 0;
-    }
     /* (and the master fader gives up a few px of its travel before any cell its word) */
     html .booth .booth-strip .booth-fader {
       flex-shrink: 1;
-      min-width: 160px;
+      min-width: 140px;
     }
   }
 }
