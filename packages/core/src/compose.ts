@@ -27,6 +27,7 @@ import {
 } from "./nightShape";
 import { isPeakSlot, meanFameOf } from "./order";
 import { ERA_PRESETS, ERA_SETTINGS } from "./profiles";
+import { leanTowards, softOpening } from "./refine";
 import { cueFamilies, pickStrictCloser, recue, recueBetter, strictRepair } from "./repair";
 import { makeRng } from "./rng";
 import {
@@ -116,7 +117,13 @@ export interface ComposeDeps {
 }
 export interface ComposeExtras {
   /** tandas to keep in place (locked by the user); matched by index */ locked?: Tanda[];
+  /**
+   * 2026-12 (DJ round 2, F7): told when the engine enters each of its stages (choosing the tandas, ordering and
+   * fitting them, the cortinas, the checks and repairs); a night may enter a stage again on another draw
+   */
+  onPhase?: (phase: ComposePhase) => void;
 }
+export type ComposePhase = "choosing" | "ordering" | "cortinas" | "checking";
 
 // (2026-11: the closing Cumparsita's preferred orchestras and the última pool are data — data/knowledge/
 // night_shape.json, read by nightShape.ts)
@@ -315,7 +322,15 @@ export function compose(
   extras: ComposeExtras = {},
 ): Playlist {
   // 2026-11: every cortina starts at its chorus (Settings → Cortinas, on unless false) or at 0
-  const p = gentleFinalVals(composeDraws(partial, deps, extras), deps);
+  const p0 = gentleFinalVals(composeDraws(partial, deps, extras), deps);
+  // 2026-12 (DJ round 2, F1): "more X" (preferOrchestras on a golden night) turns up to two more chairs into X where
+  // the rules allow it (refine.ts leanTowards); the presets' own preferences (nuevo, contemporary) stay weights
+  const p1 =
+    isGoldenNight(p0.options) && p0.options.preferOrchestras?.length
+      ? leanTowards(p0, p0.options.preferOrchestras, deps, extras.locked)
+      : p0;
+  // 2026-12 (DJ round 2, F10): tanda 1 starts near the arc's first slot (refine.ts softOpening)
+  const p = extras.locked?.some((t) => t.locked) ? p1 : softOpening(p1, deps);
   const q = withCortinaStarts(p, p.options.cortinaHookStart !== false, p.options.cortinaLengthSec);
   return q === p || !q.booth ? q : attachBooth(q);
 }
@@ -433,6 +448,7 @@ function composeOnce(
   extras: ComposeExtras,
   drawSeed: number,
 ): Playlist {
+  extras.onPhase?.("choosing");
   // precedence (wiring audit fix 1): defaults → era settings → DB rules → tonight's explicit request → context (unset keys only)
   const req = Object.fromEntries(
     Object.entries(partial).filter(([k, v]) => v !== undefined && k !== "explicit"),
@@ -2301,8 +2317,10 @@ function composeOnce(
       null
     );
   };
+  extras.onPhase?.("ordering");
   let closing = pickClosing();
   fitLength();
+  extras.onPhase?.("cortinas");
   // round 14 — the strict panel (docs/specs/round14-engine.md): the cortinas are re-picked under the panel's cue rules,
   // then a golden night is repaired until no rule is broken that a local edit can fix
   const recued = recue(tandas, deps, o);
@@ -2316,6 +2334,7 @@ function composeOnce(
       tandas[i] = t;
     });
   // (the panel judged 4 h nights: marathons of 5 h and more keep the round-13 composer and are reported, not repaired)
+  extras.onPhase?.("checking");
   if (isGoldenNight(o) && !lockedByIndex.size && o.hours < 5) {
     const draft: Playlist = {
       id: "draft",
@@ -3184,6 +3203,7 @@ export type Feedback =
   | "more-energetic"
   | "calmer"
   | "more-vals"
+  | "fewer-vals"
   | "more-milongas"
   | "fewer-milongas"
   | "earlier-peak"
@@ -3217,6 +3237,11 @@ export function applyFeedback(o: Partial<ComposeOptions>, fb: Feedback[]): Parti
       case "more-vals":
         out.pattern = "custom";
         out.customPattern = "TTVTTMTTV";
+        break;
+      case "fewer-vals":
+        // 2026-12 (DJ round 2): one vals tanda in every nine instead of every six; the T T x rhythm stays
+        out.pattern = "custom";
+        out.customPattern = "TTMTTVTTM";
         break;
       case "more-milongas":
         out.pattern = "custom";

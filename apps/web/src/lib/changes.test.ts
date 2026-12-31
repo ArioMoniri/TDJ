@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { autoImproveLine } from "./changes";
+import { autoImproveLine, describeOptionChanges } from "./changes";
 import { DEFAULT_SETTINGS } from "./types";
 
 describe("auto-improve (round 13)", () => {
@@ -35,5 +35,13 @@ describe("auto-improve (round 13)", () => {
       after: { score: 88, inRange: 16, scored: 18 },
     });
     expect(line).toContain("(DJ review rules)");
+  });
+});
+
+describe("option changes in plain words (DJ round 2)", () => {
+  it("names orchestras, never their ids", () => {
+    const line = describeOptionChanges({}, { preferOrchestras: ["juan-d-arienzo"] }).join(" ");
+    expect(line).toContain("D'Arienzo");
+    expect(line).not.toContain("juan-d-arienzo");
   });
 });

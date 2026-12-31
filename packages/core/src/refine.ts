@@ -1,4 +1,8 @@
 import { applyFeedback, type ComposeDeps, type ComposeExtras, compose, type Feedback } from "./compose";
+import { openingCumparsita } from "./cumparsita";
+import { applyNightEdits } from "./nightEdit";
+import { renight } from "./swap";
+import { OPENING_TOLERANCE } from "./tanda";
 import type { ComposeOptions, Playlist, Tanda } from "./types";
 
 /**
@@ -90,6 +94,7 @@ export function refineWithGuard(
   deps: ComposeDeps,
   extras: ComposeExtras = {},
   nameOf: (id: string) => string = (id) => id,
+  previous?: Playlist,
 ): GuardedRefine {
   const seed = base.seed ?? Math.floor(Math.random() * 1e9);
   const locked = extras.locked ?? [];
@@ -116,7 +121,7 @@ export function refineWithGuard(
     ]);
   for (const [ref, dropped] of steps) {
     const a = attempt(ref, dropped);
-    if (longEnough(a.playlist)) return a;
+    if (longEnough(a.playlist)) return honest(a, previous, nameOf);
   }
   const asked = [
     ...(r.only ?? []).map((id) => `only ${nameOf(id)}`),
@@ -133,4 +138,129 @@ export function refineWithGuard(
       `Could not fill ${hours} h with: ${asked.join(", ") || "these constraints"}; the set was left as it was`,
     ],
   };
+}
+
+/** 2026-12 (DJ round 2, F1): how many tandas a "more X" may turn into X on top of what the composer gave it */
+export const MORE_EXTRA_TANDAS = 2;
+/** …and the engine score it may cost: never under 85, never more than this under the composed night */
+export const MORE_SCORE_SLACK = 3;
+
+/**
+ * "more X" is a preference the composer weighs, but its rules (canon, gaps, the arc, the panel) decide most chairs, so
+ * the preference alone often moved nothing. After composing (compose() calls this on a golden night), up to MORE_EXTRA_TANDAS unlocked tanda chairs of the
+ * same rhythm are rebuilt as X where a valid X tanda exists (applyNightEdits refuses any edit that adds a fault or
+ * breaks the gap), the opening excepted, while the score stays ≥ 85 and within MORE_SCORE_SLACK.
+ */
+export function leanTowards(p: Playlist, more: string[], deps: ComposeDeps, locked: Tanda[] = []): Playlist {
+  if (!more.length || locked.some((t) => t.locked)) return p;
+  const floor = Math.max(85, (p.score?.total ?? 0) - MORE_SCORE_SLACK);
+  let cur = p;
+  for (const id of more) {
+    let added = 0;
+    const n = cur.tandas.length;
+    // chairs far from the orchestra's tandas first (the gap), the middle of the night before its edges
+    const order = cur.tandas
+      .map((t, i) => ({ t, i }))
+      .filter(({ t, i }) => i > 0 && t.orchestraId !== id && !t.locked)
+      .sort((a, b) => Math.abs(a.i - n / 2) - Math.abs(b.i - n / 2));
+    for (const { i } of order) {
+      if (added >= MORE_EXTRA_TANDAS) break;
+      if (cur.tandas[i]!.orchestraId === id) continue;
+      const out = applyNightEdits(cur, [{ op: "replace_tanda", tanda: i + 1, orchestraId: id }], deps, {
+        seed: (cur.options.seed ?? 1) + 31 + i,
+      });
+      if (!out.applied.length) continue;
+      if ((out.playlist.score?.total ?? 0) < floor) continue;
+      cur = out.playlist;
+      added++;
+    }
+  }
+  return cur;
+}
+
+/**
+ * 2026-12 (DJ round 2, F1): an ask the night did not follow is never reported as applied. Against the night the DJ
+ * saw: "more X" with no more X tandas, "fewer vals" / "more vals" (and milongas) with the count unchanged or moved the
+ * other way go to notApplied with the reason.
+ */
+function honest(
+  r: GuardedRefine,
+  previous: Playlist | undefined,
+  nameOf: (id: string) => string,
+): GuardedRefine {
+  if (!previous?.tandas?.length) return r;
+  const by = (p: Playlist, f: (t: Tanda) => boolean) => p.tandas.filter(f).length;
+  const applied: string[] = [];
+  const notApplied = [...r.notApplied];
+  const gap = r.options.orchestraRepeatGap ?? previous.options?.orchestraRepeatGap ?? 6;
+  for (const a of r.applied) {
+    const more = /^more (.+)$/.exec(a);
+    const id = more ? (r.options.preferOrchestras ?? []).find((x) => nameOf(x) === more[1]) : undefined;
+    if (id) {
+      const was = by(previous, (t) => t.orchestraId === id);
+      const now = by(r.playlist, (t) => t.orchestraId === id);
+      if (now <= was) {
+        notApplied.push(
+          `${a}: the night already plays ${nameOf(id)} ${was} time${was === 1 ? "" : "s"}, as many as the repeat gap (${gap} tandas) and the night's rules allow`,
+        );
+        continue;
+      }
+    }
+    const rh = /^(more|fewer) (vals|milongas)$/.exec(a);
+    if (rh) {
+      const rhythm = rh[2] === "vals" ? "vals" : "milonga";
+      const was = by(previous, (t) => t.rhythm === rhythm);
+      const now = by(r.playlist, (t) => t.rhythm === rhythm);
+      if (rh[1] === "more" ? now <= was : now >= was) {
+        notApplied.push(
+          `${a}: the night's pattern already holds ${was} ${rh[2]} tanda${was === 1 ? "" : "s"}`,
+        );
+        continue;
+      }
+    }
+    applied.push(a);
+  }
+  return { ...r, applied, notApplied };
+}
+
+/**
+ * 2026-12 (DJ round 2, F10) — a soft start. The opener family is chosen for who opens a night (a known first-tier
+ * family) and the panel's fame and order rules then pull its hot hit in (Di Sarli–Rufino ending on En un beso la vida
+ * at e69 in a 44 slot), so tanda 1 sat 8–15 points over the arc. After composing, while tanda 1 is more than
+ * OPENING_TOLERANCE over its target it is retuned calmer, else rebuilt calmer in the same mode (a new orchestra
+ * brings its own opening Cumparsita as the composer pairs them, its fallback recorded; applyNightEdits: the tanda rules hold
+ * and the night gains no fault); a change is kept only when the score stays ≥ 85 and no more than a point under the
+ * composed night. A post-pass, so the rest of the night is the draw it was.
+ */
+export function softOpening(p: Playlist, deps: ComposeDeps): Playlist {
+  const t = p.tandas[0];
+  if (!t || t.locked || t.energy - t.targetEnergy <= OPENING_TOLERANCE) return p;
+  const floor = Math.max(85, (p.score?.total ?? 0) - 1);
+  let best = p;
+  for (const op of [
+    { op: "retune", tanda: 1, direction: "calmer" },
+    { op: "replace_tanda", tanda: 1, direction: "calmer" },
+  ] as const) {
+    const out = applyNightEdits(best, [op], deps, { seed: (p.options.seed ?? 1) + 41 });
+    const nt = out.playlist.tandas[0];
+    if (!out.applied.length || !nt || (out.playlist.score?.total ?? 0) < floor) continue;
+    // (the same mode, so the night's vocal mix stays; another orchestra brings its own opening Cumparsita, as the
+    // composer pairs them — a night whose new opener has none keeps its tanda 1)
+    if (!!nt.vocal !== !!t.vocal) continue;
+    let np = out.playlist;
+    if (p.opening && nt.orchestraId !== t.orchestraId) {
+      const op = openingCumparsita(deps.catalog, p.options, nt, p.closing ?? null);
+      if (!op.song) continue;
+      const fbs = (np.stats.settingFallbacks ?? []).filter((f) => !f.startsWith("opening:"));
+      if (op.fallback) fbs.push(op.fallback);
+      np = renight(
+        { ...np, opening: op.song, stats: { ...np.stats, settingFallbacks: fbs.length ? fbs : undefined } },
+        np.tandas,
+      );
+      if ((np.score?.total ?? 0) < floor) continue;
+    }
+    if (nt.energy < best.tandas[0]!.energy) best = np;
+    if (nt.energy - nt.targetEnergy <= OPENING_TOLERANCE) break;
+  }
+  return best;
 }

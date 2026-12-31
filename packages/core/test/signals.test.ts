@@ -207,6 +207,8 @@ describe("asks move families, bounded and in their part of the night", () => {
   });
   it("rhythm, energy and cortina asks become soft option nudges", () => {
     expect(askOptionFeedback(parseNoteAsks("more vals", daysAgo(0)))).toContain("more-vals");
+    // (DJ round 2: "less vals" is fewer valses, not more milongas)
+    expect(askOptionFeedback(parseNoteAsks("less vals", daysAgo(0)))).toEqual(["fewer-vals"]);
     expect(askOptionFeedback(parseNoteAsks("shorter cortinas", daysAgo(0)))).toContain("shorter-cortinas");
     expect(askOptionFeedback(parseNoteAsks("calmer", daysAgo(0)))).toContain("calmer");
   });

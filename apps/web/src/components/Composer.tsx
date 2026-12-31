@@ -55,7 +55,7 @@ import {
   changedTandas,
   describeOptionChanges,
 } from "@/lib/changes";
-import { rememberComposeMs } from "@/lib/composeProgress";
+import { rememberComposeTiming, startsFrom } from "@/lib/composeProgress";
 import { djMessages } from "@/lib/djMessage";
 import { clearEdits, recordEdit, recordSnapshot, redoEdit, undoEdit } from "@/lib/editHistory";
 import { verdictText } from "@/lib/engineText";
@@ -1398,11 +1398,16 @@ export function Composer() {
           cortinaHookStart: useStore.getState().settings.cortinaHookStart !== false,
         }),
       });
-      const { autoImproved, ...p } = (await r.json()) as Playlist & {
+      const { autoImproved, composeTiming, ...p } = (await r.json()) as Playlist & {
         error?: string;
         autoImproved?: AutoImproved;
+        composeTiming?: { phases?: Record<string, number>; totalMs?: number };
       };
-      if (r.ok) rememberComposeMs(Date.now() - t0 - slow);
+      if (r.ok)
+        rememberComposeTiming(
+          Date.now() - t0 - slow,
+          startsFrom(composeTiming?.phases, composeTiming?.totalMs ?? 0),
+        );
       if (!r.ok || p.error) {
         setError(p.error ?? tx("composer.could_not_compose_this_set"));
         setErrorKey((k) => k + 1);
@@ -1775,12 +1780,16 @@ export function Composer() {
       if (settings.learn && playlist)
         updateMemory((m) => {
           let nm = rememberFeedback(m, playlist.id, j.feedback ?? [], instruction);
+          // (DJ round 2: the DJ's own words are a note — Settings → Learning "From your notes" reads its asks)
+          nm = addNote(nm, instruction, "dj");
           if (j.source === "model" && j.note) nm = addNote(nm, j.note, "assistant");
           return nm;
         });
       const changed = changedKeys(prev, next);
       replaceOptions(next, changed);
-      await run(undefined, next, changed, "refine", `“${clipWords(instruction, 48)}”`);
+      // (DJ round 2: the night the route judged — its seed — so "Applied" / "Not applied" are true of what plays)
+      const seed = typeof j.options.seed === "number" ? j.options.seed : undefined;
+      await run(seed, next, changed, "refine", `“${clipWords(instruction, 48)}”`);
     } finally {
       setBusy(false);
     }

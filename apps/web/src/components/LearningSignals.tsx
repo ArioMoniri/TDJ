@@ -20,6 +20,7 @@ const CHIP: Record<string, MsgKey> = {
   "more-energetic": "learning.chip.more_energetic",
   calmer: "learning.chip.calmer",
   "more-vals": "learning.chip.more_vals",
+  "fewer-vals": "learning.chip.fewer_vals",
   "more-milongas": "learning.chip.more_milongas",
   "fewer-milongas": "learning.chip.fewer_milongas",
   "shorter-cortinas": "learning.chip.shorter_cortinas",

@@ -1,5 +1,5 @@
 "use client";
-import { singerDisplay, tandaTone } from "@tdj/core";
+import { singerDisplay, tandaTone, tasteReasons } from "@tdj/core";
 import {
   AudioWaveform,
   Ban,
@@ -288,6 +288,7 @@ function TandaCardImpl({
       data-locked={t.locked || undefined}
       data-changed={changed || undefined}
       data-rhythm={t.rhythm}
+      data-orchestra={t.orchestraId}
       data-tanda={i + 1}
       data-pinned={t.pinned ? "dj" : undefined}
       data-bypass={t.bypass || undefined}
@@ -389,20 +390,19 @@ function TandaCardImpl({
                   </Tip>
                 )}
                 {/* 2026-12: which of the DJ's own signals moved this tanda (Tanda.taste, the factors the draw used) */}
-                {t.taste?.length ? (
+                {/* (DJ round 2: the one or two signals that pulled this family in, with names; none → no line) */}
+                {tasteReasons(t).length ? (
                   <span className="text-caption1 basis-full text-[var(--label-2)]" data-testid="tanda-why">
                     {tx("tandaCard.why_taste", {
-                      list: t.taste
+                      list: tasteReasons(t)
                         .map((f) =>
                           f.kind === "asked"
                             ? f.label
-                              ? tx(`tandaCard.taste_asked_${f.factor > 1 ? "up" : "down"}`, { name: f.label })
-                              : tx(`tandaCard.taste_asked_${f.factor > 1 ? "up" : "down"}_any`)
-                            : tx(
-                                f.kind === "rested"
-                                  ? "tandaCard.taste_rested"
-                                  : `tandaCard.taste_${f.kind}_${f.factor > 1 ? "up" : "down"}`,
-                              ),
+                              ? tx("tandaCard.taste_asked_up", { name: f.label })
+                              : tx("tandaCard.taste_asked_up_any")
+                            : f.kind === "learned"
+                              ? tx("tandaCard.taste_chosen", { name: f.label ?? t.orchestra })
+                              : tx("tandaCard.taste_floor_filled", { name: f.label ?? t.orchestra }),
                         )
                         .join(" · "),
                     })}

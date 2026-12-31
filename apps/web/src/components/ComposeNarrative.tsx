@@ -3,7 +3,13 @@ import { Disc3, LoaderCircle } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
-import { COMPOSE_STEPS, composeStep, expectedComposeMs } from "@/lib/composeProgress";
+import {
+  COMPOSE_STEPS,
+  composeStep,
+  DEFAULT_COMPOSE_MS,
+  expectedComposeMs,
+  expectedStarts,
+} from "@/lib/composeProgress";
 import { t } from "@/lib/i18n";
 import type { DotLottie } from "@/lib/lottie";
 import { DUR } from "@/lib/motion";
@@ -31,12 +37,15 @@ export function useSteps(busy: boolean) {
       return;
     }
     const t0 = Date.now();
-    const expected = expectedComposeMs();
-    setExpectedSec(Math.round(expected / 1000));
+    // (DJ round 2: this device's own median and its measured stages; no estimate before the first compose)
+    const measured = expectedComposeMs();
+    const expected = measured ?? DEFAULT_COMPOSE_MS;
+    const starts = expectedStarts();
+    setExpectedSec(measured ? Math.max(1, Math.round(measured / 1000)) : 0);
     const show = setTimeout(() => setVisible(true), SHOW_AFTER_MS);
     const tick = setInterval(() => {
       const ms = Date.now() - t0;
-      const next = { ...composeStep(ms, expected), sec: Math.floor(ms / 1000) };
+      const next = { ...composeStep(ms, expected, starts), sec: Math.floor(ms / 1000) };
       setState((s) =>
         s.step === next.step && s.sec === next.sec && Math.abs(s.share - next.share) < 0.01 ? s : next,
       );
@@ -79,7 +88,9 @@ export function ComposeProgress({ busy, onCancel }: { busy: boolean; onCancel: (
                   className="ml-2 font-normal tabular-nums text-[var(--label-2)]"
                   data-testid="compose-progress-time"
                 >
-                  {t("composeNarrative.elapsed", { sec, usual: expectedSec })}
+                  {expectedSec
+                    ? t("composeNarrative.elapsed", { sec, usual: expectedSec })
+                    : t("composeNarrative.elapsed_only", { sec })}
                 </span>
               </span>
               <ol className="text-caption1 mt-0.5 flex flex-wrap gap-x-1.5 text-[var(--label-2)]" aria-hidden>

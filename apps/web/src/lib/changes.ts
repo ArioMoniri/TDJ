@@ -1,3 +1,4 @@
+import { staticProfile } from "@tdj/core";
 import { fmtSec, lazy, plural, t as tx } from "@/lib/i18n";
 import type { ComposeContext, ComposeOptions, Playlist } from "./types";
 
@@ -113,9 +114,18 @@ const VALUE: Record<string, Record<string, string>> = {
     },
   },
 };
+const ORCH_KEYS = new Set(["preferOrchestras", "includeOrchestras", "excludeOrchestras"]);
 const fmt = (k: string, v: unknown): string => {
   if (v === undefined || v === null) return "default";
-  if (Array.isArray(v)) return v.length ? v.join(", ") : "none";
+  // (DJ round 2: "Preferred orchestras → Juan D'Arienzo", never the slug)
+  if (Array.isArray(v))
+    return v.length
+      ? v
+          .map((x) =>
+            ORCH_KEYS.has(k) ? (staticProfile(String(x))?.name ?? String(x).replace(/-/g, " ")) : x,
+          )
+          .join(", ")
+      : "none";
   if (typeof v === "boolean") return v ? "on" : "off";
   if (typeof v === "object")
     return (

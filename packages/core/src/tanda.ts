@@ -629,6 +629,21 @@ const PHASE_STYLE: Record<string, Record<string, number>> = {
     contemporary: 0.5,
   },
 };
+/** 2026-12 (DJ round 2, F10): the opening tanda sits within this many energy points of the arc's first slot */
+export const OPENING_TOLERANCE = 8;
+/**
+ * 2026-12 (DJ round 2, F6): the "Why this tanda" line — at most two of the tanda's own signals that pulled its family
+ * in (factor > 1), strongest first, one per kind. A signal that held it back (rested, skipped, replaced) is no reason
+ * it was chosen; with none the line is left out.
+ */
+export function tasteReasons(t: Pick<Tanda, "taste">): TasteFactor[] {
+  const seen = new Set<string>();
+  return (t.taste ?? [])
+    .filter((f) => f.factor > 1)
+    .sort((a, b) => b.factor - a.factor)
+    .filter((f) => !seen.has(f.kind) && !!seen.add(f.kind))
+    .slice(0, 2);
+}
 const BPM_PIVOT: Record<DanceRhythm, number> = { tango: 124, vals: 180, milonga: 112 };
 
 const meanYear = (songs: Song[]): number | null => {
@@ -1899,7 +1914,8 @@ export function buildTanda(
   const chosenKey = familyKey({ ...chosen, rhythm: slot.rhythm as Song["rhythm"] });
   const taste: TasteFactor[] = [];
   const lf = o.learned ? editFamilyFactor(o.learned, chosenKey, candidateYears(chosen)) : 1;
-  if (lf !== 1) taste.push({ kind: "learned", factor: Math.round(lf * 100) / 100 });
+  const famName = `${chosen.orchestra}${chosen.singer ? ` with ${chosen.singer}` : ""}`;
+  if (lf !== 1) taste.push({ kind: "learned", factor: Math.round(lf * 100) / 100, label: famName });
   // 2026-12 (signals.test.ts): what the DJ's notes asked for, and the sides of this family the DJ skips
   const af = o.learned?.asks
     ? askFamilyFactor(o.learned, chosenKey, candidateYears(chosen), slot.position)
@@ -1911,7 +1927,7 @@ export function buildTanda(
   const kf = o.learned?.skips ? skipFamilyFactor(o.learned, chosenKey) : 1;
   if (kf !== 1) taste.push({ kind: "skipped", factor: kf });
   const ff = o.favourites || o.learned?.praise?.length ? favOf(chosen) : 1;
-  if (ff !== 1) taste.push({ kind: "floor", factor: Math.round(ff * 100) / 100 });
+  if (ff !== 1) taste.push({ kind: "floor", factor: Math.round(ff * 100) / 100, label: famName });
   if (o.recent?.tandaKeys?.includes(`${chosen.orchestraId}|${chosen.singer ?? ""}|${slot.rhythm}`))
     taste.push({ kind: "rested", factor: 0.4 });
   const tasteNote = taste.length

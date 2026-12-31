@@ -236,7 +236,7 @@ export interface Slot {
 export interface TasteFactor {
   kind: "learned" | "floor" | "rested" | "asked" | "skipped";
   factor: number;
-  /** 2026-12: for "asked", what the DJ's note said ("more D'Arienzo") */
+  /** 2026-12: for "asked", what the DJ's note said ("more D'Arienzo"); for "learned" / "floor", the family's name */
   label?: string;
 }
 
