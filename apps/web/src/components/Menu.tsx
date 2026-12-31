@@ -27,21 +27,29 @@ export interface MenuItem {
   divider?: boolean;
 }
 
-/** The safe-area insets, read from `env()` through a probe (0 where the platform has none). */
+/**
+ * The safe-area insets, read from `env()` through a probe (0 where the platform has none). 2026-12 (design gate split
+ * 3: a 200–260 ms long task opening the Booth's More): the probe stays in the page, hidden, and is only read — adding
+ * and removing it on every open made the browser restyle the whole Booth (thousands of nodes under the app's `:has()`
+ * rules) twice per placement.
+ */
+let insetProbe: HTMLDivElement | null = null;
 function safeInsets(): Insets {
-  const probe = document.createElement("div");
-  probe.style.cssText =
-    "position:fixed;visibility:hidden;pointer-events:none;padding:var(--chrome-top,env(safe-area-inset-top,0px)) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)";
-  document.body.appendChild(probe);
-  const cs = getComputedStyle(probe);
-  const out = {
+  if (!insetProbe?.isConnected) {
+    insetProbe = document.createElement("div");
+    insetProbe.setAttribute("aria-hidden", "true");
+    insetProbe.dataset.insetProbe = "";
+    insetProbe.style.cssText =
+      "position:fixed;top:0;left:0;width:0;height:0;overflow:hidden;contain:strict;visibility:hidden;pointer-events:none;padding:var(--chrome-top,env(safe-area-inset-top,0px)) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)";
+    document.body.appendChild(insetProbe);
+  }
+  const cs = getComputedStyle(insetProbe);
+  return {
     top: Number.parseFloat(cs.paddingTop) || 0,
     right: Number.parseFloat(cs.paddingRight) || 0,
     bottom: Number.parseFloat(cs.paddingBottom) || 0,
     left: Number.parseFloat(cs.paddingLeft) || 0,
   };
-  probe.remove();
-  return out;
 }
 
 /** The phone menu rows (one inset group of `menuitem` buttons); also used by sheets that are menus of their own. */

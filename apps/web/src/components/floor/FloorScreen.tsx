@@ -2,7 +2,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { placeholderFor } from "@/lib/artwork";
-import { type FloorStage, type FloorState, floorPosition, floorRemaining, floorTimes } from "@/lib/floor";
+import {
+  type FloorStage,
+  type FloorState,
+  floorPlace,
+  floorPosition,
+  floorRemaining,
+  floorTimes,
+} from "@/lib/floor";
 import { watchFloor } from "@/lib/floorBus";
 import { floorClock, floorLyricsView, mmss } from "@/lib/floorLyrics";
 import { t } from "@/lib/i18n";
@@ -263,6 +270,7 @@ function Song({
   videoBackdrop: boolean;
 }) {
   const stages = stagesOf(s.n);
+  const place = floorPlace(s);
   const w = dancerWords(s, now);
   const who = whoOf(s.orchestra, s.singer);
   const times = floorTimes(s, now);
@@ -270,7 +278,7 @@ function Song({
     s.kind === "opening" ? t("floor.opening") : s.kind === "closing" ? t("floor.closing") : null;
   // the next tanda beside "Next: song 3 of 4" (a cortina's line already names it)
   const thenTanda =
-    s.kind === "song" && s.follows !== "cortina" && s.next
+    s.kind === "song" && place.follows !== "cortina" && s.next
       ? t("dancer.next_tanda", {
           rhythm: rhythmWord(s.next.rhythm),
           orchestra: whoOf(s.next.orchestra, null).orchestra,
@@ -319,7 +327,7 @@ function Song({
                 <TandaDots k={s.k} n={s.n} />
                 <span data-testid="floor-song-of">{t("floor.song_of", { k: s.k + 1, n: s.n })}</span>
               </div>
-              <div className="floor-strip" data-testid="floor-strip" data-stage={s.stage ?? undefined}>
+              <div className="floor-strip" data-testid="floor-strip" data-stage={place.stage ?? undefined}>
                 {stages.map((st, i) => (
                   <div
                     key={i}
@@ -332,9 +340,9 @@ function Song({
                   </div>
                 ))}
               </div>
-              {s.stage && (
+              {place.stage && (
                 <p className="floor-advice" data-testid="floor-advice">
-                  {t(STAGE_WORDS[s.stage])}
+                  {t(STAGE_WORDS[place.stage])}
                 </p>
               )}
             </section>

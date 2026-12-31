@@ -889,3 +889,27 @@ html[data-floor] body > :not(#tdj-floor) {
     font-size: clamp(16px, min(5vw, 3.4vh), 44px);
   }
 }
+
+/* 2026-12 (design gate split 3): the rhythm-tinted text over the moving backdrop — the song's title and the tanda's
+   time left — is the rhythm's tone lifted toward white, so it holds ≥ 4.5:1 at the backdrop's lightest point
+   (tango ≈ rgb(25 80 71), milonga ≈ rgb(63 55 91)) and still reads as the rhythm's colour. */
+.floor {
+  --floor-tone-text: color-mix(in srgb, var(--floor-tone) 50%, #fff);
+}
+.floor-songtitle,
+.floor-left {
+  color: var(--floor-tone-text);
+}
+/* the cortina's countdown: digits that do not jitter as they tick */
+.floor-count {
+  font-variant-numeric: tabular-nums;
+}
+/* a phone: the top line (rhythm, year, tanda of the night) at a readable size */
+@media (max-width: 599px) {
+  .floor-head {
+    font-size: 16px;
+  }
+  .floor-rhythm {
+    font-size: 1em;
+  }
+}

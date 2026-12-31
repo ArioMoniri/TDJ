@@ -1,6 +1,6 @@
 "use client";
 import { singerDisplay } from "@tdj/core";
-import { type FloorState, floorRemaining, floorTimes } from "@/lib/floor";
+import { type FloorState, floorPlace, floorRemaining, floorTimes } from "@/lib/floor";
 import { t } from "@/lib/i18n";
 import { orchestraName } from "@/lib/orchestraName";
 import { rhythmWord } from "../ui/TandaTypeBadge";
@@ -40,15 +40,16 @@ export function dancerWords(s: FloorState, now = Date.now()): DancerWords {
   const nx = s.next
     ? { rhythm: rhythmWord(s.next.rhythm), orchestra: whoOf(s.next.orchestra, null).orchestra }
     : null;
+  const { follows } = floorPlace(s);
   let next: string | null = null;
   if (s.kind === "cortina" || s.kind === "break" || s.kind === "opening")
     next = nx ? t("floor.next", nx) : null;
   else if (s.kind === "closing") next = t("dancer.next_end");
-  else if (s.follows === "song") next = t("dancer.next_song", { k: s.k + 2, n: s.n });
-  else if (s.follows === "cortina") next = nx ? t("dancer.next_cortina_then", nx) : t("dancer.next_cortina");
-  else if (s.follows === "closing") next = t("dancer.next_closing");
-  else if (s.follows === "break") next = t("dancer.next_break");
-  else if (s.follows === "end") next = t("dancer.next_end");
+  else if (follows === "song") next = t("dancer.next_song", { k: s.k + 2, n: s.n });
+  else if (follows === "cortina") next = nx ? t("dancer.next_cortina_then", nx) : t("dancer.next_cortina");
+  else if (follows === "closing") next = t("dancer.next_closing");
+  else if (follows === "break") next = t("dancer.next_break");
+  else if (follows === "end") next = t("dancer.next_end");
   const left =
     s.kind === "song" && times.tandaLeftSec !== null
       ? t("dancer.tanda_left", { t: leftLabel(times.tandaLeftSec) })

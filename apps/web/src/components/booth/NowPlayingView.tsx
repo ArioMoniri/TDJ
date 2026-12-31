@@ -27,7 +27,7 @@ import { FitText } from "@/components/ui/FitText";
 import { nowSubject } from "@/lib/booth/nowSubject";
 import { durationLabel } from "@/lib/booth/plan";
 import { useBooth } from "@/lib/booth/store";
-import { beatPhase, beatSource, type FloorState, floorOf } from "@/lib/floor";
+import { beatPhase, beatSource, type FloorState, floorOf, floorPlace } from "@/lib/floor";
 import { haptic } from "@/lib/haptics";
 import { t } from "@/lib/i18n";
 import type { Lyrics } from "@/lib/lyrics";
@@ -612,9 +612,16 @@ function DancerCard() {
           <span className="now-dancer-songof" data-testid="now-song-of">
             {w.songOf}
           </span>
-          {f.stage && <span className="now-dancer-advice">{t(STAGE_WORDS[f.stage]!)}</span>}
+          {floorPlace(f).stage && (
+            <span className="now-dancer-advice">{t(STAGE_WORDS[floorPlace(f).stage!]!)}</span>
+          )}
           {/* the join-the-floor strip as one segmented track (Apple's progress-segment look): played, now, to come */}
-          <div className="now-stages" data-testid="now-stages" data-stage={f.stage ?? undefined} aria-hidden>
+          <div
+            className="now-stages"
+            data-testid="now-stages"
+            data-stage={floorPlace(f).stage ?? undefined}
+            aria-hidden
+          >
             {stagesOf(f.n).map((st, i) => (
               <span
                 key={i}
@@ -642,7 +649,7 @@ function DancerCard() {
             {w.next}
           </li>
         )}
-        {f.kind === "song" && f.follows !== "cortina" && f.next && (
+        {f.kind === "song" && floorPlace(f).follows !== "cortina" && f.next && (
           <li data-testid="now-next-tanda">
             {t("dancer.next_tanda", {
               rhythm: rhythmWord(f.next.rhythm),

@@ -7,6 +7,8 @@ import "./fit-text.css";
 const SPEED = 28;
 /** the loop's pause at each end, ms */
 const HOLD = 2000;
+/** a cut title slides to its end and back once, then rests (a hover or focus plays it again) */
+const LOOPS = 1;
 /** a revealed label moves a little faster: it is read on purpose (hover / focus), not watched */
 const REVEAL_SPEED = 40;
 /** the reveal's pause before it moves and at the end, ms */
@@ -128,9 +130,24 @@ export function FitText({
         { transform: `translateX(${-over}px)`, offset: (HOLD + scroll + HOLD) / total },
         { transform: "translateX(0)", offset: 1 },
       ],
-      { duration: total, iterations: Number.POSITIVE_INFINITY, easing: "linear" },
+      // (2026-12, design gate split 3: nothing animates on an idle screen — a cut title slides once, then rests
+      // at its start; a hover or focus plays it again)
+      { duration: total, iterations: LOOPS, easing: "linear" },
     );
-    return () => a.cancel();
+    const b = box.current;
+    const again = () => {
+      if (a.playState === "finished") {
+        a.currentTime = 0;
+        a.play();
+      }
+    };
+    b?.addEventListener("pointerenter", again);
+    b?.addEventListener("focusin", again);
+    return () => {
+      b?.removeEventListener("pointerenter", again);
+      b?.removeEventListener("focusin", again);
+      a.cancel();
+    };
   }, [moving, over]);
 
   // the reveal: once per hover / focus (and every few seconds on a touch screen)

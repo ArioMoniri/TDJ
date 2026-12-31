@@ -4,7 +4,9 @@ import {
   beatPhase,
   beatSource,
   cleanFloor,
+  type FloorFollows,
   floorOf,
+  floorPlace,
   floorPosition,
   floorRemaining,
   floorStage,
@@ -222,5 +224,29 @@ describe("floorOf in a rehearsal (DJ round 2, F2/F20): the clip's clock, never t
     expect(floorOf(booth(2, { sources }), 1000).lengthSec).toBe(30);
     expect(floorOf(booth(3, { sources }), 1000).lengthSec).toBe(180);
     expect(floorOf(booth(2), 1000).closingAtSec).toBe(180 + 4 * 180 + 45 + 3 * 180);
+  });
+});
+
+describe("floorPlace: the place in the tanda from k and n alone", () => {
+  const at = (k: number, n: number, follows: FloorFollows | null) =>
+    floorPlace({ kind: "song", k, n, follows });
+  it("the last song is followed by the cortina, never 'song n+1 of n', whatever was sent", () => {
+    expect(at(2, 3, "song")).toEqual({ stage: "last", follows: "cortina" });
+    expect(at(3, 4, null)).toEqual({ stage: "last", follows: "cortina" });
+  });
+  it("the last song before La Cumparsita, a break or the end keeps that", () => {
+    expect(at(2, 3, "closing").follows).toBe("closing");
+    expect(at(2, 3, "break").follows).toBe("break");
+    expect(at(3, 4, "end").follows).toBe("end");
+  });
+  it("an earlier song is followed by the next song, the stage from k and n (a stale sent stage is ignored)", () => {
+    expect(at(1, 4, "cortina")).toEqual({ stage: "start", follows: "song" });
+    expect(at(0, 3, "song")).toEqual({ stage: "invite", follows: "song" });
+  });
+  it("outside a song: no stage, what was sent", () => {
+    expect(floorPlace({ kind: "cortina", k: -1, n: 0, follows: "song" })).toEqual({
+      stage: null,
+      follows: "song",
+    });
   });
 });

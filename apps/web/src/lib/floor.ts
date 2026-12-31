@@ -103,6 +103,26 @@ export function floorStage(k: number, n: number): FloorStage | null {
   return "fine";
 }
 
+/**
+ * 2026-12 (design gate: song 3 of 3 read "Next: song 4 of 3" beside a strip saying "Last" and the advice "A good
+ * time to start dancing") — the place in the tanda as the screens draw it, derived from `k` and `n` alone, never from
+ * a stage or a "follows" sent alongside them: the stage of song k of n, and what follows (the last song of a tanda is
+ * followed by the cortina unless La Cumparsita, a break or the night's end comes).
+ */
+export function floorPlace(s: Pick<FloorState, "kind" | "k" | "n" | "follows">): {
+  stage: FloorStage | null;
+  follows: FloorFollows | null;
+} {
+  if (s.kind !== "song" || s.n <= 0 || s.k < 0) return { stage: null, follows: s.follows };
+  const last = s.k >= s.n - 1;
+  const follows: FloorFollows | null = last
+    ? s.follows === "closing" || s.follows === "break" || s.follows === "end"
+      ? s.follows
+      : "cortina"
+    : "song";
+  return { stage: floorStage(s.k, s.n), follows };
+}
+
 type Item = {
   kind: "track" | "cortina" | "closing" | "break";
   id?: string;
