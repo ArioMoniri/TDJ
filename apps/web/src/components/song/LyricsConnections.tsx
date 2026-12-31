@@ -1,42 +1,82 @@
 "use client";
 import { MicVocal } from "lucide-react";
 import { useState } from "react";
-import { KEYCHAIN_KEY } from "@/lib/app/target";
+import { fingerprint, lastTest, recordTest, useLastTests, verdictOf } from "@/lib/connections/lastTest";
+import { outcomeMessage, type TestOutcome, testLyricsKey } from "@/lib/connections/testConnection";
 import { t } from "@/lib/i18n";
-import { saveLyricsKey, useLyricsSources } from "@/lib/lyricsSources";
-import { Group, SwitchRow, Tile } from "../Form";
+import { useLyricsSources } from "@/lib/lyricsSources";
+import { PasteField } from "../Connections";
+import { ActionRow, Group, SwitchRow, Tile } from "../Form";
 import { KeyLink } from "../ui/KeyLink";
 
-/** apps: the Keychain holds the key (lib/lyricsSources.ts → saveLyricsKey); never written to the page's storage */
-const APP = process.env.NEXT_PUBLIC_TDJ_TARGET === "app";
-
-function KeyInput({ provider }: { provider: "musixmatch" | "genius" }) {
-  const cur = useLyricsSources((s) => s[provider]);
-  const set = useLyricsSources((s) => s.set);
-  const [draft, setDraft] = useState<string | null>(null);
-  const saved = APP && cur.key === KEYCHAIN_KEY;
-  const commit = () => {
-    if (draft === null) return;
-    const v = draft.trim();
-    setDraft(null);
-    if (v || cur.key) void saveLyricsKey(provider, v).catch(() => {});
+/**
+ * 2026-12 (DJ round 2, F5): a lyrics key gets the same field as the YouTube and AI keys (components/Connections.tsx
+ * → PasteField: dots, the eye, "ends in …", Save, the Keychain in the apps) and its own "Test connection", whose
+ * answer is the key's status (lib/connections/lastTest.ts) and a step in the Connection log.
+ */
+function KeyField({ provider, source }: { provider: "musixmatch" | "genius"; source: string }) {
+  const key = useLyricsSources((s) => s[provider].key);
+  useLastTests();
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<TestOutcome | null>(null);
+  const id = `lyrics:${provider}`;
+  const fp = fingerprint(key);
+  const last = key ? lastTest(id, fp) : null;
+  const shown: Pick<TestOutcome, "ok" | "code" | "status"> | null = result ?? last;
+  const verdict = key ? verdictOf(last?.code) : null;
+  const run = async () => {
+    setBusy(true);
+    setResult(null);
+    try {
+      const o = await testLyricsKey(provider, useLyricsSources.getState()[provider].key, (...a) =>
+        fetch(...a),
+      );
+      setResult(o);
+      if (key) recordTest(id, fp, o);
+    } finally {
+      setBusy(false);
+    }
   };
+  const m = shown ? outcomeMessage("lrclib", { ...shown, ok: shown.ok, code: shown.code }, source) : null;
   return (
-    <input
-      id={`lyrics-key-${provider}`}
-      type="password"
-      autoComplete="off"
-      spellCheck={false}
-      className="min-h-11 min-w-0 flex-1 bg-transparent text-right focus-ring"
-      value={APP ? (draft ?? "") : cur.key}
-      placeholder={saved ? t("settings.saved_in_your_keychain") : t("song.lyrics_key_placeholder")}
-      onChange={(e) =>
-        APP ? setDraft(e.target.value) : set({ [provider]: { ...cur, key: e.target.value.trim() } })
-      }
-      onBlur={APP ? commit : undefined}
-      onKeyDown={APP ? (e) => e.key === "Enter" && commit() : undefined}
-      data-testid={`lyrics-key-${provider}`}
-    />
+    <>
+      <div className="cell" data-testid={`lyrics-key-${provider}`}>
+        <div className="min-w-0 flex-1">
+          <PasteField
+            guideId={`lyrics-${provider}`}
+            kind="lyrics_key"
+            name={t("song.lyrics_key", { source })}
+            secret
+            lyrics={provider}
+          />
+        </div>
+      </div>
+      {key && (
+        <div className="cell" data-testid={`lyrics-key-status-${provider}`} data-state={verdict ?? undefined}>
+          <span className="text-footnote min-w-0 flex-1 text-[var(--label-2)]">
+            {t(`guide.state.${verdict ?? "untested"}`)}
+          </span>
+        </div>
+      )}
+      <ActionRow
+        label={t("guide.test")}
+        onClick={() => void run()}
+        busy={busy}
+        disabled={!key}
+        id={`lyrics-test-${provider}`}
+      />
+      {m && (
+        <p
+          role="status"
+          aria-live="polite"
+          className={`cell text-footnote ${shown?.ok ? "text-[var(--system-green)]" : "text-[var(--destructive)]"}`}
+          data-testid={`lyrics-test-result-${provider}`}
+          data-code={shown?.code}
+        >
+          {shown?.ok ? t("guide.state.connected") : t(m.key, m.vars)}
+        </p>
+      )}
+    </>
   );
 }
 
@@ -73,10 +113,7 @@ export function LyricsConnections() {
         />
         {mx.on && (
           <>
-            <label className="cell" htmlFor="lyrics-key-musixmatch">
-              <span className="min-w-0 flex-[0_1_45%]">{t("song.lyrics_key", { source: "Musixmatch" })}</span>
-              <KeyInput provider="musixmatch" />
-            </label>
+            <KeyField provider="musixmatch" source="Musixmatch" />
             <KeyLink
               url={LYRICS_KEY_PAGE.musixmatch}
               label={t("song.lyrics_key_get", { source: "Musixmatch" })}
@@ -93,10 +130,7 @@ export function LyricsConnections() {
         />
         {gn.on && (
           <>
-            <label className="cell" htmlFor="lyrics-key-genius">
-              <span className="min-w-0 flex-[0_1_45%]">{t("song.lyrics_key", { source: "Genius" })}</span>
-              <KeyInput provider="genius" />
-            </label>
+            <KeyField provider="genius" source="Genius" />
             <KeyLink
               url={LYRICS_KEY_PAGE.genius}
               label={t("song.lyrics_key_get", { source: "Genius" })}

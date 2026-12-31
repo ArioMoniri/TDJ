@@ -1,11 +1,12 @@
 import type { MsgKey } from "@/lib/i18n/en";
 import type { Invoke } from "./byo";
+import { logConn } from "./connLog";
 import type { TestId } from "./guides";
 
 /**
  * 2026-12 — "Test connection" for every guided setup (lib/connections/guides.ts): one real, minimal request to the
  * service itself, and its answer said in plain words: what is wrong and which step fixes it. The request goes from
- * this device straight to the provider (a key or a token never passes a TDJ server, and nothing here is logged); a
+ * this device straight to the provider (a key or a token never passes a TDJ server); a
  * sign-in the server keeps is asked of the server's own status route.
  *
  * `mapResponse` is pure (testConnection.test.ts pins every answer); `runTest` only fetches.
@@ -209,8 +210,35 @@ const direct = (token: string, init: RequestInit = {}): RequestInit => ({
   headers: { ...(init.headers as Record<string, string> | undefined), authorization: `Bearer ${token}` },
 });
 
-/** Runs one test. Never throws: a network failure is the `offline` outcome. */
+/** where each test asks, for the Connection log (no key, no token: connLog redacts any query value too) */
+const LOG_TARGET: Partial<Record<TestId, string>> = {
+  ...TEST_URL,
+  ai: "/api/ai/review",
+  sync: "/api/sync",
+  musicbrainz: "/api/resolve",
+};
+/** the Connection log's service name of a test (Google's sign-in, Drive and YouTube's key share "google"/"youtube") */
+const LOG_SERVICE: Partial<Record<TestId, string>> = { google_drive: "google" };
+
+/**
+ * Runs one test and writes its step in the Connection log (lib/connections/connLog.ts, redacted, this device only).
+ * Never throws: a network failure is the `offline` outcome.
+ */
 export async function runTest(test: TestId, d: TestDeps): Promise<TestOutcome> {
+  const o = await runTestOnly(test, d);
+  logConn({
+    service: LOG_SERVICE[test] ?? test,
+    step: "test connection",
+    target: LOG_TARGET[test],
+    status: o.status,
+    ok: o.ok,
+    layer: o.code === "offline" ? "network" : o.status !== undefined ? "provider" : "app",
+    detail: o.ok ? (o.variant ? `ok (${o.variant})` : "ok") : o.code,
+  });
+  return o;
+}
+
+async function runTestOnly(test: TestId, d: TestDeps): Promise<TestOutcome> {
   switch (test) {
     case "spotify": {
       const token = d.spotifyToken?.() ?? null;
@@ -300,4 +328,47 @@ export async function runTest(test: TestId, d: TestDeps): Promise<TestOutcome> {
       return mapResponse(test, r.status, r.body);
     }
   }
+}
+
+/* ---------- the lyrics keys (Settings → Connections → Lyrics) ---------- */
+
+/** The answer of POST /api/lyrics (lib/api/lyrics.ts) to the test search → what to tell the DJ. */
+export function mapLyrics(status: number, body: string): TestOutcome {
+  if (status === 0) return fail("offline");
+  if (status >= 500) return fail("down", status);
+  const state = json(body).state;
+  // "none": the key works, the test song simply has no match there
+  if (status === 200 && (state === "ok" || state === "none")) return { ok: true, code: "ok", status };
+  if (state === "key") return fail("invalid_key", status);
+  if (state === "error") return fail("offline", status);
+  return fail("unknown", status);
+}
+
+/**
+ * "Test connection" of a lyrics key: one search for a well-known tango with the DJ's key, as a real search makes it
+ * (the key travels with that one request only; in the apps the native side puts the Keychain's key in). Logged in
+ * the Connection log as "lyrics". Never throws.
+ */
+export async function testLyricsKey(
+  provider: "musixmatch" | "genius",
+  key: string,
+  f: typeof fetch,
+): Promise<TestOutcome> {
+  if (!key) return fail("no_key");
+  const r = await ask(f, "/api/lyrics", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ provider, key, title: "La Cumparsita", artist: "Juan D'Arienzo" }),
+  });
+  const o = mapLyrics(r.status, r.body);
+  logConn({
+    service: "lyrics",
+    step: `test connection (${provider})`,
+    target: "/api/lyrics",
+    status: o.status,
+    ok: o.ok,
+    layer: o.code === "offline" ? "network" : "provider",
+    detail: o.ok ? "ok" : o.code,
+  });
+  return o;
 }

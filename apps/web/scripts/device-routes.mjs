@@ -8,6 +8,7 @@ import { join } from "node:path";
 /** URL path → route folder under src/app/api */
 export const DEVICE_ROUTES = {
   "/api/ai/review": "ai/review",
+  "/api/ai/quota": "ai/quota",
   "/api/ai/refine": "ai/refine",
   "/api/ai/swap": "ai/swap",
   "/api/ai/insert": "ai/insert",

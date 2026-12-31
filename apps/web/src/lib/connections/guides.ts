@@ -47,7 +47,9 @@ export type FieldKind =
   | "ai_key"
   | "dropbox_app_key"
   | "google_client_id"
-  | "sync_code";
+  | "sync_code"
+  /** 2026-12: a Musixmatch / Genius key (Settings → Connections → Lyrics), the same field as the guides' */
+  | "lyrics_key";
 export interface GuideField {
   kind: FieldKind;
   label: Txt;
@@ -848,18 +850,35 @@ export function planFor(service: ServiceId, c: PlanContext): Plan {
 
 /* ---------- the list: one row, one status, one button ---------- */
 
-export type RowState = "connected" | "needs_setup" | "optional" | "checking" | "soon";
+export type RowState =
+  | "connected"
+  | "rejected"
+  | "unreachable"
+  | "untested"
+  | "needs_setup"
+  | "optional"
+  | "checking"
+  | "soon";
 export interface RowFacts {
   /** signed in, a key saved, sync on: it works now */
   connected: boolean;
   /** still asking the server what it has */
   checking?: boolean;
+  /** what the last "Test connection" said, for what is in use now (lib/connections/lastTest.ts) */
+  test?: "connected" | "rejected" | "unreachable" | "untested";
+  /** it rests on a key the DJ pasted: never tested reads "Not tested", not "Connected" */
+  keyed?: boolean;
 }
 /** Spotify is what a night is played and exported with: without it the row asks for setup; the rest are optional. */
 export function rowState(service: ServiceId, f: RowFacts): RowState {
   if (service === "deezer" || service === "musicbrainz" || service === "lrclib") return "connected";
   if (service === "apple_music") return "soon";
-  if (f.connected) return "connected";
+  if (f.connected) {
+    // 2026-12 (DJ round 2): the status is the last test's answer, never "Connected" over a rejected key
+    if (f.test === "rejected" || f.test === "unreachable") return f.test;
+    if (f.keyed && (!f.test || f.test === "untested")) return "untested";
+    return "connected";
+  }
   if (f.checking) return "checking";
   return service === "spotify" ? "needs_setup" : "optional";
 }

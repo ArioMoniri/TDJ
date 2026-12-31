@@ -59,15 +59,16 @@ function CopyButton({ value, label }: { value: string; label: string }) {
 }
 
 /** "Show details": the on-device Connection log of one service, with Copy log */
-export function ConnLogPanel({ service, id }: { service: string; id?: string }) {
+export function ConnLogPanel({ service, id }: { service: string | readonly string[]; id?: string }) {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a list of names is compared by its names
   useEffect(() => {
     const read = () => setText(formatConnLog(readConnLog(), service));
     read();
     window.addEventListener(CONN_LOG_EVENT, read);
     return () => window.removeEventListener(CONN_LOG_EVENT, read);
-  }, [service]);
+  }, [String(service)]);
   return (
     <div className="err-log" id={id}>
       <button
