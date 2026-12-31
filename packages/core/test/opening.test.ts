@@ -34,6 +34,8 @@ import { composeOnce, WARM_TIMEOUT, warm } from "./composeOnce";
 
 let deps: ReturnType<typeof loadCatalog>;
 const SEEDS = Array.from({ length: 12 }, (_, i) => i + 1);
+/** seeds a fresh profile's Compose may draw (13, 15, 30, 31, 32, 34 missed before DJ round 3) */
+const UI_SEEDS = [13, 15, 30, 31, 32, 34, 101, 777, 4242, 31337, 123456, 987654];
 const classic = (seed: number) => composeOnce({ hours: 4, seed }, deps);
 const soft = (seed: number) => composeOnce({ hours: 4, seed, openingStyle: "soft" }, deps);
 const strip = (p: Playlist) => ({ tandas: p.tandas, opening: p.opening, closing: p.closing, score: p.score });
@@ -91,8 +93,42 @@ describe("the opening (options.openingStyle)", () => {
         expect(tandaKey(t)).toBe(tandaKey(c.tandas[0]!));
       }
     }
-    // feasible on most of the golden set (the two misses fall back visibly)
-    expect(applied).toBeGreaterThanOrEqual(9);
+    // DJ round 3 (N1): feasible on the golden set (a miss falls back visibly)
+    expect(applied).toBeGreaterThanOrEqual(11);
+  });
+
+  it("DJ round 3 (N1): Soft works on the app's default settings (a fresh profile, any seed)", () => {
+    // apps/web DEFAULT_OPTS: what an untouched Compose sends
+    const ui = {
+      hours: 4,
+      eras: ["golden"],
+      pattern: "classic",
+      tandaShape: "rise-settle",
+      arc: "classic-two-peaks",
+      cortinaStyle: "family",
+      cortinaCultures: ["global"],
+      cortinaTrend: "mixed",
+      cortinaLengthSec: 45,
+      closeWithCumparsita: true,
+      floorMood: "balanced",
+      tangoTandaSize: 4,
+      valsTandaSize: 3,
+      milongaTandaSize: 3,
+      orchestraRepeatGap: 6,
+      maxYearSpread: 4,
+    } as const;
+    let applied = 0;
+    const misses: string[] = [];
+    for (const seed of UI_SEEDS) {
+      const s = composeOnce({ ...ui, seed, openingStyle: "soft" } as never, deps);
+      const t = s.tandas[0]!;
+      if (t.softOpening) {
+        applied++;
+        expect(Math.abs(t.energy - SOFT_OPENING_TARGET), `seed ${seed} e${t.energy}`).toBeLessThanOrEqual(4);
+        expect(s.score.total, `seed ${seed}`).toBeGreaterThanOrEqual(85);
+      } else misses.push(`${seed}: ${notApplied(s)}`);
+    }
+    expect(applied, misses.join("; ")).toBeGreaterThanOrEqual(UI_SEEDS.length - 1);
   });
 
   it("Soft relaxes the opener chair only: the rest of the night, the panel and the score hold", () => {

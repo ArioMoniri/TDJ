@@ -935,7 +935,7 @@ function RecentRow({ s }: { s: HistorySnapshot }) {
           <span className="min-w-0 flex-1">
             <FitText text={s.title} />
             <FitText
-              text={`${ago(s.createdAt)} · ${s.score}`}
+              text={tx("sidebar.recent_meta", { when: ago(s.createdAt), score: s.score })}
               className="text-caption1 text-[var(--label-2)]"
             />
           </span>

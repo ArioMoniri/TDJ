@@ -140,6 +140,99 @@ export function refineWithGuard(
   };
 }
 
+/**
+ * How many tandas of the night are orchestra `id`'s (any rhythm). DJ round 3 (N3): the one count the refine note,
+ * the review and the sidebar use, so "more D'Arienzo" never reads "2 times", "twice" and 3 tandas at once.
+ */
+export function orchestraTandaCount(p: Pick<Playlist, "tandas">, id: string): number {
+  return p.tandas.filter((t) => t.orchestraId === id).length;
+}
+
+/**
+ * DJ round 3 (N3/N4): the refine guard on the request the client composes itself (its memory, favourites, name,
+ * auto-improve), so a note costs one compose and "Applied" / "Not applied" are judged on the very night that plays.
+ * `request` is the compose request with the refinement already in it; the guard relaxes it as refineWithGuard does
+ * (an "only" pool becomes a preference, then the new exclusions are dropped) and, when nothing fills the hours,
+ * composes `fallback` (the request before the note) and says why. `finish` runs on the kept night (auto-improve).
+ */
+export function refineOnRequest(
+  request: Partial<ComposeOptions>,
+  r: Refinement,
+  deps: ComposeDeps,
+  extras: ComposeExtras = {},
+  nameOf: (id: string) => string = (id) => id,
+  previous?: Playlist,
+  opts: { fallback?: Partial<ComposeOptions>; finish?: (p: Playlist) => Playlist } = {},
+): GuardedRefine & { fellBack?: boolean } {
+  const locked = extras.locked ?? [];
+  const finish = opts.finish ?? ((p: Playlist) => p);
+  const hours = request.hours ?? 4;
+  const longEnough = (p: Playlist) => p.stats.durationSec >= 0.9 * hours * 3600;
+  const only = uniq(r.only ?? []);
+  const no = uniq(r.no ?? []);
+  const steps: Array<[Refinement, Partial<ComposeOptions>, string[]]> = [[r, request, []]];
+  if (only.length) {
+    const ref = { ...r, only: undefined, more: uniq([...(r.more ?? []), ...only]) };
+    steps.push([
+      ref,
+      {
+        ...request,
+        includeOrchestras: without(request.includeOrchestras, only),
+        preferOrchestras: uniq([...(request.preferOrchestras ?? []), ...only]),
+      },
+      [
+        `only ${only.map(nameOf).join(", ")}: could not fill ${hours} h with that pool, kept as a preference instead`,
+      ],
+    ]);
+  }
+  if (no.length) {
+    const ref = { ...r, only: undefined, no: undefined, more: uniq([...(r.more ?? []), ...only]) };
+    steps.push([
+      ref,
+      {
+        ...request,
+        includeOrchestras: without(request.includeOrchestras, only),
+        excludeOrchestras: without(request.excludeOrchestras, no),
+        preferOrchestras: only.length
+          ? uniq([...(request.preferOrchestras ?? []), ...only])
+          : request.preferOrchestras,
+      },
+      [`no ${no.map(nameOf).join(", ")}: could not fill ${hours} h without them`],
+    ]);
+  }
+  for (const [ref, options, dropped] of steps) {
+    const playlist = compose(options, deps, extras);
+    if (!longEnough(playlist)) continue;
+    const labels = refineOptions({}, ref, locked, nameOf);
+    return honest(
+      {
+        options,
+        playlist: finish(playlist),
+        applied: labels.applied,
+        notApplied: [...labels.notApplied, ...dropped],
+      },
+      previous,
+      nameOf,
+    );
+  }
+  const asked = [
+    ...only.map((id) => `only ${nameOf(id)}`),
+    ...no.map((id) => `no ${nameOf(id)}`),
+    ...(r.more ?? []).map((id) => `more ${nameOf(id)}`),
+    ...(r.feedback ?? []).map((f) => f.replace(/-/g, " ")),
+  ];
+  const options = opts.fallback ?? request;
+  return {
+    options,
+    playlist: finish(compose(options, deps, extras)),
+    applied: [],
+    notApplied: [
+      `Could not fill ${hours} h with: ${asked.join(", ") || "these constraints"}; the set was left as it was`,
+    ],
+    fellBack: true,
+  };
+}
+
 /** 2026-12 (DJ round 2, F1): how many tandas a "more X" may turn into X on top of what the composer gave it */
 export const MORE_EXTRA_TANDAS = 2;
 /** …and the engine score it may cost: never under 85, never more than this under the composed night */
@@ -202,7 +295,7 @@ function honest(
       ],
     };
   }
-  const by = (p: Playlist, f: (t: Tanda) => boolean) => p.tandas.filter(f).length;
+  const by = (p: Pick<Playlist, "tandas">, f: (t: Tanda) => boolean) => p.tandas.filter(f).length;
   const applied: string[] = [];
   const notApplied = [...r.notApplied];
   // 2026-12: a soft opening the night could not give says why (opening.ts), never "Applied"
@@ -214,11 +307,12 @@ function honest(
     const more = /^more (.+)$/.exec(a);
     const id = more ? (r.options.preferOrchestras ?? []).find((x) => nameOf(x) === more[1]) : undefined;
     if (id) {
-      const was = by(previous, (t) => t.orchestraId === id);
-      const now = by(r.playlist, (t) => t.orchestraId === id);
+      const was = orchestraTandaCount(previous, id);
+      const now = orchestraTandaCount(r.playlist, id);
       if (now <= was) {
+        // DJ round 3 (N3): the count is the night's own (the one the DJ sees, in tandas, as the sidebar counts)
         notApplied.push(
-          `${a}: the night already plays ${nameOf(id)} ${was} time${was === 1 ? "" : "s"}, as many as the repeat gap (${gap} tandas) and the night's rules allow`,
+          `${a}: the night already plays ${nameOf(id)} in ${now} tanda${now === 1 ? "" : "s"}, as many as the repeat gap (${gap} tandas) and the night's rules allow`,
         );
         continue;
       }

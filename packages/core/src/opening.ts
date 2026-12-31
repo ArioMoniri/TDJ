@@ -7,7 +7,9 @@
  * - "soft": a gentle first tanda near SOFT_OPENING_TARGET. Only the opener chair's fame / order / canon-family
  *   constraints relax (a well-known-enough first-tier orchestra, mean fame ≥ SOFT_MIN_FAME, energy ≤ SOFT_MAX_MEAN);
  *   the rhythm, size, year-spread, repeat-gap, title and vocal rules hold, the rest of the night is untouched, and the
- *   opening Cumparsita is matched to the new first tanda. When no such tanda exists the classic opener plays and
+ *   opening Cumparsita is matched to the new first tanda. DJ round 3 (N1): when the DJ fixed no years, the opener
+ *   may come from any sub-era the night already plays (a golden night opens on golden-early Fresedo–Ray as well as on
+ *   golden-peak), so Soft applies on the app's default settings. When no such tanda exists the classic opener plays and
  *   `stats.settingFallbacks` says why ("opening: …").
  */
 import type { Catalog } from "./catalog";
@@ -79,9 +81,12 @@ export function softOpenerCandidates(p: Playlist, cat: Catalog): SoftPick[] {
   );
   const spread = o.maxYearSpread ?? 4;
   const need = t0.songs.length;
+  // the night's era window: when the DJ fixed no years, the opener's sub-era may be any the night already plays
+  // (a golden night opens on golden-early Fresedo as well as golden-peak), not only the classic opener's own
+  const eras = new Set([t0.era, ...(o.yearRange ? [] : p.tandas.map((t) => t.era))]);
   const groups = new Map<string, Song[]>();
   for (const s of cat.songs) {
-    if (s.rhythm !== "tango" || !s.year || s.yearApprox || s.era !== t0.era) continue;
+    if (s.rhythm !== "tango" || !s.year || s.yearApprox || !eras.has(s.era)) continue;
     if (o.yearRange && (s.year < o.yearRange[0] || s.year > o.yearRange[1])) continue;
     if (!OPENERS[s.orchestraId] || NEVER_OPEN.has(s.orchestraId) || s.orchestraId === "osvaldo-pugliese")
       continue;
@@ -189,6 +194,7 @@ export function applySoftOpening(p: Playlist, cat: Catalog): Playlist {
             orchestraId: s0.orchestraId,
             singer: s0.vocal ? (s0.singer ?? null) : null,
             vocal: !!s0.vocal,
+            era: s0.era,
             style: cat.profile(s0.orchestraId)?.style ?? t0.style,
             taste: undefined,
             heat: undefined,

@@ -86,6 +86,18 @@ describe("djMessage: every core fallback in the DJ's words", () => {
     expect(out).not.toMatch(ENGINE_WORDS);
     expect(out).toMatch(/tanda 16/i);
   });
+  it('DJ round 3 (N3): the D\'Arienzo split note names his two tandas, never a count ("twice")', () => {
+    const raw =
+      "darienzoFamily: D'Arienzo plays twice: his early tanda (tanda 4) keeps to 1936–1937 and his peak tanda (tanda 17) to 1938–1939, so the two do not sound alike";
+    const m = djMessage(raw);
+    expect(m).toBe(
+      "D'Arienzo's early tanda (tanda 4) keeps to 1936–1937 and his peak tanda (tanda 17) to 1938–1939, so the two do not sound alike.",
+    );
+    expect(djMessage(raw.replace(/^darienzoFamily: /, ""))).toBe(m);
+    setLocale("tr");
+    expect(djMessage(raw)).not.toMatch(/twice|plays/);
+    setLocale("en");
+  });
   it("lists each note once", () => {
     expect(
       djMessages(["opening: no La Cumparsita to open with", "opening: no La Cumparsita to open with"]),

@@ -95,7 +95,9 @@ export function successionText(
   const warn = s.verdict === "warn" || (!!s.warning && s.verdict !== "good");
   const head = warn
     ? s.warning
-      ? tx(WARN[s.warning])
+      ? lead === "leads"
+        ? tx("succession.leads_warn", { warning: tx(WARN[s.warning]), name })
+        : tx(WARN[s.warning])
       : tx(lead === "follows" ? "succession.follows_poorly" : "succession.leads_poorly", { name })
     : s.verdict === "good"
       ? tx(lead === "follows" ? "succession.follows_well" : "succession.leads_well", { name })
@@ -115,7 +117,10 @@ export function tandaSuccessionView(
   return null;
 }
 
-/** "energy level (the plan lifts 2)", "energy up 4", "energy down 3 (the plan holds it)" */
+/**
+ * "energy up 4", "energy up 1, as planned", "energy down 2, 4 below the plan" — the step and how it sits against the
+ * plan in one clause (DJ round 3, N6: "energy down 2 (the plan lifts 2)" read as a contradiction)
+ */
 export function energyWords(step: number, plan: number): string {
   const s = Math.round(step);
   const base =
@@ -125,9 +130,10 @@ export function energyWords(step: number, plan: number): string {
         ? tx("succession.part.energy_down", { n: -s })
         : tx("succession.part.energy_level");
   if (!Number.isFinite(plan) || !Math.round(plan)) return base;
-  const p = Math.round(plan);
-  return tx("succession.part.energy_with_plan", {
+  const off = s - Math.round(plan);
+  if (Math.abs(off) <= 1) return tx("succession.part.energy_as_planned", { base });
+  return tx(off > 0 ? "succession.part.energy_above_plan" : "succession.part.energy_below_plan", {
     base,
-    plan: p > 0 ? tx("succession.part.plan_lifts", { n: p }) : tx("succession.part.plan_eases", { n: -p }),
+    n: Math.abs(off),
   });
 }

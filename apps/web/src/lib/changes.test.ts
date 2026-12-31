@@ -44,4 +44,18 @@ describe("option changes in plain words (DJ round 2)", () => {
     expect(line).toContain("D'Arienzo");
     expect(line).not.toContain("juan-d-arienzo");
   });
+  it("DJ round 3 (N3): a new rhythm cycle in words, never the letter code", () => {
+    const line = describeOptionChanges(
+      { pattern: "classic" },
+      { pattern: "custom", customPattern: "TTMTTVTTM" },
+    ).join(" ");
+    expect(line).toBe("Rhythm cycle: fewer valses, more milongas");
+    expect(line).not.toMatch(/TTM|custom/);
+    expect(
+      describeOptionChanges(
+        { pattern: "custom", customPattern: "TTVTTM" },
+        { pattern: "custom", customPattern: "TTTVTTTM" },
+      ).join(" "),
+    ).toBe("Rhythm cycle: more tangos, fewer valses, fewer milongas");
+  });
 });

@@ -9,6 +9,7 @@ import {
   type Playlist,
   parseNoteAsks,
   type Refinement,
+  refineOptions,
   refineWithGuard,
   summarizeMemory,
   type Tanda,
@@ -161,8 +162,23 @@ export async function POST(req: Request) {
   const overrides = body.overrides && typeof body.overrides === "object" ? body.overrides : undefined;
   const live = getCatalogFor(overrides);
   const deps = { catalog: live.catalog, cortinas: live.cortinas, contextModel: live.contextModel };
+  /**
+   * DJ round 3 (N3/N4): `deferCompose` — the app composes the note's night itself (/api/compose with `refine`), so
+   * the guard and the "Applied" / "Not applied" lines are judged there, on the night that plays, in one compose.
+   * Here only the options are read; the note is the parser's, and the client replaces it with the compose's.
+   */
+  const defer = body.deferCompose === true;
   /** apply + compose once with the length guard: a refine never turns 4 h into 53 min and calls it "Applied" */
   const guarded = (r: Refinement) => {
+    if (defer) {
+      const res = refineOptions(base, r, locked, nameOf);
+      const { overrides: _o, ...options } = res.options;
+      return {
+        ...res,
+        options: { ...options, seed: base.seed ?? Math.floor(Math.random() * 1e9) },
+        refinement: r,
+      };
+    }
     const g = refineWithGuard(
       { ...base, overrides: overrides ? { ...overrides, contextFactors: undefined } : base.overrides },
       r,
@@ -269,6 +285,14 @@ export async function POST(req: Request) {
       applied: g.applied,
       notApplied: missed,
       source: "keywords",
+      ...(defer
+        ? {
+            refine: {
+              refinement: (g as { refinement?: Refinement }).refinement,
+              missed: notApplied.map((f) => `"${f}" (${why})`),
+            },
+          }
+        : {}),
     });
   };
 
@@ -341,6 +365,7 @@ Before you answer, plan silently: check the DJ's rules above, what you remember 
       applied: g.applied,
       notApplied: g.notApplied,
       source: "model",
+      ...(defer ? { refine: { refinement: (g as { refinement?: Refinement }).refinement, modelNote } } : {}),
     });
   } catch (e) {
     if (e instanceof RelayNeeded) return relayResponse(e);
