@@ -533,6 +533,7 @@ export function SetColumn({
                     k={g.items.slice(0, k).filter((x) => plan.items[x.i]!.kind === "track").length + 1}
                     current={i === planIndex}
                     played={started && i < planIndex}
+                    rehearsalSkip={g.tanda === 0 && openingWithoutClip(plan.items, sources, rehearsal)}
                     locked={locked}
                     source={sources[i] ?? "missing"}
                     rehearsal={rehearsal}
@@ -626,6 +627,7 @@ const Row = memo(function Row({
   k,
   current,
   played,
+  rehearsalSkip,
   source,
   rehearsal,
   busy,
@@ -643,6 +645,8 @@ const Row = memo(function Row({
   k: number;
   current: boolean;
   played: boolean;
+  /** 2026-12: in Rehearsal the opening with no clip is passed over — the row says so (dimmed, like a played row) */
+  rehearsalSkip?: boolean;
   /** the running or a played tanda (the per-row Swap stays open ahead of the playhead, 2026-11) */
   locked: boolean;
   source: string;
@@ -695,7 +699,8 @@ const Row = memo(function Row({
   return (
     // biome-ignore lint/a11y/useKeyWithClickEvents: the row's own button is the keyboard control; the row widens its target
     <li
-      className={`booth-row ${current ? "booth-row-on" : ""} ${played ? "booth-played" : ""}`}
+      className={`booth-row ${current ? "booth-row-on" : ""} ${played || rehearsalSkip ? "booth-played" : ""}`}
+      data-rehearsal-skip={rehearsalSkip || undefined}
       // 2026-11: the whole row takes the tap (the number, the artwork, the length), not only the title: on an iPhone
       // the title column is a narrow strip and taps beside it did nothing
       onClick={(e) => {
@@ -752,12 +757,15 @@ const Row = memo(function Row({
       >
         <span className="booth-row-title block">
           {/* 2026-11: a cut title slides to show the rest on hover / focus (ui/FitText.tsx) */}
-          <FitText text={`${it.title}${it.birthday ? tx("booth.setColumn.birthday") : ""}`} />
+          <FitText
+            text={`${it.title}${it.birthday ? tx("booth.setColumn.birthday") : ""}`}
+            touchCycle={false}
+          />
         </span>
         <span className="booth-row-sub text-footnote block text-[var(--label-2)]">
           {/* 2026-12: one line where the column has the room for it (booth.css), and like the title above it a cut
               line slides to its end on hover / focus (ui/FitText.tsx) — never a silent cut */}
-          <FitText text={subText}>
+          <FitText text={subText} touchCycle={false}>
             {subHead}
             {/* 2026-11: where the cortina starts (its chorus, so the floor knows it at once) */}
             {it.kind === "cortina" && (

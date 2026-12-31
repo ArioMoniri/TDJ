@@ -129,10 +129,10 @@ test.describe("desktop 1440", () => {
     await openBooth(page, { controls: true });
     // 6: the opening without a clip is noted; Start says it once; Up next and the next tanda in one style
     await expect(page.getByTestId("booth-opening-note")).toHaveText(
-      "Rehearsal: the opening plays on the night (no clip)",
+      "Opening — plays on the night (skipped in the rehearsal: no 30 s clip)",
     );
     await page.getByTestId("booth-start").click();
-    await expect(page.getByTestId("toast")).toContainText("the opening plays on the night");
+    await expect(page.getByTestId("toast")).toContainText("plays on the night");
     await expect.poll(async () => (await snap(page)).state, { timeout: 20000 }).toBe("playing");
     await expect(page.getByTestId("booth-next").locator(".text-caption1").first()).toHaveText(
       /^Tanda \d+ of \d+ · [A-Z]/,

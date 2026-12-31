@@ -49,6 +49,7 @@ export function FitText({
   mode = "reveal",
   className = "",
   testId,
+  touchCycle = true,
 }: {
   /** the text as drawn (defaults to `text`) */
   children?: ReactNode;
@@ -59,6 +60,9 @@ export function FitText({
   mode?: "reveal" | "loop";
   className?: string;
   testId?: string;
+  /** 2026-12 (DJ test, iPad: queue rows caught mid-slide read "arlos Di Sarli · 1940"): false keeps a dense list's
+   * cut labels on their ellipsis on a touch screen (a tap or focus still reveals them) */
+  touchCycle?: boolean;
 }) {
   const box = useRef<HTMLSpanElement>(null);
   const inner = useRef<HTMLSpanElement>(null);
@@ -158,7 +162,7 @@ export function FitText({
     host.addEventListener("focusout", end);
     // a touch screen has no hover: a cut label shows its end now and then, while it is on screen
     let timer: ReturnType<typeof setInterval> | null = null;
-    if (touch)
+    if (touch && touchCycle)
       timer = setInterval(
         () => {
           if (document.visibilityState === "visible" && b.getClientRects().length > 0) play();
@@ -173,7 +177,7 @@ export function FitText({
       if (timer) clearInterval(timer);
       end();
     };
-  }, [mode, canMove, touch]);
+  }, [mode, canMove, touch, touchCycle]);
 
   // still and cut: the short label, when there is one (the whole text stays the accessible name)
   const useShort = !!short && cut && still && short !== text;

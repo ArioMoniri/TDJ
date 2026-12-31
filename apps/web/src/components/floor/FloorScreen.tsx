@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import { placeholderFor } from "@/lib/artwork";
 import { type FloorStage, type FloorState, floorPosition, floorRemaining, floorTimes } from "@/lib/floor";
 import { watchFloor } from "@/lib/floorBus";
-import { floorClock, floorLyricsView } from "@/lib/floorLyrics";
+import { floorClock, floorLyricsView, mmss } from "@/lib/floorLyrics";
 import { t } from "@/lib/i18n";
 import { type Lyrics, loadLyrics } from "@/lib/lyrics";
 import { artColors, backdropTint } from "@/lib/nowPlaying";
@@ -53,12 +53,15 @@ export function FloorScreen({
   room,
   takeover = false,
   extras: extrasProp,
+  videoBackdrop = false,
 }: {
   room?: { server: string; code: string } | null;
   /** the page is the Floor screen (/screen): the app's own chrome leaves it */
   takeover?: boolean;
   /** show the lyrics or the video (default: this device's choice) */
   extras?: boolean;
+  /** opt-in (`/screen?video=backdrop`): the matched recording's video, muted and dimmed, behind everything */
+  videoBackdrop?: boolean;
 }) {
   const [s, setS] = useState<FloorState | null>(null);
   const [now, setNow] = useState(() => Date.now());
@@ -113,6 +116,8 @@ export function FloorScreen({
     const rgb = songId ? artColors.peek(songId) : null;
     return rgb ? backdropTint(rgb, true) : `hsl(${placeholderFor(orchestra).hue} 55% 32%)`;
   }, [songId, orchestra]);
+  // where the song stands in its tanda (0 → 1): the backdrop warms as the tanda goes on (a static value per song)
+  const pos = s && s.n > 0 && s.k >= 0 ? (s.k + 1) / s.n : 0;
   const tree = (
     <div
       id={takeover ? "tdj-floor" : undefined}
@@ -121,9 +126,16 @@ export function FloorScreen({
       data-kind={s?.kind ?? "waiting"}
       data-rhythm={tone}
       data-idle={idle || undefined}
-      style={art ? ({ "--floor-art": art } as React.CSSProperties) : undefined}
+      style={{ ...(art ? { "--floor-art": art } : {}), "--floor-pos": pos } as React.CSSProperties}
     >
-      <div className="floor-glow" aria-hidden />
+      <div className="floor-aura" aria-hidden>
+        <i className="floor-aura-art" />
+        <i className="floor-aura-tone" />
+        <i className="floor-aura-leak" />
+      </div>
+      {videoBackdrop && s && (s.kind === "song" || s.kind === "opening" || s.kind === "closing") && (
+        <VideoBackdrop s={s} />
+      )}
       <main className="floor-drift">
         {!s || s.kind === "idle" ? (
           <Waiting room={room} connected={!!s} />
@@ -132,7 +144,7 @@ export function FloorScreen({
         ) : s.kind === "break" ? (
           <Center s={s} now={now} title={t("floor.break")} />
         ) : (
-          <Song s={s} now={now} extras={extras} />
+          <Song s={s} now={now} extras={extras} videoBackdrop={videoBackdrop} />
         )}
       </main>
     </div>
@@ -161,6 +173,15 @@ function Waiting({ room, connected }: { room?: { code: string } | null; connecte
             ? t("floor.connecting_room", { code: room.code })
             : t("floor.connecting")}
       </p>
+      {/* gate 2026-12-30: no night on this device and no room: say what to do, with the one way there */}
+      {!room && (
+        <>
+          <p className="floor-sub floor-empty-hint">{t("floor.empty_hint")}</p>
+          <a href="/booth" className="floor-empty-action" data-testid="floor-open-booth">
+            {t("floor.open_booth")}
+          </a>
+        </>
+      )}
     </div>
   );
 }
@@ -194,7 +215,10 @@ function Center({ s, now, title }: { s: FloorState; now: number; title: string }
 function Cortina({ s, now }: { s: FloorState; now: number }) {
   const left = floorRemaining(s, now);
   return (
-    <div className="floor-center" data-testid="floor-cortina">
+    <div className="floor-center floor-cortina" data-testid="floor-cortina">
+      <p className="floor-cortina-big" aria-hidden>
+        {mmss(left)}
+      </p>
       <p className="floor-title" data-testid="floor-cortina-title">
         {t("dancer.cortina_clear")}
       </p>
@@ -212,7 +236,32 @@ function Cortina({ s, now }: { s: FloorState; now: number }) {
   );
 }
 
-function Song({ s, now, extras }: { s: FloorState; now: number; extras: boolean }) {
+/** the orchestra's name, word by word: each rises into place once as the song changes (kinetic, transform/opacity) */
+function Kinetic({ text }: { text: string }) {
+  const words = text.split(/\s+/).filter(Boolean);
+  return (
+    <>
+      {words.map((w, i) => (
+        <span key={i} className="floor-word" style={{ "--i": i } as React.CSSProperties}>
+          {w}
+          {i < words.length - 1 ? " " : ""}
+        </span>
+      ))}
+    </>
+  );
+}
+
+function Song({
+  s,
+  now,
+  extras,
+  videoBackdrop,
+}: {
+  s: FloorState;
+  now: number;
+  extras: boolean;
+  videoBackdrop: boolean;
+}) {
   const stages = stagesOf(s.n);
   const w = dancerWords(s, now);
   const who = whoOf(s.orchestra, s.singer);
@@ -245,7 +294,7 @@ function Song({ s, now, extras }: { s: FloorState; now: number; extras: boolean 
         )}
       </header>
       <div className="floor-body">
-        <div className="floor-who">
+        <div className="floor-who" key={s.songId ?? s.title}>
           {special && (
             <p
               className="floor-eyebrow"
@@ -258,7 +307,7 @@ function Song({ s, now, extras }: { s: FloorState; now: number; extras: boolean 
             {s.title}
           </p>
           <h1 className="floor-orchestra" lang="es" data-testid="floor-orchestra">
-            {who.orchestra}
+            <Kinetic text={who.orchestra} />
           </h1>
           <p className="floor-singer" lang="es" data-testid="floor-singer">
             {who.singer || t("floor.instrumental")}
@@ -291,7 +340,7 @@ function Song({ s, now, extras }: { s: FloorState; now: number; extras: boolean 
             </section>
           )}
         </div>
-        {extras && <Extras s={s} now={now} />}
+        {extras && <Extras s={s} now={now} noVideo={videoBackdrop} />}
       </div>
       <footer className="floor-foot" data-testid="floor-foot">
         <div className="floor-foot-next">
@@ -343,7 +392,7 @@ function SongClock({ s, now }: { s: FloorState; now: number }) {
  * now, bright, between the one gone (faint) and the next (dim), following the playing second; plain: a calm block, a
  * stanza at a time through the song; none: nothing at all. Or the matched video, muted.
  */
-function Extras({ s, now }: { s: FloorState; now: number }) {
+function Extras({ s, now, noVideo = false }: { s: FloorState; now: number; noVideo?: boolean }) {
   const [lyrics, setLyrics] = useState<Lyrics | null>(null);
   const video = useMemo(() => (s.songId ? (loadMatches()[s.songId] ?? null) : null), [s.songId]);
   const sRef = useRef(s);
@@ -373,7 +422,7 @@ function Extras({ s, now }: { s: FloorState; now: number }) {
     },
     [],
   );
-  if (video && s.songId)
+  if (video && s.songId && !noVideo)
     return (
       <div className="floor-video" data-testid="floor-video">
         <SyncedVideo songId={s.songId} videoId={video} position={position} />
@@ -410,6 +459,26 @@ function Extras({ s, now }: { s: FloorState; now: number }) {
           {v.next}
         </p>
       )}
+    </div>
+  );
+}
+
+/** the opt-in video backdrop: the matched video, muted, dimmed under a scrim; Battery saver shows none */
+function VideoBackdrop({ s }: { s: FloorState }) {
+  const video = useMemo(() => (s.songId ? (loadMatches()[s.songId] ?? null) : null), [s.songId]);
+  const sRef = useRef(s);
+  sRef.current = s;
+  const position = useMemo(
+    () => () => {
+      const x = sRef.current;
+      return { sec: floorPosition(x) + x.srcStartSec, playing: x.playing };
+    },
+    [],
+  );
+  if (!video || !s.songId) return null;
+  return (
+    <div className="floor-videobg" data-testid="floor-video-backdrop" aria-hidden>
+      <SyncedVideo songId={s.songId} videoId={video} position={position} />
     </div>
   );
 }

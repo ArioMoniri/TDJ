@@ -338,6 +338,7 @@ export const en = {
   "booth.controlStrip.hold_after_this_song": "Hold after this song",
   "booth.controlStrip.hold_after_this_song_it_finishes":
     "Hold after this song: it finishes, the next one waits for Play (h)",
+  "booth.controlStrip.volume_short": "Volume",
   "booth.controlStrip.master_volume": "Master volume",
   "booth.controlStrip.mix": "Mix",
   "booth.controlStrip.mix_levels_and_fades": "Mix: levels and fades",
@@ -546,7 +547,7 @@ export const en = {
   "booth.nextCard.the_rehearsal_has_no_30_s":
     "The rehearsal has no 30 s clip of this song: it is passed over (on the night it plays in full).",
   "booth.nextCard.then_the_cortina_which": "then the cortina {artist} – {title}, which{p1}{p2}",
-  "booth.nextCard.opening_on_the_night": "the opening — plays on the night (no 30 s clip to rehearse)",
+  "booth.nextCard.opening_on_the_night": "the opening, skipped in the rehearsal — plays on the night",
   "booth.nextCard.up_next": "Up next",
   "booth.nextCard.what_the_room_hears_after_this": "What the room hears after this song",
   "booth.nightBar.a_timed_break_after_the_song": "A timed break after the song playing; Play ends it early",
@@ -1092,6 +1093,24 @@ export const en = {
   "booth.sources.preview.no_clip_of_the_spotify_recording": "No clip of the Spotify recording for this item",
   "booth.sources.preview.no_preview_available_right_now": "No preview available right now",
   "booth.sources.preview.preview_request_failed": "Preview request failed ({status})",
+  "booth.sources.spotify.plays_on_device_fades": "Spotify plays the night on {name}. Fades use its volume.",
+  "booth.sources.spotify.how_to_fix": "How to fix",
+  "booth.fadesHelp.title": "Fades on Spotify",
+  "booth.fadesHelp.intro":
+    "T-DJ fades a song by stepping the playing device's volume. {name} doesn't allow that, so each song and cortina stops at its planned second. Timing and order are unaffected.",
+  "booth.fadesHelp.this_device": "This device",
+  "booth.fadesHelp.options": "Ways to get fades",
+  "booth.fadesHelp.in_tdj_title": "Play in T-DJ itself",
+  "booth.fadesHelp.in_tdj_body":
+    "Open T-DJ in Chrome, Edge or Firefox on a computer: it becomes its own Spotify player and fades smoothly. Not possible in the Mac app or on iPhone and iPad, whose web view lacks Widevine, which Spotify needs.",
+  "booth.fadesHelp.device_title": "Pick a device that allows volume",
+  "booth.fadesHelp.device_body":
+    "The Spotify app on a Mac or PC and most speakers let T-DJ set the volume. Spotify on iPhone and iPad doesn't.",
+  "booth.fadesHelp.change_device": "Change Device",
+  "booth.fadesHelp.crossfade_title": "Spotify's Crossfade (last resort)",
+  "booth.fadesHelp.crossfade_body":
+    "In the Spotify app: Settings › Playback › Crossfade. It only blends when Spotify moves on by itself, so T-DJ's cortina cuts stay cuts, and it also blends songs inside a tanda. Keep it at 2–4 s, or leave it off.",
+  "booth.fadesHelp.footer": "Fades come back as soon as the night plays on a device that allows its volume.",
   "booth.sources.spotify.change_device": "Change",
   "booth.sources.spotify.could_not_connect_to_spotify": "Could not connect to Spotify",
   "booth.sources.spotify.could_not_load_the_spotify_player": "Could not load the Spotify player",
@@ -1111,7 +1130,7 @@ export const en = {
   "booth.sources.spotify.not_logged_in_with_spotify": "Not logged in with Spotify.",
   "booth.sources.spotify.open_spotify": "Open Spotify",
   "booth.sources.spotify.plays_on_device":
-    "Spotify plays the night on {name}. Start, pause, next and timing work; fades don't.",
+    "Spotify plays the night on {name}. It doesn't let T-DJ set its volume, so songs stop at their planned second instead of fading.",
   "booth.sources.spotify.reconnect_spotify_to_play_full_songs":
     "Reconnect Spotify to play full songs (the login lacks the playback permission).",
   "booth.sources.spotify.spotify_answered": "Spotify answered {status}",
@@ -1381,6 +1400,7 @@ export const en = {
     "How smoothly the songs of this tanda follow each other: tempo, loudness, key, brightness and energy, from the analysed previews. Tap for each transition.",
   "cohesionBadge.no_analysed_audio_on_one_side": "no analysed audio on one side",
   "cohesionBadge.unknown": "unknown",
+  "composeNarrative.elapsed": "{sec} s · usually about {usual} s",
   "composeNarrative.cancel": "Cancel",
   "composeNarrative.composing": "Composing…",
   "composeNarrative.composing_the_night": "Composing the night",
@@ -1489,6 +1509,7 @@ export const en = {
   "composer.family": "Family",
   "composer.family_one_artist_or_genre_family":
     "Family: one artist or genre family all night, each cortina about 8 energy points under the tanda that follows.",
+  "composer.featured_its_own_length": "a DJ's own night, longer than the 4 h default",
   "composer.featured_night": "Featured night",
   "composer.find_songs": "Find songs",
   "composer.flat": "Flat",
@@ -4356,7 +4377,7 @@ export const en = {
   "tandaCard.taste_skipped_down": "you skip this one",
   "tandaCard.tanda_2": "Tanda {p1}",
   "tandaCard.tanda_actions": "Tanda {p1} actions",
-  "tandaCard.target": "target {targetEnergy}",
+  "tandaCard.target": "energy · the arc asks {targetEnergy}",
   "tandaCard.the_arc_s_target_energy_for": "The arc's target energy for this slot",
   "tandaCard.the_cortina_after_this_tanda_open":
     "The cortina after this tanda: tap to hear it from its chorus",
@@ -4397,7 +4418,7 @@ export const en = {
   "tandaInspector.show_in_set": "Show in set",
   "tandaInspector.tanda": "Tanda {p1}",
   "tandaInspector.tanda_of": "Tanda {p1} of {length} · {rhythm}",
-  "tandaInspector.target": "· target {p1}",
+  "tandaInspector.target": "· the arc asks {p1}",
   "tandaInspector.tracks": "Tracks",
   "tandaInspector.voice": "Voice",
   "tandaInspector.years": "Years",
@@ -4420,6 +4441,9 @@ export const en = {
   "tandaRules.singer_led_cantor_sides": "Singer-led (cantor sides)",
   "tandaRules.singer_led_the_singer_starts_and":
     "Singer-led: the singer starts and leads. Rhythm-led: the orchestra starts, the singer comes in later",
+  "tandaRules.summary_default": "All on (default)",
+  "tandaRules.summary_changed_one": "1 changed",
+  "tandaRules.summary_changed": "{n} changed",
   "tandaRules.tanda_rules": "Tanda rules",
   "tandaRules.tandas": " tandas",
   "tandaRules.tandas_before_the_same_one_returns":
@@ -5732,6 +5756,8 @@ export const en = {
   "floor.waiting_title": "The milonga begins soon",
   "floor.waiting_sub": "This screen follows the DJ's Booth.",
   "floor.connecting": "Waiting for the Booth…",
+  "floor.empty_hint": "Start a night in the Booth on this device and this screen shows it to the floor.",
+  "floor.open_booth": "Open the Booth",
   "floor.connecting_room": "Following room {code}…",
   "floor.break": "A short break",
   "floor.closing": "The last song of the night",
@@ -6247,7 +6273,7 @@ export const en = {
   "booth.qa.end_rehearsal_times":
     "Rehearsal times: every song counts as its 30 s clip. On the real night the change uses the songs' full lengths.",
   "booth.qa.end_at_preview": "Preview",
-  "booth.qa.opening_rehearsal": "Rehearsal: the opening plays on the night (no clip)",
+  "booth.qa.opening_rehearsal": "Opening — plays on the night (skipped in the rehearsal: no 30 s clip)",
   "booth.fade.cancel_short": "Cancel · {sec} s",
   "adapt.none": "No better tanda for the next slots — keeping the plan",
   // QA 2026-11: the Booth's fix pass

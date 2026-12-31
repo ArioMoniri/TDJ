@@ -93,7 +93,7 @@ function finderWindow(dark, appIconUri) {
   return `<div style="position:relative;width:${W}px;border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,${dark ? 0.6 : 0.18}),0 22px 50px rgba(0,0,0,.35);background:${bar}">
     <div style="height:28px;display:flex;align-items:center;position:relative">
       <div style="display:flex;gap:8px;margin-left:12px">${["#FF5F57", "#FEBC2E", "#28C840"].map((c) => `<span style="width:12px;height:12px;border-radius:50%;background:${c};display:block"></span>`).join("")}</div>
-      <div style="position:absolute;left:0;right:0;text-align:center;font:600 13px Inter,-apple-system,sans-serif;color:${titleColor}">TDJ</div>
+      <div style="position:absolute;left:0;right:0;text-align:center;font:600 13px Inter,-apple-system,sans-serif;color:${titleColor}">${conf.productName ?? "T-DJ"}</div>
     </div>
     <div style="position:relative;width:${W}px;height:${H}px">
       <img src="data:image/png;base64,${readFileSync(join(here, "background@2x.png")).toString("base64")}" width="${W}" height="${H}" style="display:block">

@@ -505,6 +505,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "booth.controlStrip.hold_after_this_song": "Bu şarkıdan sonra beklet",
   "booth.controlStrip.hold_after_this_song_it_finishes":
     "Bu şarkıdan sonra beklet: şarkı biter, sıradaki Çal'ı bekler (h)",
+  "booth.controlStrip.volume_short": "Ses",
   "booth.controlStrip.master_volume": "Ana ses",
   "booth.controlStrip.mix": "Miks",
   "booth.controlStrip.mix_levels_and_fades": "Miks: seviyeler ve geçişler",
@@ -700,7 +701,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
     "Her şarkının eşitlendiği seviye; böylece salonda ses hiç sıçramaz.",
   "booth.mix.tight": "Sıkı",
   "booth.music_folder": "Müzik klasörü",
-  "booth.nextCard.decoding": " · çözülüyor…",
+  "booth.nextCard.decoding": " · hazırlanıyor…",
   "booth.nextCard.end_of_the_night": "Gecenin sonu",
   "booth.nextCard.holds_before_this_tanda_birthday_vals": "bu tandadan önce bekler (doğum günü valsi)",
   "booth.nextCard.next": "Sıradaki",
@@ -710,7 +711,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "booth.nextCard.the_rehearsal_has_no_30_s":
     "Provada bu şarkının 30 sn'lik klibi yok: atlanıyor (gece tam olarak çalar).",
   "booth.nextCard.then_the_cortina_which": "ardından kortina {artist} – {title}{p1}{p2}",
-  "booth.nextCard.opening_on_the_night": "açılış — gecede çalar (prova için 30 sn'lik klip yok)",
+  "booth.nextCard.opening_on_the_night": "açılış, provada atlanır — gecede çalar",
   "booth.nextCard.up_next": "Sırada",
   "booth.nextCard.what_the_room_hears_after_this": "Bu şarkıdan sonra salonun duyacağı",
   "booth.nightBar.a_timed_break_after_the_song": "Çalan şarkıdan sonra süreli bir ara; Çal onu erken bitirir",
@@ -780,8 +781,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "booth.media.cortina": "Kortina · tanda {tanda}/{tandas}",
   "booth.media.opening": "Açılış · {rhythm}",
   "booth.media.tanda": "Tanda {tanda}/{tandas} · {rhythm} · şarkı {k}/{n}",
-  "booth.nowCard.not_rehearsable_no_clip_of_the":
-    "{length} parça prova edilemiyor: Spotify kaydının klibi yok",
+  "booth.nowCard.not_rehearsable_no_clip_of_the": "{length} şarkı prova edilemiyor: Spotify'da klibi yok",
   "booth.nowCard.nothing_to_play_this_song_from": "Bu şarkıyı çalacak kaynak yok: atlandı",
   "booth.nowCard.now_playing": "Şimdi çalıyor",
   "booth.nowCard.of": "{p1}/{length}",
@@ -1259,6 +1259,25 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "booth.sources.preview.no_clip_of_the_spotify_recording": "Bu parça için Spotify kaydının klibi yok",
   "booth.sources.preview.no_preview_available_right_now": "Şu anda önizleme yok",
   "booth.sources.preview.preview_request_failed": "Önizleme isteği başarısız oldu ({status})",
+  "booth.sources.spotify.plays_on_device_fades":
+    "Gece Spotify ile {name} üzerinde çalıyor. Kısmalar cihazın sesiyle yapılır.",
+  "booth.sources.spotify.how_to_fix": "Nasıl düzeltilir",
+  "booth.fadesHelp.title": "Spotify'da kısmalar",
+  "booth.fadesHelp.intro":
+    "T-DJ bir şarkıyı çalan cihazın sesini adım adım düşürerek kısar. {name} buna izin vermiyor; her şarkı ve kortina planlanan saniyede durur. Zamanlama ve sıra etkilenmez.",
+  "booth.fadesHelp.this_device": "Bu cihaz",
+  "booth.fadesHelp.options": "Kısmaları geri getirmenin yolları",
+  "booth.fadesHelp.in_tdj_title": "T-DJ'in kendisinde çal",
+  "booth.fadesHelp.in_tdj_body":
+    "T-DJ'i bir bilgisayarda Chrome, Edge veya Firefox ile açın: kendi Spotify çalarına dönüşür ve yumuşak kısar. Mac uygulamasında, iPhone ve iPad'de olmaz; web görünümlerinde Spotify'ın gerektirdiği Widevine yok.",
+  "booth.fadesHelp.device_title": "Sese izin veren bir cihaz seçin",
+  "booth.fadesHelp.device_body":
+    "Mac veya PC'deki Spotify uygulaması ve çoğu hoparlör T-DJ'in sesi ayarlamasına izin verir. iPhone ve iPad'deki Spotify vermez.",
+  "booth.fadesHelp.change_device": "Cihazı Değiştir",
+  "booth.fadesHelp.crossfade_title": "Spotify'ın Crossfade'i (son çare)",
+  "booth.fadesHelp.crossfade_body":
+    "Spotify uygulamasında: Ayarlar › Oynatma › Crossfade. Yalnızca Spotify kendiliğinden sonrakine geçtiğinde karıştırır; T-DJ'in kortina kesmeleri kesme olarak kalır ve tanda içindeki şarkılar da birbirine karışır. 2–4 sn'de tutun ya da kapalı bırakın.",
+  "booth.fadesHelp.footer": "Gece sesine izin veren bir cihazda çalınca kısmalar hemen geri gelir.",
   "booth.sources.spotify.change_device": "Değiştir",
   "booth.sources.spotify.could_not_connect_to_spotify": "Spotify'a bağlanılamadı",
   "booth.sources.spotify.could_not_load_the_spotify_player": "Spotify oynatıcısı yüklenemedi",
@@ -1277,7 +1296,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "booth.sources.spotify.not_logged_in_with_spotify": "Spotify ile giriş yapılmadı.",
   "booth.sources.spotify.open_spotify": "Spotify'ı aç",
   "booth.sources.spotify.plays_on_device":
-    "Gece Spotify ile {name} üzerinde çalıyor. Başlatma, duraklatma, sonraki ve zamanlama çalışır; kısmalar çalışmaz.",
+    "Gece Spotify ile {name} üzerinde çalıyor. Bu cihaz T-DJ'in sesini ayarlamasına izin vermiyor; şarkılar kısılmak yerine planlanan saniyede durur.",
   "booth.sources.spotify.reconnect_spotify_to_play_full_songs":
     "Tam şarkıları çalmak için Spotify'ı yeniden bağlayın (girişte çalma izni yok).",
   "booth.sources.spotify.spotify_answered": "Spotify {status} yanıtını verdi",
@@ -1552,6 +1571,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
     "Bu tandanın şarkılarının birbirini ne kadar yumuşak izlediği: analiz edilmiş önizlemelerden tempo, ses yüksekliği, ton, parlaklık ve enerji. Her geçiş için dokunun.",
   "cohesionBadge.no_analysed_audio_on_one_side": "bir tarafta analiz edilmiş ses yok",
   "cohesionBadge.unknown": "bilinmiyor",
+  "composeNarrative.elapsed": "{sec} sn · genelde yaklaşık {usual} sn",
   "composeNarrative.cancel": "Vazgeç",
   "composeNarrative.composing": "Oluşturuluyor…",
   "composeNarrative.composing_the_night": "Gece oluşturuluyor",
@@ -1661,6 +1681,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "composer.family": "Aile",
   "composer.family_one_artist_or_genre_family":
     "Aile: bütün gece tek bir sanatçı ya da tür ailesi; her kortina ardından gelen tandanın yaklaşık 8 enerji puanı altında.",
+  "composer.featured_its_own_length": "bir DJ'in kendi gecesi, 4 saatlik varsayılandan uzun",
   "composer.featured_night": "Öne çıkan gece",
   "composer.find_songs": "Şarkı bul",
   "composer.flat": "Düz",
@@ -4567,7 +4588,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "tandaCard.taste_skipped_down": "bunu sık geçiyorsun",
   "tandaCard.tanda_2": "{p1}. tanda",
   "tandaCard.tanda_actions": "{p1}. tanda işlemleri",
-  "tandaCard.target": "hedef {targetEnergy}",
+  "tandaCard.target": "enerji · eğri {targetEnergy} istiyor",
   "tandaCard.the_arc_s_target_energy_for": "Eğrinin bu yer için hedef enerjisi",
   "tandaCard.the_cortina_after_this_tanda_open":
     "Bu tandadan sonraki kortina: nakaratından dinlemek için dokunun",
@@ -4608,7 +4629,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "tandaInspector.show_in_set": "Sette göster",
   "tandaInspector.tanda": "{p1}. tanda",
   "tandaInspector.tanda_of": "Tanda {p1}/{length} · {rhythm}",
-  "tandaInspector.target": "· hedef {p1}",
+  "tandaInspector.target": "· eğri {p1} istiyor",
   "tandaInspector.tracks": "Parçalar",
   "tandaInspector.voice": "Ses",
   "tandaInspector.years": "Yıllar",
@@ -4632,6 +4653,9 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "tandaRules.singer_led_cantor_sides": "Şarkıcı öncelikli (cantor kayıtlar)",
   "tandaRules.singer_led_the_singer_starts_and":
     "Şarkıcı öncelikli: şarkıcı başlar ve yönetir. Ritim öncelikli: orkestra başlar, şarkıcı sonra girer",
+  "tandaRules.summary_default": "Hepsi açık (varsayılan)",
+  "tandaRules.summary_changed_one": "1 değişti",
+  "tandaRules.summary_changed": "{n} değişti",
   "tandaRules.tanda_rules": "Tanda kuralları",
   "tandaRules.tandas": " tanda",
   "tandaRules.tandas_before_the_same_one_returns":
@@ -5950,6 +5974,8 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "floor.waiting_title": "Milonga birazdan başlıyor",
   "floor.waiting_sub": "Bu ekran DJ'in Kabin'ini izler.",
   "floor.connecting": "Kabin bekleniyor…",
+  "floor.empty_hint": "Bu cihazda Kabin'de bir gece başlatın; bu ekran onu piste gösterir.",
+  "floor.open_booth": "Kabin'i aç",
   "floor.connecting_room": "{code} odası izleniyor…",
   "floor.break": "Kısa bir ara",
   "floor.closing": "Gecenin son şarkısı",
@@ -6463,7 +6489,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "booth.qa.end_rehearsal_times":
     "Prova süreleri: her şarkı 30 sn'lik klibiyle sayılır. Asıl gecede değişiklik şarkıların tam uzunluklarıyla yapılır.",
   "booth.qa.end_at_preview": "Önizle",
-  "booth.qa.opening_rehearsal": "Prova: açılış gecede çalar (klip yok)",
+  "booth.qa.opening_rehearsal": "Açılış — gecede çalar (provada atlanır: 30 sn'lik klip yok)",
   "booth.fade.cancel_short": "İptal · {sec} sn",
   "adapt.none": "Sıradaki yerler için daha iyi bir tanda yok — plan aynen kalıyor",
   // QA 2026-11: the Booth's fix pass

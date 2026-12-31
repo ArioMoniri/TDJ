@@ -9,7 +9,9 @@
  * - mid-night a single tap on the seek bar does not seek, a confirmed one does — with one `PUT /me/player/seek`
  *   (never a new play), the bar staying where it was released (never back to 0 or the old second);
  * - a reload while Spotify plays re-attaches ("Continue: … is playing on iPad"), no new play;
- * - Fade / Crossfade are disabled on Connect with the reason; ROOM ticks one device, no browser output;
+ * - Fade / Crossfade are disabled on a Connect device without volume control, with the reason and "How to fix";
+ *   2026-12: on one that allows its volume, Fade ramps it down in steps (≤ 4 requests a second) and restores it;
+ * - ROOM ticks one device, no browser output;
  * - Compose's and the Booth's totals match.
  */
 import { type BrowserContextOptions, devices, expect, type Page, test } from "@playwright/test";
@@ -395,15 +397,51 @@ test.describe("iPad + Spotify Connect (the DJ-user review)", () => {
     await ctx.close();
   });
 
-  test("Fade and Crossfade are disabled on Connect with the reason; Stop stops at once (no fade promised)", async ({
+  test("2026-12: a Connect device that allows its volume fades: Fade ramps it down in steps, ≤ 4 a second, then restores it", async ({
     browser,
   }) => {
     const ctx = await browser.newContext(IPAD_L);
     const page = await ctx.newPage();
-    const sp = connectMock();
+    const sp = connectMock({ volume: 80 });
     await sp.install(page);
     await openBooth(page);
     await start(page);
+    await expect(page.getByTestId("booth-banners")).toContainText("Fades use its volume");
+    await page.getByTestId("booth-controls-toggle").click();
+    const fade = page.getByTestId("booth-controls").getByTestId("ctl-fade");
+    await expect(fade).toBeEnabled();
+    const from = sp.log.length;
+    await hold(page, fade);
+    await expect
+      .poll(() => sp.volumes().includes(80) && sp.volumes().some((v) => v < 40), { timeout: 20000 })
+      .toBe(true);
+    await expect.poll(() => sp.volumes().at(-1), { timeout: 20000 }).toBe(80);
+    const vols = sp.log.slice(from).filter((x) => x.method === "PUT" && x.path === "/me/player/volume");
+    const ts = vols.map((x) => x.at);
+    const perSec = Math.max(...ts.map((t) => ts.filter((u) => u >= t && u < t + 1000).length));
+    expect(perSec).toBeLessThanOrEqual(4);
+    expect(vols.length).toBeGreaterThanOrEqual(3);
+    await ctx.close();
+  });
+
+  test("Fade and Crossfade are disabled on a Connect device without volume control, with the reason; How to fix; Stop stops at once", async ({
+    browser,
+  }) => {
+    const ctx = await browser.newContext(IPAD_L);
+    const page = await ctx.newPage();
+    const sp = connectMock({ supportsVolume: false });
+    await sp.install(page);
+    await openBooth(page);
+    await start(page);
+    const banners = page.getByTestId("booth-banners");
+    await expect(banners).toContainText("doesn't let T-DJ set its volume");
+    await banners.getByRole("button", { name: "How to fix" }).click();
+    const help = page.getByTestId("booth-fades-help");
+    await expect(help).toContainText("Play in T-DJ itself");
+    await expect(help).toContainText("Widevine");
+    await expect(help).toContainText("Crossfade");
+    await page.keyboard.press("Escape");
+    await expect(help).toHaveCount(0);
     for (const id of ["booth-strip-fade", "booth-strip-crossfade"]) {
       const b = page.getByTestId(id);
       if (!(await b.isVisible())) continue;
@@ -488,7 +526,8 @@ test.describe("iPad + Spotify Connect (the DJ-user review)", () => {
     await row.scrollIntoViewIfNeeded();
     await row.getByTestId("booth-row-open").tap();
     const sheet = page.getByTestId("booth-play-sheet");
-    await expect(sheet).toContainText("this device can't fade");
+    // 2026-12: the iPad allows its volume, so it fades
+    await expect(sheet).not.toContainText("this device can't fade");
     const pn = sheet.getByTestId("booth-play-now");
     const plays = sp.plays().length;
     await pn.tap();

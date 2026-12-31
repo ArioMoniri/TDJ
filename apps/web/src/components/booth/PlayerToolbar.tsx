@@ -12,6 +12,7 @@ import { Sheet } from "../Sheet";
 import { FitText } from "../ui/FitText";
 import { IndicatorSwitches } from "./IndicatorSwitches";
 import { cuePairLabel, OutputChainGroup } from "./OutputsView";
+import { SpotifyFadesHelp } from "./SpotifyFadesHelp";
 import { SpotifyRoomGroup, useSpotifyNeedsDevice, useSpotifyRoomName } from "./SpotifyRoom";
 
 /**
@@ -67,6 +68,7 @@ export function PlayerToolbar({ rehearsal }: { rehearsal: boolean }) {
   const apple = useApple();
   return (
     <div className="booth-toolbar" data-testid="booth-toolbar">
+      <SpotifyFadesHelp />
       <SourceLine rehearsal={rehearsal} />
       <button
         type="button"

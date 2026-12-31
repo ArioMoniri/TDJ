@@ -145,7 +145,7 @@ export interface Waveform {
   bands?: Bands;
 }
 /** 2026-11: what the room's player can do now (Spotify Connect on an iPad: no fades, maybe no volume, no gain) */
-export type RoomCaps = Required<ExternalCapabilities>;
+export type RoomCaps = Required<Omit<ExternalCapabilities, "instant">>;
 const ALL_CAPS: RoomCaps = { fade: true, volume: true, gain: true };
 /**
  * 2026-11 (a reload while Spotify kept playing on Connect): the saved night's item that plays on the device now.

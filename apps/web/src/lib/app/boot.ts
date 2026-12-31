@@ -87,6 +87,7 @@ export function useAppBoot(): void {
           st.setSettings({ ai: marked.ai, aiKeys: marked.aiKeys });
         } catch {}
       }
+      void import("@/lib/lyricsSources").then((m) => m.secureLyricsKeys()).catch(() => {});
       if (!hadLocal) {
         const r = await fetch("/api/app/settings").catch(() => null);
         const saved = r?.ok ? ((await r.json()) as { settings?: UserSettings | null }).settings : null;

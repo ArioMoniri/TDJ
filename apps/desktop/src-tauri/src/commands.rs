@@ -160,6 +160,31 @@ pub async fn model_fetch(
     net::model_fetch(&state.http, req, provider, &key).await
 }
 
+/// One lyrics search the DJ started (apps/web/src/lib/api/lyrics.ts): Musixmatch's matcher or Genius's search, with
+/// the DJ's key for that source from the Keychain in place of the page's mark.
+#[tauri::command]
+pub async fn lyrics_fetch(
+    state: State<'_, AppState>,
+    req: net::WireRequest,
+) -> Result<net::WireResponse, net::NetError> {
+    let method = req.method.as_deref().unwrap_or("GET").to_ascii_uppercase();
+    let (_, provider) = net::lyrics_target(&req.url, &method)?;
+    let Some(key) = state
+        .secrets
+        .get(&net::lyrics_key_name(provider))
+        .filter(|k| !k.is_empty())
+    else {
+        return Err(net::NetError::new(
+            format!(
+                "No {} key saved. Add one in Settings → Connections → Lyrics.",
+                net::lyrics_label(provider)
+            ),
+            401,
+        ));
+    };
+    net::lyrics_fetch(&state.http, req, provider, &key).await
+}
+
 // ---------------------------------------------------------------- local ACP agents (the Mac app)
 
 /// Starts the agent command the DJ entered (Settings → Models → Keys and agents); returns its id.
