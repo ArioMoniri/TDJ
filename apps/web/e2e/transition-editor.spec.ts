@@ -220,7 +220,9 @@ test("Spotify Connect: a labelled estimated shape (never a fake waveform); the e
   await expect(ed.getByTestId("booth-tr-lane-out")).toContainText("Estimated shape");
   // 2026-12 (volume-step fades): Spotify in the browser fades by volume steps, but still one track at a time —
   // the editor never promises an overlap or EQ it can't play
-  await expect(ed.getByTestId("booth-tr-plays")).toContainText("the fades (in volume steps) and the gap play");
+  await expect(ed.getByTestId("booth-tr-plays")).toContainText(
+    "the fades (in volume steps) and the gap play",
+  );
   await expect(ed.getByTestId("booth-tr-plays")).toContainText("no overlap or EQ");
   await ed.getByTestId("booth-tr-eq").click();
   await expect(ed.getByTestId("booth-tr-picker-eq")).toContainText("Spotify plays one track at a time");

@@ -387,7 +387,10 @@ test.describe("sidebar and wide layouts", () => {
     test.skip(kind(page) === "phone", "phones put the control on its own full-width line");
     await page.goto("/");
     // 2026-12 (be8e6f4): Cortinas became one fold (style inside), so the night's open choice row is the Arc
-    const row = page.locator("#night .seg-row").filter({ hasText: W("Arc") }).first();
+    const row = page
+      .locator("#night .seg-row")
+      .filter({ hasText: W("Arc") })
+      .first();
     const r = (await row.boundingBox())!;
     const seg = (await row.getByRole("radiogroup").boundingBox())!;
     const label = (await row.getByText(W("Arc"), { exact: true }).boundingBox())!;
