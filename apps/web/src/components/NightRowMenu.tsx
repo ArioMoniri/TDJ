@@ -1,9 +1,9 @@
 "use client";
-import { Pencil, Play, RotateCcw, Trash2 } from "lucide-react";
+import { Copy, Pencil, Play, RotateCcw, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useRef } from "react";
 import { t } from "@/lib/i18n";
-import { askRename, playInBooth, reopenNight } from "@/lib/nightActions";
+import { askRename, duplicateNight, playInBooth, reopenNight } from "@/lib/nightActions";
 import { askDeleteNights, deleteLabel, isFeaturedEntry, protectedReason } from "@/lib/nightDelete";
 import type { HistorySnapshot } from "@/lib/types";
 import { Menu, type MenuItem } from "./Menu";
@@ -44,6 +44,13 @@ export function useNightMenuItems() {
         icon: Pencil,
         testId: "night-menu-rename",
         onClick: () => askRename(s.id),
+      },
+      // DJ round 2 (F11): Duplicate here too, as Tonight's menu has it
+      {
+        label: t("tonight.duplicate"),
+        icon: Copy,
+        testId: "night-menu-duplicate",
+        onClick: () => void duplicateNight(s),
       },
       {
         label: deleteLabel(s),

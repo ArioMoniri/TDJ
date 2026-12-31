@@ -1865,6 +1865,19 @@ function onEngineEvent(e: EngineEvent) {
     });
   } else if (e.type === "banner") {
     pushBanner({ key: e.key ?? `b-${Date.now()}`, text: e.text, action: e.action });
+    // DJ round 2 (F19): a side the engine passed over while the night runs (a rehearsal side whose 30 s clip failed
+    // to load) is marked in the set list ("No clip") like the ones known before the start — display only: a new
+    // array, the engine's own skip list is untouched
+    const m = /^missing-(\d+)$/.exec(e.key ?? "");
+    if (m && useBooth.getState().rehearsal) {
+      const i = Number(m[1]);
+      const src = useBooth.getState().sources;
+      if (src[i] !== undefined && src[i] !== "missing") {
+        const next = src.slice();
+        next[i] = "missing";
+        useBooth.setState({ sources: next });
+      }
+    }
   } else if (e.type === "ended") {
     logToHistory(true);
     void saveNight(null);

@@ -1,4 +1,5 @@
 "use client";
+import { singerDisplay } from "@tdj/core";
 import { Headphones, Play, Repeat2 } from "lucide-react";
 import { useRef } from "react";
 import { FitText } from "@/components/ui/FitText";
@@ -75,7 +76,7 @@ export function NextCard({
   const ntCortina = up.nextTandaCortina >= 0 ? plan.items[up.nextTandaCortina] : null;
   const ntFamily = ntTanda
     ? metaLine(
-        ntTanda.singer ? `${ntTanda.orchestra} / ${ntTanda.singer}` : ntTanda.orchestra,
+        ntTanda.singer ? `${ntTanda.orchestra} / ${singerDisplay(ntTanda.singer)}` : ntTanda.orchestra,
         yearSpan(ntTanda.yearRange),
       )
     : "";

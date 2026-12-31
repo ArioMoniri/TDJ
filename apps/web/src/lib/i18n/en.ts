@@ -6504,6 +6504,7 @@ export const en = {
   "now.beat_glow_sub": "A soft light behind the artwork, on the beat",
   "now.beat_glow_off_motion": "Off while Reduce motion or Battery saver is on",
   "now.tabs_next": "Next: {p1}",
+  "now.tabs_next_instrumental": "Next: {p1} — instrumental",
   "now.tabs_nothing": "Nothing comes after this in tonight's set.",
   "now.cortina_left": "{p1} left",
   "song.lyrics_offline": "You're offline, so the lyrics could not be looked up.",

@@ -469,12 +469,10 @@ function Body({
                       <p className="text-footnote text-[var(--label-2)]">
                         {[
                           subject.cortina.artist,
-                          subject.cortina.lengthSec ? fmtClock(subject.cortina.lengthSec) : "",
-                          live && current
-                            ? t("now.cortina_left", {
-                                p1: fmtClock(Math.max(0, (current.endsAt - Date.now()) / 1000)),
-                              })
-                            : "",
+                          // DJ round 2 (F18): the length that plays (a rehearsal's clip, the cortina's cut) and the
+                          // time left on the same clock as the view's timer (len − position), never a stale endsAt
+                          len || subject.cortina.lengthSec ? fmtClock(len || subject.cortina.lengthSec) : "",
+                          live ? t("now.cortina_left", { p1: fmtClock(Math.max(0, len - position)) }) : "",
                         ]
                           .filter(Boolean)
                           .join(" · ")}
@@ -483,8 +481,11 @@ function Body({
                   </div>
                 )}
                 {ahead && tabSong && (
-                  <p className="section-foot mb-2" data-testid="now-tabs-next">
-                    {t("now.tabs_next", { p1: tabSong.title })}
+                  <p className="text-headline mb-2" data-testid="now-tabs-next">
+                    {/* DJ round 2 (F18): the tabs below are about the coming song, said in its own heading */}
+                    {tabSong.vocal
+                      ? t("now.tabs_next", { p1: tabSong.title })
+                      : t("now.tabs_next_instrumental", { p1: tabSong.title })}
                   </p>
                 )}
                 <Panel id="lyrics" tab={tab}>

@@ -197,3 +197,30 @@ describe("the beat", () => {
     expect(tapTempo([0, 333, 667, 1000, 1333])).toBeCloseTo(180, 0);
   });
 });
+
+describe("floorOf in a rehearsal (DJ round 2, F2/F20): the clip's clock, never the night's", () => {
+  it("a 30 s clip plays: its length and position are the clip's", () => {
+    const f = floorOf(booth(2, { position: 7, rehearsal: true }), 1000);
+    expect(f.lengthSec).toBe(30);
+    expect(f.positionSec).toBe(7);
+  });
+  it("La Cumparsita's countdown and the night's length count clips (the cortina too), not full songs", () => {
+    const f = floorOf(booth(2, { position: 0, rehearsal: true }), 1000);
+    // the nine items before the closing (index 9), 30 s each; song 2 starts at 60 s
+    expect(f.closingAtSec).toBe(9 * 30);
+    expect(f.nightSec).toBe(10 * 30);
+    expect(floorTimes(f, 1000).cumparsitaInSec).toBe(9 * 30 - 60);
+  });
+  it("a side with no clip leaves the night's clock", () => {
+    const sources = plan.items.map((_, i) => (i === 3 ? "missing" : "preview"));
+    const f = floorOf(booth(2, { position: 0, rehearsal: true, sources }), 1000);
+    expect(f.closingAtSec).toBe(8 * 30);
+    expect(f.tandaEndSec).toBe(30 + 30 + 30 + 0 + 30);
+  });
+  it("one preview in a full-track night is capped alone; the real night keeps its planned lengths", () => {
+    const sources = plan.items.map((_, i) => (i === 2 ? "preview" : "file"));
+    expect(floorOf(booth(2, { sources }), 1000).lengthSec).toBe(30);
+    expect(floorOf(booth(3, { sources }), 1000).lengthSec).toBe(180);
+    expect(floorOf(booth(2), 1000).closingAtSec).toBe(180 + 4 * 180 + 45 + 3 * 180);
+  });
+});

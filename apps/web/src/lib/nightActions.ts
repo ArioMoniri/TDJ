@@ -196,7 +196,15 @@ function applyName(entryId: string, title: string, name: string) {
   if (!e) return;
   const nightId = e.playlist.id;
   st.updateSnapshot(entryId, { title, playlist: { ...e.playlist, name } });
-  // the night open in Compose and in the Booth carries the new name too
+  // the night open in Compose and in the Booth carries the new name too — only when it IS this entry's night: DJ
+  // round 2 (F11), a Recent night saved from the same night (the same night id) renamed Tonight silently. The open
+  // night is this entry's when it is Tonight's entry, or when no other entry holds that night id.
+  const current = (st as { currentEntry?: string | null }).currentEntry ?? null;
+  const shared = st.history.some((h) => h.id !== entryId && h.playlist.id === nightId);
+  const ours =
+    current === entryId ||
+    (!shared && !st.history.some((h) => h.id === current && h.playlist.id === nightId));
+  if (!ours) return;
   const open = useStore.getState().playlist;
   if (open?.id === nightId && open.name !== name) useStore.getState().setPlaylist({ ...open, name });
   const b = booth();
@@ -220,6 +228,30 @@ export function renameNight(entryId: string, title: string): boolean {
   });
   toast(label, () => void undoEdit({ id }));
   return true;
+}
+
+/**
+ * DJ round 2 (F11): Duplicate, for any night listed (Tonight had it, Recent nights did not) — a copy as a History
+ * entry of its own (a new entry id and night id, "<name> (copy)"); the current entry and the night open stay.
+ */
+export function duplicateNight(s: HistorySnapshot): HistorySnapshot | null {
+  const st = useStore.getState();
+  if (!s?.playlist) return null;
+  const name = t("tonight.copy_name", { name: s.title || s.playlist.name || t("booth.load.untitled") });
+  const stamp = Date.now().toString(36);
+  const copy: HistorySnapshot = {
+    ...s,
+    id: `${s.id}-c${stamp}`,
+    title: name,
+    createdAt: new Date().toISOString(),
+    playlist: { ...s.playlist, id: `${s.playlist.id}-c${stamp}`, name },
+    versions: undefined,
+  };
+  const keep = st.currentEntry;
+  st.addSnapshot(copy);
+  useStore.getState().setCurrentEntry(keep);
+  toast(t("tonight.duplicated", { title: name }));
+  return copy;
 }
 
 export const useRenameAsk = create<{ id: string | null }>(() => ({ id: null }));

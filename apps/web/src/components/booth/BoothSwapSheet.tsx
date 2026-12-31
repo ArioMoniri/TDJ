@@ -1,5 +1,6 @@
 "use client";
 import type { Cortina, Playlist, Song } from "@tdj/core";
+import { singerDisplay } from "@tdj/core";
 import { useEffect, useMemo, useState } from "react";
 import { durationLabel } from "@/lib/booth/plan";
 import { useBooth } from "@/lib/booth/store";
@@ -414,7 +415,7 @@ export function BoothSwapSheet() {
         }
         sub={[
           x.song.orchestra,
-          x.song.singer ?? tx("booth.songSheet.instrumental"),
+          singerDisplay(x.song.singer) ?? tx("booth.songSheet.instrumental"),
           yearText(x.song.year),
           x.ok ? null : x.asks ? tx("boothSwap.asks", { reason: x.reason ?? "" }) : x.reason,
         ]

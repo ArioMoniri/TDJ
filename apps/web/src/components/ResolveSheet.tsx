@@ -1,4 +1,5 @@
 "use client";
+import { singerDisplay } from "@tdj/core";
 import { Check, LoaderCircle, Pause, Play } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { ResolveCandidate, ResolveResponse, ResolveService } from "@/lib/api/net";
@@ -185,7 +186,7 @@ export function ResolveSheet({
     >
       <p className="section-foot mt-2">
         {song.title} · {song.orchestra}
-        {song.singer ? ` · ${song.singer}` : ""}
+        {song.singer ? ` · ${singerDisplay(song.singer)}` : ""}
         {yearNow ? ` · ${song.yearApprox ? "c. " : ""}${yearNow}` : t("resolveSheet.year_unknown")}
       </p>
       {services.length > 0 && (

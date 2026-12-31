@@ -161,3 +161,34 @@
 .booth .booth-strip .booth-primary > .booth-start-label {
   text-overflow: clip;
 }
+
+/* DJ round 2 (F17, iPad 1180): every cell of the row keeps its word — "Skip next" was cut to "Skip n…" while Fade
+   and Crossfade had lost theirs. From 600 px to 1399 px the words wrap to two lines inside the cell (never an
+   ellipsis), Fade and Crossfade show theirs again; the cells stay ≥ 44 px wide and 52 px tall. */
+@media (min-width: 600px) and (max-width: 1399px) {
+  .booth.booth .booth-strip .booth-tbtn > .booth-tbtn-l,
+  .booth.booth .booth-strip .booth-tbtn.booth-roomy-only > .booth-tbtn-l {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    text-overflow: clip;
+    line-height: 11px;
+    font-size: 10px;
+    overflow-wrap: normal;
+    word-break: keep-all;
+  }
+  .booth.booth .booth-strip .booth-tbtn {
+    min-width: 48px;
+  }
+}
+
+/* DJ round 2 (F17, iPad): the Booth's toast ("Opening — plays on the night…") rose above the transport, over Up next
+   and the set list. On an iPad-wide Booth it comes in on the page's title row (the control layer, the empty room
+   between "Booth" and Night) and covers no content; the phone rule is its own (max-width 599.98px). */
+@media (min-width: 600px) and (max-width: 1399px) {
+  html[data-booth] .app-toast {
+    top: calc(var(--chrome-top, 0px) + 0.75rem);
+    bottom: auto;
+  }
+}

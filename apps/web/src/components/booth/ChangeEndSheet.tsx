@@ -1,4 +1,5 @@
 "use client";
+import { singerDisplay } from "@tdj/core";
 import { LoaderCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { confirmNeeded } from "@/lib/booth/confirm";
@@ -325,7 +326,7 @@ export function ChangeEndSheet({
                     <span className="min-w-0 flex-1 truncate">
                       {t("booth.end.added", {
                         n: k + 1,
-                        who: `${x.orchestra}${x.singer ? ` / ${x.singer}` : ""} · ${x.rhythm}`,
+                        who: `${x.orchestra}${x.singer ? ` / ${singerDisplay(x.singer)}` : ""} · ${x.rhythm}`,
                       })}
                     </span>
                   </div>
@@ -341,7 +342,7 @@ export function ChangeEndSheet({
                     <span className="min-w-0 flex-1 truncate line-through">
                       {t("booth.end.removed", {
                         n: k + 1,
-                        who: `${x.orchestra}${x.singer ? ` / ${x.singer}` : ""} · ${x.rhythm}`,
+                        who: `${x.orchestra}${x.singer ? ` / ${singerDisplay(x.singer)}` : ""} · ${x.rhythm}`,
                       })}
                     </span>
                   </div>

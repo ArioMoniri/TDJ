@@ -924,7 +924,7 @@ function tandaHint(t: Playlist["tandas"][number]): string {
   return tx("booth.setColumn.tanda", {
     rhythm: t.rhythm,
     orchestra: t.orchestra,
-    p1: t.singer ? ` / ${t.singer}` : "",
+    p1: t.singer ? ` / ${singerDisplay(t.singer)}` : "",
     years,
     e,
   });

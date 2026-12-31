@@ -1,4 +1,5 @@
 "use client";
+import { singerDisplay } from "@tdj/core";
 import { Info, Plus } from "lucide-react";
 import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from "react";
 import { haptic } from "@/lib/haptics";
@@ -104,7 +105,11 @@ export function BuildVersionRow({
   const s = v.song;
   const item = useMemo<PlayItem>(() => ({ kind: "song", song: s, where: t("manualBuilder.search") }), [s]);
   const play = useTapPlay(item);
-  const facts = [orchestraName(s), s.singer && !isGuitarsLabel(s) ? s.singer : null, yearText(s.year)]
+  const facts = [
+    orchestraName(s),
+    s.singer && !isGuitarsLabel(s) ? singerDisplay(s.singer) : null,
+    yearText(s.year),
+  ]
     .filter(Boolean)
     .join(" · ");
   const line: ReactNode = fit ? (

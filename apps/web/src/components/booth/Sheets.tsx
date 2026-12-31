@@ -135,6 +135,7 @@ export function LevelsSheet({
   const paused = useBooth((s) => s.paused);
   const settings = useBooth((s) => s.settings);
   const sourceMode = useBooth((s) => s.sourceMode);
+  const rehearsal = useBooth((s) => s.rehearsal);
   const spotifyOk = useBooth((s) => s.availability.spotify.ok);
   const kind = useBooth((s) => s.plan?.items[s.planIndex]?.kind);
   const composerCortina = useBooth((s) => s.playlist?.options.cortinaLengthSec);
@@ -427,7 +428,9 @@ export function LevelsSheet({
         <SwitchRow
           label={tx("booth.sheets.rehearsal_30_s_clips")}
           sub={tx("booth.sheets.for_trying_the_night_out_off")}
-          checked={sourceMode === "preview"}
+          // DJ round 2 (F12): one source of truth with the header chip — the night that falls back to clips is a
+          // rehearsal too, so the switch reads on whenever the Booth says "Rehearsal · 30 s clips"
+          checked={sourceMode === "preview" || rehearsal}
           disabled={started}
           onChange={(v) => void act.setSourceMode(v ? "preview" : "file")}
         />

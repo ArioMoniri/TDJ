@@ -1,4 +1,5 @@
 "use client";
+import { singerDisplay } from "@tdj/core";
 import { Pause, Play, SkipBack, SkipForward, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import dynamic from "next/dynamic";
@@ -172,7 +173,7 @@ export function MiniPlayerCard() {
   const controllable = !!track && track.source.kind !== "spotify";
   const total = stopAt(track, queue, list?.clipSec) ?? (duration || 30);
   const artistLine = track
-    ? `${orchestraName({ orchestra: track.orchestra, singer: track.singer })}${track.singer ? ` · ${track.singer}` : ""}${track.year ? ` · ${track.year}` : ""}`
+    ? `${orchestraName({ orchestra: track.orchestra, singer: track.singer })}${track.singer ? ` · ${singerDisplay(track.singer)}` : ""}${track.year ? ` · ${track.year}` : ""}`
     : "";
   // 2026-11: Previous / Next stay inside what the play covers (a tanda only, on to the end, this song only)
   const canPrev = !!list && scopeStep(list.scope, list.items.length, list.index, -1) !== null;

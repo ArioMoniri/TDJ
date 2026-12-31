@@ -1,5 +1,6 @@
 "use client";
 import type { AdaptReason } from "@tdj/core";
+import { singerDisplay } from "@tdj/core";
 import { Sparkles } from "lucide-react";
 import { useState } from "react";
 import { useAdapt } from "@/lib/booth/adapt";
@@ -42,8 +43,8 @@ export function AdaptCard() {
   const [busy, setBusy] = useState(false);
   if (!s || !playlist) return null;
   const prev = playlist.tandas[s.after];
-  const from = `${s.from.orchestra}${s.from.singer ? ` / ${s.from.singer}` : ""}`;
-  const to = `${s.to.orchestra}${s.to.singer ? ` / ${s.to.singer}` : ""}${yearsOf(s.to.yearRange)}`;
+  const from = `${s.from.orchestra}${s.from.singer ? ` / ${singerDisplay(s.from.singer)}` : ""}`;
+  const to = `${s.to.orchestra}${s.to.singer ? ` / ${singerDisplay(s.to.singer)}` : ""}${yearsOf(s.to.yearRange)}`;
   const reasons = s.reasons.map(reasonText).filter(Boolean).join(", ");
   const head = tx(AFTER[s.reaction], { name: prev?.orchestra ?? "" });
   const what =

@@ -154,6 +154,45 @@ describe("Rename", () => {
     expect((app.getState().playlist as Night).name).toBe("Old name");
   });
 
+  it("DJ round 2 (F11): renaming a Recent night that shares Tonight's night id leaves Tonight's name alone", async () => {
+    const tonight = night("n1", "Tonight's name");
+    app.setState({
+      history: [entry("old", "Last week", night("n1", "Last week")), entry("now", "Tonight's name", tonight)],
+      currentEntry: "now",
+      playlist: tonight,
+    });
+    expect(A.renameNight("old", "Last Friday")).toBe(true);
+    const h = app.getState().history as Entry[];
+    expect(h.find((x) => x.id === "old")!.title).toBe("Last Friday");
+    expect(h.find((x) => x.id === "now")!.title).toBe("Tonight's name");
+    expect((app.getState().playlist as Night).name).toBe("Tonight's name");
+    // Tonight's own entry still renames the open night
+    expect(A.renameNight("now", "Saturday")).toBe(true);
+    expect((app.getState().playlist as Night).name).toBe("Saturday");
+    app.setState({ currentEntry: null });
+  });
+
+  it("DJ round 2 (F11): Duplicate a Recent night — a copy of its own in History, Tonight and its entry unchanged", () => {
+    const tonight = night("n2", "Tonight");
+    app.setState({
+      history: [entry("old", "Last week", night("n1", "Last week")), entry("now", "Tonight", tonight)],
+      currentEntry: "now",
+      playlist: tonight,
+      addSnapshot: (x: Entry) =>
+        app.setState({ history: [x, ...(app.getState().history as Entry[])], currentEntry: x.id }),
+    });
+    const copy = A.duplicateNight((app.getState().history as Entry[])[0] as never)!;
+    const h = app.getState().history as Entry[];
+    expect(h).toHaveLength(3);
+    expect(copy.id).not.toBe("old");
+    expect(copy.playlist.id).not.toBe("n1");
+    expect(copy.title).toBe("Last week (copy)");
+    expect(copy.playlist.name).toBe("Last week (copy)");
+    expect(app.getState().currentEntry).toBe("now");
+    expect((app.getState().playlist as Night).name).toBe("Tonight");
+    app.setState({ currentEntry: null });
+  });
+
   it("an empty or unchanged name changes nothing", () => {
     app.setState({ history: [entry("e1", "Same", night("n1", "Same"))] });
     expect(A.renameNight("e1", "   ")).toBe(false);

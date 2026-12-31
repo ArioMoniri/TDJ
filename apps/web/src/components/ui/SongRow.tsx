@@ -1,4 +1,5 @@
 "use client";
+import { singerDisplay } from "@tdj/core";
 import { FitText } from "@/components/ui/FitText";
 import { t } from "@/lib/i18n";
 import "./compose-db.css";
@@ -126,7 +127,11 @@ export const SongRow = memo(function SongRow({
           <FitText
             text={
               (sub as string | null | undefined) ??
-              metaLine(song.orchestra, song.singer ?? t("common.instrumental"), yearText(eff.year))
+              metaLine(
+                song.orchestra,
+                singerDisplay(song.singer) ?? t("common.instrumental"),
+                yearText(eff.year),
+              )
             }
             className="text-footnote text-[var(--label-2)]"
           />

@@ -59,7 +59,11 @@ export function SongDetails({
       data-song={song.id}
       data-playing-from={now?.source ?? undefined}
     >
-      <SongFacts song={song} header={header} />
+      {/* DJ round 2 (F16): the length the sheet plays (its header, "Plays 2:21 of 2:21") is the one About says */}
+      <SongFacts
+        song={durationSec ? { ...song, durationSec, durationEstimated: false } : song}
+        header={header}
+      />
       {now?.synced && !elsewhere && (
         <RhythmLane song={song} durationSec={dur} position={pos} lines={lyrics?.lines} />
       )}

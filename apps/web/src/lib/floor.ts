@@ -136,11 +136,36 @@ export interface BoothLite {
   started: boolean;
   position: number;
   paused?: boolean;
+  /**
+   * DJ round 2 (F2/F20): the whole night plays 30 s clips (the Booth's `rehearsal`); `sources[i]` "preview" caps one
+   * item, "missing" leaves the night's clock (the store's own `capFor` / skipped rule, lib/booth/store.ts derive)
+   */
+  rehearsal?: boolean;
+  sources?: ReadonlyArray<string>;
 }
+
+/** the 30 s a rehearsal clip plays (lib/booth/engine.ts PREVIEW_CAP_SEC) */
+export const FLOOR_CLIP_SEC = 30;
 
 /** the Floor state of the Booth now (`now`: ms since epoch, the clock the viewers carry forward from) */
 export function floorOf(b: BoothLite, now = Date.now()): FloorState {
-  const items = b.plan?.items ?? [];
+  // DJ round 2: the lengths that play — a clip is 30 s, a side with no source plays nothing; planned starts are on
+  // the real night's clock, so a capped night counts its own
+  const raw = b.plan?.items ?? [];
+  const capped = !!b.rehearsal || !!b.sources?.some((x) => x === "preview" || x === "missing");
+  const items = capped
+    ? raw.map((x, i) => {
+        if (x.kind === "break") return { ...x, startSec: undefined };
+        const src = b.sources?.[i];
+        const lengthSec =
+          src === "missing"
+            ? 0
+            : b.rehearsal || src === "preview"
+              ? Math.min(FLOOR_CLIP_SEC, x.lengthSec)
+              : x.lengthSec;
+        return { ...x, lengthSec, startSec: undefined };
+      })
+    : raw;
   const it = items[b.planIndex];
   const tandas = b.playlist?.tandas.length ?? 0;
   const base: FloorState = {

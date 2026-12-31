@@ -6718,6 +6718,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "now.beat_glow_sub": "Kapak görselinin arkasında, vuruşla yumuşak bir ışık",
   "now.beat_glow_off_motion": "Hareketi azalt ya da pil tasarrufu açıkken kapalı",
   "now.tabs_next": "Sıradaki: {p1}",
+  "now.tabs_next_instrumental": "Sıradaki: {p1} — enstrümantal",
   "now.tabs_nothing": "Bu gecenin setinde bundan sonra bir şey yok.",
   "now.cortina_left": "{p1} kaldı",
   "song.lyrics_offline": "Çevrimdışısınız, sözler aranamadı.",

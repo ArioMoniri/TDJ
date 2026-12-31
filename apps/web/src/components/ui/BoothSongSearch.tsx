@@ -1,5 +1,6 @@
 "use client";
 import type { Playlist, Song } from "@tdj/core";
+import { singerDisplay } from "@tdj/core";
 import { ArrowRight, ListEnd, Play, Repeat2, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { durationLabel } from "@/lib/booth/plan";
@@ -100,7 +101,11 @@ export function BoothSongSearch({ onGoTo }: { onGoTo?: (planIndex: number) => vo
     return t
       ? tNames(
           "boothSongSearch.tanda_head",
-          { tanda, rhythm: t.rhythm, orchestra: t.singer ? `${t.orchestra} / ${t.singer}` : t.orchestra },
+          {
+            tanda,
+            rhythm: t.rhythm,
+            orchestra: t.singer ? `${t.orchestra} / ${singerDisplay(t.singer)}` : t.orchestra,
+          },
           ["orchestra"],
         )
       : tx("boothSongSearch.tanda_short", { tanda });
