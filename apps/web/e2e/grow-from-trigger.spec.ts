@@ -193,8 +193,12 @@ test("a Settings row (Compose → Cortinas → Cultures): its sheet opens from t
   await page.goto("/");
   const fold = page.locator(".fold-head", { hasText: /^Cortinas/ }).first();
   await expect(fold).toBeVisible({ timeout: 60000 });
-  if ((await fold.getAttribute("aria-expanded")) !== "true") await fold.click();
   const row = page.getByRole("button", { name: /^Cultures/ }).first();
+  // (a click before the page hydrates does nothing: open the fold until its row shows)
+  await expect(async () => {
+    if ((await fold.getAttribute("aria-expanded")) !== "true") await fold.click();
+    await expect(row).toBeVisible({ timeout: 2000 });
+  }).toPass({ timeout: 60000 });
   await row.scrollIntoViewIfNeeded();
   await page.waitForTimeout(400);
   const rb = (await row.boundingBox())!;

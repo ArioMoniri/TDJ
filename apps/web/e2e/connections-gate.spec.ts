@@ -244,7 +244,9 @@ for (const [name, use] of PROFILES) {
 
 test.describe("Connections design gate (desktop): a sheet grows from its row", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
-  test("each setup sheet's transform-origin is the row's button, kept in the panel", async ({ page }) => {
+  // rg3: a centred sheet opens from its trigger's rect itself (useSheetDrag.ts + sheetDrag.ts morphFrom), wherever
+  // on the screen that is; `data-origin` is the trigger's centre it grew from (page px)
+  test("each setup sheet grows from the row's button", async ({ page }) => {
     await quiet(page);
     await openConnections(page);
     const seen: string[] = [];
@@ -256,18 +258,12 @@ test.describe("Connections design gate (desktop): a sheet grows from its row", (
       const panel = page.getByTestId(`guide-sheet-${s}`);
       await expect(panel).toBeVisible();
       await page.waitForTimeout(800);
-      const o = await panel.evaluate((p) => {
-        const r = p.getBoundingClientRect();
-        const [x, y] = p.style.transformOrigin.split(" ").map((v) => Number.parseFloat(v));
-        return { x: r.left + x!, y: r.top + y!, left: r.left, right: r.right, top: r.top, bottom: r.bottom };
-      });
-      expect(Number.isFinite(o.x), `${s}: no transform-origin`).toBe(true);
-      // the button's centre, clamped into the panel
-      const cx = Math.min(o.right, Math.max(o.left, b.x + b.width / 2));
-      const cy = Math.min(o.bottom, Math.max(o.top, b.y + b.height / 2));
-      expect(Math.abs(o.x - cx)).toBeLessThan(4);
-      expect(Math.abs(o.y - cy)).toBeLessThan(4);
-      seen.push(`${Math.round(o.x)},${Math.round(o.y)}`);
+      const from = await panel.getAttribute("data-origin");
+      expect(from, `${s}: no origin`).toBeTruthy();
+      const [x, y] = from!.split(",").map(Number);
+      expect(Math.abs(x! - (b.x + b.width / 2)), `${s}: origin x`).toBeLessThan(4);
+      expect(Math.abs(y! - (b.y + b.height / 2)), `${s}: origin y`).toBeLessThan(4);
+      seen.push(from!);
       await page.keyboard.press("Escape");
       await expect(panel).toBeHidden();
     }
