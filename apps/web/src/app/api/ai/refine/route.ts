@@ -1,9 +1,11 @@
 import {
+  askOptionFeedback,
   type ComposeOptions,
   DJ_RULES,
   explainNight,
   type Feedback,
   type Playlist,
+  parseNoteAsks,
   type Refinement,
   refineWithGuard,
   summarizeMemory,
@@ -163,6 +165,7 @@ export async function POST(req: Request) {
       deps,
       { locked },
       nameOf,
+      playlist ?? undefined,
     );
     const { overrides: _o, ...options } = g.options;
     return { ...g, options };
@@ -212,6 +215,26 @@ export async function POST(req: Request) {
           done = true;
         }
       }
+      // the offline note parser (packages/core signals.ts, en + tr): "less vals", "daha az D'Arienzo", "no Canaro"
+      if (!done)
+        for (const a of parseNoteAsks(frag, new Date().toISOString())) {
+          if (a.kind === "orchestra") {
+            const o = orchestras.find((x) => x.id === a.target) ?? {
+              id: a.target,
+              name: a.label.replace(/^(more|less|no) /, ""),
+            };
+            const list = a.polarity > 0 ? included : excluded;
+            if (!list.some((x) => x.id === o.id)) list.push(o);
+            applied.push(`${a.polarity > 0 ? "more" : "no"} ${o.name}`);
+            done = true;
+          } else
+            for (const f of askOptionFeedback([a]))
+              if (!feedback.includes(f)) {
+                feedback.push(f);
+                applied.push(FEEDBACK_LABEL[f] ?? f);
+                done = true;
+              }
+        }
       if (!done) notApplied.push(frag);
     }
     // "more X" prefers (never the only pool), "no X" excludes; the guard refuses a night that would shrink > 10 %

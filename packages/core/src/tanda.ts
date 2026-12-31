@@ -629,6 +629,19 @@ const PHASE_STYLE: Record<string, Record<string, number>> = {
     contemporary: 0.5,
   },
 };
+/**
+ * 2026-12 (DJ round 2, F6): the "Why this tanda" line — at most two of the tanda's own signals that pulled its family
+ * in (factor > 1), strongest first, one per kind. A signal that held it back (rested, skipped, replaced) is no reason
+ * it was chosen; with none the line is left out.
+ */
+export function tasteReasons(t: Pick<Tanda, "taste">): TasteFactor[] {
+  const seen = new Set<string>();
+  return (t.taste ?? [])
+    .filter((f) => f.factor > 1)
+    .sort((a, b) => b.factor - a.factor)
+    .filter((f) => !seen.has(f.kind) && !!seen.add(f.kind))
+    .slice(0, 2);
+}
 const BPM_PIVOT: Record<DanceRhythm, number> = { tango: 124, vals: 180, milonga: 112 };
 
 const meanYear = (songs: Song[]): number | null => {

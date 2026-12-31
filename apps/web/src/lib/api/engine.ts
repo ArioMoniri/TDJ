@@ -79,6 +79,13 @@ export async function compose(req: Request, d: ApiDeps): Promise<Response> {
   try {
     const { catalog, cortinas, contextModel } = d.catalogFor(overrides);
     const { contextFactors: _cf, ...coreOverrides } = overrides ?? {};
+    // 2026-12 (DJ round 2, F7): when the engine entered each stage, in ms from the start; the client times its
+    // progress steps from this device's measured stages
+    const t0 = Date.now();
+    const phases: Record<string, number> = {};
+    const onPhase = (ph: string) => {
+      if (!(ph in phases)) phases[ph] = Date.now() - t0;
+    };
     const p = composeNight(
       {
         ...rest,
@@ -87,18 +94,20 @@ export async function compose(req: Request, d: ApiDeps): Promise<Response> {
         ...(favourites ? { favourites } : {}),
       },
       { catalog, cortinas, contextModel },
-      { locked },
+      { locked, onPhase },
     );
     // round 13: "Auto-improve against published sets" (Settings, on by default) runs improveNight on the new set;
     // the client reads `autoImproved` for the change summary line and keeps the improved night
     if (autoImprove === true) {
+      onPhase("checking");
       const r = improveNight(p, { catalog, cortinas, contextModel });
       return json({
         ...forWire(r.playlist),
         autoImproved: { changes: r.changes, before: r.before, after: r.after },
+        composeTiming: { phases, totalMs: Date.now() - t0 },
       });
     }
-    return json(forWire(p));
+    return json({ ...forWire(p), composeTiming: { phases, totalMs: Date.now() - t0 } });
   } catch (e) {
     return bad(e instanceof Error ? e.message : "Could not compose this set");
   }

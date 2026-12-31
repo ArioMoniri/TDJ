@@ -453,7 +453,7 @@ export function askLabelFor(
 export function askOptionFeedback(asks: readonly NoteAsk[] | undefined): Feedback[] {
   const out: Feedback[] = [];
   for (const a of asks ?? []) {
-    if (a.kind === "rhythm" && a.target === "vals") out.push(a.polarity > 0 ? "more-vals" : "more-milongas");
+    if (a.kind === "rhythm" && a.target === "vals") out.push(a.polarity > 0 ? "more-vals" : "fewer-vals");
     if (a.kind === "rhythm" && a.target === "milonga")
       out.push(a.polarity > 0 ? "more-milongas" : "fewer-milongas");
     if (a.kind === "energy") out.push(a.polarity > 0 ? "more-energetic" : "calmer");
