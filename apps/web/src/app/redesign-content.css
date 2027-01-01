@@ -519,7 +519,8 @@
   -webkit-user-drag: none;
 }
 /* DJ round 5: the featured night's score note takes its own line under the score and the ratings */
-.night-head-meta:has([data-testid="score-note"]) {
+/* (an attribute, not :has(): a :has() here re-matched on every frame of the sidebar's slide) */
+.night-head-meta[data-note] {
   flex-wrap: wrap;
   row-gap: 0;
 }

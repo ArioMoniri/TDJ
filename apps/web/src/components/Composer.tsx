@@ -2460,7 +2460,7 @@ export function Composer() {
                       </div>
                     </div>
                   </div>
-                  <div className="night-head-meta">
+                  <div className="night-head-meta" data-note={scoreNote(playlist) ? "" : undefined}>
                     {wide ? (
                       <div className="flex items-baseline gap-1">
                         <span
