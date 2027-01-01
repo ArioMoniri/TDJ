@@ -1221,7 +1221,9 @@ html[data-booth] {
 }
 
 /* ---------- the set list ---------- */
-.booth .booth-row-n {
+/* r5b: unscoped — the phone's Set list sheet is portaled out of `.booth`, and its Details button there was 24×19.5 */
+.booth .booth-row-n,
+button.booth-row-n {
   min-width: 44px;
   min-height: 44px;
   display: inline-grid;
@@ -1232,7 +1234,8 @@ html[data-booth] {
   touch-action: none;
   cursor: grab;
 }
-.booth .booth-row-n:hover {
+.booth .booth-row-n:hover,
+button.booth-row-n:hover {
   background: var(--fill-4);
 }
 .booth .booth-row[data-dragging] {

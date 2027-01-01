@@ -9,6 +9,8 @@ import { I, type IconName } from "./Icons";
 export interface SwipeAction {
   kind: "lock" | "swap" | "destructive";
   label: string;
+  /** r5b: the accessible name when the label alone does not say what it acts on ("Delete: Thursday milonga") */
+  name?: string;
   /** a Lucide component, or a sprite glyph name for the rows a set repeats 100+ times */
   icon: LucideIcon | IconName;
   onClick: () => void;
@@ -160,6 +162,7 @@ export function SwipeRow({
             type="button"
             className="swipe-action"
             data-kind={a.kind}
+            aria-label={a.name}
             disabled={a.disabled}
             tabIndex={open ? 0 : -1}
             onClick={() => {

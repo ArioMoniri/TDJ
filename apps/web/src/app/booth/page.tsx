@@ -2,7 +2,7 @@
 import { Coffee, Eye, Keyboard, ListMusic, LogOut, MonitorUp, SlidersVertical, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { type RefObject, Suspense, useEffect, useRef, useState } from "react";
+import { type ReactNode, type RefObject, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { AdaptCard } from "@/components/booth/AdaptCard";
 import { Banners } from "@/components/booth/Banners";
 import { BoothFlash } from "@/components/booth/BoothFlash";
@@ -212,6 +212,32 @@ function BoothMore({
   );
 }
 
+/**
+ * r5b (iPad / desktop: song sheet 143 ms, Mix 118, Break 114 ms tasks on open): a sheet whose open state is its own,
+ * so opening it renders the sheet alone — never the whole Booth (the rg3 More pattern). The Booth keeps a setter.
+ */
+function SheetHost<T>({
+  control,
+  initial,
+  onChange,
+  children,
+}: {
+  control: RefObject<(v: T) => void>;
+  initial: T;
+  onChange?: (v: T) => void;
+  children: (v: T, set: (v: T) => void) => ReactNode;
+}) {
+  const [v, setV] = useState<T>(initial);
+  const change = useRef(onChange);
+  change.current = onChange;
+  const set = useCallback((n: T) => {
+    change.current?.(n);
+    setV(() => n);
+  }, []);
+  control.current = set;
+  return <>{children(v, set)}</>;
+}
+
 function Booth() {
   const composed = useStore((s) => s.playlist);
   // 2026-11: the Booth can be cleared (Compose keeps its night) and loads another night (LoadNightSheet)
@@ -246,11 +272,13 @@ function Booth() {
   // 2026-11: Battery saver's quick toggle in the More sheet (components/PowerSaver.tsx)
   const powerItem = usePowerMenuItem();
   const [keys, setKeys] = useState(false);
-  const [breakOpen, setBreakOpen] = useState(false);
+  const breakCtl = useRef<(v: boolean) => void>(() => {});
+  const setBreakOpen = useCallback((v: boolean) => breakCtl.current(v), []);
   const [momentsOpen, setMomentsOpen] = useState(false);
   const [find, setFind] = useState<{ id: string; title: string } | null>(null);
   const [jump, setJump] = useState<number | null>(null);
-  const [levels, setLevels] = useState(false);
+  const levelsCtl = useRef<(v: boolean) => void>(() => {});
+  const setLevels = useCallback((v: boolean) => levelsCtl.current(v), []);
   const [stopOpen, setStopOpen] = useState(false);
   const [cortina, setCortina] = useState<number | null>(null);
   // wave 4: the transition editor, at the transition after this plan item
@@ -262,9 +290,14 @@ function Booth() {
     if (k >= 0) setTransition(k);
   };
   // round 22: the song sheet (tap any row, or Song info on Now), the phone's set-list sheet, the Show sheet
-  const [song, setSong] = useState<number | null>(null);
+  // r5b (iPad: the song sheet opened in one 143 ms task): the sheet's open state lives in SheetHost below, so opening
+  // it re-renders the sheet, not the whole Booth (the rg3 More pattern); `songRef` still reads what is open
   const songRef = useRef<number | null>(null);
-  songRef.current = song;
+  const songCtl = useRef<(v: number | null) => void>(() => {});
+  const setSong = useCallback((v: number | null) => {
+    songRef.current = v;
+    songCtl.current(v);
+  }, []);
   const [setOpen, setSetOpen] = useState(false);
   const [show, setShow] = useState(false);
   // 2026-11 ("can't start on the song I want"): before the night a tap also puts the playhead on the row — the Now
@@ -695,7 +728,7 @@ function Booth() {
     };
     window.addEventListener("keydown", down);
     return () => window.removeEventListener("keydown", down);
-  }, []);
+  }, [setSong]);
 
   if (!playlist)
     return (
@@ -934,16 +967,30 @@ function Booth() {
         onKeys={() => setKeys(true)}
         onSong={(i) => setSong(i)}
       />
-      <SongSheet
-        i={song}
-        onClose={() => setSong(null)}
-        onTransition={(i) => setTransition(i)}
-        onPlayed={() => setSetOpen(false)}
-      />
+      <SheetHost<number | null>
+        control={songCtl}
+        initial={null}
+        onChange={(v) => {
+          songRef.current = v;
+        }}
+      >
+        {(song, set) => (
+          <SongSheet
+            i={song}
+            onClose={() => set(null)}
+            onTransition={(i) => setTransition(i)}
+            onPlayed={() => setSetOpen(false)}
+          />
+        )}
+      </SheetHost>
       <NowPlayingView onInfo={(i) => setSong(i)} />
       <ShowSheet open={show} onClose={() => setShow(false)} />
       <HintLayer />
-      <LevelsSheet open={levels} onClose={() => setLevels(false)} onEditTransitions={editTransitions} />
+      <SheetHost<boolean> control={levelsCtl} initial={false}>
+        {(levels, set) => (
+          <LevelsSheet open={levels} onClose={() => set(false)} onEditTransitions={editTransitions} />
+        )}
+      </SheetHost>
       <TransitionSheet at={transition} onClose={() => setTransition(null)} />
       <StopSheet open={stopOpen} onClose={() => setStopOpen(false)} />
       <CortinaSheet planIndex={cortina} onClose={() => setCortina(null)} />
@@ -999,7 +1046,9 @@ function Booth() {
       {/* 2026-11: a DJ controller over MIDI and the on-screen controller (Controls → Controller) */}
       <ControllerHost />
       <ShortcutsSheet open={keys} onClose={() => setKeys(false)} />
-      <BreakSheet open={breakOpen} onClose={() => setBreakOpen(false)} />
+      <SheetHost<boolean> control={breakCtl} initial={false}>
+        {(breakOpen, set) => <BreakSheet open={breakOpen} onClose={() => set(false)} />}
+      </SheetHost>
       <Sheet
         open={momentsOpen}
         onClose={() => setMomentsOpen(false)}

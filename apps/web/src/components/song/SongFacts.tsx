@@ -180,7 +180,7 @@ function TempoFact({ song }: { song: Song }) {
         {!bpm && !key && (
           <button
             type="button"
-            className="btn-plain -my-2 min-h-11 px-2 text-[var(--tint)]"
+            className="btn-plain -my-2 min-h-11 min-w-11 px-2 text-[var(--tint)]"
             disabled={busy || measuring !== undefined}
             onClick={async () => {
               setBusy(true);
@@ -205,9 +205,9 @@ function TempoFact({ song }: { song: Song }) {
 
 function Fact({ label, value, testId }: { label: string; value: React.ReactNode; testId?: string }) {
   return (
-    <div className="cell" data-testid={testId}>
-      <span className="min-w-0 flex-1">{label}</span>
-      <span className="cell-value text-body max-w-[65%] text-right">{value}</span>
+    <div className="cell cell-flow [--flow-basis:6em]" data-testid={testId}>
+      <span className="cell-flow-label min-w-0">{label}</span>
+      <span className="cell-value cell-flow-value text-body max-w-[65%] text-right">{value}</span>
     </div>
   );
 }

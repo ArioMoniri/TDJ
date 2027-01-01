@@ -4719,3 +4719,26 @@ html:has([data-testid="now-view"]) .app-toast {
 :root.power-saver .side-fold[data-unfolding] {
   animation: none;
 }
+
+/* r5b (a phone at 200 % text: "Ángel D'Agostino" 277/51 px, "First downbeat" 160/94, "Redirect URI" cut): a row whose
+   label and value cannot share a line puts the value (or its buttons) under the label instead of squeezing both. The
+   label's basis is in em, so at the default size the row is what it was and at large text it wraps by words. */
+.cell-flow {
+  flex-wrap: wrap;
+  row-gap: 0.25rem;
+}
+.cell-flow > .cell-flow-label {
+  flex: 1 1 var(--flow-basis, 10em);
+  max-width: 100%;
+  overflow-wrap: normal;
+}
+.cell-flow > .cell-flow-value {
+  margin-inline-start: auto;
+}
+
+/* r5b: a collapsed-bar title squeezed below two letters' width (200 % text beside three bar buttons) is not drawn */
+[data-testid="collapsed-bar"][data-title-narrow] [data-testid="bar-title"] {
+  visibility: hidden;
+}
+/* r5b (iPad 1180, Compose's tanda panel: "Tango" drawn over "al · Roberto Rufino"): the voice line no longer slides
+   by itself on a touch screen (TandaTypeBadge: touchCycle off) — it was caught mid-slide beside the pill */

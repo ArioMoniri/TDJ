@@ -13,6 +13,11 @@ import { useSheetDrag } from "./useSheetDrag";
 
 /** the open sheets, oldest first: Escape and the focus trap belong to the top one only (2026-11: stacked sheets) */
 const stack: symbol[] = [];
+/**
+ * r5b (phone sheets jumped 528 → 784 px at 154 ms into their rise): true while the sheet itself moves the focus to its
+ * first control on open — that focus is not the DJ reaching for a field, and must not raise the sheet to large
+ */
+let openingFocus = false;
 
 /**
  * Native sheet. Phone: bottom sheet with a grabber, medium/large detents, drag to dismiss, thick material.
@@ -129,13 +134,19 @@ export function Sheet({
       // document order, so the desktop bar's Cancel won over a search field marked to take the focus, and a
       // hardware keyboard's typing went nowhere (the Booth's "Find in tonight's night", 2026-11)
       if (!root || root.contains(document.activeElement)) return;
-      (
+      const target =
         root.querySelector<HTMLElement>("[data-autofocus]") ??
         (initialFocus === "title"
           ? (root.querySelector<HTMLElement>("input:not([type=hidden])") ??
             root.querySelector<HTMLElement>(`[id="${titleId}"]`))
-          : root.querySelector<HTMLElement>("input:not([type=hidden]), button:not([disabled]), a[href]"))
-      )?.focus({ preventScroll: true });
+          : root.querySelector<HTMLElement>("input:not([type=hidden]), button:not([disabled]), a[href]"));
+      // (a field still raises the sheet: the keyboard comes up for it)
+      openingFocus = !!target && !target.matches("input, textarea, select");
+      try {
+        target?.focus({ preventScroll: true });
+      } finally {
+        openingFocus = false;
+      }
     }, 30);
     const me = Symbol("sheet");
     stack.push(me);
@@ -348,22 +359,30 @@ function SheetShell({
           {isPhone && (
             <span className="mx-auto mt-2 block h-[5px] w-9 rounded-full bg-[var(--label-3)]" aria-hidden />
           )}
-          <div className="relative flex min-h-11 shrink-0 items-center justify-center px-4">
-            {!isPhone && !hideCancel && (
-              <button type="button" className="btn-plain absolute left-2" onClick={onClose}>
-                {tx("sheet.cancel")}
-              </button>
-            )}
-            {/* final QA: a long title wraps (two balanced lines) instead of ending in "…" */}
+          {/* r5b: a three-column bar. The sides keep their own width (a ×, Cancel, Done), the title gets every pixel
+              between them: a fixed px-16 left a 200 % title 73 px and broke words mid-word ("Dro/pbo/x"). The title
+              wraps between words only (never inside one) */}
+          <div
+            className="grid min-h-11 shrink-0 items-center gap-2 px-2"
+            style={{ gridTemplateColumns: "minmax(max-content,1fr) minmax(0,auto) minmax(max-content,1fr)" }}
+            data-testid="sheet-bar"
+          >
+            <div className="flex min-w-11 items-center justify-start">
+              {!isPhone && !hideCancel && (
+                <button type="button" className="btn-plain" onClick={onClose}>
+                  {tx("sheet.cancel")}
+                </button>
+              )}
+            </div>
             <h2
               id={titleId}
-              className="text-headline min-w-0 px-16 py-1 text-center break-words focus-ring [text-wrap:balance]"
+              className="text-headline min-w-0 py-1 text-center focus-ring [hyphens:none] [overflow-wrap:normal] [text-wrap:balance] [word-break:normal]"
               data-testid="sheet-title"
               tabIndex={-1}
             >
               {title}
             </h2>
-            <div className="absolute right-2 flex items-center gap-1">
+            <div className="flex min-w-11 items-center justify-end gap-1">
               {trailingNode}
               {(isPhone || closeX) && !trailingNode && (
                 <button
@@ -383,7 +402,7 @@ function SheetShell({
           className="sheet-body hide-scrollbar min-h-0 flex-1 overflow-y-auto scroll-pb-6 px-4 pb-6 [&>section:first-child>.section-head]:mt-2 [&>section:first-child>.group-inset]:mt-2"
           onPointerDownCapture={pressed}
           onFocusCapture={() => {
-            if (!isPhone || !canMedium) return;
+            if (!isPhone || !canMedium || openingFocus) return;
             // a field or a control taking the focus raises the sheet (as it did): at once from the keyboard or a
             // script, after the click when a press gave it
             const p = press.current;

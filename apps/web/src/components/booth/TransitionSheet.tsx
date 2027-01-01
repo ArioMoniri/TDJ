@@ -261,7 +261,13 @@ export function TransitionSheet({ at, onClose }: { at: number | null; onClose: (
     if (!openNow) return;
     const el = panelRef.current;
     const wide = typeof matchMedia === "function" && matchMedia("(min-width: 600px)").matches;
-    const trig = wide && !reduced ? recentTriggerBox() : null;
+    // r5b: read now, not from the hook — on the first open its value has not arrived yet, and the editor grew from
+    // its trigger under Reduce Motion (774,391 61x63)
+    const still =
+      reduced ||
+      (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches) ||
+      document.documentElement.classList.contains("power-saver");
+    const trig = wide && !still ? recentTriggerBox() : null;
     if (!el || !trig) {
       setFrom(null);
       return;

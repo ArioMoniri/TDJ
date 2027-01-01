@@ -41,10 +41,10 @@ export function Fader({
       data-disabled={disabled || undefined}
     >
       <span className="booth-fader-label">
-        <span className="text-caption2 font-medium text-[var(--label-2)]">{label}</span>
+        <span className="text-caption1 font-medium text-[var(--label-2)]">{label}</span>
         {hint && (
           <span
-            className="booth-fader-hint text-caption2 text-[var(--label-3)]"
+            className="booth-fader-hint text-caption1 text-[var(--label-3)]"
             data-testid={testId ? `${testId}-hint` : undefined}
           >
             {hint}
@@ -64,7 +64,7 @@ export function Fader({
         onChange={(e) => onChange(Number(e.target.value))}
         style={{ ["--pct" as string]: `${pct}%` }}
       />
-      {display && <span className="text-caption2 tabular-nums text-[var(--label-2)]">{display}</span>}
+      {display && <span className="text-caption1 tabular-nums text-[var(--label-2)]">{display}</span>}
     </label>
   );
 }

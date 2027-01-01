@@ -962,6 +962,7 @@ function RecentRow({ s }: { s: HistorySnapshot }) {
           {
             kind: "destructive",
             label,
+            name: tx("nightDelete.delete_named", { label, title: s.title }),
             icon: Trash2,
             onClick: del,
             disabled: !!why,

@@ -1212,3 +1212,24 @@ html.dark .trx.trx {
 .trx .trx-toolbar :is(.trx-round, .trx-pill, .trx-play) {
   border-radius: 10px;
 }
+
+/* r5b: one corner for the editor's controls (the owner's rule: 10 px) — Audition was a 10 px button beside 999 px
+   zoom, Snap and "1 bar" pills, and the header's ••• and Done were capsules */
+.trx-top .trx-round,
+.trx-top .trx-save,
+.trx-top .trx-head-btn,
+.trx-toolbar .trx-round,
+.trx-toolbar .trx-pill,
+.trx-toolbar .trx-play,
+.trx-toolbar .trx-head-btn,
+.trx-toolbar > button {
+  border-radius: 10px;
+}
+/* r5b (phone: "La Cumparsita → Agu…"): the two songs' line wraps by words under the title instead of being cut */
+.trx-head-sub {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: normal;
+  text-wrap: balance;
+}

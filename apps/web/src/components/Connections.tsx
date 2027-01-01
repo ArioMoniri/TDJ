@@ -210,8 +210,8 @@ function State({ state }: { state: RowState }) {
 function CopyValue({ name, value, id }: { name: string; value: string; id: string }) {
   const [copied, setCopied] = useState(false);
   return (
-    <div className="mt-2 flex min-w-0 items-center gap-2" data-testid={id}>
-      <span className="min-w-0 flex-1">
+    <div className="cell-flow mt-2 flex min-w-0 flex-wrap items-center gap-2" data-testid={id}>
+      <span className="cell-flow-label min-w-0">
         <span className="text-footnote block text-[var(--label-2)]">{name}</span>
         <span className="block font-mono text-[0.9375rem] break-all" data-testid={`${id}-value`}>
           {value}

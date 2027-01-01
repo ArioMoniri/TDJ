@@ -396,3 +396,12 @@ html[data-booth] .page-large-title .marquee-inner {
   align-items: center;
   white-space: nowrap;
 }
+/* r5b (a phone at 200 % text): "End tanda after this song" wraps by words inside its button, which grows with it */
+.booth-now-actions > [data-testid="booth-end-tanda"] {
+  height: auto;
+}
+.booth-now-actions > [data-testid="booth-end-tanda"] .booth-now-act-l {
+  white-space: normal;
+  overflow-wrap: normal;
+  hyphens: none;
+}

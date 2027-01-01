@@ -100,7 +100,7 @@ export function TandaTypeBadge({
       {!compact && (
         <span className="tanda-type-mode" data-testid="tanda-mode">
           {/* 2026-11: a cut singer slides to show the rest on hover / focus (FitText) */}
-          <FitText text={modeWords({ vocal, singer, songs })} />
+          <FitText text={modeWords({ vocal, singer, songs })} touchCycle={false} />
         </span>
       )}
       {otherRhythms(rhythm, songs).map((r) => (

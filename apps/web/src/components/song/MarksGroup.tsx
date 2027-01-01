@@ -103,8 +103,8 @@ export function MarksGroup({
       data-testid="song-marks"
     >
       {rows.map((r) => (
-        <div key={r.key} className="cell" data-testid={`song-mark-${r.key}`}>
-          <span className="min-w-0 flex-1">
+        <div key={r.key} className="cell cell-flow" data-testid={`song-mark-${r.key}`}>
+          <span className="cell-flow-label min-w-0">
             <span className="block">{r.label}</span>
             <span className="text-footnote block text-[var(--label-2)]">
               {r.value !== undefined

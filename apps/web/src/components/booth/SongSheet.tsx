@@ -73,6 +73,7 @@ export function SongSheet({
   const canMove = i !== null && movable(i);
   const upTo = i !== null && canMove ? stepTarget(i, -1) : null;
   const downTo = i !== null && canMove ? stepTarget(i, 1) : null;
+  const full = useAfterOpen(open);
   const prelisten = async (o: { song?: Song; startSec?: number } = {}) => {
     if (i === null) return;
     const why = await b.prelisten(o.song ? { song: o.song } : { i }, { startSec: o.startSec });
@@ -82,7 +83,7 @@ export function SongSheet({
     <Sheet
       open={open}
       onClose={onClose}
-      title={it ? it.title : t("booth.songSheet.song")}
+      title={t("booth.songSheet.song")}
       detents={["large"]}
       trailing={t("booth.songSheet.done")}
       testId="booth-play-sheet"
@@ -331,15 +332,23 @@ export function SongSheet({
             </Group>
           )}
           {/* "This file": what the DJ's own file is (format, level, peaks), when this side plays from it */}
-          <ThisFile i={i} />
-          {song && it.kind !== "cortina" && (
-            <BoothSongDetails
-              i={i}
-              song={song}
-              readOnly={readOnly}
-              durationSec={spotifyLengthSec(song) ?? song.durationSec}
-              onListen={(v) => void prelisten({ song: v })}
-            />
+          {/* r5b (iPad: a 143 ms task on open): the file and the song's details mount in the task after the open
+              frame; until then a tall placeholder keeps the panel at the height it opens to (no jump) */}
+          {full ? (
+            <>
+              <ThisFile i={i} />
+              {song && it.kind !== "cortina" && (
+                <BoothSongDetails
+                  i={i}
+                  song={song}
+                  readOnly={readOnly}
+                  durationSec={spotifyLengthSec(song) ?? song.durationSec}
+                  onListen={(v) => void prelisten({ song: v })}
+                />
+              )}
+            </>
+          ) : (
+            <div aria-hidden style={{ minHeight: "100vh" }} data-testid="song-sheet-later" />
           )}
         </>
       )}
@@ -490,8 +499,8 @@ function CueEditor({
         onClick={() => onListen(local.inSec)}
         data-testid="booth-cue-listen"
       >
-        <Headphones size={16} strokeWidth={2} className="text-[var(--cue)]" aria-hidden />
-        <span className="min-w-0 flex-1 text-[var(--cue)]">{t("booth.songSheet.listen_from_the_cue")}</span>
+        <Headphones size={16} strokeWidth={2} className="text-[var(--tint)]" aria-hidden />
+        <span className="min-w-0 flex-1 text-[var(--tint)]">{t("booth.songSheet.listen_from_the_cue")}</span>
       </button>
       {edited && !readOnly && (
         <ActionRow
@@ -706,4 +715,24 @@ function BoothSongDetails({
       }}
     />
   );
+}
+
+/** true from the task after the frame that opened the sheet (false again once it closes) */
+function useAfterOpen(open: boolean): boolean {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    if (!open) {
+      setOn(false);
+      return;
+    }
+    let t = 0;
+    const raf = requestAnimationFrame(() => {
+      t = window.setTimeout(() => setOn(true), 0);
+    });
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(t);
+    };
+  }, [open]);
+  return on;
 }

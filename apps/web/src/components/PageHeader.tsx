@@ -176,8 +176,17 @@ export function PageHeader({
     const el = trail.current;
     const host = bar.current;
     if (!el || !host || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(() => host.style.setProperty("--bar-trail", `${el.offsetWidth}px`));
+    const ro = new ResizeObserver(() => {
+      host.style.setProperty("--bar-trail", `${el.offsetWidth}px`);
+      // r5b (a phone at 200 % text: a 9 px title box drew a stray letter behind the sheets): a title with less than
+      // two letters' room is not drawn at all (the large title and the page say where you are)
+      const t = host.querySelector<HTMLElement>('[data-testid="bar-title"]');
+      if (t) host.toggleAttribute("data-title-narrow", t.getBoundingClientRect().width < 32);
+    });
     ro.observe(el);
+    ro.observe(host);
+    const title = host.querySelector<HTMLElement>('[data-testid="bar-title"]');
+    if (title) ro.observe(title);
     return () => ro.disconnect();
   }, [isPhone]);
   return (
