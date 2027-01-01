@@ -109,12 +109,15 @@ export function TandaInspector({
             <h2 className="text-title3 truncate" data-testid="inspector-title">
               {t.orchestra}
             </h2>
+            {/* r6a: the rhythm pill only — the voice is the Voice fact just below (it was said twice, the first time
+                cut: "Vocal · Ángel Va…") */}
             <TandaTypeBadge
               rhythm={t.rhythm}
               singer={t.singer}
               vocal={t.vocal}
               mixed={isMixedTanda(t)}
               songs={t.songs}
+              compact
             />
           </div>
         </div>

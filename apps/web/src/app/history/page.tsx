@@ -362,7 +362,7 @@ export default function HistoryPage() {
       )}
       <div className="history-covers">
         {groups.map((g) => (
-          <Group key={g.label} header={g.label}>
+          <Group key={g.label} header={g.label} className="history-day">
             <AnimatePresence initial={false}>
               {g.items.map((s, i) => {
                 const why = protectedReason(s, booth);
