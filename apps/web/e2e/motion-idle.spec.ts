@@ -92,22 +92,9 @@ test("Compose: idle 1 s after collapse, expand and a press; the press has no ove
   await page.goto("/?featured=golden-double-peak");
   await expect(page.locator("#result")).toBeVisible({ timeout: 90_000 });
   await page.waitForTimeout(1500);
-  // (a toast that the load raised — "Featured night loaded" — may still be on its way in on a slow runner: the
-  // idle check starts once its entrance has ended, and still asks for a whole second of stillness after it)
-  await page
-    .waitForFunction(
-      () =>
-        !document
-          .getAnimations()
-          .some(
-            (a) =>
-              a.playState === "running" &&
-              !!((a.effect as KeyframeEffect | null)?.target as Element | null)?.closest?.(".app-toast"),
-          ),
-      null,
-      { timeout: 8000 },
-    )
-    .catch(() => {});
+  // (a note the load raised — "Featured night loaded" — comes and goes on its own clock, later on a slow runner: the
+  // idle check is for the page, once that note has gone, and still asks for a whole second of stillness after it)
+  await expect(page.getByTestId("toast")).toHaveCount(0, { timeout: 15_000 });
   await idleAfter(page, "the night's load");
   await collapseExpand(page);
   // a press on a text button, let go away from it: it gives, then is back where it was, no overshoot

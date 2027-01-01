@@ -396,6 +396,9 @@ async function openNow(page: Page) {
     .poll(async () => (await music(page)).state, { timeout: 30_000 })
     .toMatch(/^(playing|cortina)$/);
   await expect.poll(() => view.evaluate((v) => v.hasAttribute("data-moving")), { timeout: 5000 }).toBe(false);
+  // (the drag tests start on the view's grip: a note from the load on the title row — "Featured night loaded", later
+  // on a slow runner — is let go first, so the finger lands on the grip, not on the note)
+  await expect(page.getByTestId("toast")).toHaveCount(0, { timeout: 15_000 });
   return view;
 }
 
