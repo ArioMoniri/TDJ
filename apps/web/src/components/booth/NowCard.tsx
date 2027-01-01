@@ -271,10 +271,20 @@ export function NowCard({
             onConfirm={() => useBooth.getState().cueCortina()}
             disabled={!live || item.kind !== "track"}
             data-testid="booth-end-tanda"
-            data-hint={t("booth.nowCard.the_song_plays_to_its_end")}
+            data-cortina={item.kind === "cortina" ? "" : undefined}
+            data-hint={
+              item.kind === "cortina"
+                ? t("booth.nowCard.cortina_playing_hint")
+                : t("booth.nowCard.the_song_plays_to_its_end")
+            }
           >
             <ListEnd size={16} strokeWidth={2} aria-hidden />
-            <span className="booth-now-act-l">{t("booth.nowCard.end_tanda_after_this_song")}</span>
+            {/* r6b: during a cortina the tanda has already ended: say what comes next, not an action that can't apply */}
+            <span className="booth-now-act-l">
+              {item.kind === "cortina"
+                ? t("booth.nowCard.next_tanda_after_cortina")
+                : t("booth.nowCard.end_tanda_after_this_song")}
+            </span>
           </ArmButton>
         )}
         {onInfo && item.kind !== "break" && (

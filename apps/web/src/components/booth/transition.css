@@ -1236,3 +1236,14 @@ html.dark .trx.trx {
   overflow-wrap: normal;
   text-wrap: balance;
 }
+/* r6b (QA: Audition a 10 px button beside the capsule zoom and Snap): every editor control is one radius family —
+   10 px for buttons, segmented controls and toggles (8 px inside a segment), the pill shape kept only for chips */
+.trx .trx-seg,
+.trx .trx-toggle,
+.trx .trx-link-btn,
+.trx .trx-cancel {
+  border-radius: 10px;
+}
+.trx .trx-seg > button {
+  border-radius: 8px;
+}

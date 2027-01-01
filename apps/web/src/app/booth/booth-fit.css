@@ -223,8 +223,9 @@
 }
 /* (below 1400 the iPad's column keeps its 24 px gaps: six whole rows in view while a night plays — booth-ipad) */
 /* (Up next's Swap sat flush under its row: 8 px apart) */
+/* (r6b: Swap sits beside the song on its row now, no offset) */
 .booth [data-testid="booth-next-swap"] {
-  margin-top: 8px;
+  margin-top: 0;
 }
 /* gate split 2: Fade and Crossfade carry words on the iPad now; where they cannot run they read in the secondary label
    colour (≥ 4.5:1) instead of at 0.4 / 0.6 opacity (3.5:1) — they stay tappable, so they say why */
@@ -268,9 +269,19 @@ html[data-booth] .booth .booth-strip .booth-fadebtn[aria-disabled="true"] {
       width: min(var(--primary-w, 168px), 128px);
     }
     /* (and the master fader gives up a few px of its travel before any cell its word) */
+    /* (r6b: it shrank below its content and its "0 dB" ran 14 px under Mute at 1440: the word "Master volume" folds
+       instead — the slider keeps it as its accessible name — and the fader never goes below what it holds) */
     html .booth .booth-strip .booth-fader {
-      flex-shrink: 1;
-      min-width: 140px;
+      flex-shrink: 0;
+      min-width: max-content;
+    }
+    html .booth .booth-strip .booth-fader > .booth-fader-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
   }
 }
@@ -426,4 +437,18 @@ html[data-booth] [data-testid="ctl-start-point"] .marquee-inner {
   white-space: normal;
   text-overflow: clip;
   overflow-wrap: break-word;
+}
+
+/* r6b (iPad: after AirPods were chosen the HEADPHONES chip wrapped to a second row, leaving a gap — the row jumped):
+   the headphones name truncates at 12 characters, so picking a device never changes the row's shape */
+@media (min-width: 600px) {
+  .booth-toolbar > .booth-out[data-out="headphones"] > .booth-out-name {
+    max-width: 12ch;
+    text-overflow: ellipsis;
+  }
+}
+/* (and one focus ring: the live headphones' blue ring steps aside while the keyboard focus ring shows) */
+.booth-toolbar > .booth-out:focus-visible {
+  box-shadow: none;
+  animation: none;
 }

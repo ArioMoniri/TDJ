@@ -88,9 +88,11 @@ export function ControlsPanel({
       const gap = Number.parseFloat(getComputedStyle(root).getPropertyValue("--booth-gap")) || 12;
       root.style.setProperty("--booth-ctl-space", `${Math.ceil(el.offsetHeight) + gap}px`);
     };
-    put();
+    // (r6b: no measure inside the opening tap — the observer's first call comes after the frame's own layout, so the
+    // open is one style pass, not four forced ones; 198–233 ms long task on an iPad)
     const ro = typeof ResizeObserver === "function" ? new ResizeObserver(put) : null;
-    ro?.observe(el);
+    if (ro) ro.observe(el);
+    else put();
     return () => {
       ro?.disconnect();
       root.style.removeProperty("--booth-ctl-space");
@@ -116,10 +118,11 @@ export function ControlsPanel({
     const panel = box.current;
     if (!open || !panel) return;
     const place = () => {
+      // (r6b: from 600 px nothing is read: the width alone says there is nothing to place)
+      if (window.innerWidth >= 600) return panel.style.removeProperty("--booth-ctl-now");
       const title = document.querySelector<HTMLElement>('[data-testid="booth-now-title"]');
       const r = title?.getBoundingClientRect();
-      if (window.innerWidth >= 600 || !r || r.height === 0)
-        return panel.style.removeProperty("--booth-ctl-now");
+      if (!r || r.height === 0) return panel.style.removeProperty("--booth-ctl-now");
       panel.style.setProperty(
         "--booth-ctl-now",
         `${Math.max(0, Math.round(Math.min(r.bottom + 8, window.innerHeight * 0.45)))}px`,
@@ -182,7 +185,8 @@ export function ControlsPanel({
       if (el.scrollTop !== st) el.scrollTop = st;
       read();
     };
-    fitRows();
+    // (r6b: the groups' observer makes the first fit after the frame's layout; none inside the opening tap)
+    if (typeof ResizeObserver !== "function") fitRows();
     // (once a scroll has come to rest, never per frame)
     let settle = 0;
     const onScroll = () => {
@@ -212,18 +216,20 @@ export function ControlsPanel({
     if (!el || !open) return;
     const strip = document.querySelector<HTMLElement>('[data-testid="booth-strip"]');
     const mark = () => {
-      for (const [bar, here] of DUPS) {
+      // (r6b: every read first, then the writes: a toggle between two reads forced a style pass per control)
+      const seen = DUPS.map(([bar, here]) => {
         const b = document.querySelector<HTMLElement>(`[data-testid="${bar}"]`);
         const shown = !!b && strip?.contains(b) === true && b.getClientRects().length > 0;
-        const h = el.querySelector<HTMLElement>(`[data-testid="${here}"]`);
-        if (h) h.toggleAttribute("data-dup", shown);
-      }
+        return [el.querySelector<HTMLElement>(`[data-testid="${here}"]`), shown] as const;
+      });
+      for (const [h, shown] of seen)
+        if (h && h.hasAttribute("data-dup") !== shown) h.toggleAttribute("data-dup", shown);
       for (const g of el.querySelectorAll<HTMLElement>(".booth-ctl-g-transport")) {
         const any = [...g.querySelectorAll<HTMLElement>("button")].some((x) => !x.hasAttribute("data-dup"));
-        g.toggleAttribute("data-empty", !any);
+        if (g.hasAttribute("data-empty") === any) g.toggleAttribute("data-empty", !any);
       }
     };
-    mark();
+    if (!strip || typeof ResizeObserver !== "function") mark();
     const ro = typeof ResizeObserver === "function" ? new ResizeObserver(mark) : null;
     if (strip) ro?.observe(strip);
     // the transport's buttons come and go with the night (Stop, Skip next before / after Start)

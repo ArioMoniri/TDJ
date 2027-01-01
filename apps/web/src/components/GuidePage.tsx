@@ -4,7 +4,11 @@ import { Group, Row } from "@/components/Form";
 import { GuideBody } from "@/components/GuideSections";
 import { Tip } from "@/components/ui/Tip";
 import { EVIDENCE_COLOR, EVIDENCE_LABEL, fmtShift } from "@/lib/context";
-import { t, tSource } from "@/lib/i18n";
+import { type MsgKey, t, tSource } from "@/lib/i18n";
+import { en } from "@/lib/i18n/en";
+
+/** the Guide's plain-words copy for a factor or option (guideK.* keys, en + tr), else the model's own label */
+const gk = (key: string, fallback?: string): string | undefined => (key in en ? t(key as MsgKey) : fallback);
 
 /** the research model's factors as the Guide lists them (lib/api/catalog.ts `contextModel`) */
 interface ContextModelLike {
@@ -83,7 +87,7 @@ export function GuidePage({ contextModel }: { contextModel: ContextModelLike | n
             {t("guide.what_tonight_does_livens_the_night")}
           </p>
           {contextModel.factors.map((f) => (
-            <Group key={f.id} header={tSource(f.label)}>
+            <Group key={f.id} header={gk(`guideK.${f.id}`, tSource(f.label))}>
               {f.options.map((o) => {
                 const bits = [
                   fmtShift(o.energyShift) && t("guide.bit_energy", { v: fmtShift(o.energyShift) }),
@@ -93,8 +97,9 @@ export function GuidePage({ contextModel }: { contextModel: ContextModelLike | n
                   o.cortinaGenres?.length &&
                     t("guide.bit_cortinas", { list: o.cortinaGenres.slice(0, 3).join(", ") }),
                 ].filter(Boolean);
+                const note = gk(`guideK.${f.id}.${o.id}.note`);
                 return (
-                  <div key={o.id} className="cell items-start">
+                  <div key={o.id} className="cell items-start" data-testid={`guide-option-${f.id}-${o.id}`}>
                     <Tip text={EVIDENCE_LABEL[o.evidence ?? "speculative"]} className="mt-2 shrink-0">
                       <span
                         className="block h-2 w-2 rounded-full"
@@ -105,14 +110,17 @@ export function GuidePage({ contextModel }: { contextModel: ContextModelLike | n
                     </Tip>
                     <span className="min-w-0 flex-1">
                       <span className="block">
-                        {tSource(o.label)}
+                        {gk(`guideK.${f.id}.${o.id}`, tSource(o.label))}
                         {bits.length > 0 && (
                           <span className="text-subhead text-[var(--label-2)]"> · {bits.join(" · ")}</span>
                         )}
                       </span>
-                      {o.notes && (
-                        <span className="text-footnote block text-[var(--label-2)]" lang="en">
-                          {o.notes}
+                      {(note || o.notes) && (
+                        <span
+                          className="text-footnote block text-[var(--label-2)]"
+                          lang={note ? undefined : "en"}
+                        >
+                          {note ?? o.notes}
                         </span>
                       )}
                     </span>

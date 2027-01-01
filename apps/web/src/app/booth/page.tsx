@@ -2,7 +2,16 @@
 import { Coffee, Eye, Keyboard, ListMusic, LogOut, MonitorUp, SlidersVertical, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { type ReactNode, type RefObject, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import {
+  type ReactNode,
+  type RefObject,
+  Suspense,
+  startTransition,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { AdaptCard } from "@/components/booth/AdaptCard";
 import { Banners } from "@/components/booth/Banners";
 import { BoothFlash } from "@/components/booth/BoothFlash";
@@ -143,7 +152,8 @@ function useDeckFold(ref: RefObject<HTMLDivElement | null>, on: boolean, onFolde
     const soon = () => {
       if (!frame) frame = requestAnimationFrame(measure);
     };
-    measure();
+    // (r6b: the first measure waits for the frame — inside the opening tap it forced the whole Booth's style)
+    soon();
     const ro = typeof ResizeObserver === "function" ? new ResizeObserver(soon) : null;
     ro?.observe(deck);
     const now = deck.querySelector<HTMLElement>('[data-testid="booth-now"]');
@@ -327,11 +337,14 @@ function Booth() {
   // the Controls panel: open / closed per device; its toggle is on the transport
   const [ctlOpen, setCtlOpen] = useState(false);
   useEffect(() => setCtlOpen(loadControlsOpen()), []);
+  // (r6b: the panel opens as a transition, so React renders it in slices instead of one long task)
   const toggleControls = () =>
-    setCtlOpen((o) => {
-      saveControlsOpen(!o);
-      return !o;
-    });
+    startTransition(() =>
+      setCtlOpen((o) => {
+        saveControlsOpen(!o);
+        return !o;
+      }),
+    );
   const phone = useMediaQuery("(max-width: 599.98px)", false);
   // QA 2026-11 (1440 × 900 and iPad landscape with Controls open: Up Next and Energy cut in half above the panel):
   // a deck card that does not fit whole steps aside; a pill names what is hidden and brings it back

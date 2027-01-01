@@ -672,9 +672,13 @@ export function SongsTab() {
         id="db-search"
         prefix="db"
         plain
+        // r6b (phone: four rows of chips pushed the first result off screen): one sideways row and a Filters button,
+        // as the Library has
+        filtersSheet
         listClassName="min-w-0 lg:grid lg:grid-cols-2 lg:gap-x-4"
         testIds={{ didYouMean: "db-did-you-mean" }}
-        empty={<Empty crate>{tx("db.songsTab.search_the_index_to_edit_a")}</Empty>}
+        // r6b (phone: the crate left a large blank gap above Your recordings): one line of words, no illustration
+        empty={<Empty>{tx("db.songsTab.search_the_index_to_edit_a")}</Empty>}
         renderVersion={(v, ctx) => (v.hit ? card(v.song, v.hit.highlights, ctx.active, ctx.id) : null)}
       />
 

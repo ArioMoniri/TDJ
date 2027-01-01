@@ -10,6 +10,7 @@ import { useBooth, useRoomCaps } from "@/lib/booth/store";
 import { useMediaQuery } from "@/lib/hooks";
 import { fmtNumber, fmtSec, lazy, t as tx } from "@/lib/i18n";
 import { ACTIONS, type ActionId, resetAllBindings, useKeymap } from "@/lib/keymap";
+import { mixCortinaShown } from "@/lib/lengths";
 import { useStore } from "@/lib/store";
 import { toast } from "@/lib/toast";
 import { CORTINA_STOP_RANGE, cortinaStopSec } from "@/lib/types";
@@ -148,7 +149,11 @@ export function LevelsSheet({
   const live = state === "playing" || state === "cortina";
   const set = act.setSettings;
   const preset = presetOf(settings);
-  const cortinaLen = cortinaStopSec(userSettings, composerCortina);
+  // r6b: Mix reads the plan's own cortina rows (the queue shows the same number), not the composer's default
+  const planItems = useBooth((s) => s.plan?.items);
+  const planIdx = useBooth((s) => s.planIndex);
+  const shown = mixCortinaShown(planItems, planIdx, userSettings.cortinaStopSec, composerCortina);
+  const cortinaLen = planItems ? shown.value : cortinaStopSec(userSettings, composerCortina);
   return (
     <Sheet
       open={open}
@@ -330,8 +335,14 @@ export function LevelsSheet({
           label={tx("booth.sheets.cortina_length")}
           explain={
             userSettings.cortinaStopSec === null
-              ? tx("booth.sheets.follows_the_composer", { cortinaStop: MIX_EXPLAIN.cortinaStop })
-              : MIX_EXPLAIN.cortinaStop
+              ? shown.min !== shown.max
+                ? tx("booth.sheets.cortina_len_each_own", {
+                    next: fmtSec(shown.value),
+                    min: fmtSec(shown.min),
+                    max: fmtSec(shown.max),
+                  })
+                : tx("booth.sheets.cortina_len_follows", { cortinaStop: MIX_EXPLAIN.cortinaStop })
+              : tx("booth.sheets.cortina_len_own", { cortinaStop: MIX_EXPLAIN.cortinaStop })
           }
           value={cortinaLen}
           {...CORTINA_STOP_RANGE}
@@ -578,8 +589,9 @@ export function CortinaSheet({ planIndex, onClose }: { planIndex: number | null;
 
 /** the keys that are not the DJ's to change (a search field's, the armed confirm's) */
 const FIXED_KEYS: Array<[string, string]> = lazy(() => [
-  ["enter", tx("booth.sheets.enter_key")],
-  ["↑ ↓ ↵ ⇥ esc", tx("booth.sheets.search_keys")],
+  // r6b: the key as the keyboard names it ("Return ↵"), not the code word "enter"
+  ["Return ↵", tx("booth.sheets.enter_key")],
+  ["↑ ↓ ↵ ⇥ Esc", tx("booth.sheets.search_keys")],
 ]);
 
 /**

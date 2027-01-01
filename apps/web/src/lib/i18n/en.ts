@@ -613,6 +613,8 @@ export const en = {
   "booth.nowCard.birthday_vals": "birthday vals",
   "booth.nowCard.cortina": "Cortina",
   "booth.nowCard.db": "{p1}{gainDb} dB{p2}{p3}",
+  "booth.nowCard.next_tanda_after_cortina": "Next tanda starts after the cortina",
+  "booth.nowCard.cortina_playing_hint": "The tanda has ended: the cortina plays, then the next tanda starts.",
   "booth.nowCard.end_tanda_after_this_song": "End tanda after this song",
   "booth.nowCard.estimated_from_a_preview": " · estimated from a preview",
   "booth.nowCard.holding": "Holding",
@@ -871,6 +873,7 @@ export const en = {
   "booth.rehearsal_30_s_on": "Rehearsal · 30 s clips · on",
   "booth.setColumn.birthday": " · birthday",
   "booth.setColumn.closing": "Closing",
+  "booth.setColumn.cortina_len_title": "Plays {len} from its start (Mix › Cortina length)",
   "booth.setColumn.cortina": "cortina · {artist}",
   "booth.setColumn.energy": "· energy {p1}",
   "booth.setColumn.energy_of_100": "Energy {energy} of 100",
@@ -951,6 +954,11 @@ export const en = {
   "booth.sheets.fade_out_now_s": "Fade out now ({fadeNowSec} s)",
   "booth.sheets.fade_out_now_the_next_item": "Fade out now; the next item follows at the gap",
   "booth.sheets.follow_the_composer_s_cortina_length": "Follow the composer's cortina length",
+  "booth.sheets.cortina_len_each_own":
+    "Each cortina plays its own composed length from its start: the next one {next} (this night {min}–{max}). The queue shows each one's length.",
+  "booth.sheets.cortina_len_follows":
+    "{cortinaStop} Follows the composer. The queue shows the same length on each cortina.",
+  "booth.sheets.cortina_len_own": "{cortinaStop} Every cortina in the queue plays this long.",
   "booth.sheets.follows_the_composer": "{cortinaStop} Follows the composer.",
   "booth.sheets.for_trying_the_night_out_off": "For trying the night out; off plays the full songs",
   "booth.sheets.gap_between_items": "Gap between items",
@@ -4013,6 +4021,7 @@ export const en = {
   "search.recent": "Recent searches",
   "search.results_word": "results",
   "search.rhythm_milonga": "Milonga",
+  "search.rhythm_other": "Other",
   "search.rhythm_tango": "Tango",
   "search.rhythm_vals": "Vals",
   "search.search_cortinas": "Search the cortinas",
@@ -7368,6 +7377,242 @@ export const en = {
   "welcome.skip": "Skip",
   "welcome.sound_off": "Sound off",
   "welcome.sound_on": "Sound on",
+  // Guide: the Tonight factors in plain words (data/knowledge/context_factors.json ids; the rule values are unchanged)
+  "guideK.season": "Season",
+  "guideK.season.winter": "Winter",
+  "guideK.season.winter.note":
+    "Cold months favour reflective, lyrical music: more vocal tandas and fewer milongas late in the night. Short days make this stronger.",
+  "guideK.season.spring": "Spring",
+  "guideK.season.spring.note":
+    "A calm, bright mood: Fresedo, Di Sarli instrumentals and De Angelis valses while the night builds.",
+  "guideK.season.summer": "Summer",
+  "guideK.season.summer.note":
+    "People want more drive, but heat holds energy down: choose rhythmic tandas over slow, dramatic ones.",
+  "guideK.season.autumn": "Autumn",
+  "guideK.season.autumn.note":
+    "A nostalgic season: Troilo with Marino and 1950s Di Sarli can come a little earlier in the night.",
+  "guideK.weather": "Weather outside today",
+  "guideK.weather.mild": "Mild or clear",
+  "guideK.weather.mild.note": "The usual night, nothing changes.",
+  "guideK.weather.rain": "Steady rain",
+  "guideK.weather.rain.note":
+    "The floor fills late: the warm-up takes up to a fifth of the night, lyrical music early, and longer cortinas are fine.",
+  "guideK.weather.heatwave": "Heat wave (30 °C or more outside, no air conditioning)",
+  "guideK.weather.heatwave.note":
+    "Energy stays at or below 80. No milonga in the hottest hour, milonga tandas of 3 songs, cortinas of 60 to 90 seconds so people can drink water. Peaks are lyrical (1950s Di Sarli) rather than rhythmic; 1950s D'Arienzo only once the room cools.",
+  "guideK.weather.humid": "Humid (70 % humidity or more at 24 °C or warmer)",
+  "guideK.weather.humid.note":
+    "Humidity matters more than the thermometer: sweat does not dry and floors get sticky. The fastest valses (195 beats a minute and faster) are left out.",
+  "guideK.weather.cold": "Cold (5 °C or colder outside, the room hard to heat)",
+  "guideK.weather.cold.note":
+    "A rhythmic warm-up to warm people up, and short cortinas of 30 to 40 seconds so nobody cools down.",
+  "guideK.weather.storm": "Storm (thunder, wind)",
+  "guideK.weather.storm.note":
+    "Fewer people may come: the night plans for a small crowd and keeps the volume below its limit.",
+  "guideK.roomTemperature": "How warm the room is",
+  "guideK.roomTemperature.cold": "Cool (below 18 °C)",
+  "guideK.roomTemperature.cold.note":
+    "A rhythmic warm-up; two milonga tandas in the first 90 minutes are fine; cortinas of 30 to 40 seconds.",
+  "guideK.roomTemperature.comfortable": "Comfortable (18 to 24 °C)",
+  "guideK.roomTemperature.comfortable.note": "The usual night: dancers are at their best in this range.",
+  "guideK.roomTemperature.warm": "Warm (24 to 28 °C)",
+  "guideK.roomTemperature.warm.note":
+    "Milonga tandas of 3 songs, one milonga tanda fewer over the night, cortinas of 50 to 60 seconds.",
+  "guideK.roomTemperature.hot": "Hot (above 28 °C)",
+  "guideK.roomTemperature.hot.note":
+    "Energy stays at or below 80, peaks are lyrical, 1950s D'Arienzo milongas only once, cortinas of 60 to 90 seconds and tango tandas of 3 songs in the hottest hour. This replaces the heat-wave setting for energy and tempo.",
+  "guideK.timeOfDay": "Time of the night",
+  "guideK.timeOfDay.afternoonPractica": "Afternoon practica or milonga (2 pm to 7 pm)",
+  "guideK.timeOfDay.afternoonPractica.note":
+    "People are sleepy after lunch: open with clear, rhythmic instrumentals (1936–38 D'Arienzo, Rodríguez), more instrumentals, no Pugliese, cortinas of 30 seconds. For a Buenos Aires afternoon milonga with regulars, leave energy as it is.",
+  "guideK.timeOfDay.earlyEvening": "Early evening (7 pm to 10 pm)",
+  "guideK.timeOfDay.earlyEvening.note": "People are arriving and still in a day-time mood.",
+  "guideK.timeOfDay.primeNight": "Main night (10 pm to 12:30 am)",
+  "guideK.timeOfDay.primeNight.note": "This is where the night builds and peaks.",
+  "guideK.timeOfDay.afterMidnight": "After midnight (12:30 am to 2:30 am)",
+  "guideK.timeOfDay.afterMidnight.note":
+    "Emotion takes over from physical energy: the time for Pugliese, Troilo with Marino and 1950s Di Sarli. With drinks around, cortinas up to 45 seconds and 3 dB quieter.",
+  "guideK.timeOfDay.deepNight": "Late night (2:30 am to 4:30 am)",
+  "guideK.timeOfDay.deepNight.note":
+    "The body's lowest hours: long lyrical runs, few milonga tandas of 3 songs, and one 1950s D'Arienzo milonga to wake the floor if it sags.",
+  "guideK.timeOfDay.sunriseMarathon": "Sunrise marathon slot (4:30 am to 9 am)",
+  "guideK.timeOfDay.sunriseMarathon.note":
+    "A gentle curve: one soft peak about 60 % into the slot, valses to lift, Fresedo, Di Sarli, Canaro with Maida and Demare at the core, no Pugliese with a singer; energy rises by 4 in the last 45 minutes for the day-time DJ.",
+  "guideK.dayOfWeek": "Day of the week",
+  "guideK.dayOfWeek.monToWed": "Monday to Wednesday",
+  "guideK.dayOfWeek.monToWed.note":
+    "The night ends earlier: a shorter shape, peaking at 70 % of the night instead of 80 %.",
+  "guideK.dayOfWeek.thursday": "Thursday",
+  "guideK.dayOfWeek.thursday.note":
+    "The lowest mood of the week: a gentler warm-up, and the peak is not forced.",
+  "guideK.dayOfWeek.friday": "Friday",
+  "guideK.dayOfWeek.friday.note": "People arrive wound up after the week: the warm-up is 10 % shorter.",
+  "guideK.dayOfWeek.saturday": "Saturday",
+  "guideK.dayOfWeek.saturday.note": "The dancing day: the fullest floor and the full shape of the night.",
+  "guideK.dayOfWeek.sunday": "Sunday",
+  "guideK.dayOfWeek.sunday.note":
+    "Often an older, traditional crowd: a sweet ending over the last 15 % of the night; Guardia Vieja and Canaro with Maida are welcome.",
+  "guideK.eventType": "Kind of event",
+  "guideK.eventType.milonga": "Regular milonga",
+  "guideK.eventType.milonga.note": "The usual night, nothing changes.",
+  "guideK.eventType.marathonDay1": "Marathon, day 1",
+  "guideK.eventType.marathonDay1.note":
+    "1935–45 at the core, at least 20 orchestras every 8 hours, gentle tandas, Pugliese once per slot, no requests.",
+  "guideK.eventType.marathonDay2": "Marathon, day 2",
+  "guideK.eventType.marathonDay2.note":
+    "Tiredness adds up after short sleep, so people want calmer music; after 2 am the night lives on instrumentals.",
+  "guideK.eventType.marathonDay3": "Marathon, day 3",
+  "guideK.eventType.marathonDay3.note": "Tiredness adds up: more valses, fewer milongas.",
+  "guideK.eventType.encuentro": "Encuentro milonguero",
+  "guideK.eventType.encuentro.note":
+    "A crowded floor and short steps: valses up to 190 and milongas up to 122 beats a minute, clean cortina gaps for the cabeceo, no alternative or contemporary orchestras, cortinas of 30 to 40 seconds.",
+  "guideK.eventType.festival": "Festival main milonga",
+  "guideK.eventType.festival.note":
+    "A large, young room: one tanda of a contemporary orchestra in the first third; after a show, pick the floor up with D'Arienzo or Biagi, never a vals; cortinas of 40 to 60 seconds.",
+  "guideK.eventType.practica": "Practica",
+  "guideK.eventType.practica.note":
+    "More instrumentals, longer runs of one style are fine, no 1950s Pugliese.",
+  "guideK.eventType.weddingShow": "Wedding, show or audience of non-dancers",
+  "guideK.eventType.weddingShow.note":
+    "Only famous titles (La Cumparsita, Por una cabeza, El día que me quieras, Poema, Desde el alma, Bahía Blanca); tandas of 3 songs; plenty of valses; Piazzolla's Libertango or Oblivion for a show spot; close with D'Arienzo's 1951 Cumparsita.",
+  "guideK.crowdSize": "How many dancers",
+  "guideK.crowdSize.small": "Small (fewer than 40 dancers)",
+  "guideK.crowdSize.small.note":
+    "The floor empties fast: cortinas of 20 to 30 seconds, tandas of 3 songs so partners change more often, and no Pugliese until most of the expected crowd has arrived (60 %).",
+  "guideK.crowdSize.medium": "Medium (40 to 150)",
+  "guideK.crowdSize.medium.note": "The usual night; cortinas of 45 seconds.",
+  "guideK.crowdSize.large": "Large or packed (more than 150, or more than one couple per 3 m²)",
+  "guideK.crowdSize.large.note":
+    "Cortinas of 60 to 90 seconds so the floor can clear; steady beats (Di Sarli, Rodríguez, instrumental D'Arienzo) rather than free rhythm, because the ronda jams; valses up to 190 beats a minute.",
+  "guideK.crowdLevel": "How experienced the dancers are",
+  "guideK.crowdLevel.beginner": "Beginners or class night",
+  "guideK.crowdLevel.beginner.note":
+    "Simple music: a clear beat in four, even phrases, no free rhythm (1940s Di Sarli, D'Agostino, Rodríguez, Canaro); slow milongas (Canaro up to 110 beats a minute) of 3 songs; no 1950s Pugliese and no fast Biagi valses. Ease of dancing counts fully.",
+  "guideK.crowdLevel.mixed": "Mixed",
+  "guideK.crowdLevel.mixed.note": "The usual night; ease of dancing counts half.",
+  "guideK.crowdLevel.advanced": "Advanced or milongueros",
+  "guideK.crowdLevel.advanced.note":
+    "Free rhythm is fine: late Troilo, Pugliese twice in 6 hours, Laurenz and Malerba for colour, Guardia Vieja; cortinas of 45 to 60 seconds. Ease of dancing counts little.",
+  "guideK.ageMix": "Age of the crowd",
+  "guideK.ageMix.young": "Young (most under 35)",
+  "guideK.ageMix.young.note":
+    "Younger dancers choose more intense music: plenty of D'Arienzo and Biagi, festival style.",
+  "guideK.ageMix.mixed": "Mixed ages",
+  "guideK.ageMix.mixed.note": "The usual night, nothing changes.",
+  "guideK.ageMix.senior": "Older (most over 55)",
+  "guideK.ageMix.senior.note":
+    "People walk a little slower with age: the slower half of each tempo range; Canaro, Di Sarli, Fresedo, D'Agostino, Tanturi with Campos; slow milongas (Canaro, Di Sarli); no 1960s D'Arienzo.",
+  "guideK.roleRatio": "Leaders and followers",
+  "guideK.roleRatio.balanced": "Balanced",
+  "guideK.roleRatio.balanced.note": "The usual night, nothing changes.",
+  "guideK.roleRatio.leaderSurplus": "More leaders",
+  "guideK.roleRatio.leaderSurplus.note": "Tandas of 3 songs so partners change faster.",
+  "guideK.roleRatio.followerSurplus": "More followers",
+  "guideK.roleRatio.followerSurplus.note":
+    "Tandas of 3 songs and a little more vals (followers dance vals together more readily).",
+  "guideK.origin": "Visitors or locals",
+  "guideK.origin.locals": "Locals and regulars",
+  "guideK.origin.locals.note": "The local style applies in full.",
+  "guideK.origin.mixed": "Mixed",
+  "guideK.origin.mixed.note": "The local cortinas plus jazz everyone recognises.",
+  "guideK.origin.tourists": "Mostly visitors (more than half)",
+  "guideK.origin.tourists.note":
+    "Play the classics (the 200 best-known titles); skip local-only customs (whole cumbia breaks, chacarera) unless you are in Buenos Aires; cortinas that are clearly not tango to everyone.",
+  "guideK.floorType": "Dance floor",
+  "guideK.floorType.sprungWood": "Sprung wood or good parquet",
+  "guideK.floorType.sprungWood.note": "The usual night; fast valses and milongas are fine.",
+  "guideK.floorType.laminate": "Laminate or varnished (fast, slippery)",
+  "guideK.floorType.laminate.note":
+    "Fewer fast milongas (1950s D'Arienzo at most once); valses up to 190 beats a minute.",
+  "guideK.floorType.tile": "Tile, stone or marble",
+  "guideK.floorType.tile.note":
+    "Hard and often slippery, knees tire: no fast milongas or Biagi valses; lyrical walking tandas.",
+  "guideK.floorType.sticky": "Concrete, carpet or sticky",
+  "guideK.floorType.sticky.note":
+    "Feet stick and pivots hurt: as little milonga as possible, slower Di Sarli and Fresedo, fewer valses too.",
+  "guideK.floorType.outdoor": "Outdoor deck or square",
+  "guideK.floorType.outdoor.note":
+    "Background noise: rhythmic songs with a loud transfer; old Guardia Vieja 78s get lost; cortinas louder, 45 to 60 seconds; the weather settings apply.",
+  "guideK.roomSize": "Room size",
+  "guideK.roomSize.small": "Small (under 80 m²)",
+  "guideK.roomSize.small.note": "Fills up quickly: steadier tempos, cortinas of 30 to 45 seconds.",
+  "guideK.roomSize.medium": "Medium",
+  "guideK.roomSize.medium.note": "The usual night, nothing changes.",
+  "guideK.roomSize.largeHall": "Large hall (over 250 m²)",
+  "guideK.roomSize.largeHall.note":
+    "Room to move: D'Arienzo milongas and Biagi valses are fine; cortinas of 45 to 60 seconds.",
+  "guideK.acoustics": "How the room sounds (echo)",
+  "guideK.acoustics.dry": "Dry (echo under 0.8 seconds)",
+  "guideK.acoustics.dry.note": "Short, crisp notes read well: rhythmic orchestras shine.",
+  "guideK.acoustics.moderate": "Moderate (0.8 to 1.5 seconds)",
+  "guideK.acoustics.moderate.note": "The usual night, nothing changes.",
+  "guideK.acoustics.reverberant": "Echoing (over 1.5 seconds: gym, church, stone hall)",
+  "guideK.acoustics.reverberant.note":
+    "Smooth, legato orchestras (Di Sarli, Fresedo, Caló, De Angelis valses); skip the most clipped, staccato songs; cortinas that clearly don't sound like tango; 2 dB quieter.",
+  "guideK.region": "Region (the local style)",
+  "guideK.region.buenosAires": "Buenos Aires, traditional",
+  "guideK.region.buenosAires.note":
+    "Mostly 1938–50; two Cumparsitas; long cortinas (45 to 90 seconds) with the same clip all night; a chacarera or chamamé set late; D'Arienzo up to a quarter of the night; whole cumbia or salsa breaks two or three times.",
+  "guideK.region.europe": "Europe (marathon, encuentro, milonga)",
+  "guideK.region.europe.note":
+    "Mostly 1935–55; more Guardia Vieja colour; smooth fades; cortinas of 30 to 45 seconds.",
+  "guideK.region.istanbul": "Istanbul and the Eastern Mediterranean",
+  "guideK.region.istanbul.note":
+    "Bright and fast: plenty of D'Arienzo, Biagi and Rodríguez; cortinas of 45 to 90 seconds, played loud.",
+  "guideK.region.asia": "Asia (Seoul, Tokyo, Taipei, Shanghai)",
+  "guideK.region.asia.note":
+    "Calmer listening on the whole; high expectations for sound quality; late Troilo and Di Sarli are loved; drama valued over rhythm.",
+  "guideK.region.us": "United States and Canada",
+  "guideK.region.us.note":
+    "Mixing singer eras is fine; up to two alternative tandas late; no swing cortinas where swing dancers come; tandas of 3 songs where many beginners dance.",
+  "guideK.holiday": "Holiday or special date",
+  "guideK.holiday.none": "None",
+  "guideK.holiday.none.note": "The usual night, nothing changes.",
+  "guideK.holiday.christmas": "Christmas week",
+  "guideK.holiday.christmas.note":
+    "Sweet, happy valses (Canaro's Desde el alma, Di Sarli's Bajo el cielo azul); families and all ages, so it leans towards an older crowd; Christmas songs only as cortinas, never in tandas.",
+  "guideK.holiday.newYear": "New Year's Eve",
+  "guideK.holiday.newYear.note":
+    "A strong peak from 11:30 to 11:55 pm (D'Arienzo, Biagi, Pugliese), Cumparsita at midnight, a 5-minute break, then build again from energy 65 with a vals; after 1 am, shorter and quieter cortinas (drinks).",
+  "guideK.holiday.valentines": "Valentine's Day",
+  "guideK.holiday.valentines.note":
+    "The Romantic mood: famous love songs (Poema, Nada, Fumando espero, Toda mi vida); an emotional peak rather than a physical one.",
+  "guideK.holiday.carnival": "Carnival",
+  "guideK.holiday.carnival.note":
+    "Two milonga-candombe tandas; festive rhythmic orchestras; one Buenos Aires-style break tanda is allowed.",
+  "guideK.daylight": "Daylight",
+  "guideK.daylight.shortDays": "Short days (under 9 hours of daylight)",
+  "guideK.daylight.shortDays.note":
+    "The season counts a third more: warm, lyrical music and a longer sweet ending.",
+  "guideK.daylight.longDays": "Long days (over 16 hours of daylight)",
+  "guideK.daylight.longDays.note":
+    "The season counts a third more; people arrive late, so the warm-up is longer.",
+  "guideK.daylight.equatorial": "Near the equator",
+  "guideK.daylight.equatorial.note":
+    "The season counts far less (less than a third), because seasons barely change there.",
+  "guideK.daylight.temperate": "Usual daylight",
+  "guideK.daylight.temperate.note": "The season counts as usual.",
+  "guideK.daylight.startsInDaylight": "Starts before sunset",
+  "guideK.daylight.startsInDaylight.note": "People arrive later: keep the warm-up instrumental.",
+  "guideK.mood": "Mood asked for",
+  "guideK.mood.romantic": "Romantic",
+  "guideK.mood.romantic.note":
+    "Warm and gentle. Lyrical orchestras with lyrical singers (Di Sarli with Rufino or Podestá, Fresedo with Ray, Canaro with Maida, Caló with Berón, Demare with Miranda, Troilo with Fiorentino, D'Agostino with Vargas, Tanturi with Campos); happy, major-key titles welcome; an emotional peak.",
+  "guideK.mood.energetic": "Energetic",
+  "guideK.mood.energetic.note":
+    "Happy and lively. D'Arienzo of every period, Biagi, Rodríguez, Tanturi with Castillo, Donato; a strong beat in four and plenty of syncopation; still at least one calmer tanda every 90 minutes.",
+  "guideK.mood.nostalgic": "Nostalgic",
+  "guideK.mood.nostalgic.note":
+    "Bittersweet and calm. Guardia Vieja and early-1940s vocal tandas, famous lyrics, Canaro valses with Charlo or Fama, Troilo with Fiorentino, Di Sarli with Rufino; a clear beat; a sweet ending over the last fifth of the night.",
+  "guideK.mood.playful": "Playful",
+  "guideK.mood.playful.note":
+    "Happy and fairly lively. Milongas (Canaro, 1937–41 D'Arienzo, Tanturi with Castillo), Biagi's off-beat accents, Donato's humour, Rodríguez with Moreno, De Angelis valses; some syncopation, even phrases.",
+  "guideK.mood.elegant": "Elegant",
+  "guideK.mood.elegant.note":
+    "Di Sarli of both periods, Fresedo, De Angelis, Laurenz, 1941–43 Troilo; smooth, gliding music with a clean beat in two.",
+  "guideK.mood.dramatic": "Dramatic",
+  "guideK.mood.dramatic.note":
+    "Dark and intense. Pugliese (two tandas allowed in nights of 5 hours or more), 1944–55 Troilo, 1950s Di Sarli, Gobbi, Color Tango once; big dynamics, free rhythm, dense arrangements; every dramatic tanda is followed by a vals or a rhythmic breather.",
 } as const;
 
 export type MsgKey = keyof typeof en;

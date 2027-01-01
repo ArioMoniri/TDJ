@@ -105,52 +105,55 @@ export function NextCard({
           {/* 2026-11 (DJ review: the eyebrow repeated the orchestra and year the next tanda's card shows again): where
               it sits over the title, the orchestra and year under it, one line each */}
           <p className="text-caption1 text-[var(--label-2)]">{eyebrowFor(item, tandas, false)}</p>
-          {/* 2026-11: the song is one tap to play (before the night: from here; during it: the headphones) */}
-          <button
-            type="button"
-            className="booth-next-play mt-1 flex w-full items-center gap-3 text-left"
-            onClick={() => up.next !== null && onPlay?.(up.next)}
-            disabled={!onPlay || up.next === null}
-            aria-label={t("booth.setColumn.play", { title: item.title })}
-            data-testid="booth-next-play"
-            data-auditioning={hearing === next || undefined}
-            {...menu}
-          >
-            <Artwork
-              entity={entities[next]}
-              orchestra={(entities[next] as { orchestra?: string } | null)?.orchestra ?? item.artist}
-              size={48}
-            />
-            <span className="min-w-0 flex-1">
-              <span
-                className="booth-mid booth-next-title block font-semibold"
-                data-testid="booth-next-title"
-                data-next-index={up.next ?? undefined}
-              >
-                {item.title}
-              </span>
-              <FitText
-                text={metaLine(item.artist, yearText(item.year))}
-                className="text-footnote text-[var(--label-2)]"
-              />
-            </span>
-            <EraBadge entity={entities[next]} />
-            <PlayIcon hearing={hearing === next} />
-          </button>
-          {/* 2026-11: swap what plays next in one tap (the room keeps playing the current song); a sibling of the
-              card's play button, never inside it */}
-          {(item.kind === "track" || item.kind === "cortina") && (
+          {/* r6b: the song and its Swap share one row (Swap floated alone under the card) */}
+          <div className="booth-next-line mt-1 flex items-center gap-1">
+            {/* 2026-11: the song is one tap to play (before the night: from here; during it: the headphones) */}
             <button
               type="button"
-              className="icon-btn icon-btn-bare h-11 w-11 shrink-0 self-start"
-              aria-label={t("boothSwap.swap_label", { title: item.title })}
-              data-hint={t("boothSwap.swap")}
-              onClick={() => useBoothSwap.getState().open(next)}
-              data-testid="booth-next-swap"
+              className="booth-next-play flex min-w-0 flex-1 items-center gap-3 text-left"
+              onClick={() => up.next !== null && onPlay?.(up.next)}
+              disabled={!onPlay || up.next === null}
+              aria-label={t("booth.setColumn.play", { title: item.title })}
+              data-testid="booth-next-play"
+              data-auditioning={hearing === next || undefined}
+              {...menu}
             >
-              <Repeat2 size={16} strokeWidth={2} aria-hidden />
+              <Artwork
+                entity={entities[next]}
+                orchestra={(entities[next] as { orchestra?: string } | null)?.orchestra ?? item.artist}
+                size={48}
+              />
+              <span className="min-w-0 flex-1">
+                <span
+                  className="booth-mid booth-next-title block font-semibold"
+                  data-testid="booth-next-title"
+                  data-next-index={up.next ?? undefined}
+                >
+                  {item.title}
+                </span>
+                <FitText
+                  text={metaLine(item.artist, yearText(item.year))}
+                  className="text-footnote text-[var(--label-2)]"
+                />
+              </span>
+              <EraBadge entity={entities[next]} />
+              <PlayIcon hearing={hearing === next} />
             </button>
-          )}
+            {/* 2026-11: swap what plays next in one tap (the room keeps playing the current song); a sibling of the
+              card's play button, never inside it */}
+            {(item.kind === "track" || item.kind === "cortina") && (
+              <button
+                type="button"
+                className="icon-btn icon-btn-bare h-11 w-11 shrink-0"
+                aria-label={t("boothSwap.swap_label", { title: item.title })}
+                data-hint={t("boothSwap.swap")}
+                onClick={() => useBoothSwap.getState().open(next)}
+                data-testid="booth-next-swap"
+              >
+                <Repeat2 size={16} strokeWidth={2} aria-hidden />
+              </button>
+            )}
+          </div>
           {/* 2026-12 (DJ test: the opening's note sat over Up next, so the card read "next: La Cumparsita" while tanda 1
               played): before Start only, under the real next song, worded as what the rehearsal passes over */}
           {plan &&
