@@ -222,8 +222,8 @@
   }
   .glass::after,
   .sheet-material::after {
-    backdrop-filter: none;
     -webkit-backdrop-filter: none;
+    backdrop-filter: none;
     background: rgb(var(--surface));
   }
   .glass::before {
@@ -507,8 +507,8 @@ html:has(.settings-page) .ambient {
    now-playing card steps aside while it shows (the same item twice) */
 [data-testid="mini-player"].glass::after {
   background: rgb(var(--surface));
-  backdrop-filter: none;
   -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 @media (min-width: 600px) {
   [data-testid="mini-player"].mini-docked {
@@ -4006,10 +4006,12 @@ html[data-capture] [role="tooltip"] {
     opacity: 1;
   }
 }
+/* (the prefixed declaration first: written after the standard one, the build's CSS minifier folded the pair into
+   the -webkit- one alone, and Chromium kept blurring — sidebar-perf, the toast gliding over the page) */
 .app-toast.glass::after {
   background: rgb(var(--surface));
-  backdrop-filter: none;
   -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 .app-toast {
   touch-action: none;
