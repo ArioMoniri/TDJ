@@ -94,7 +94,7 @@ import {
   overridesForRequest,
   useStore,
 } from "@/lib/store";
-import { toast } from "@/lib/toast";
+import { toast, toastLoadNote } from "@/lib/toast";
 import type {
   AppOptions,
   ComposeContext,
@@ -1228,7 +1228,7 @@ export function Composer() {
   );
   /** A built-in night: `/?featured=<id>` or the hero / empty-state cards load it into the result view. */
   const openFeatured = useCallback(
-    async (id: FeaturedId) => {
+    async (id: FeaturedId, fromLoad = false) => {
       setBusy(true);
       setError(null);
       try {
@@ -1243,7 +1243,10 @@ export function Composer() {
         setSetupOpen(false);
         setChangeSummary(null);
         setChangedSet(new Set());
-        toast(tx("composer.loaded", { p1: featuredMeta(id)?.title ?? tx("composer.featured_night") }));
+        const note = tx("composer.loaded", { p1: featuredMeta(id)?.title ?? tx("composer.featured_night") });
+        // DJ round 5: a deep link's load says it at once or not at all (never late, over Now playing, mid-press)
+        if (fromLoad) toastLoadNote(note);
+        else toast(note);
         requestAnimationFrame(() =>
           document.getElementById("result")?.scrollIntoView({ behavior: "smooth", block: "start" }),
         );
@@ -1264,7 +1267,7 @@ export function Composer() {
     if (!f) return;
     // `&export=1` opens the Export sheet once the night is in: one tap from a shared link to Spotify
     const thenExport = params.get("export") !== null;
-    void openFeatured(f.id).then(() => {
+    void openFeatured(f.id, true).then(() => {
       if (thenExport) setTimeout(openExport, 400);
     });
     // the deep link is consumed once: a reload or a later compose must not re-load it

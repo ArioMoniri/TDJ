@@ -74,3 +74,25 @@ export const toastTitleRow = (text: string) => {
     Number.parseFloat(getComputedStyle(document.documentElement).fontSize) >= 22;
   if (cur) useGlobalToast.setState({ toast: { ...cur, place: "title-row", large } });
 };
+
+/* DJ round 5 (CI: "Featured night loaded" came in late, still moving, over the Now playing grip): a page load's note
+   shows only before the DJ's first interaction and never over Now playing; the first press or key takes it away. */
+let interacted = false;
+if (typeof document !== "undefined") {
+  const first = () => {
+    interacted = true;
+    const cur = useGlobalToast.getState().toast;
+    if (cur && loadNoteId === cur.id) useGlobalToast.setState({ toast: null });
+  };
+  document.addEventListener("pointerdown", first, { capture: true, passive: true });
+  document.addEventListener("keydown", first, { capture: true });
+}
+let loadNoteId: unknown = null;
+export const loadNoteAllowed = (s: { interacted: boolean; nowOpen: boolean }) => !s.interacted && !s.nowOpen;
+/** a note raised by the page's own load (a deep link's night): at once, or not at all */
+export const toastLoadNote = (text: string) => {
+  const nowOpen = typeof document !== "undefined" && !!document.querySelector('[data-testid="now-view"]');
+  if (!loadNoteAllowed({ interacted, nowOpen })) return;
+  toast(text);
+  loadNoteId = useGlobalToast.getState().toast?.id ?? null;
+};
