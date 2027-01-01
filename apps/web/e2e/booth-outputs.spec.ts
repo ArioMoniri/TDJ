@@ -149,7 +149,8 @@ test("Settings → Booth → Audio: every output with its connection, the chain,
   await expect(row("pods").getByTestId("booth-output-facts")).toHaveText("Bluetooth · ~200 ms");
   await expect(row("mac")).toHaveAttribute("data-kind", "built-in");
   const chain = page.getByTestId("booth-chain").first();
-  await expect(chain).toContainText("T-DJ → This device (DDJ-400) (USB / USB-C, 4 ch) → ROOM");
+  // r6b: one bracket for the name and what is known of it (it read "(DDJ-400) (USB / USB-C, 4 ch)")
+  await expect(chain).toContainText("T-DJ → This device (DDJ-400, USB / USB-C, 4 ch) → ROOM");
   // the controller's ch 3–4 carry the headphones
   await page.getByRole("radio", { name: "ch 3–4" }).first().click();
   await expect(chain).toContainText("ch 1–2 ROOM · ch 3–4 HEADPHONES");

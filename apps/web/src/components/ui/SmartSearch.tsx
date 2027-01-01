@@ -668,6 +668,7 @@ export function SmartSearchResults({
               aria-haspopup="dialog"
               aria-expanded={sheetOpen}
               onClick={() => setSheetOpen(true)}
+              aria-description={t("search.filters_hint")}
               data-testid={`${prefix}-filters`}
             >
               <SlidersHorizontal size={14} strokeWidth={2.25} aria-hidden />
