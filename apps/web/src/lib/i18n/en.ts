@@ -1543,7 +1543,7 @@ export const en = {
   "notFound.body": "This page does not exist or has moved.",
   "notFound.home": "Go to Compose",
   "composer.featured_score_note":
-    "A DJ's own night: scored by T-DJ's composing rules, which a hand-made night does not always follow",
+    "A hand-picked example night: scored by T-DJ's composing rules, which a hand-picked night does not always follow",
   "composer.featured_night": "Featured night",
   "composer.find_songs": "Find songs",
   "composer.flat": "Flat",

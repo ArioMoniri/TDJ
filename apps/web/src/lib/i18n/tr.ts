@@ -1716,7 +1716,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "notFound.body": "Bu sayfa yok ya da taşındı.",
   "notFound.home": "Oluştur'a git",
   "composer.featured_score_note":
-    "Bir DJ'in kendi gecesi: T-DJ'in oluşturma kurallarıyla puanlandı; elle yapılmış bir gece onlara her zaman uymaz",
+    "Elle seçilmiş örnek gece: T-DJ'in oluşturma kurallarıyla puanlandı; elle seçilmiş bir gece onlara her zaman uymaz",
   "composer.featured_night": "Öne çıkan gece",
   "composer.find_songs": "Şarkı bul",
   "composer.flat": "Düz",

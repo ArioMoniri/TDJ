@@ -151,17 +151,20 @@ for (const [name, opts] of DEVICES) {
         ]!.title,
       third,
     )) as string;
+    const at = (await snap(page)).planIndex;
     await tapRow(page, third);
-    // the tap selects it: the playhead and the Now card are on it before the night
-    await expect.poll(async () => (await snap(page)).planIndex).toBe(third);
-    await expect(page.getByTestId("booth-now-title")).toHaveText(title3);
-    // the sheet it opened offers "Start the night here"; Done, then the transport's Start
+    // DJ round 5: the number opens the sheet and moves nothing (Done or Esc leaves the start where it was)
     const ps = page.getByTestId("booth-play-sheet");
     await expect(ps.getByRole("button", { name: "Start the night here" })).toBeVisible();
+    expect((await snap(page)).planIndex).toBe(at);
     await ps.getByRole("button", { name: "Done" }).click();
     await expect(ps).toHaveCount(0);
-    await closeSetList(page);
-    await page.getByTestId("booth-start").click();
+    expect((await snap(page)).planIndex).toBe(at);
+    // the sheet's "Start the night here" starts on song 3
+    await tapRow(page, third);
+    await ps.getByRole("button", { name: "Start the night here" }).click();
+    await expect(ps).toHaveCount(0);
+    if (phone && (await page.getByTestId("booth-set-sheet").count())) await closeSetList(page);
     await expect.poll(async () => (await snap(page)).cur, { timeout: 20000 }).toBe(third);
     expect((await snap(page)).state).toBe("playing");
     await expect(page.getByTestId("booth-now-title")).toHaveText(title3);
@@ -347,11 +350,12 @@ for (const [name, opts] of DEVICES) {
     const i = Number(
       await list.locator('.booth-row[data-kind="track"]').nth(4).getAttribute("data-plan-index"),
     );
-    // a tap before the night selects the row and opens its sheet
+    // a tap before the night opens its sheet (DJ round 5: the start stays where it was)
+    const at = (await snap(page)).planIndex;
     await tapRow(page, i);
-    await expect.poll(async () => (await snap(page)).planIndex).toBe(i);
     const sheet = page.getByTestId("booth-play-sheet");
     await expect(sheet).toBeVisible();
+    expect((await snap(page)).planIndex).toBe(at);
     const input = sheet.getByTestId("booth-start-at");
     await input.scrollIntoViewIfNeeded();
     await input.fill("0:08");

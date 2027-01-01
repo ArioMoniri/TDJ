@@ -43,7 +43,7 @@ test.describe("iPad touch", () => {
     await page.goto("/?featured=golden-double-peak");
     await expect(page.locator("#result")).toBeVisible({ timeout: 90000 });
     await expect(page.getByTestId("score-note")).toContainText(
-      "A DJ's own night: scored by T-DJ's composing rules",
+      "A hand-picked example night: scored by T-DJ's composing rules",
     );
     await page.locator("article[id^=tanda-]").first().locator("h3, [data-testid^=tanda-head]").first().tap();
     const rows = page.getByTestId("inspector-row");
