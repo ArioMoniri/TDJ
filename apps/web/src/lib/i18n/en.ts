@@ -4008,6 +4008,7 @@ export const en = {
   "search.did_you_mean": "Did you mean",
   "search.favourite": "One of your dancer favourites",
   "search.favourites": "Favourites",
+  "search.filters_hint": "Every filter: rhythm, voice, decade, orchestra and singer",
   "search.filters": "Filters",
   "search.group_by_orchestra": "Group by orchestra",
   "search.instrumental": "Instrumental",

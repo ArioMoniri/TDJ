@@ -4209,6 +4209,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "search.did_you_mean": "Bunu mu demek istediniz:",
   "search.favourite": "Dansçı favorilerinizden biri",
   "search.favourites": "Favoriler",
+  "search.filters_hint": "Tüm filtreler: ritim, ses, on yıl, orkestra ve şarkıcı",
   "search.filters": "Filtreler",
   "search.group_by_orchestra": "Orkestraya göre grupla",
   "search.instrumental": "Enstrümantal",
