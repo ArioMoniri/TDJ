@@ -1,0 +1,247 @@
+/* 2027-01 (r6a, a 393 pt phone at 200 % text, light and dark, English and Turkish): large text reflows everywhere.
+   Words break only between words (never mid-word, no `break-all`), rows that ran out of room stack, labels wrap to
+   two or three lines instead of an ellipsis, and every target stays 44 px. At the default text size nothing moves:
+   each rule below either only acts once the text no longer fits, or is keyed to a rem threshold that a 100 % phone
+   does not reach. e2e/text200-reflow. */
+
+/* ---- 2. every page's large title (the Booth's own rule is booth-fit.css): the whole title, by words ----
+   The title row wraps: when the title and its trailing buttons do not fit on one line, the buttons go under it. The
+   title shrinks toward 12vw (47 px on a 393 pt phone; the 34 px default is below it, unchanged), and a title still
+   wider than the row wraps between its words — never "Co…". */
+@media (max-width: 599.98px) {
+  html:not([data-booth]) .toolbar-row {
+    flex-wrap: wrap;
+    row-gap: 0.25rem;
+  }
+  html:not([data-booth]) .toolbar-row > .page-large-title {
+    font-size: min(var(--text-large-title), 12vw);
+    flex: 1 1 auto;
+    max-width: 100%;
+  }
+  html:not([data-booth]) .page-large-title .fit,
+  html:not([data-booth]) .page-large-title .fit > .marquee-inner {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: normal;
+    word-break: normal;
+    hyphens: manual;
+  }
+}
+
+/* ---- 3. words never break mid-word at large text: Boot (components/Boot.tsx) adds that one rule over every element
+   only while the text is large, so the default size pays nothing for it ---- */
+
+/* grouped rows: a label and its note wrap in full (no two-line clamp cutting "Cortina play…") */
+html[data-text-large] .cell-label,
+html[data-text-large] .cell-sub {
+  display: block;
+  -webkit-line-clamp: none;
+  line-clamp: none;
+  overflow: visible;
+}
+
+/* Library: orchestra tiles grow with the text (108 px at the default size) and name the orchestra in up to three
+   lines, whole words — never "Fran…" / "Alfre…" */
+html[data-text-large] .shelf-card-artist {
+  --shelf-w: max(108px, 6.75rem);
+}
+html[data-text-large] .shelf-card-title {
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+html[data-text-large] .shelf-card-artist .shelf-card-title {
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+/* ---- 1. the Booth set list at large text: each row stacks ----
+   The title and its artist line take the whole first line; the number, cover, length and actions sit on the next,
+   at their own 44 px (they squeezed the title column to 39–83 px and made buttons 1197 px tall). */
+html[data-text-large] .booth-set .booth-row {
+  flex-wrap: wrap;
+  height: auto;
+  row-gap: 2px;
+  align-items: center;
+}
+html[data-text-large] .booth-set .booth-row > .booth-row-tap {
+  order: -1;
+  flex: 1 1 100%;
+  min-width: 0;
+}
+html[data-text-large] .booth-set .booth-row-title,
+html[data-text-large] .booth-set .booth-row-title .marquee,
+html[data-text-large] .booth-set .booth-row-title .marquee-inner,
+html[data-text-large] .booth-set .booth-row-sub .marquee,
+html[data-text-large] .booth-set .booth-row-sub .marquee-inner {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+html[data-text-large] .booth-set .booth-row > :not(.booth-row-tap, .booth-row-energy) {
+  align-self: center;
+}
+html[data-text-large] .booth-set .booth-row-len {
+  width: auto;
+  margin-inline-start: auto;
+}
+
+/* grouped rows at large text: the label keeps a basis of about five words' room (em: its own text size), so a
+   trailing value, switch, stepper or button that no longer fits beside it goes under it, right-aligned — never a
+   label squeezed to 78 px that breaks "Featured / night" or "Rekord / box" */
+html[data-text-large] .cell {
+  flex-wrap: wrap;
+  row-gap: 0.25rem;
+}
+html[data-text-large] .cell > .min-w-0.flex-1,
+html[data-text-large] .cell > .flex-1.min-w-0 {
+  flex: 1 1 5em;
+  /* never narrower than its longest word: the trailing value goes under it instead ("La Cumparsit / a") */
+  min-width: min-content;
+}
+html[data-text-large] .cell > .cell-value {
+  max-width: 100%;
+  margin-inline-start: auto;
+}
+
+/* a row's one-line (truncated) label wraps at large text: the Booth's More sheet read "Set-up (source, …",
+   "Show: energy, BPM…" */
+html[data-text-large] .cell > .truncate,
+html[data-text-large] .cell > .min-w-0 > .truncate {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+/* Compose's first run: each way in (Featured night, Build by hand, Import a playlist) names itself and its note in
+   full, by words, instead of "Featured ni…" */
+html[data-text-large] .first-run-ways .fit,
+html[data-text-large] .first-run-ways .fit > .marquee-inner {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+/* the Library's shelf heads: the title takes the line, "See all" goes under it when both do not fit */
+html[data-text-large] .shelf-head {
+  flex-wrap: wrap;
+  row-gap: 0.25rem;
+}
+html[data-text-large] .shelf-head > :first-child {
+  flex: 1 1 auto;
+  max-width: 100%;
+}
+
+/* ---- 4. the Guide's jump chips never run past the column ("Versions and sources" ended at 397 of 393) ---- */
+.guide-jump > .chip {
+  max-width: 100%;
+  white-space: normal;
+  text-align: start;
+}
+
+/* a song row (ui/PlayRow) at large text: the cover and title take the whole line, its length goes under it —
+   "La Cumparsita" broke as "La Cumparsit / a" beside the length */
+html[data-text-large] .cell.play-row > button.min-w-0.flex-1 {
+  flex-basis: 100%;
+}
+html[data-text-large] .play-row > [data-testid="row-len"] {
+  margin-inline-start: auto;
+}
+
+/* ---- 5. the phone's transition editor at large text: the songs' artist lines and the settings rows' values wrap
+   by words ("Ángel D'Ag…", "Gecenin ayarı: Sessizlik aradan sayılır" cut) ---- */
+html[data-text-large] .trx .trx-side-title,
+html[data-text-large] .trx .trx-side-sub,
+html[data-text-large] .trx .trx-row-value {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+html[data-text-large] .trx .trx-row {
+  flex-wrap: wrap;
+  row-gap: 2px;
+  padding-block: 8px;
+}
+html[data-text-large] .trx .trx-row-label {
+  flex: 1 1 6em;
+}
+html[data-text-large] .trx .trx-row-value {
+  max-width: none;
+  flex: 1 1 auto;
+  text-align: end;
+}
+
+/* ---- 7. History on a phone: a day's header ("Today") lines up with the page's large title (it sat 17 px in) ---- */
+@media (max-width: 599.98px) {
+  .history-day > .section-head {
+    padding-inline: 0;
+  }
+}
+
+/* ---- 3. the load toast at large text ("Featured night loaded", 108 px tall at 200 %) covered Compose's Play the
+   night just above the tab bar: on a phone at large text it comes in at the top, over the large title (the control
+   layer, as the Booth's does at large text), for its few seconds — never over the night card's button ---- */
+@media (max-width: 599.98px) {
+  html[data-text-large]:not([data-booth]):not(:has([data-testid="now-view"])) .app-toast,
+  html[data-text-large][data-primary-bar]:not([data-booth]):not(:has([data-testid="now-view"])) .app-toast {
+    top: calc(var(--chrome-top) + 0.5rem);
+    bottom: auto;
+  }
+}
+
+/* a folded section's head at large text: the title and its chevron on the first line, the summary of its settings
+   under them across the row ("Hepsi / açık / (varsa / yılan)" in 80 px beside "Tanda kuralları") */
+html[data-text-large] .fold-head {
+  flex-wrap: wrap;
+  row-gap: 0.125rem;
+  padding-block: 8px;
+}
+html[data-text-large] .fold-head > .fold-title {
+  flex: 1 1 auto;
+  min-width: min-content;
+}
+html[data-text-large] .fold-head > .fold-summary {
+  order: 1;
+  flex: 1 1 100%;
+  text-align: start;
+}
+
+/* a night's track row (TrackRow) at large text: the cover and the title take the line and the title wraps by words
+   ("Agua Flo…" in 160 px beside the chips); the length, energy, handle and ••• go under it */
+html[data-text-large] .cell > .track-row-play {
+  flex-basis: 100%;
+}
+html[data-text-large] .track-row-play .row-title,
+html[data-text-large] .track-row-play .row-title > .marquee-inner {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+/* its header at large text: Cancel, ••• and Done keep the first line (their words grown with the text), the title
+   and the two songs take the line under them at the full width ("Tra…", "Cumparsit / a" between the buttons) */
+html[data-text-large] .trx .trx-top {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+html[data-text-large] .trx .trx-top > .trx-head {
+  order: 5;
+  flex: 1 1 100%;
+}
+html[data-text-large] .trx .trx-top > .trx-round {
+  margin-inline-start: auto;
+}
+html[data-text-large] .trx .trx-head-title {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+/* the Booth's Up next at large text: the song (cover, title, artist) takes the line, its Swap goes under it at the
+   right — beside an 88 px Swap the title had 43 px and broke "Aho / ra" */
+html[data-text-large] .booth-next-line {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+html[data-text-large] .booth-next-line > .booth-next-play {
+  flex-basis: 100%;
+}

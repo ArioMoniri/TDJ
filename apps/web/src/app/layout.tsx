@@ -12,6 +12,7 @@ import "./redesign-glass.css";
 import "./redesign-pages.css";
 import "./redesign-ios.css";
 import "./colour-tokens.css";
+import "./text-reflow.css";
 import { UpdateWatch } from "@/components/About";
 import { Boot } from "@/components/Boot";
 import { CrashReporter } from "@/components/CrashReports";

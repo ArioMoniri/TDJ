@@ -287,7 +287,7 @@ export const TrackRow = memo(function TrackRow({
           {/* 2026-11: the cover and the title are one play target (a tap on the image plays too) */}
           <button
             type="button"
-            className="-my-1 flex min-h-11 min-w-11 flex-1 items-center gap-3 text-left"
+            className="track-row-play -my-1 flex min-h-11 min-w-11 flex-1 items-center gap-3 text-left"
             aria-label={playLabel}
             data-testid="row-play"
             onPointerDown={(e) => e.stopPropagation()}

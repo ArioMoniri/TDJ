@@ -1129,7 +1129,8 @@ html:not(.dark) .trx {
   padding: 0 8px;
   border-radius: 999px;
   color: var(--trx-accent);
-  font-size: 17px;
+  /* r6a: the header's words follow the text size (17 px at the default, 34 px at 200 %) */
+  font-size: max(17px, 1.0625rem);
 }
 .trx-cancel:focus-visible {
   outline: 2px solid var(--trx-accent);
@@ -1186,10 +1187,12 @@ html.dark .trx.trx {
 }
 .trx .trx-top .trx-save {
   min-width: 44px;
+  height: auto;
+  min-height: 44px;
   padding: 0 8px;
   background: none;
   color: var(--tint);
-  font-size: 17px;
+  font-size: max(17px, 1.0625rem);
   font-weight: 600;
 }
 .trx .trx-top .trx-save:disabled {

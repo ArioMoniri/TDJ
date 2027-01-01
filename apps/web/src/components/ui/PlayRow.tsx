@@ -56,7 +56,7 @@ export function PlayRow({
   const menuProps = useSongMenuProps({ find: onFind, ...menu, song });
   return (
     <div
-      className={`cell ${play.state ? "row-now" : ""} ${className}`}
+      className={`cell play-row ${play.state ? "row-now" : ""} ${className}`}
       data-leading={leadingKind}
       data-testid={testId}
       data-song-id={song.id}
