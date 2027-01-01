@@ -239,8 +239,17 @@ test("history: every compose stores a snapshot; rename, compare and reopen work;
   await expect(page.locator('[id^="history-"]').first()).toContainText("Saturday test night", {
     timeout: 15000,
   });
-  // a second set gives the trend and Compare
+  // DJ round 5: Regenerate of the open night is a version of it (one row), never a second night
   await compose(page);
+  await page.waitForTimeout(8000);
+  await page.goto("/history");
+  await expect(page.locator('[id^="history-"]')).toHaveCount(1, { timeout: 30000 });
+  // a second set (composed from the set-up: a new night) gives the trend and Compare
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  await page.locator("#setup-summary").getByRole("button", { name: "Edit" }).click();
+  await page.getByTestId("form-compose").click();
+  await expect(page.locator("#result")).toBeVisible({ timeout: 60000 });
   // (round 15: a golden compose takes a few seconds now and #result is already on screen: wait for it to land)
   await page.waitForTimeout(8000);
   await page.goto("/history");

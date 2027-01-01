@@ -23,8 +23,8 @@ describe("the opening setting (Compose → Opening)", () => {
     expect(optionsForRequest(useStore.getState().options).openingStyle).toBe("classic");
   });
 
-  it("labels: the classic first tanda's arc asks ≈52, a soft one 44, the rest their own", () => {
-    expect(arcAsks(t(0, 44), 0)).toBe("≈52");
+  it("labels: the classic first tanda's arc asks ≈52–58 (DJ round 5: the canon openers run 52–58), a soft one 44, the rest their own", () => {
+    expect(arcAsks(t(0, 44), 0)).toBe("≈52–58");
     expect(arcAsks(t(0, 44, { softOpening: true }), 0, { openingStyle: "soft" })).toBe("44");
     expect(arcAsks(t(0, 44), 0, { rules: { openerOrchestra: "carlos-di-sarli" } } as never)).toBe("44");
     expect(arcAsks(t(3, 61), 3)).toBe("61");

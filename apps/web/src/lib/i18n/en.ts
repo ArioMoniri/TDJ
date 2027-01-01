@@ -1449,7 +1449,7 @@ export const en = {
   "composer.opening_style": "Opening",
   "composer.opening_classic": "Classic",
   "composer.opening_soft": "Soft",
-  "composer.opening_sub_classic": "Famous canon openers, the first tanda at about energy 52",
+  "composer.opening_sub_classic": "Famous canon openers, the first tanda at about energy 52–58",
   "composer.opening_sub_soft": "A gentle first tanda near energy 44, from calm, well-known sides",
   "composer.opening_tip":
     "How the night opens. Classic plays the famous canon openers; Soft starts with a calmer first tanda and leaves the rest of the night as it is.",
@@ -1539,6 +1539,11 @@ export const en = {
   "composer.family_one_artist_or_genre_family":
     "Family: one artist or genre family all night, each cortina about 8 energy points under the tanda that follows.",
   "composer.featured_its_own_length": "a DJ's own night, longer than the 4 h default",
+  "notFound.title": "Page not found",
+  "notFound.body": "This page does not exist or has moved.",
+  "notFound.home": "Go to Compose",
+  "composer.featured_score_note":
+    "A DJ's own night: scored by T-DJ's composing rules, which a hand-made night does not always follow",
   "composer.featured_night": "Featured night",
   "composer.find_songs": "Find songs",
   "composer.flat": "Flat",
@@ -2660,7 +2665,7 @@ export const en = {
   "db.versions.this_side": "This side",
   "db.versions.versions": "Versions",
   "djMessage.big_four_apart":
-    "{pairs} play back to back tonight, a marked exception: parting them broke another rule. Swap one of the two to part them.",
+    "{pairs} play back to back tonight: T-DJ kept them together: parting them broke another rule. Tap Swap on either one to part them.",
   "djMessage.big_four_missing": "{names} could not fit in tonight.",
   "djMessage.big_four_quarter": "The {quarters} quarter of the night has no big-four tanda.",
   "djMessage.big_four_rules": "The big four could not all be placed as the rules ask tonight.",
@@ -6315,7 +6320,8 @@ export const en = {
     "Rehearsal times: every song counts as its 30 s clip. On the real night the change uses the songs' full lengths.",
   "booth.qa.end_at_preview": "Preview",
   "booth.qa.opening_rehearsal": "Opening — plays on the night (skipped in the rehearsal: no 30 s clip)",
-  "booth.qa.opening_rehearsal_short": "Opening plays on the night (no clip to rehearse)",
+  "booth.qa.opening_rehearsal_short": "The opening {title} plays on the night; rehearsal starts with tanda 1",
+  "booth.qa.opening_rehearsal_tiny": "{title} plays on the night only",
   "booth.fade.cancel_short": "Cancel · {sec} s",
   "adapt.none": "No better tanda for the next slots — keeping the plan",
   // QA 2026-11: the Booth's fix pass

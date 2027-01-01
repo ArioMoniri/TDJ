@@ -151,3 +151,25 @@ export function formatTyping(input: string): string {
   const groups = s.match(new RegExp(`.{1,${GROUP}}`, "g")) ?? [];
   return [CODE_PREFIX, ...groups].join("-");
 }
+
+/**
+ * DJ round 5: the join field. `tango-` is fixed text beside it, so the field holds only the code's body; what is
+ * typed there is always the body (a first "t" is a code character, never the prefix being typed). A pasted whole
+ * code, or a link, still reads as itself.
+ */
+export function fromJoinField(typed: string): string {
+  const s = typed.trim().toLowerCase();
+  if (!s) return "";
+  if (s.includes("#") || s.replace(/[\s\-_.]/g, "").startsWith(CODE_PREFIX)) return formatTyping(typed);
+  return formatTyping(`${CODE_PREFIX}-${typed}`);
+}
+/** what the field shows: the code without its fixed `tango-` */
+export function joinFieldValue(code: string): string {
+  return code.startsWith(`${CODE_PREFIX}-`)
+    ? code.slice(CODE_PREFIX.length + 1)
+    : code === CODE_PREFIX
+      ? ""
+      : code;
+}
+/** Join is on only for a code that reads (length and check characters) */
+export const canJoin = (code: string): boolean => parseCode(code) !== null;

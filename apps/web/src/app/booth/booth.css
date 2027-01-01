@@ -705,7 +705,7 @@
     100dvh -
     max(var(--booth-strip-space, 88px), var(--bottom-chrome)) -
     6px -
-    var(--booth-ctl-top) -
+    max(var(--booth-ctl-top), var(--booth-ctl-now, 0px)) -
     8px
   );
 }

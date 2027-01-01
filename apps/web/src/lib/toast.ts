@@ -69,5 +69,8 @@ export const toast = (
 export const toastTitleRow = (text: string) => {
   useGlobalToast.getState().show(text);
   const cur = useGlobalToast.getState().toast;
-  if (cur) useGlobalToast.setState({ toast: { ...cur, place: "title-row" } });
+  const large =
+    typeof document !== "undefined" &&
+    Number.parseFloat(getComputedStyle(document.documentElement).fontSize) >= 22;
+  if (cur) useGlobalToast.setState({ toast: { ...cur, place: "title-row", large } });
 };

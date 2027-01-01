@@ -110,6 +110,32 @@ export function ControlsPanel({
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, [open]);
+  // DJ round 5 (a phone in Turkish: the open panel covered the Now card's title): on a phone the panel's top stays
+  // under the Now title (--booth-ctl-now, booth.css); its groups scroll inside, as they do under the top bar
+  useEffect(() => {
+    const panel = box.current;
+    if (!open || !panel) return;
+    const place = () => {
+      const title = document.querySelector<HTMLElement>('[data-testid="booth-now-title"]');
+      const r = title?.getBoundingClientRect();
+      if (window.innerWidth >= 600 || !r || r.height === 0)
+        return panel.style.removeProperty("--booth-ctl-now");
+      panel.style.setProperty(
+        "--booth-ctl-now",
+        `${Math.max(0, Math.round(Math.min(r.bottom + 8, window.innerHeight * 0.45)))}px`,
+      );
+    };
+    place();
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, { passive: true, capture: true });
+    window.addEventListener("tdj:booth-now-h", place);
+    return () => {
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place, { capture: true });
+      window.removeEventListener("tdj:booth-now-h", place);
+      panel.style.removeProperty("--booth-ctl-now");
+    };
+  }, [open]);
   // the groups scroll inside the capped panel. 2026-11 (the overlap pass): the panel's fold falls between two rows of
   // groups, never through one (the body is as tall as the whole rows that fit), and "More" sits in the panel's head
   // (it covered the Mixer's Cortina fader as a floating pill), scrolling the next row up

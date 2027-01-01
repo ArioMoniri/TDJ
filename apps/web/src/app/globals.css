@@ -2437,12 +2437,23 @@ html[data-sidebar="collapsed"]:not([data-sidebar-animating]) .side-aside {
 }
 /* a moving title fades at its edges instead of being cut. QA 2026-11 ("ancisco Lomuto"): the fades sit in a margin
    outside the text's own box, so at rest the first letter is whole (the left fade ate it) and the end is too */
+/* DJ round 5 (200 % text: the mini-bar title read as cut mid-word): the trailing fade grows with the text (≥ 10 px,
+   about one letter and a half), so a long title always reads as continuing, never as a hard cut */
 .marquee[data-moving="1"] {
-  margin-inline: -6px -10px;
-  mask-image: linear-gradient(to right, transparent 0, #000 6px, #000 calc(100% - 10px), transparent 100%);
+  --marquee-fade: max(10px, 1.6em);
+  /* (the box ends at its column's edge: the fade is inside it, never under the button beside it — the phone bar's
+     Previous sat 4 px after the title's column, so the fade's end was drawn under it, a hard cut) */
+  margin-inline: -6px 0;
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 6px,
+    #000 calc(100% - var(--marquee-fade)),
+    transparent 100%
+  );
 }
 .marquee[data-moving="1"] .marquee-inner {
-  padding-inline: 6px 10px;
+  padding-inline: 6px var(--marquee-fade);
 }
 .mini-cover {
   display: grid;
@@ -3957,6 +3968,12 @@ html.i18n-pending body {
   overflow-wrap: break-word;
 }
 
+/* DJ round 5 (iPad Tracks panel: "3:04 · 1941 · Ener…"): a track's meta line wraps to a second line, never cut */
+.inspector-row [data-testid="row-play"] .marquee.text-footnote,
+.inspector-row [data-testid="row-play"] .marquee.text-footnote .marquee-inner {
+  white-space: normal;
+  text-overflow: clip;
+}
 /* media capture (`?capture=1`, see components/ui/Tip.tsx → capturing): no help tag or hint bubble in a recording */
 html[data-capture] [role="tooltip"] {
   display: none;

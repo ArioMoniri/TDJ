@@ -289,11 +289,25 @@ html[data-booth] .app-toast[data-place="title-row"] {
 }
 /* rg12 (DJ gate: on a phone the wrapped note covered the Rehearsal chip): under 600 px it comes in below the title
    and the chip row (the header 71 px, the row 44 px), across the width */
+/* rg12 (DJ gate: on a phone the wrapped note covered the Rehearsal chip): under 600 px it comes in below the title
+   and the chip row, across the width. DJ round 5 (a phone at 200 %: the note was cut "(no clip to…" over the grown
+   large title): the note is whole (never clamped) where it fits; at large text sizes it sits at the top, over the
+   large title, and keeps three lines (a tap shows the rest), clear of the Now card's eyebrow and title */
 @media (max-width: 599.98px) {
   html[data-booth] .app-toast[data-place="title-row"] {
     top: calc(var(--chrome-top, 0px) + 7.5rem);
     right: 1rem;
   }
+}
+@media (max-width: 599.98px) {
+  html[data-booth] .app-toast[data-place="title-row"][data-large] {
+    top: calc(var(--chrome-top, 0px) + 0.5rem);
+  }
+}
+html[data-booth] .app-toast[data-place="title-row"]:not([data-large]) .toast-text {
+  -webkit-line-clamp: unset;
+  line-clamp: none;
+  display: block;
 }
 @media (min-width: 600px) {
   html[data-booth] .app-toast[data-place="title-row"] {
@@ -404,4 +418,12 @@ html[data-booth] .page-large-title .marquee-inner {
   white-space: normal;
   overflow-wrap: normal;
   hyphens: none;
+}
+
+/* DJ round 5 (a phone in Turkish: "Başlangıç noktas…"): the start point's label wraps to a second line, never cut */
+html[data-booth] [data-testid="ctl-start-point"] .marquee,
+html[data-booth] [data-testid="ctl-start-point"] .marquee-inner {
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: break-word;
 }

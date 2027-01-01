@@ -53,6 +53,7 @@ import { flash } from "@/lib/booth/flash";
 import { useBoothLoad } from "@/lib/booth/loadNight";
 import { boothScaleFactor } from "@/lib/booth/readingSize";
 import { startRoomHearts } from "@/lib/booth/roomHearts";
+import { openSongSheet } from "@/lib/booth/rowOpen";
 import { boothContextState, boothEngine, useBooth } from "@/lib/booth/store";
 import { showFloorScreen, startBoothFloor } from "@/lib/floorBooth";
 import { useMediaQuery } from "@/lib/hooks";
@@ -300,14 +301,10 @@ function Booth() {
   }, []);
   const [setOpen, setSetOpen] = useState(false);
   const [show, setShow] = useState(false);
-  // 2026-11 ("can't start on the song I want"): before the night a tap also puts the playhead on the row — the Now
-  // card shows it and Start (or the sheet's "Start the night here") begins there; during the night a tap only opens
-  // the sheet (Play now / Play next), so an accidental tap never cuts the room
-  const openRow = (i: number) => {
-    const b = useBooth.getState();
-    if (!b.started) b.select(i);
-    setSong(i);
-  };
+  // the row's number opens its sheet only: before the night "Start the night here" begins there; during the night
+  // Play now / Play next, so an accidental tap never cuts the room
+  // DJ round 5: opening the sheet never moves the start position (rowOpen.ts)
+  const openRow = (i: number) => openSongSheet(useBooth.getState(), i, setSong);
   // 2026-11 ("every song playable on one tap"): a row, the Up Next card, the next tanda. Before the night a tap plays
   // that item in the room at once (the night starts there, from its start point); during the night it pre-listens in
   // the headphones (the room untouched) when a headphone output is chosen, else its sheet opens with "Play now in the
@@ -813,7 +810,8 @@ function Booth() {
       disabled: !started,
       onClick: () => setBreakOpen(true),
     },
-    phone && {
+    // DJ round 5 (R6): Moments is in More on every device (an iPad's night bar is often out of view too)
+    {
       label: t("booth.nightBar.group_moments"),
       icon: Sparkles,
       testId: "booth-menu-moments",
