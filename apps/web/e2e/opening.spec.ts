@@ -47,7 +47,7 @@ async function compose(page: Page): Promise<Night> {
   return night;
 }
 
-test("Soft opening: tanda 1 near energy 44 with its label; Classic says the arc asks ≈52; remembered", async ({
+test("Soft opening: tanda 1 near energy 44 with its label; Classic says the arc asks ≈52–58; remembered", async ({
   page,
 }) => {
   test.setTimeout(300_000);
@@ -87,6 +87,6 @@ test("Soft opening: tanda 1 near energy 44 with its label; Classic says the arc 
   expect(classic.tandas[0]!.softOpening).toBeUndefined();
   expect(classic.tandas[0]!.energy).toBeGreaterThan(48);
   const c1 = page.locator("article[id^=tanda-]").first();
-  await expect(c1.getByText("energy · the arc asks ≈52")).toBeVisible();
+  await expect(c1.getByText("energy · the arc asks ≈52–58")).toBeVisible();
   await expect(c1.getByTestId("tanda-why-opening")).toHaveCount(0);
 });

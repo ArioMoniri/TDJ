@@ -465,3 +465,17 @@ export function nightLogSummary(n: NightLog): string {
   if (n.stops) parts.push(plural("plural.stops", n.stops));
   return parts.join(" · ");
 }
+
+/**
+ * DJ round 5: which History event a compose makes. Compose is a new night; Regenerate of the night that is open (not
+ * one fresh from the example) is a version of it, like a chip, a swap or "Tell the DJ".
+ */
+export function composeHistoryKind(c: {
+  source: HistorySnapshot["source"];
+  regenerate: boolean;
+  hasLive: boolean;
+  fresh: boolean;
+}): "new" | "edit" {
+  if (c.source !== "compose") return "edit";
+  return c.regenerate && c.hasLive && !c.fresh ? "edit" : "new";
+}

@@ -64,7 +64,7 @@ import { freshFromExample } from "@/lib/exampleNight";
 import { FEATURED, type FeaturedId, featuredMeta, loadFeatured } from "@/lib/featured";
 import { FEEDBACK_CHIPS } from "@/lib/feedback";
 import { haptic } from "@/lib/haptics";
-import { makeSnapshot } from "@/lib/history";
+import { composeHistoryKind, makeSnapshot } from "@/lib/history";
 import { testSlowdownMs, useMediaQuery, whenIdle } from "@/lib/hooks";
 import { fmtSec, lazy, lower, plural, t as tx } from "@/lib/i18n";
 import { type ActionId, bindingsOf, formatCombo, shownBindings } from "@/lib/keymap";
@@ -82,6 +82,7 @@ import { requestFavourites } from "@/lib/popularity";
 import { moveSongInNight } from "@/lib/reorder";
 import { openRequest } from "@/lib/request";
 import { approvedKeys, gateEdit } from "@/lib/ruleCheck";
+import { scoreNote } from "@/lib/scoreNote";
 import { useSheetOpen } from "@/lib/sheets";
 import { openInsert, removeSongAt, removeTandaAt } from "@/lib/spot";
 import {
@@ -1477,9 +1478,20 @@ export function Composer() {
       setSetupOpen(false);
       updateMemory((m) => rememberSet(m, p));
       // wave 2: Compose is a new night in History; a chip or "Tell the DJ" is a version of the current one
-      if (source === "compose")
-        addSnapshot(makeSnapshot(p, fullOptions(useStore.getState().options), source));
-      else recordNightEdit(p, editLabel ?? "Adjusted", source);
+      // DJ round 5: Regenerate of the open night (the same set-up, no seed) is a version of it, not a new night
+      const kind = composeHistoryKind({
+        source,
+        regenerate: seed === undefined && !opts && !setupOpen,
+        hasLive: !!live,
+        fresh: !!fresh,
+      });
+      if (kind === "new") addSnapshot(makeSnapshot(p, fullOptions(useStore.getState().options), source));
+      else
+        recordNightEdit(
+          p,
+          editLabel ?? (source === "compose" ? tx("composer.regenerate") : "Adjusted"),
+          source,
+        );
       const improvedLine = autoImproveLine(autoImproved);
       if (morph && live) {
         const changed = changedTandas(live, p);
@@ -2483,6 +2495,14 @@ export function Composer() {
                           aria-hidden
                         />
                       </button>
+                    )}
+                    {scoreNote(playlist) && (
+                      <span
+                        className="text-footnote order-last basis-full text-[var(--label-2)]"
+                        data-testid="score-note"
+                      >
+                        {scoreNote(playlist)}
+                      </span>
                     )}
                     <span className="night-head-rate">
                       <Tip

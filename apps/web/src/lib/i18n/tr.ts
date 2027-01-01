@@ -1621,7 +1621,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "composer.opening_style": "Açılış tarzı",
   "composer.opening_classic": "Klasik açılış",
   "composer.opening_soft": "Sakin açılış",
-  "composer.opening_sub_classic": "Ünlü kanon açılışları, ilk tanda enerji 52 civarında",
+  "composer.opening_sub_classic": "Ünlü kanon açılışları, ilk tanda enerji 52–58 civarında",
   "composer.opening_sub_soft": "Sakin, bilinen parçalardan yumuşak bir ilk tanda, enerji 44 civarında",
   "composer.opening_tip":
     "Gecenin nasıl açılacağı. Klasik açılış ünlü kanon açılışlarını çalar; Sakin açılış daha sakin bir ilk tandayla başlar ve gecenin geri kalanını olduğu gibi bırakır.",
@@ -1712,6 +1712,11 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "composer.family_one_artist_or_genre_family":
     "Aile: bütün gece tek bir sanatçı ya da tür ailesi; her kortina ardından gelen tandanın yaklaşık 8 enerji puanı altında.",
   "composer.featured_its_own_length": "bir DJ'in kendi gecesi, 4 saatlik varsayılandan uzun",
+  "notFound.title": "Sayfa bulunamadı",
+  "notFound.body": "Bu sayfa yok ya da taşındı.",
+  "notFound.home": "Oluştur'a git",
+  "composer.featured_score_note":
+    "Bir DJ'in kendi gecesi: T-DJ'in oluşturma kurallarıyla puanlandı; elle yapılmış bir gece onlara her zaman uymaz",
   "composer.featured_night": "Öne çıkan gece",
   "composer.find_songs": "Şarkı bul",
   "composer.flat": "Düz",
@@ -2852,7 +2857,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "db.versions.this_side": "Bu kayıt",
   "db.versions.versions": "Versiyonlar",
   "djMessage.big_four_apart":
-    "{pairs} bu gece art arda çalıyor, işaretli bir istisna: onları ayırmak başka bir kuralı bozuyordu. Ayırmak için ikisinden birini değiştirin.",
+    "{pairs} bu gece art arda çalıyor: T-DJ onları ayırmak başka bir kuralı bozduğu için yan yana tuttu. Ayrı isterseniz iki tandadan birinde Değiştir'e dokunun.",
   "djMessage.big_four_missing": "{names} bu geceye sığmadı.",
   "djMessage.big_four_quarter": "Gecenin {quarters} çeyreğinde büyük dörtlerden tanda yok.",
   "djMessage.big_four_rules": "Bu gece büyük dörtlerin hepsi kuralların istediği gibi yerleştirilemedi.",
@@ -6532,7 +6537,8 @@ export const tr: Partial<Record<MsgKey, string>> = {
     "Prova süreleri: her şarkı 30 sn'lik klibiyle sayılır. Asıl gecede değişiklik şarkıların tam uzunluklarıyla yapılır.",
   "booth.qa.end_at_preview": "Önizle",
   "booth.qa.opening_rehearsal": "Açılış — gecede çalar (provada atlanır: 30 sn'lik klip yok)",
-  "booth.qa.opening_rehearsal_short": "Açılış gecede çalar (provada klip yok)",
+  "booth.qa.opening_rehearsal_short": "Açılıştaki {title} gecede çalar; prova 1. tandayla başlar",
+  "booth.qa.opening_rehearsal_tiny": "{title} yalnızca gecede çalar",
   "booth.fade.cancel_short": "İptal · {sec} sn",
   "adapt.none": "Sıradaki yerler için daha iyi bir tanda yok — plan aynen kalıyor",
   // QA 2026-11: the Booth's fix pass

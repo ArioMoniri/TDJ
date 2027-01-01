@@ -196,7 +196,10 @@ test("joining with only the library's nights; a code that opens nothing; a code 
       .toUpperCase()
       .slice(0, 9),
   );
-  await expect(input).toHaveValue(code.slice(0, "tango-xxxx-xxxx-x".length));
+  // (DJ round 5: "tango-" is fixed text beside the field; the field holds the body)
+  await expect(other.page.getByTestId("sync-join-prefix")).toHaveText("tango-");
+  await expect(input).toHaveValue(code.slice("tango-".length, "tango-xxxx-xxxx-x".length));
+  await expect(other.page.getByTestId("sync-join")).toBeDisabled();
   await expect(hint).toHaveText("19 more characters");
   // a letter no code has
   await input.fill("tango-u");
@@ -204,7 +207,8 @@ test("joining with only the library's nights; a code that opens nothing; a code 
   // the whole code with its last character wrong: refused before anything is asked of the server
   await input.fill(code.replace(/.$/, (ch) => (ch === "0" ? "1" : "0")));
   await expect(hint).toContainText("One character is off");
-  await other.page.getByTestId("sync-join").click();
+  // (DJ round 5: Join waits for a valid code)
+  await expect(other.page.getByTestId("sync-join")).toBeDisabled();
   await expect(other.page.getByTestId("sync-join-preview")).toHaveCount(0);
   await expect(other.page.getByTestId("sync-start")).toBeVisible();
 
@@ -221,7 +225,7 @@ test("joining with only the library's nights; a code that opens nothing; a code 
 
   // the real code, pasted as the link: only the library's nights (asked twice)
   await input.fill(`https://tdj.example.org/settings#sync=${code.toUpperCase()}`);
-  await expect(input).toHaveValue(code);
+  await expect(input).toHaveValue(code.slice("tango-".length));
   await other.page.getByTestId("sync-join").click();
   await expect(other.page.getByTestId("sync-preview-state")).toHaveAttribute("data-state", "found", {
     timeout: 30000,

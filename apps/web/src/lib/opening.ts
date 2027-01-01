@@ -13,7 +13,8 @@ export function arcAsks(
   const classic =
     position === 0 && !t.locked && !t.softOpening && o?.openingStyle !== "soft" && !o?.rules?.openerOrchestra;
   const v = openingTarget(t, o, position);
-  return classic ? `≈${Math.round(v)}` : String(Math.round(v));
+  // DJ round 5: the canon openers land at 52–58 (a fresh profile drew 57), so the label gives the range
+  return classic ? `≈${Math.round(v)}–${Math.round(v) + 6}` : String(Math.round(v));
 }
 
 /** the night's target arc as the energy chart draws it: the classic first tanda at its honest ≈ 52 */

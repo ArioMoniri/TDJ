@@ -17,7 +17,16 @@ import { plural } from "@/lib/i18n";
 import { useT } from "@/lib/i18n/useT";
 import { useStore } from "@/lib/store";
 import { BUILD_SYNC_URL, type ServerMode, startSync, useSync } from "@/lib/sync/client";
-import { codeFromHash, codeProblem, formatTyping, normalizeCode } from "@/lib/sync/code";
+import {
+  CODE_PREFIX,
+  canJoin,
+  codeFromHash,
+  codeProblem,
+  formatTyping,
+  fromJoinField,
+  joinFieldValue,
+  normalizeCode,
+} from "@/lib/sync/code";
 import { exportEncrypted, exportPlain, LIBRARY_EXT, mergeImport, readLibraryFile } from "@/lib/sync/file";
 import { storeSide, storesReady } from "@/lib/sync/local";
 import { toast } from "@/lib/toast";
@@ -185,17 +194,22 @@ export function SyncSettings() {
         </Tile>
       }
     >
+      {/* DJ round 5: the prefix is fixed text, never a silent rewrite of what is typed */}
+      <span className="flex-none font-mono text-[var(--label-2)]" aria-hidden data-testid="sync-join-prefix">
+        {CODE_PREFIX}-
+      </span>
       <input
         id="sync-join-code"
-        className="field field-value min-w-0 flex-1 font-mono"
-        placeholder="tango-…"
-        value={joinCode}
+        className="field field-value min-w-[7ch] flex-1 font-mono"
+        placeholder="xxxx-xxxx-…"
+        value={joinFieldValue(joinCode)}
+        aria-description={`${CODE_PREFIX}-`}
         onChange={(e) => {
-          setJoinCode(formatTyping(e.target.value));
+          setJoinCode(fromJoinField(e.target.value));
           setJoinError(false);
         }}
         onKeyDown={(e) => {
-          if (e.key === "Enter" && joinCode.trim()) join();
+          if (e.key === "Enter" && canJoin(joinCode)) join();
         }}
         aria-invalid={joinError || undefined}
         autoComplete="off"
@@ -212,7 +226,7 @@ export function SyncSettings() {
         <button
           type="button"
           className="btn-plain -mr-2 min-h-11"
-          disabled={!joinCode.trim() || busy === "join"}
+          disabled={!canJoin(joinCode) || busy === "join"}
           onClick={join}
           data-testid="sync-join"
         >

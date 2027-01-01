@@ -2,6 +2,7 @@
 import "../ui/indicators.css";
 import { useReducedMotion } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { hoverHintAllowed } from "@/lib/hoverGate";
 import { type Box, placeTagEl } from "@/lib/tipPlace";
 import { coversShield, forPointer, HIDE_HINTS_EVENT, keyboardFocus } from "../ui/Tip";
 
@@ -63,9 +64,20 @@ export function HintLayer() {
     // and never the mouse a touch screen emulates right after a tap
     const canHover = typeof matchMedia === "function" && matchMedia("(hover: hover)").matches;
     let lastTouch = Number.NEGATIVE_INFINITY;
+    // DJ round 5: the mouse a touch screen emulates never moves; a real one (an iPad trackpad) does (hoverGate.ts)
+    let touchSeen = false;
+    let touchPos: { x: number; y: number } | null = null;
+    let mouseMoved = false;
     const over = (ev: PointerEvent) => {
-      if (ev.pointerType !== "mouse" || ev.timeStamp - lastTouch < 1000) return;
-      if (!canHover && window.innerWidth < 600) return;
+      if (ev.pointerType !== "mouse") return;
+      const ok = hoverHintAllowed({
+        canHover,
+        width: window.innerWidth,
+        sinceTouchMs: ev.timeStamp - lastTouch,
+        mouseMovedSinceTouch: mouseMoved,
+        touchSeen,
+      });
+      if (!ok) return;
       const el = target(ev);
       clear();
       if (!el) return setHint(null);
@@ -82,6 +94,12 @@ export function HintLayer() {
     // tap is never swallowed (a slow drag on a phone used to eat the following tap on Save)
     let touchAt: { x: number; y: number } | null = null;
     const move = (ev: PointerEvent) => {
+      if (
+        ev.pointerType === "mouse" &&
+        !mouseMoved &&
+        (!touchPos || Math.hypot(ev.clientX - touchPos.x, ev.clientY - touchPos.y) > 8)
+      )
+        mouseMoved = true;
       if (ev.pointerType !== "mouse") {
         if (touchAt && Math.hypot(ev.clientX - touchAt.x, ev.clientY - touchAt.y) > 8) {
           touchAt = null;
@@ -124,6 +142,9 @@ export function HintLayer() {
       // a click takes a hover hint away (it explained what is now being done)
       if (ev.pointerType === "mouse") return hide();
       lastTouch = ev.timeStamp;
+      touchSeen = true;
+      mouseMoved = false;
+      touchPos = { x: ev.clientX, y: ev.clientY };
       touchAt = { x: ev.clientX, y: ev.clientY };
       const el = target(ev);
       clear();

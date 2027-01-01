@@ -78,7 +78,8 @@ test("two devices with one sync code: nights arrive, then a rename and a delete 
   // B: a wrong code is refused; the right one joins
   await b.page.goto("/settings#settings-sync");
   await b.page.getByTestId("sync-join-input").fill(code.replace(/.$/, (c) => (c === "0" ? "1" : "0")));
-  await b.page.getByTestId("sync-join").click();
+  // (DJ round 5: Join waits for a valid code)
+  await expect(b.page.getByTestId("sync-join")).toBeDisabled();
   await expect(b.page.getByTestId("sync-start")).toBeVisible();
   await b.page.getByTestId("sync-join-input").fill(code.toUpperCase());
   await b.page.getByTestId("sync-join").click();

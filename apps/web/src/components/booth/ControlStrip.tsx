@@ -200,7 +200,16 @@ export function ControlStrip({
         // QA 2026-11: Rehearsal passes over an opening La Cumparsita with no clip — said once, never silently
         const b = useBooth.getState();
         if (b.plan && sayOpeningSkipped(b.plan.items, b.sources, b.rehearsal, b.planIndex))
-          toastTitleRow(tx("booth.qa.opening_rehearsal_short"));
+          toastTitleRow(
+            tx(
+              // DJ round 5: at a large text size on a phone the note is the short one (whole in three lines)
+              window.innerWidth < 600 &&
+                Number.parseFloat(getComputedStyle(document.documentElement).fontSize) >= 22
+                ? "booth.qa.opening_rehearsal_tiny"
+                : "booth.qa.opening_rehearsal_short",
+              { title: b.plan.items[0]?.title || "La Cumparsita" },
+            ),
+          );
         void act.start();
       }}
       disabled={!ready}
