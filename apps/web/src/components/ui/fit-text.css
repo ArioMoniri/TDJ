@@ -34,8 +34,9 @@
 }
 /* r5b (a phone at 200 % text, dark Booth: "Bo…" beside Night with room to spare): a label that FitText measured as
    fitting (an overrun of a sub-pixel to 2 px, a layout-unit rounding of its own box) is drawn whole — never an
-   ellipsis for a word that fits */
-.fit[data-fit="reveal"][data-overflow="0"] > .marquee-inner {
+   ellipsis for a word that fits. (The large title only: in a dense row the ellipsis stays — a 2 px clip of a last
+   letter there reads as a cut, e2e/booth-overflow) */
+.page-large-title .fit[data-fit="reveal"][data-overflow="0"] > .marquee-inner {
   max-width: none;
   overflow: visible;
   text-overflow: clip;
