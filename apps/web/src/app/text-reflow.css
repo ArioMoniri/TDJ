@@ -235,3 +235,13 @@ html[data-text-large] .trx .trx-head-title {
   overflow: visible;
   text-overflow: clip;
 }
+
+/* the Booth's Up next at large text: the song (cover, title, artist) takes the line, its Swap goes under it at the
+   right — beside an 88 px Swap the title had 43 px and broke "Aho / ra" */
+html[data-text-large] .booth-next-line {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+html[data-text-large] .booth-next-line > .booth-next-play {
+  flex-basis: 100%;
+}
