@@ -420,6 +420,9 @@
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     background: rgb(var(--surface));
+    /* (sidebar-perf: and no fade into that fill — a background transition repainted the capsules and the page's
+       layer under them on every frame of the slide) */
+    transition: none;
   }
 }
 @media (min-width: 900px) and (prefers-contrast: more) {
@@ -483,6 +486,11 @@
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     background: rgb(var(--surface));
+  }
+  html:is([data-sidebar-animating], [data-sidebar-resizing]):not([data-booth])
+    .toolbar-row
+    .btn-ghost::before {
+    transition: none;
   }
 }
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-transparency: reduce) {
