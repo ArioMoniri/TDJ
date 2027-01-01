@@ -3200,6 +3200,8 @@ details[open] .booth-banner-which::after {
 }
 .booth-strip .booth-fader > span:last-child {
   min-width: 4.5ch;
+  white-space: nowrap;
+  flex: none;
 }
 /* round 21: Stop says its name beside the square from 600 px (the phone strip keeps the glyph, its label is aria) */
 .booth-stop-label {

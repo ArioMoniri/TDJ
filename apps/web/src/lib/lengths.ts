@@ -170,3 +170,28 @@ export function nightTotal<C extends { id: string }>(
   if (p.closing) parts.push(lengthOf(p.closing, cues));
   return totalOf(parts);
 }
+
+/**
+ * r6b: the cortina length Mix shows, the same number as the queue's cortina rows (each plays from its start for
+ * its planned length). The DJ's own length when set; else the next cortina's planned length (the one the DJ is
+ * about to hear), with the night's shortest and longest so Mix can say they differ; else the composer's length.
+ */
+export function mixCortinaShown(
+  items: ReadonlyArray<{ kind: string; lengthSec: number }> | undefined,
+  planIndex: number,
+  own: number | null | undefined,
+  composerLengthSec?: number | null,
+): { value: number; min: number; max: number } {
+  const clampStop = (v: number) =>
+    Math.round(Math.min(CORTINA_STOP_RANGE.max, Math.max(CORTINA_STOP_RANGE.min, v)));
+  const mine = boothCortinaStop({ cortinaStopSec: own });
+  if (mine !== undefined) return { value: mine, min: mine, max: mine };
+  const cs = (items ?? []).map((it, i) => ({ it, i })).filter((x) => x.it.kind === "cortina");
+  if (!cs.length) {
+    const v = clampStop(Number.isFinite(composerLengthSec ?? NaN) ? (composerLengthSec as number) : 45);
+    return { value: v, min: v, max: v };
+  }
+  const next = cs.find((x) => x.i >= planIndex) ?? cs[cs.length - 1]!;
+  const lens = cs.map((x) => Math.round(x.it.lengthSec));
+  return { value: Math.round(next.it.lengthSec), min: Math.min(...lens), max: Math.max(...lens) };
+}

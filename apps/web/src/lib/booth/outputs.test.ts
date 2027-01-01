@@ -161,6 +161,27 @@ describe("the chain line and its warnings", () => {
     expect(c.warnings).toEqual([]);
   });
 
+  it("r6b: a name that already says its kind in brackets is not named twice", () => {
+    const self = out({
+      id: "default",
+      label: "This device (Built-in Speakers)",
+      kind: "built-in",
+      latencyMs: 95,
+    });
+    expect(chainOf({ room: self, cue: null }).line).toBe(
+      "T-DJ → This device (Built-in Speakers, ~95 ms) → ROOM",
+    );
+    const plain = out({
+      id: "default",
+      label: "This device (Studio Display)",
+      kind: "built-in",
+      latencyMs: 95,
+    });
+    expect(chainOf({ room: plain, cue: null }).line).toBe(
+      "T-DJ → This device (Studio Display, Built-in speakers, ~95 ms) → ROOM",
+    );
+  });
+
   it("Bluetooth in the room: a warning with the delay", () => {
     const c = chainOf({ room: pods, cue: null });
     expect(c.line).toBe("T-DJ → AirPods Pro (Bluetooth, ~200 ms) → ROOM");

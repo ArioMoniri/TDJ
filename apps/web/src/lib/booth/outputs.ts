@@ -304,7 +304,13 @@ export function chainOf(o: {
     if (x.channels && x.channels !== 2) bits.push(t("booth.outputs.channels", { n: x.channels }));
     const l = latencyOf(x);
     if (l && (isWireless(x.kind) || l.ms >= 40)) bits.push(`~${l.ms} ms`);
-    return `${x.label} (${bits.join(", ")})`;
+    // r6b ("This device (Built-in Speakers) (Built-in speakers, ~95 ms)"): one bracket, and the kind only when the
+    // name does not already say it
+    const m = /^(.*)\(([^()]*)\)\s*$/.exec(x.label);
+    if (!m) return `${x.label} (${bits.join(", ")})`;
+    const inner = m[2]!.trim();
+    const rest = inner.toLowerCase() === bits[0]!.toLowerCase() ? bits.slice(1) : bits;
+    return `${m[1]!.trimEnd()} (${[inner, ...rest].join(", ")})`;
   };
   if (o.connect) return { line: `T-DJ → Spotify → ${o.connect} → ${ROOM}`, warnings };
   if (!o.room) return { line: `T-DJ → ${ROOM}`, warnings };

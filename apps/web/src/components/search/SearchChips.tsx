@@ -14,6 +14,18 @@ import { useTip } from "../ui/Tip";
  */
 
 const RHYTHMS = ["tango", "vals", "milonga"] as const;
+
+/**
+ * r6b (Database, "darienzo": the rhythm chips added up to 803 of 806 results): the songs of any other rhythm
+ * (candombe, foxtrot, a rhythm not yet known…) as one "Other" chip, so the rhythm chips add up to the results.
+ */
+export function otherRhythms(facets: Pick<SongFacets, "rhythm"> | null | undefined): {
+  keys: string[];
+  count: number;
+} {
+  const rest = (facets?.rhythm ?? []).filter((x) => !(RHYTHMS as readonly string[]).includes(x.key));
+  return { keys: rest.map((x) => x.key), count: rest.reduce((a, x) => a + x.count, 0) };
+}
 const toggle = <T,>(list: readonly T[] | undefined, v: T): T[] | undefined => {
   const l = list ?? [];
   const next = l.includes(v) ? l.filter((x) => x !== v) : [...l, v];
@@ -123,6 +135,25 @@ export function SearchChips({
       testId={`${idPrefix}-rhythm-${r}`}
     />
   ));
+  const other = otherRhythms(facets);
+  const otherOn = other.keys.length > 0 && other.keys.every((k) => filters.rhythms?.includes(k));
+  if (other.count > 0 || otherOn)
+    rhythmChips.push(
+      <Chip
+        key="other"
+        on={otherOn}
+        label={t("search.rhythm_other")}
+        count={other.count}
+        onClick={() =>
+          set({
+            rhythms: otherOn
+              ? filters.rhythms?.filter((r) => !other.keys.includes(r))
+              : [...new Set([...(filters.rhythms ?? []), ...other.keys])],
+          })
+        }
+        testId={`${idPrefix}-rhythm-other`}
+      />,
+    );
   const voiceChips = [
     <Chip
       key="vocal"

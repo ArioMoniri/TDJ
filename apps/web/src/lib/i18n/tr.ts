@@ -778,6 +778,8 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "booth.nowCard.birthday_vals": "doğum günü valsi",
   "booth.nowCard.cortina": "Kortina",
   "booth.nowCard.db": "{p1}{gainDb} dB{p2}{p3}",
+  "booth.nowCard.next_tanda_after_cortina": "Sonraki tanda kortinadan sonra başlar",
+  "booth.nowCard.cortina_playing_hint": "Tanda bitti: kortina çalıyor, ardından sonraki tanda başlar.",
   "booth.nowCard.end_tanda_after_this_song": "Bu şarkıdan sonra tandayı bitir",
   "booth.nowCard.estimated_from_a_preview": " · bir önizlemeden tahmin edildi",
   "booth.nowCard.holding": "Bekletiliyor",
@@ -1038,6 +1040,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "booth.rehearsal_30_s_on": "Prova · 30 sn'lik klipler · açık",
   "booth.setColumn.birthday": " · doğum günü",
   "booth.setColumn.closing": "Kapanış",
+  "booth.setColumn.cortina_len_title": "Başından itibaren {len} çalar (Miks › Kortina süresi)",
   "booth.setColumn.cortina": "kortina · {artist}",
   "booth.setColumn.energy": "· enerji {p1}",
   "booth.setColumn.energy_of_100": "Enerji 100 üzerinden {energy}",
@@ -1118,6 +1121,11 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "booth.sheets.fade_out_now_s": "Şimdi kıs ({fadeNowSec} sn)",
   "booth.sheets.fade_out_now_the_next_item": "Şimdi kıs; sıradaki aradan sonra gelir",
   "booth.sheets.follow_the_composer_s_cortina_length": "Gece oluşturucunun kortina süresini izle",
+  "booth.sheets.cortina_len_each_own":
+    "Her kortina başından itibaren kendi süresince çalar: sıradaki {next} (bu gece {min}–{max}). Sıra listesi her birinin süresini gösterir.",
+  "booth.sheets.cortina_len_follows":
+    "{cortinaStop} Gece oluşturucuyu izler. Sıra listesi her kortinada aynı süreyi gösterir.",
+  "booth.sheets.cortina_len_own": "{cortinaStop} Sıra listesindeki her kortina bu kadar çalar.",
   "booth.sheets.follows_the_composer": "{cortinaStop} Gece oluşturucuyu izler.",
   "booth.sheets.for_trying_the_night_out_off": "Geceyi denemek için; kapalıyken tam şarkılar çalar",
   "booth.sheets.gap_between_items": "Parçalar arası boşluk",
@@ -4214,6 +4222,7 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "search.recent": "Son aramalar",
   "search.results_word": "sonuç",
   "search.rhythm_milonga": "Milonga",
+  "search.rhythm_other": "Diğer",
   "search.rhythm_tango": "Tango",
   "search.rhythm_vals": "Vals",
   "search.search_cortinas": "Kortinalarda ara",
@@ -7595,4 +7604,238 @@ export const tr: Partial<Record<MsgKey, string>> = {
   "welcome.skip": "Geç",
   "welcome.sound_off": "Ses kapalı",
   "welcome.sound_on": "Ses açık",
+  "guideK.season": "Mevsim",
+  "guideK.season.winter": "Kış",
+  "guideK.season.winter.note":
+    "Soğuk aylarda dinleyici daha içe dönük, lirik müziği sever: daha çok şarkılı tanda, gecenin sonunda daha az milonga. Günler kısaysa etki artar.",
+  "guideK.season.spring": "İlkbahar",
+  "guideK.season.spring.note":
+    "Sakin, aydınlık bir hava: gece yükselirken Fresedo, enstrümantal Di Sarli ve De Angelis valsleri.",
+  "guideK.season.summer": "Yaz",
+  "guideK.season.summer.note":
+    "Dansçılar daha canlı müzik ister ama sıcak enerjiyi düşürür: ağır ve dramatik tandalar yerine ritmik olanlar.",
+  "guideK.season.autumn": "Sonbahar",
+  "guideK.season.autumn.note":
+    "Nostaljik bir mevsim: Troilo–Marino ve 1950'lerin Di Sarli'si gecede biraz daha erken gelebilir.",
+  "guideK.weather": "Bugün dışarıda hava",
+  "guideK.weather.mild": "Ilık ya da açık",
+  "guideK.weather.mild.note": "Her zamanki gece, bir şey değişmez.",
+  "guideK.weather.rain": "Sürekli yağmur",
+  "guideK.weather.rain.note":
+    "Pist geç dolar: ısınma gecenin beşte birine kadar sürer, başta lirik müzik çalar, uzun kortinalar sorun olmaz.",
+  "guideK.weather.heatwave": "Sıcak hava dalgası (dışarıda 30 °C ve üstü, klima yok)",
+  "guideK.weather.heatwave.note":
+    "Enerji en çok 80 olur. En sıcak saatte milonga yok, milonga tandaları 3 şarkı, su içilebilsin diye kortinalar 60–90 saniye. Doruklar ritmik değil lirik (1950'lerin Di Sarli'si); 1950'lerin D'Arienzo'su ancak salon serinleyince.",
+  "guideK.weather.humid": "Nemli (24 °C ve üstünde nem %70 ve üstü)",
+  "guideK.weather.humid.note":
+    "Nem termometreden daha önemlidir: ter kurumaz, pist yapışır. En hızlı valsler (dakikada 195 vuruş ve üstü) çalınmaz.",
+  "guideK.weather.cold": "Soğuk (dışarıda 5 °C ve altı, salon zor ısınıyor)",
+  "guideK.weather.cold.note":
+    "Bedenler ısınsın diye ritmik bir ısınma, kimse soğumasın diye 30–40 saniyelik kısa kortinalar.",
+  "guideK.weather.storm": "Fırtına (gök gürültüsü, rüzgâr)",
+  "guideK.weather.storm.note":
+    "Daha az kişi gelebilir: gece küçük kalabalığa göre kurulur, ses sınırın altında tutulur.",
+  "guideK.roomTemperature": "Salon ne kadar sıcak",
+  "guideK.roomTemperature.cold": "Serin (18 °C altı)",
+  "guideK.roomTemperature.cold.note":
+    "Ritmik bir ısınma; ilk 90 dakikada iki milonga tandası olabilir; kortinalar 30–40 saniye.",
+  "guideK.roomTemperature.comfortable": "Rahat (18–24 °C)",
+  "guideK.roomTemperature.comfortable.note": "Her zamanki gece: dansçılar bu aralıkta en iyi hâlindedir.",
+  "guideK.roomTemperature.warm": "Ilık (24–28 °C)",
+  "guideK.roomTemperature.warm.note":
+    "Milonga tandaları 3 şarkı, gece boyunca bir milonga tandası eksik, kortinalar 50–60 saniye.",
+  "guideK.roomTemperature.hot": "Sıcak (28 °C üstü)",
+  "guideK.roomTemperature.hot.note":
+    "Enerji en çok 80 olur, doruklar lirik, 1950'lerin D'Arienzo milongaları yalnızca bir kez, kortinalar 60–90 saniye, en sıcak saatte tango tandaları 3 şarkı. Enerji ve tempoda sıcak hava dalgası ayarının yerine geçer.",
+  "guideK.timeOfDay": "Gecenin saati",
+  "guideK.timeOfDay.afternoonPractica": "Öğleden sonra pratika ya da milonga (14:00–19:00)",
+  "guideK.timeOfDay.afternoonPractica.note":
+    "Öğle yemeğinden sonra insanlar uykuludur: net, ritmik enstrümantallerle açılış (1936–38 D'Arienzo, Rodríguez), daha çok enstrümantal, Pugliese yok, kortinalar 30 saniye. Müdavimli bir Buenos Aires öğleden sonra milongasında enerjiyi olduğu gibi bırakın.",
+  "guideK.timeOfDay.earlyEvening": "Akşamüstü (19:00–22:00)",
+  "guideK.timeOfDay.earlyEvening.note": "İnsanlar geliyor ve hâlâ gündüz havasında.",
+  "guideK.timeOfDay.primeNight": "Gecenin ana bölümü (22:00–00:30)",
+  "guideK.timeOfDay.primeNight.note": "Gece burada yükselir ve doruğa çıkar.",
+  "guideK.timeOfDay.afterMidnight": "Gece yarısından sonra (00:30–02:30)",
+  "guideK.timeOfDay.afterMidnight.note":
+    "Fiziksel enerjinin yerini duygu alır: Pugliese, Troilo–Marino ve 1950'lerin Di Sarli'si zamanı. İçki varsa kortinalar en çok 45 saniye ve 3 dB daha kısık.",
+  "guideK.timeOfDay.deepNight": "Gecenin geç saatleri (02:30–04:30)",
+  "guideK.timeOfDay.deepNight.note":
+    "Bedenin en düşük saatleri: uzun lirik bölümler, 3 şarkılık seyrek milonga tandaları, pist durgunlaşırsa uyandırmak için bir 1950'ler D'Arienzo milongası.",
+  "guideK.timeOfDay.sunriseMarathon": "Gün doğumu maraton bölümü (04:30–09:00)",
+  "guideK.timeOfDay.sunriseMarathon.note":
+    "Yumuşak bir eğri: bölümün yaklaşık %60'ında tek bir hafif doruk, kaldırmak için valsler, temelde Fresedo, Di Sarli, Canaro–Maida ve Demare, şarkılı Pugliese yok; gündüz DJ'ine devir için son 45 dakikada enerji 4 artar.",
+  "guideK.dayOfWeek": "Haftanın günü",
+  "guideK.dayOfWeek.monToWed": "Pazartesi–Çarşamba",
+  "guideK.dayOfWeek.monToWed.note":
+    "Gece daha erken biter: daha kısa bir kurgu, doruk gecenin %80'i yerine %70'inde.",
+  "guideK.dayOfWeek.thursday": "Perşembe",
+  "guideK.dayOfWeek.thursday.note": "Haftanın en düşük havası: daha yumuşak bir ısınma, doruk zorlanmaz.",
+  "guideK.dayOfWeek.friday": "Cuma",
+  "guideK.dayOfWeek.friday.note": "İnsanlar haftanın yorgunluğuyla gergin gelir: ısınma %10 daha kısa.",
+  "guideK.dayOfWeek.saturday": "Cumartesi",
+  "guideK.dayOfWeek.saturday.note": "Dans günü: en dolu pist ve gecenin tam kurgusu.",
+  "guideK.dayOfWeek.sunday": "Pazar",
+  "guideK.dayOfWeek.sunday.note":
+    "Çoğu zaman daha yaşlı, geleneksel bir kalabalık: gecenin son %15'inde tatlı bir kapanış; Guardia Vieja ve Canaro–Maida hoş karşılanır.",
+  "guideK.eventType": "Etkinlik türü",
+  "guideK.eventType.milonga": "Her zamanki milonga",
+  "guideK.eventType.milonga.note": "Her zamanki gece, bir şey değişmez.",
+  "guideK.eventType.marathonDay1": "Maraton, 1. gün",
+  "guideK.eventType.marathonDay1.note":
+    "Temelde 1935–45, her 8 saatte en az 20 orkestra, yumuşak tandalar, her bölümde bir kez Pugliese, istek yok.",
+  "guideK.eventType.marathonDay2": "Maraton, 2. gün",
+  "guideK.eventType.marathonDay2.note":
+    "Az uykuyla yorgunluk birikir, insanlar daha sakin müzik ister; saat 02:00'den sonra gece enstrümantallerle sürer.",
+  "guideK.eventType.marathonDay3": "Maraton, 3. gün",
+  "guideK.eventType.marathonDay3.note": "Yorgunluk birikir: daha çok vals, daha az milonga.",
+  "guideK.eventType.encuentro": "Encuentro milonguero (milonguero buluşması)",
+  "guideK.eventType.encuentro.note":
+    "Kalabalık pist ve kısa adımlar: valsler dakikada en çok 190, milongalar en çok 122 vuruş, cabeceo için temiz kortina araları, alternatif ya da çağdaş orkestra yok, kortinalar 30–40 saniye.",
+  "guideK.eventType.festival": "Festival ana milongası",
+  "guideK.eventType.festival.note":
+    "Büyük, genç bir salon: ilk üçte birde bir çağdaş orkestra tandası; gösteriden sonra pisti D'Arienzo ya da Biagi ile kaldırın, asla vals ile değil; kortinalar 40–60 saniye.",
+  "guideK.eventType.practica": "Pratika",
+  "guideK.eventType.practica.note":
+    "Daha çok enstrümantal, tek tarzda daha uzun bölümler olabilir, 1950'lerin Pugliese'si yok.",
+  "guideK.eventType.weddingShow": "Düğün, gösteri ya da dans etmeyen izleyici",
+  "guideK.eventType.weddingShow.note":
+    "Yalnızca ünlü parçalar (La Cumparsita, Por una cabeza, El día que me quieras, Poema, Desde el alma, Bahía Blanca); 3 şarkılık tandalar; bolca vals; gösteri için Piazzolla'nın Libertango ya da Oblivion'u; kapanış D'Arienzo'nun 1951 Cumparsita'sı.",
+  "guideK.crowdSize": "Kaç dansçı var",
+  "guideK.crowdSize.small": "Az (40 dansçıdan az)",
+  "guideK.crowdSize.small.note":
+    "Pist çabuk boşalır: kortinalar 20–30 saniye, partnerler daha sık değişsin diye 3 şarkılık tandalar, beklenen kalabalığın çoğu (%60) gelene kadar Pugliese yok.",
+  "guideK.crowdSize.medium": "Orta (40–150)",
+  "guideK.crowdSize.medium.note": "Her zamanki gece; kortinalar 45 saniye.",
+  "guideK.crowdSize.large": "Kalabalık ya da dolu (150'den fazla ya da 3 m²'ye birden fazla çift)",
+  "guideK.crowdSize.large.note":
+    "Pist boşalabilsin diye kortinalar 60–90 saniye; ronda tıkandığı için serbest ritim yerine sabit vuruş (Di Sarli, Rodríguez, enstrümantal D'Arienzo); valsler dakikada en çok 190 vuruş.",
+  "guideK.crowdLevel": "Dansçılar ne kadar deneyimli",
+  "guideK.crowdLevel.beginner": "Yeni başlayanlar ya da ders gecesi",
+  "guideK.crowdLevel.beginner.note":
+    "Basit müzik: dörtte net vuruş, düzgün cümleler, serbest ritim yok (1940'ların Di Sarli'si, D'Agostino, Rodríguez, Canaro); 3 şarkılık yavaş milongalar (Canaro en çok dakikada 110 vuruş); 1950'lerin Pugliese'si ve hızlı Biagi valsleri yok. Dans kolaylığı tam sayılır.",
+  "guideK.crowdLevel.mixed": "Karışık",
+  "guideK.crowdLevel.mixed.note": "Her zamanki gece; dans kolaylığı yarı sayılır.",
+  "guideK.crowdLevel.advanced": "İleri düzey ya da milonguero",
+  "guideK.crowdLevel.advanced.note":
+    "Serbest ritim sorun olmaz: geç dönem Troilo, 6 saatte iki kez Pugliese, renk için Laurenz ve Malerba, Guardia Vieja; kortinalar 45–60 saniye. Dans kolaylığı az sayılır.",
+  "guideK.ageMix": "Kalabalığın yaşı",
+  "guideK.ageMix.young": "Genç (çoğu 35 altı)",
+  "guideK.ageMix.young.note":
+    "Genç dansçılar daha yoğun müzik seçer: bolca D'Arienzo ve Biagi, festival tarzı.",
+  "guideK.ageMix.mixed": "Karışık yaşlar",
+  "guideK.ageMix.mixed.note": "Her zamanki gece, bir şey değişmez.",
+  "guideK.ageMix.senior": "Yaşlı (çoğu 55 üstü)",
+  "guideK.ageMix.senior.note":
+    "Yaşla birlikte adım biraz yavaşlar: her tempo aralığının yavaş yarısı; Canaro, Di Sarli, Fresedo, D'Agostino, Tanturi–Campos; yavaş milongalar (Canaro, Di Sarli); 1960'ların D'Arienzo'su yok.",
+  "guideK.roleRatio": "Lider ve takipçi dengesi",
+  "guideK.roleRatio.balanced": "Dengeli",
+  "guideK.roleRatio.balanced.note": "Her zamanki gece, bir şey değişmez.",
+  "guideK.roleRatio.leaderSurplus": "Lider fazlası",
+  "guideK.roleRatio.leaderSurplus.note": "Partnerler daha hızlı değişsin diye 3 şarkılık tandalar.",
+  "guideK.roleRatio.followerSurplus": "Takipçi fazlası",
+  "guideK.roleRatio.followerSurplus.note":
+    "3 şarkılık tandalar ve biraz daha çok vals (takipçiler valsi kendi aralarında daha kolay dans eder).",
+  "guideK.origin": "Ziyaretçiler mi yerliler mi",
+  "guideK.origin.locals": "Yerliler ve müdavimler",
+  "guideK.origin.locals.note": "Yerel tarz tam uygulanır.",
+  "guideK.origin.mixed": "Karışık",
+  "guideK.origin.mixed.note": "Yerel kortinalar ve herkesin tanıdığı caz.",
+  "guideK.origin.tourists": "Çoğu ziyaretçi (yarıdan fazlası)",
+  "guideK.origin.tourists.note":
+    "Klasikleri çalın (en bilinen 200 parça); Buenos Aires'te değilseniz yalnızca yerel gelenekleri (uzun cumbia araları, chacarera) atlayın; herkes için açıkça tango olmayan kortinalar.",
+  "guideK.floorType": "Pist zemini",
+  "guideK.floorType.sprungWood": "Yaylı ahşap ya da iyi parke",
+  "guideK.floorType.sprungWood.note": "Her zamanki gece; hızlı valsler ve milongalar sorun değil.",
+  "guideK.floorType.laminate": "Laminat ya da cilalı (hızlı, kaygan)",
+  "guideK.floorType.laminate.note":
+    "Daha az hızlı milonga (1950'lerin D'Arienzo'su en çok bir kez); valsler dakikada en çok 190 vuruş.",
+  "guideK.floorType.tile": "Fayans, taş ya da mermer",
+  "guideK.floorType.tile.note":
+    "Sert ve çoğu zaman kaygan, dizler yorulur: hızlı milonga ve Biagi valsi yok; lirik, yürümelik tandalar.",
+  "guideK.floorType.sticky": "Beton, halı ya da yapışkan",
+  "guideK.floorType.sticky.note":
+    "Ayaklar yapışır, pivotlar zorlanır: olabildiğince az milonga, daha yavaş Di Sarli ve Fresedo, valsler de daha az.",
+  "guideK.floorType.outdoor": "Açık hava platformu ya da meydan",
+  "guideK.floorType.outdoor.note":
+    "Arka plan gürültüsü: yüksek sesli aktarımı olan ritmik şarkılar; eski Guardia Vieja 78'likleri kaybolur; kortinalar daha yüksek, 45–60 saniye; hava ayarları geçerlidir.",
+  "guideK.roomSize": "Salon büyüklüğü",
+  "guideK.roomSize.small": "Küçük (80 m² altı)",
+  "guideK.roomSize.small.note": "Çabuk dolar: daha sabit tempolar, kortinalar 30–45 saniye.",
+  "guideK.roomSize.medium": "Orta",
+  "guideK.roomSize.medium.note": "Her zamanki gece, bir şey değişmez.",
+  "guideK.roomSize.largeHall": "Büyük salon (250 m² üstü)",
+  "guideK.roomSize.largeHall.note":
+    "Hareket alanı var: D'Arienzo milongaları ve Biagi valsleri olur; kortinalar 45–60 saniye.",
+  "guideK.acoustics": "Salonun akustiği (yankı)",
+  "guideK.acoustics.dry": "Kuru (yankı 0,8 saniyeden kısa)",
+  "guideK.acoustics.dry.note": "Kısa, keskin notalar net duyulur: ritmik orkestralar parlar.",
+  "guideK.acoustics.moderate": "Orta (0,8–1,5 saniye)",
+  "guideK.acoustics.moderate.note": "Her zamanki gece, bir şey değişmez.",
+  "guideK.acoustics.reverberant": "Yankılı (1,5 saniyeden uzun: spor salonu, kilise, taş salon)",
+  "guideK.acoustics.reverberant.note":
+    "Akıcı, legato orkestralar (Di Sarli, Fresedo, Caló, De Angelis valsleri); en kesik, staccato şarkıları atlayın; tangoya hiç benzemeyen kortinalar; 2 dB daha kısık.",
+  "guideK.region": "Bölge (yerel tarz)",
+  "guideK.region.buenosAires": "Buenos Aires, geleneksel",
+  "guideK.region.buenosAires.note":
+    "Çoğunlukla 1938–50; iki Cumparsita; bütün gece aynı parçayla uzun kortinalar (45–90 saniye); geç saatte bir chacarera ya da chamamé bölümü; D'Arienzo gecenin en çok dörtte biri; iki üç kez uzun cumbia ya da salsa arası.",
+  "guideK.region.europe": "Avrupa (maraton, encuentro, milonga)",
+  "guideK.region.europe.note":
+    "Çoğunlukla 1935–55; daha çok Guardia Vieja rengi; yumuşak geçişler; kortinalar 30–45 saniye.",
+  "guideK.region.istanbul": "İstanbul ve Doğu Akdeniz",
+  "guideK.region.istanbul.note":
+    "Parlak ve hızlı: bolca D'Arienzo, Biagi ve Rodríguez; kortinalar 45–90 saniye ve yüksek sesle.",
+  "guideK.region.asia": "Asya (Seul, Tokyo, Taipei, Şanghay)",
+  "guideK.region.asia.note":
+    "Genel olarak daha sakin dinleme; ses kalitesi beklentisi yüksek; geç dönem Troilo ve Di Sarli sevilir; dram ritimden önce gelir.",
+  "guideK.region.us": "ABD ve Kanada",
+  "guideK.region.us.note":
+    "Şarkıcı dönemlerini karıştırmak sorun olmaz; geç saatte en çok iki alternatif tanda; swing dansçıları varsa swing kortina yok; yeni başlayanların çok olduğu yerlerde 3 şarkılık tandalar.",
+  "guideK.holiday": "Bayram ya da özel gün",
+  "guideK.holiday.none": "Yok",
+  "guideK.holiday.none.note": "Her zamanki gece, bir şey değişmez.",
+  "guideK.holiday.christmas": "Noel haftası",
+  "guideK.holiday.christmas.note":
+    "Tatlı, neşeli valsler (Canaro'nun Desde el alma'sı, Di Sarli'nin Bajo el cielo azul'u); aileler ve her yaştan insan, bu yüzden yaşlı kalabalığa yakın; Noel şarkıları yalnızca kortina olarak, asla tandada değil.",
+  "guideK.holiday.newYear": "Yılbaşı gecesi",
+  "guideK.holiday.newYear.note":
+    "23:30–23:55 arasında güçlü bir doruk (D'Arienzo, Biagi, Pugliese), gece yarısı Cumparsita, 5 dakika ara, sonra bir valsle enerji 65'ten yeniden yükseliş; saat 01:00'den sonra daha kısa ve kısık kortinalar (içki).",
+  "guideK.holiday.valentines": "Sevgililer Günü",
+  "guideK.holiday.valentines.note":
+    "Romantik hava: ünlü aşk şarkıları (Poema, Nada, Fumando espero, Toda mi vida); fiziksel değil duygusal bir doruk.",
+  "guideK.holiday.carnival": "Karnaval",
+  "guideK.holiday.carnival.note":
+    "İki milonga-candombe tandası; neşeli ritmik orkestralar; bir Buenos Aires tarzı ara tandası olabilir.",
+  "guideK.daylight": "Gün ışığı",
+  "guideK.daylight.shortDays": "Kısa günler (9 saatten az gün ışığı)",
+  "guideK.daylight.shortDays.note":
+    "Mevsimin etkisi üçte bir artar: sıcak, lirik müzik ve daha uzun tatlı bir kapanış.",
+  "guideK.daylight.longDays": "Uzun günler (16 saatten fazla gün ışığı)",
+  "guideK.daylight.longDays.note":
+    "Mevsimin etkisi üçte bir artar; insanlar geç gelir, ısınma daha uzun sürer.",
+  "guideK.daylight.equatorial": "Ekvatora yakın",
+  "guideK.daylight.equatorial.note":
+    "Mevsimin etkisi çok azalır (üçte birden az), çünkü orada mevsimler pek değişmez.",
+  "guideK.daylight.temperate": "Olağan gün ışığı",
+  "guideK.daylight.temperate.note": "Mevsim her zamanki gibi sayılır.",
+  "guideK.daylight.startsInDaylight": "Gün batmadan başlar",
+  "guideK.daylight.startsInDaylight.note": "İnsanlar daha geç gelir: ısınma enstrümantal kalsın.",
+  "guideK.mood": "İstenen hava",
+  "guideK.mood.romantic": "Romantik",
+  "guideK.mood.romantic.note":
+    "Sıcak ve yumuşak. Lirik şarkıcılarla lirik orkestralar (Di Sarli–Rufino ya da Podestá, Fresedo–Ray, Canaro–Maida, Caló–Berón, Demare–Miranda, Troilo–Fiorentino, D'Agostino–Vargas, Tanturi–Campos); neşeli, majör parçalar hoş karşılanır; duygusal bir doruk.",
+  "guideK.mood.energetic": "Enerjik",
+  "guideK.mood.energetic.note":
+    "Neşeli ve canlı. Her dönemin D'Arienzo'su, Biagi, Rodríguez, Tanturi–Castillo, Donato; dörtte güçlü vuruş ve bolca senkop; yine de her 90 dakikada en az bir sakin tanda.",
+  "guideK.mood.nostalgic": "Nostaljik",
+  "guideK.mood.nostalgic.note":
+    "Buruk ve sakin. Guardia Vieja ve 1940'ların başından şarkılı tandalar, ünlü sözler, Canaro–Charlo ya da Fama valsleri, Troilo–Fiorentino, Di Sarli–Rufino; net bir vuruş; gecenin son beşte birinde tatlı bir kapanış.",
+  "guideK.mood.playful": "Oyuncu",
+  "guideK.mood.playful.note":
+    "Neşeli ve oldukça canlı. Milongalar (Canaro, 1937–41 D'Arienzo, Tanturi–Castillo), Biagi'nin vuruş öncesi vurguları, Donato'nun mizahı, Rodríguez–Moreno, De Angelis valsleri; biraz senkop, düzgün cümleler.",
+  "guideK.mood.elegant": "Zarif",
+  "guideK.mood.elegant.note":
+    "Her iki döneminin Di Sarli'si, Fresedo, De Angelis, Laurenz, 1941–43 Troilo; ikide temiz vuruşlu, akıcı, süzülen müzik.",
+  "guideK.mood.dramatic": "Dramatik",
+  "guideK.mood.dramatic.note":
+    "Karanlık ve yoğun. Pugliese (5 saat ve üstü gecelerde iki tanda olabilir), 1944–55 Troilo, 1950'lerin Di Sarli'si, Gobbi, bir kez Color Tango; büyük dinamikler, serbest ritim, yoğun düzenlemeler; her dramatik tandadan sonra bir vals ya da ritmik bir nefes.",
 };

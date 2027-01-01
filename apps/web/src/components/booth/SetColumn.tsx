@@ -806,6 +806,11 @@ const Row = memo(function Row({
       <span
         className="booth-row-len text-caption1 tabular-nums text-[var(--label-3)]"
         data-testid="booth-row-len"
+        title={
+          it.kind === "cortina"
+            ? tx("booth.setColumn.cortina_len_title", { len: lenLabel(it.lengthSec) })
+            : undefined
+        }
       >
         {lenLabel(it.lengthSec)}
       </span>
